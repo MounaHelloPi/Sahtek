@@ -3,7 +3,7 @@
 **Statut :** Acceptée
 
 ## Contexte
-Des collègues commandent ensemble et doivent se répartir l'addition au centime près (FR-34). Le design de l'emballage est hors périmètre ; en revanche son **coût par boîte** est dans le périmètre (FR-32, FR-34).
+Des collègues commandent ensemble et doivent se répartir l'addition au centime près (FR-34). La gestion de l'emballage (design, stock) est hors périmètre de cette version ; en revanche son **coût par boîte** est dans le périmètre (FR-32, FR-34).
 
 ## Décision
 - Emballage facturé par boîte remplie (exemple 0,60 DT, en configuration), sans ligne globale ; les boîtes vides ne sont pas facturées (FR-32).
@@ -16,5 +16,5 @@ Des collègues commandent ensemble et doivent se répartir l'addition au centime
 - Le stock d'emballages côté cuisine est hors de ce stade (FR-32).
 
 ## Questions ouvertes
-- Le libellé « emballage » du § 2 de `SPEC.md` (hors périmètre) est ambigu face à FR-32 : il vise le design et la gestion de l'emballage, pas sa facturation. À reformuler dans la spec.
+- Le libellé « emballage » du § 2 de `SPEC.md` (hors périmètre) est ambigu face à FR-32 : il vise la gestion de l'emballage (design, stock), pas sa facturation. Reformulé dans `SPEC.md` § 2 et `CLAUDE.md` (décision de Mouna, 16 déc. 2026 : pas de gestion d'emballage, facturation conservée).
 - TVA et règles d'arrondi légales : non traitées (paiement simulé).

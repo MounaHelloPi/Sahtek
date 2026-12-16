@@ -47,7 +47,7 @@ Projet portfolio : commande en ligne d'un resto healthy « paie ce que tu manges
 
 ## Hors périmètre
 
-Intégrations réelles avec les apps de livraison, gestion d'emballage et de commission, caisse physique, paiement réel.
+Intégrations réelles avec les apps de livraison, gestion d'emballage (design et stock ; seule la facturation par boîte est incluse, voir `SPEC.md` § 2) et de commission, caisse physique, paiement réel.
 
 ## Quand tu as un doute
 

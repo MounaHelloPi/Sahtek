@@ -1,0 +1,22 @@
+# Décisions d'architecture (ADR)
+
+Chaque ADR est court : **contexte, décision, conséquences**, plus les **questions ouvertes** quand le dépôt ne tranche pas (rien n'est inventé). Format : un fichier `NNNN-titre.md`, statut « Acceptée » quand la décision figure déjà dans `SPEC.md` ou `CLAUDE.md`.
+
+Les ADR 0001 à 0009 reprennent la liste du § 9 de `SPEC.md` ; 0010 à 0012 consignent des décisions déjà prises dans la spec (FR-24, FR-32/34/41, règle 4 de `CLAUDE.md`).
+
+| N° | Décision |
+|---|---|
+| [0001](0001-monolithe-modulaire.md) | Monolithe modulaire plutôt que microservices |
+| [0002](0002-journal-evenements-ajout-seul.md) | Journal d'événements en ajout seul |
+| [0003](0003-interface-recommender.md) | Interface `Recommender` à deux implémentations |
+| [0004](0004-agent-propose-moteur-dispose.md) | Agent en proposition seule, validation par le moteur |
+| [0005](0005-strategie-de-repli.md) | Stratégie de repli : coupe-circuit, plafond, mode manuel |
+| [0006](0006-scene-illustree-svg-css.md) | Scène illustrée à hotspots (SVG/CSS) plutôt que 3D |
+| [0007](0007-sse-stock-en-direct.md) | SSE pour le stock en direct |
+| [0008](0008-pas-de-kafka.md) | Pas de Kafka au départ |
+| [0009](0009-horloge-injectable.md) | Horloge injectable |
+| [0010](0010-stock-invisible-au-client.md) | Le client ne voit jamais le stock |
+| [0011](0011-facturation-par-boite.md) | Emballage et livraison facturés par boîte |
+| [0012](0012-seuils-metier-en-configuration.md) | Seuils métier en configuration |
+
+Les données du projet sont **simulées** ; les ADR n'y changent rien.

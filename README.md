@@ -31,6 +31,14 @@ Le client ne voit jamais le stock : seulement « + Ajouter » ou « Bientôt de 
 - React + TypeScript, SSE pour le temps réel
 - Docker Compose, GitHub Actions, AWS en dernière étape
 
+## Maquettes
+
+| Entrée | Vitrine | Caisse |
+|---|---|---|
+| ![Entrée](design/captures/1-entree.png) | ![Vitrine](design/captures/2-vitrine.png) | ![Caisse](design/captures/3-caisse.png) |
+
+Sources et détails dans [`design/`](design/README.md).
+
 ## Documents
 
 - [`SPEC.md`](SPEC.md) : exigences fonctionnelles et non fonctionnelles, plan par tranches.

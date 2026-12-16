@@ -1,0 +1,176 @@
+# SPEC — resto-healthy
+
+## 1. Contexte et objectif
+
+Projet portfolio. Un resto healthy en ligne : le client compose son repas portion par portion et ne paie que ce qu'il mange. Un moteur de pilotage prépare la cuisine au rush du midi ; un agent IA optionnel affine les décisions.
+
+Objectifs de démonstration :
+- architecture événementielle propre et testée ;
+- cœur déterministe + LLM encadré (dégradation propre sans LLM) ;
+- évaluation chiffrée sur simulateur : baseline vs moteur vs moteur + agent ;
+- interface immersive (scène illustrée à zones cliquables) avec repli « commande rapide ».
+
+Toutes les données sont simulées. Ce n'est pas un outil de sécurité alimentaire.
+
+## 2. Périmètre
+
+**Dans le périmètre :** catalogue de portions, commande, stock, moteur de prévision de rupture, alertes cuisine, mode manuel (formulaires), agent optionnel, simulateur, interfaces client et cuisine, déploiement.
+
+**Hors périmètre :** intégrations réelles avec les apps de livraison, emballage, commissions, caisse physique, paiement réel.
+
+## 3. Acteurs
+
+- **Client (bureau)** : compose et commande avant l'heure limite.
+- **Chef / cuisine** : reçoit les alertes, confirme les lots.
+- **Opérateur** : règle les paramètres, utilise le mode manuel.
+
+## 4. Modèle de prix
+
+Prix **par portion**, affiché à côté de chaque portion, par catégorie : protéine, légume (cuit/vapeur/sauté), salade, sauce, pain (complet/sans gluten). Le client compose librement ; le prix total est la somme des portions. Le coût réel d'une portion est calculé séparément (marge par portion).
+
+## 5. Exigences fonctionnelles
+
+**Client**
+- FR-1 Scène de resto panoramique illustrée, ambiance inspirée d'un café tunisien, avec trois zones : Entrée, Vitrine, Caisse.
+  - FR-1a Sélecteur de zone (pastille segmentée) et libellé « Tu regardes : … » ; la caméra glisse (translation CSS) d'une zone à l'autre ; flèches de bord en complément.
+  - FR-1b Hotspots placés en coordonnées relatives sur l'image : pastilles libellées (« La vitrine · compose ton plateau », « Caisse · paie »).
+  - FR-1c Dans la vitrine, les portions sont des cartes cliquables avec prix ; une portion épuisée est grisée en direct.
+  - FR-1d Bandeau d'activité en haut (flux SSE) : stock bas, portion épuisée, lot prêt.
+  - FR-1e Mascotte = point d'entrée de l'agent (bulle d'invite) ; si l'agent est indisponible, elle propose le formulaire à la place.
+  - FR-1f Hotspots accessibles au clavier, avec libellé et cible tactile suffisante ; ambiance sonore optionnelle, coupée par défaut.
+- FR-2 Choisir des portions dans la vitrine (vue rapprochée 2D cliquable, prix visible).
+- FR-3 Voir le stock en direct : portion épuisée = grisée ou retirée.
+- FR-4 Bouton « Commande rapide » : accès direct à la vitrine sans la scène.
+- FR-5 Passer commande avant l'heure limite pour un créneau de livraison.
+
+**Moteur**
+- FR-6 Suivre le stock total par composant = vitrine + réserve + en cuisson.
+- FR-7 Calculer le temps avant rupture : `restant / rythme` (rythme = moyenne glissante des ventes/précommandes).
+- FR-8 Déclencher une alerte quand `temps avant rupture ≤ délai de production + marge` et qu'aucun lot en cours ne couvre le besoin.
+- FR-9 Proposer une taille de lot : `ceil(rythme × horizon)`, arrondie à la capacité du grill, plafonnée.
+- FR-10 Suivre l'âge de chaque bac ; retrait à la durée max de qualité (configurable par composant).
+- FR-11 Fermer automatiquement un composant épuisé dans la vitrine.
+
+**Cuisine**
+- FR-12 Écran avec alertes actionnables (« Escalope : lancer 12 portions, rupture dans ~7 min »).
+- FR-13 Confirmation « lancé » puis « prêt » ; le stock se met à jour ; pas de 2ᵉ alerte pour un lot en cours.
+- FR-14 Alerte non confirmée : répétition puis escalade après X minutes.
+- FR-15 Bouton « retiré / jeté » pour corriger le stock.
+
+**Agent optionnel et repli**
+- FR-16 Interface unique `Recommender` (règles ou agent) ; les écrans ne changent pas.
+- FR-17 L'agent propose : ajustement de prévision (jour, pic), taille de lot, explication. Il n'a aucun accès en écriture direct.
+- FR-18 Le moteur valide chaque proposition par des garde-fous.
+- FR-19 Coupe-circuit + plafond quotidien d'appels ; bascule automatique en mode manuel, avec bandeau visible.
+- FR-20 Mode manuel : formulaires (multiplicateur de demande, taille de lot, décision d'exception : retirer / substituer / fermer).
+
+**Simulateur**
+- FR-21 Générateur de commandes reproductible (graine), horloge accélérée.
+- FR-22 Trois modes comparés : baseline naïve (alerte à N restantes), moteur seul, moteur + agent.
+- FR-23 Rapport de métriques exportable.
+
+**Confidentialité du stock**
+- FR-24 L'interface client n'affiche aucun chiffre de stock ; une portion indisponible affiche « Bientôt de retour ». L'API publique n'expose pas les quantités.
+- FR-25 Chaque portion affiche sa quantité, en grammes ou en nombre de pièces (ex. « 200 g », « 3 pièces »), sur la carte de la vitrine, dans le plateau et sur le ticket. Modèle : `unit` (g ou pièces) + `quantity` par portion, valeurs dans la configuration, jamais en dur. Ne pas confondre avec le stock (FR-24), qui reste invisible au client.
+- FR-26 Portions adaptées à un mode de vie sain et à un régime riche en protéines : portions protéinées de 120 à 150 g cuits (environ 30 à 40 g de protéines), légumes à 150 g, féculents à 150 g cuits. Seules les cartes de la catégorie Protéines affichent, dans la vitrine uniquement, une estimation de protéines (« ≈ 37 g »), le plateau de la vitrine affiche le total, et la mention « Quantités, protéines et IG indicatifs » est visible. Ces chiffres ne sont pas repris à la caisse (aucune utilité pour payer). Valeurs en configuration, issues d une table de composition (type USDA) et à valider par un nutritionniste avant tout usage réel ; aucun conseil médical ni objectif personnalisé.
+- FR-27 Féculents : riz et boulgour (150 g cuits) en plus du quinoa et des pains. Seules les cartes des catégories Féculents et Pains affichent un indice glycémique approximatif avec son niveau en toutes lettres (bas ≤ 55, moyen 56–69, élevé ≥ 70) ; les autres catégories n affichent aucun IG, pour garder la vitrine lisible. Valeurs approximatives en configuration, variables selon la variété et la cuisson, à valider par un nutritionniste ; aucun conseil médical.
+- FR-28 La vitrine reste sobre : le libellé de catégorie n apparaît sur les cartes que dans les onglets « Les plus vendus » et « Tout » ; les onglets de filtre sont discrets (texte atténué, l onglet actif en fond clair et liseré). La vitrine passe à l échelle : catalogue piloté par la configuration (aucune portion en dur dans l UI), filtre par catégorie (onglets avec compteur, cibles 44 px), grille qui défile à l intérieur d un panneau de hauteur fixe, sans changer la mise en page. Même principe côté cuisine (liste des bacs défilante). Objectif : 12 portions aujourd hui, 40 sans refonte ; à mesurer avec le simulateur.
+- FR-29 À la caisse, le client modifie sa commande : une portion de moins ou de plus (désactivé si indisponible) et « Retirer » pour supprimer une ligne ; totaux et emballage se recalculent ; plateau vide = retour à la vitrine. Cibles 44 px.
+- FR-30 Accueil de la vitrine = les 12 portions les plus vendues (classement calculé sur les ventes, jamais saisi à la main), avec onglets « Tout » et une catégorie par type ; une catégorie peut dépasser 12 portions (les protéines en ont 16 dans la maquette) et défile à l intérieur du panneau. Données de ventes de la maquette : simulées.
+- FR-31 Le plateau est une file de boîtes. Le client clique sur « + Nouvelle boîte », puis remplit la boîte active en cliquant sur « + Ajouter » ou en glissant-déposant une portion de la vitrine sur la boîte de son choix. Chaque boîte peut recevoir un nom (ex. un collègue). Contenu modifiable à tout moment (retirer une portion, supprimer la boîte : les portions retournent en vitrine). Une boîte vide est supprimée automatiquement au passage en caisse.
+- FR-32 Emballage facturé par boîte remplie, pas par commande : chaque boîte porte son propre coût d emballage (boîte + sac individuel ; exemple 0,60 DT, en configuration). La caisse affiche une ligne « Emballage de la boîte » dans chaque boîte, sans ligne d emballage globale, pour que chaque personne sache exactement combien payer. Total général = somme des boîtes (portions + emballage). Les boîtes vides ne sont pas facturées. Stock d emballages côté cuisine : hors de ce stade.
+- FR-34 Sous-total par boîte, emballage de la boîte compris : affiché par défaut dès qu il y a plus d une boîte à la caisse (le client peut le masquer). La somme des sous-totaux égale le total général, ce qui permet à des collègues de se répartir l addition au centime près.
+- FR-35 Commande en texte libre (assistant optionnel) : à la place des suggestions automatiques, le client ouvre le chat de Sami (FR-40) et décrit sa commande (ex. « 2 boîtes, chacune avec 1 portion d escalope grillée et de la salade méchouia, sauf une avec du pain complet et l autre avec du pain sans gluten »). L assistant répond par une proposition lisible, boîte par boîte, avec quantités ; rien n est ajouté avant la confirmation du client (« Ajouter à mes boîtes » ou « Corriger »). Il tolère les fautes de frappe, ne propose que des portions disponibles et signale celles qui sont épuisées (« bientôt de retour ») ou partielles, sans jamais révéler le stock. Les boîtes créées s ajoutent au plateau et restent modifiables. Si l agent est indisponible (clé API épuisée), le chat disparaît avec un message clair et la vitrine fonctionne seule. Dans la maquette, l interprétation est simulée par des règles ; en production, un LLM propose et le moteur valide (même principe que FR-17 et FR-18).
+- FR-36 Tapis roulant : le plateau de la vitrine est un tapis roulant sur lequel sont posées les boîtes. Quand le client ajoute une portion avec « + Ajouter », l'icône de la portion part de sa carte dans la vitrine et vole jusqu'à la boîte active, qui réagit à l'arrivée (le glisser-déposer n'a pas besoin de cette animation). Le tapis reste immobile pendant le choix : il ne tourne qu'au clic sur « Aller à la caisse », les boîtes partent alors vers la caisse, puis l'écran de caisse s'affiche. Animations désactivées si le système demande de réduire les animations.
+- FR-37 Chat en panneau latéral et modifications : le chat n'existe que dans la vitrine et est fermé au départ. « Écrire à Sami » ouvre un panneau à gauche ; la vitrine se décale à droite (5 colonnes au lieu de 6) et reste entièrement visible ; la zone de saisie est grande (≈ 6 lignes) ; changer de zone ferme le chat. À la confirmation, chaque portion vole de sa carte dans la vitrine vers sa boîte sur le tapis (depuis le panneau si la carte n'est pas visible) ; les portions retirées repartent vers la vitrine. Modifications par texte : retirer (« enlève le pain de la boîte 2 », « enlève une escalope »), remplacer (« remplace le riz par du boulgour dans la boîte 1 »), ajouter (« ajoute du riz dans la boîte 2 »), supprimer une boîte (numéro, rang ou nom) ou tout vider (« vide le plateau ») ; plusieurs actions par phrase. Une nouvelle boîte n'est créée que si le client écrit un nombre de boîtes (« 1 boîte avec… », « zouz 3elba ») ; sinon le chat ajoute dans la boîte active ou dans la boîte nommée. Toute proposition est appliquée seulement après confirmation du client.
+- FR-38 Entrée : un seul chemin évident vers la vitrine. Flèche plate, semi-transparente et cliquable au sol devant la porte, avec l'étiquette « Entrer · compose ton plateau ↑ » ; la porte est aussi cliquable ; au clavier, Tab puis Entrée sur la flèche. Ardoise de bienvenue avec la promesse (« Ici, tu paies ce que tu manges · Portions au choix · Prix affichés »). Passage entrée → vitrine : la caméra avance vers la porte d'un mouvement fluide, sans secousses (zoom, 1,9 s), avec 4 bruits de talons (extrait d'un enregistrement fourni, licence à vérifier avant publication), puis la vitrine apparaît en fondu. Les autres trajets restent des glissements. Animations et son coupés si le système demande de réduire les animations.
+- FR-39 Vitrine fluide : recherche par nom, catégorie ou ingrédient à droite des onglets (message si aucun résultat, un onglet vide la recherche) ; les 8 onglets tiennent sur une ligne ; fondu « ↓ Fais défiler · N portions » quand la grille dépasse deux rangées ; pastille « ×n » sur chaque carte déjà dans le plateau ; survol d'une carte : la composition s'affiche sans cacher « + Ajouter » ; « Ajoute une portion pour continuer » sous « Aller à la caisse » quand le plateau est vide ; la flèche droite n'apparaît que si le plateau n'est pas vide et fait tourner le tapis ; mention « indicatif » (ⓘ) pour protéines et IG.
+- FR-40 Personnage du chat : Sami, caissier tunisien. Ton humain et chaleureux, en français simple avec quelques mots de darija (Ahla, Behi, Samahni, Mrigel, Saha, Ma famma hatta mochkla, Ama…). Indicateur « Sami écrit… » avant chaque réponse (0,7 à 1,6 s). L'en-tête indique « Assistant de commande » : le client ne doit pas croire qu'il parle à une vraie personne. Le chat comprend les nombres et quelques mots en darija, en lettres latines ou arabes (wahed, zouz, tletha, arb3a, khamsa, setta, 3elba, khobz, slata ; زوز, واحد, علبة, خبز, سلاطة, مرقاز…). Il ne révèle jamais le stock : une portion épuisée est « bientôt de retour », une quantité partielle est annoncée comme « je n'en ai pas assez pour tout, j'en ai mis N ». Si l'agent est indisponible, la bulle l'indique et la vitrine fonctionne seule.
+- FR-41 Frais de livraison : montant par défaut configurable (4,00 DT, réglage « livraison »), compté une fois par commande dès que le plateau n'est pas vide et inclus dans le total de la vitrine (« Total, emballage et livraison inclus »). Une boîte : ligne « Frais de livraison » à la caisse. Plusieurs boîtes : les frais sont partagés à parts égales, chaque boîte affiche « Livraison · ta part (1/N) » et son sous-total l'inclut ; calcul en millimes, le reste va aux premières boîtes, la somme des sous-totaux égale toujours le total ; sous le total : « dont livraison X DT, partagée entre N boîtes ». Montants affichés avec 3 décimales seulement s'il y a des millimes.
+- FR-42 Fin de parcours (caisse) : bouton « ← Modifier mes boîtes » ; choix « Livraison (frais) / À emporter (gratuit) », livraison par défaut ; les frais, le libellé du total de la vitrine et le délai affiché en haut (« livraison estimée 30 min » / « retrait estimé 12 min », exemples) suivent ce choix. En livraison, champ « Où livrer ? » obligatoire : « Payer X DT » reste désactivé avec « Indique où livrer pour payer » tant qu'il est vide. Le bouton de paiement affiche le montant. Confirmation : n° de commande, portions, total, lieu et délai, et « Qui paie quoi » (sous-total par boîte) s'il y a plusieurs boîtes. « Nouvelle commande » vide le plateau et la conversation avec Sami.
+- FR-33 (REPORTÉ) Simulation du rapport micronutritionnel du repas : maquette faite mais désactivée par défaut (réglage microReport), à reprendre après validation des niveaux par un nutritionniste.
+
+## 6. Exigences non fonctionnelles
+
+- NFR-1 Le système fonctionne entièrement sans accès LLM.
+- NFR-2 Tout calcul du moteur est couvert par des tests unitaires.
+- NFR-3 Scène fluide sur mobile courant ; repli sans 3D sur appareil faible.
+- NFR-4 Mises à jour du stock côté client en moins de quelques secondes.
+- NFR-5 Reproductibilité : même graine + même config = mêmes résultats.
+- NFR-6 Secrets (clé API) hors dépôt.
+- NFR-7 Le backoffice (cuisine) est conçu avec le même niveau d'exigence que le front client (voir § 6b).
+
+## 6b. Critères de design du backoffice
+
+- Cibles tactiles ≥ 44 px ; texte courant ≥ 14 px ; contraste suffisant.
+- Une action principale par carte, nommée par ce qu'elle fait (« Lancer 12 portions »).
+- Priorité visible d'un coup d'œil (tri par urgence) ; l'urgence est exprimée par un libellé et une forme, pas par la couleur seule.
+- Aucun clignotement ni alerte agressive ; ton calme.
+- États vides utiles (« Rien à lancer pour l'instant »).
+- Le mode sans agent ne dégrade pas l'ergonomie : mêmes écrans, bandeau « Mode manuel ».
+- À valider avec un vrai utilisateur de cuisine dès que possible.
+
+## 7. Paramètres configurables (valeurs à définir et valider)
+
+Par composant : délai de production, capacité de lot, durée max de qualité en vitrine, taille de portion, coût, prix. Globaux : fenêtre de rythme, marge de sécurité, horizon de lot, heure limite de commande, plafond d'appels agent, délai d'escalade d'alerte.
+
+## 8. Métriques d'évaluation
+
+- Nombre et durée des ruptures (portions demandées indisponibles).
+- Gaspillage (portions retirées / cuites).
+- Avance moyenne des alertes sur la rupture.
+- Temps d'attente de préparation.
+- Coût d'appels agent par rush simulé.
+
+Toujours rapportées avec graine, scénario et configuration.
+
+## 9. Décisions structurantes (ADR à rédiger, 3 lignes chacun)
+
+1. Monolithe modulaire plutôt que microservices.
+2. Journal d'événements en ajout seul.
+3. Interface `Recommender` à deux implémentations.
+4. Agent en proposition seule, validation par le moteur.
+5. Stratégie de repli (coupe-circuit, plafond, mode manuel).
+6. Scène illustrée à hotspots (SVG/CSS) plutôt que 3D.
+7. SSE pour le stock en direct.
+8. Pas de Kafka au départ.
+9. Horloge injectable.
+
+## 10. Tranches
+
+| # | Tranche | Critère de fin |
+|---|---|---|
+| 1 | Squelette : commande → stock → alerte écran cuisine, CI, Docker | Scénario minimal de bout en bout |
+| 2 | Moteur déterministe + simulateur + baseline | Premiers chiffres comparés |
+| 3 | Scène illustrée à hotspots, vitrine en direct, caisse, commande rapide | FR-1 à FR-5 |
+| 4 | Mode manuel (formulaires) | FR-20, bascule sans agent |
+| 5 | Agent + coupe-circuit + comparaison 3 modes | FR-16 à FR-19, FR-22 |
+| 6 | Bonus après livraison : scène 3D (React Three Fiber) | Hors échéance du 15 janvier |
+| 7 | Déploiement AWS, README, rapport, vidéo | Démo publique |
+
+## 10b. Calendrier (livraison le 15 janvier 2027)
+
+| Période | Tranche |
+|---|---|
+| 15-21 déc | 1. Squelette |
+| 22-28 déc | 2. Moteur + simulateur (point de contrôle le 28 déc) |
+| 29 déc-4 jan | 3. Scène illustrée, vitrine en direct, caisse |
+| 5-8 jan | 4. Mode manuel |
+| 8-11 jan | 5. Agent + coupe-circuit (gel des fonctionnalités le 11 jan) |
+| 12-15 jan | 7. Déploiement, README, rapport, vidéo |
+
+Règles de coupe : sans chiffres du simulateur au 28 déc, rien d'autre ne commence ; sans vitrine en direct au 4 jan, le déploiement AWS se réduit à Docker Compose local + vidéo. La tranche 6 (3D) est hors échéance.
+
+## 11. Risques
+
+- Illustrations : visuels originaux ou sous licence libre ; s'inspirer d'une ambiance sans copier les visuels ni le design d'un site existant.
+- Assets : 1 panorama (ou 3 vues) + 15 à 20 portions détourées, style uniforme ; c'est le poste de temps principal du front.
+- Agent peu utile face aux règles : on le montre honnêtement dans le rapport, y compris si le gain est faible.
+- Paramètres métier arbitraires : les documenter comme hypothèses.
+
+## 12. Questions ouvertes
+
+- Durée de cuisson et capacité de lot de chaque protéine (hypothèses simulées).
+- Volume simulé au rush (commandes par heure).
+- Réserve chaude en cuisine : oui/non dans le modèle.
+- Langue du README public (FR ou EN).

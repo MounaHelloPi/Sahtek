@@ -18,5 +18,6 @@ Les ADR 0001 à 0009 reprennent la liste du § 9 de `SPEC.md` ; 0010 à 0012 con
 | [0010](0010-stock-invisible-au-client.md) | Le client ne voit jamais le stock |
 | [0011](0011-facturation-par-boite.md) | Emballage et livraison facturés par boîte |
 | [0012](0012-seuils-metier-en-configuration.md) | Seuils métier en configuration |
+| [0013](0013-agent-a-regles-sans-llm.md) | Agent à règles avancées, sans LLM dans la version livrée |
 
 Les données du projet sont **simulées** ; les ADR n'y changent rien.

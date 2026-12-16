@@ -16,7 +16,7 @@ Toutes les données sont simulées. Ce n'est pas un outil de sécurité alimenta
 
 **Dans le périmètre :** catalogue de portions, commande, stock, moteur de prévision de rupture, alertes cuisine, mode manuel (formulaires), agent optionnel, simulateur, interfaces client et cuisine, déploiement.
 
-**Hors périmètre :** intégrations réelles avec les apps de livraison, emballage, commissions, caisse physique, paiement réel.
+**Hors périmètre :** intégrations réelles avec les apps de livraison, design et stock d'emballage (la facturation de l'emballage, par boîte, reste dans le périmètre : FR-32, FR-34), commissions, caisse physique, paiement réel.
 
 ## 3. Acteurs
 

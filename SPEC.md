@@ -101,6 +101,7 @@ Prix **par portion**, affiché à côté de chaque portion, par catégorie : pro
 - NFR-5 Reproductibilité : même graine + même config = mêmes résultats.
 - NFR-6 Secrets (clé API) hors dépôt.
 - NFR-7 Le backoffice (cuisine) est conçu avec le même niveau d'exigence que le front client (voir § 6b).
+- NFR-8 Sobriété en tokens dès la conception (ADR 0015) : tout appel à un fournisseur externe a un budget de tokens configurable, un contexte réduit au nécessaire, un cache, un regroupement des appels quand c'est possible, le plus petit modèle suffisant, et une mesure de consommation par adaptateur, rapportée avec la graine et la config (§ 8).
 
 ## 6b. Critères de design du backoffice
 

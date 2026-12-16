@@ -37,6 +37,8 @@ Le client ne voit jamais le stock : seulement « + Ajouter » ou « Bientôt de 
 |---|---|---|
 | ![Entrée](design/captures/1-entree.png) | ![Vitrine](design/captures/2-vitrine.png) | ![Caisse](design/captures/3-caisse.png) |
 
+![Cuisine](design/captures/4-cuisine.png)
+
 Sources et détails dans [`design/`](design/README.md).
 
 ## Documents

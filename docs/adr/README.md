@@ -21,5 +21,6 @@ Les ADR 0001 à 0009 reprennent la liste du § 9 de `SPEC.md` ; 0010 à 0012 con
 | [0013](0013-agent-a-regles-sans-llm.md) | Agent à règles avancées, sans LLM dans la version livrée |
 | [0014](0014-abstraction-fournisseur.md) | Couche d'abstraction du fournisseur, distincte de `Recommender` |
 | [0015](0015-sobriete-en-tokens.md) | Sobriété en tokens dès la conception |
+| [0016](0016-autonomie-cle-expiree.md) | Autonomie si une clé de fournisseur est expirée ou refusée |
 
 Les données du projet sont **simulées** ; les ADR n'y changent rien.

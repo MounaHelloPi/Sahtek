@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Sac carton</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;700&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+.o{font-family:'Outfit',sans-serif;font-weight:700}
+.d{font-family:'DM Sans',system-ui,sans-serif}
+.db{font-family:'DM Sans',system-ui,sans-serif;font-weight:700}
+</style>
+</helmet>
+<div style="position:relative;width:1280px;height:780px;overflow:hidden;background:#F6F1E6">
+<svg width="1280" height="780" viewBox="0 0 1280 780" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Sac en carton à assembler sans colle ni scotch : patron à plat, sac assemblé et quatre étapes">
+<defs>
+  <path id="sil" d="M60 174 L60 138 Q60 130 68 130 L294 130 Q302 130 302 138 L302 174 L312 152 L402 152 L412 174 L412 138 Q412 130 420 130 L646 130 Q654 130 654 138 L654 174 L664 152 L754 152 L764 174 L764 184 L786 198 L786 436 L764 450 L764 460 L754 515 L664 515 L654 460 L654 548 Q654 556 646 556 L420 556 Q412 556 412 548 L412 460 L402 515 L312 515 L302 460 L302 548 Q302 556 294 556 L211 556 L211 566 Q211 570 207 570 L155 570 Q151 570 151 566 L151 556 L68 556 Q60 556 60 548 Z"/>
+  <clipPath id="cS"><use href="#sil"/></clipPath>
+  <g id="mb"><ellipse cx="42" cy="83" rx="26" ry="3" fill="#000000" opacity=".12"/><path d="M10 40 C10 22 26 14 42 18 C58 12 76 22 74 40Z" fill="#86A05B"/><circle cx="57" cy="25" r="7" fill="#D4533B"/><path d="M30 20 C26 8 36 4 40 12 C36 14 34 18 30 20Z" fill="#5E7F3B"/><path d="M6 40 H78 C78 66 60 80 42 80 C24 80 6 66 6 40Z" fill="#FFFFFF" stroke="#1F4E9C" stroke-width="3"/><circle cx="31" cy="57" r="4" fill="#12294D"/><circle cx="53" cy="57" r="4" fill="#12294D"/><circle cx="23" cy="64" r="4" fill="#F4B3A0" opacity=".8"/><circle cx="61" cy="64" r="4" fill="#F4B3A0" opacity=".8"/><path d="M35 65 Q42 71 49 65" stroke="#12294D" stroke-width="3" fill="none" stroke-linecap="round"/></g>
+</defs>
+
+<!-- En-tête -->
+<text class="o" x="40" y="66" font-size="36" fill="#12294D">Sac en carton</text>
+<text class="d" x="40" y="94" font-size="15" fill="#4A5A73">Une seule feuille découpée : elle se plie et se verrouille, sans colle ni scotch.</text>
+<rect x="940" y="44" width="300" height="34" rx="17" fill="#FFFFFF" stroke="#E6DFCF"/>
+<text class="db" x="1090" y="66" font-size="13" fill="#4A5A73" text-anchor="middle">Concept · prototype à valider avec un cartonnier</text>
+
+<text class="db" x="60" y="118" font-size="13" fill="#4A5A73" letter-spacing="1">PATRON À PLAT · DIMENSIONS D'EXEMPLE</text>
+<text class="db" x="900" y="118" font-size="13" fill="#4A5A73" letter-spacing="1">SAC ASSEMBLÉ</text>
+
+<!-- Patron à plat -->
+<use href="#sil" fill="#D9C7A3"/>
+<g clip-path="url(#cS)">
+  <rect x="60" y="130" width="730" height="44" fill="#CDB88F" opacity=".6"/>
+  <rect x="60" y="460" width="730" height="112" fill="#CDB88F" opacity=".6"/>
+  <rect x="764" y="174" width="30" height="286" fill="#CDB88F" opacity=".6"/>
+</g>
+<!-- plis -->
+<g stroke="#1F4E9C" stroke-width="1.6" stroke-dasharray="6 5" fill="none">
+  <line x1="60" y1="174" x2="764" y2="174"/><line x1="60" y1="460" x2="764" y2="460"/>
+  <line x1="302" y1="174" x2="302" y2="460"/><line x1="412" y1="174" x2="412" y2="460"/><line x1="654" y1="174" x2="654" y2="460"/><line x1="764" y1="184" x2="764" y2="450"/>
+</g>
+<!-- découpes -->
+<use href="#sil" fill="none" stroke="#12294D" stroke-width="2" stroke-linejoin="round"/>
+<g fill="#F6F1E6" stroke="#12294D" stroke-width="1.5">
+  <rect x="121" y="144" width="120" height="16" rx="8"/><rect x="121" y="188" width="120" height="16" rx="8"/>
+  <rect x="473" y="144" width="120" height="16" rx="8"/><rect x="473" y="188" width="120" height="16" rx="8"/>
+  <rect x="78" y="190" width="6" height="254" rx="3"/>
+  <rect x="503" y="448" width="60" height="6" rx="3"/>
+</g>
+<!-- visuel -->
+<use href="#mb" transform="translate(139 270)"/>
+<text class="o" x="181" y="378" font-size="22" fill="#12294D" text-anchor="middle">Sahtek</text>
+<g class="d" font-size="11.5" fill="#4A5A73" text-anchor="middle">
+  <text x="181" y="424">Face · 22 cm</text>
+  <text x="357" y="322">Côté</text><text x="357" y="338">10 cm</text>
+  <text x="533" y="322">Dos · 22 cm</text>
+  <text x="709" y="322">Côté</text><text x="709" y="338">10 cm</text>
+  <text x="181" y="152" font-size="10.5" opacity="0">.</text>
+</g>
+<!-- cote hauteur -->
+<g stroke="#4A5A73" stroke-width="1.2" fill="none"><line x1="46" y1="174" x2="46" y2="460"/><line x1="41" y1="174" x2="51" y2="174"/><line x1="41" y1="460" x2="51" y2="460"/></g>
+<text class="d" font-size="11.5" fill="#4A5A73" text-anchor="middle" transform="translate(36 317) rotate(-90)">hauteur 26 cm</text>
+<!-- repères d'étapes -->
+<g class="db" font-size="14" fill="#12294D" text-anchor="middle">
+  <circle cx="775" cy="317" r="11" fill="#E8A33D"/><text x="775" y="322">1</text>
+  <circle cx="709" cy="488" r="11" fill="#E8A33D"/><text x="709" y="493">2</text>
+  <circle cx="181" cy="530" r="11" fill="#E8A33D"/><text x="181" y="535">3</text>
+  <circle cx="90" cy="152" r="11" fill="#E8A33D"/><text x="90" y="157">4</text>
+</g>
+<!-- étiquettes de pièces -->
+<g class="d" font-size="11" fill="#4A5A73">
+  <text x="102" y="472">rabat long (languette)</text>
+  <text x="470" y="472">rabat long (fente au-dessus)</text>
+  <text x="560" y="168">rabat poignée</text>
+</g>
+<!-- légende -->
+<g class="d" font-size="11" fill="#4A5A73">
+  <line x1="664" y1="538" x2="686" y2="538" stroke="#12294D" stroke-width="2"/><text x="692" y="542">découpe</text>
+  <line x1="664" y1="556" x2="686" y2="556" stroke="#1F4E9C" stroke-width="1.6" stroke-dasharray="5 4"/><text x="692" y="560">pli</text>
+</g>
+
+<!-- Sac assemblé -->
+<ellipse cx="1070" cy="548" rx="140" ry="9" fill="#000000" opacity=".1"/>
+<rect x="950" y="250" width="220" height="290" rx="3" fill="#D3BF98"/>
+<rect x="950" y="250" width="220" height="22" fill="#CDB88F"/>
+<line x1="950" y1="272" x2="1170" y2="272" stroke="#B9A57C" stroke-width="1.5"/>
+<rect x="1010" y="286" width="100" height="16" rx="8" fill="#3B2F1C"/>
+<rect x="1014" y="297" width="92" height="3" rx="1.5" fill="#E9DDC0" opacity=".55"/>
+<polygon points="1170,250 1222,236 1222,526 1170,540" fill="#BFA97C"/>
+<polygon points="1170,250 1222,236 1222,256 1170,270" fill="#B09A6C"/>
+<use href="#mb" transform="translate(1004 346) scale(1.4)"/>
+<text class="o" x="1060" y="512" font-size="28" fill="#12294D" text-anchor="middle">Sahtek</text>
+<text class="d" x="1060" y="574" font-size="13" fill="#4A5A73" text-anchor="middle">Poignée découpée dans le carton, sans anse.</text>
+<text class="d" x="1060" y="592" font-size="13" fill="#4A5A73" text-anchor="middle">Fond verrouillé, sans colle ni scotch.</text>
+
+<!-- Étapes -->
+<g>
+  <rect x="40" y="620" width="285" height="130" rx="16" fill="#FFFFFF" stroke="#E6DFCF"/>
+  <circle cx="64" cy="646" r="12" fill="#E8A33D"/><text class="db" x="64" y="651" font-size="14" fill="#12294D" text-anchor="middle">1</text>
+  <text class="o" x="86" y="652" font-size="17" fill="#12294D">Fermer le flanc</text>
+  <g class="d" font-size="13" fill="#4A5A73"><text x="56" y="680">Plie aux pointillés. La languette du</text><text x="56" y="698">dernier côté glisse dans la fente de</text><text x="56" y="716">la face : le corps forme un tube.</text></g>
+
+  <rect x="345" y="620" width="285" height="130" rx="16" fill="#FFFFFF" stroke="#E6DFCF"/>
+  <circle cx="369" cy="646" r="12" fill="#E8A33D"/><text class="db" x="369" y="651" font-size="14" fill="#12294D" text-anchor="middle">2</text>
+  <text class="o" x="391" y="652" font-size="17" fill="#12294D">Plier le fond</text>
+  <g class="d" font-size="13" fill="#4A5A73"><text x="361" y="680">Rabats d'abord les deux petits rabats</text><text x="361" y="698">latéraux, puis le long rabat du dos.</text></g>
+
+  <rect x="650" y="620" width="285" height="130" rx="16" fill="#FFFFFF" stroke="#E6DFCF"/>
+  <circle cx="674" cy="646" r="12" fill="#E8A33D"/><text class="db" x="674" y="651" font-size="14" fill="#12294D" text-anchor="middle">3</text>
+  <text class="o" x="696" y="652" font-size="17" fill="#12294D">Verrouiller le fond</text>
+  <g class="d" font-size="13" fill="#4A5A73"><text x="666" y="680">Le long rabat de face se pose dessus :</text><text x="666" y="698">sa languette entre dans la fente du</text><text x="666" y="716">dos. Le fond tient seul.</text></g>
+
+  <rect x="955" y="620" width="285" height="130" rx="16" fill="#FFFFFF" stroke="#E6DFCF"/>
+  <circle cx="979" cy="646" r="12" fill="#E8A33D"/><text class="db" x="979" y="651" font-size="14" fill="#12294D" text-anchor="middle">4</text>
+  <text class="o" x="1001" y="652" font-size="17" fill="#12294D">Plier le haut</text>
+  <g class="d" font-size="13" fill="#4A5A73"><text x="971" y="680">Replie le rabat vers l'intérieur : les</text><text x="971" y="698">trous de poignée se superposent.</text><text x="971" y="716">Pas d'anse à coller.</text></g>
+</g>
+</svg>
+</div>
+</x-dc>
+</body>
+</html>

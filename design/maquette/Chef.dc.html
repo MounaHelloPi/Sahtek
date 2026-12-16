@@ -1,0 +1,394 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Cuisine</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;700&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0;font-family:'DM Sans',system-ui,sans-serif}
+button{font-family:inherit;cursor:pointer}
+button:disabled{cursor:not-allowed;opacity:.45}
+button:focus-visible{outline:3px solid #E8A33D;outline-offset:2px}
+.col{scrollbar-width:thin}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</helmet>
+<div style="position:relative;width:1280px;height:800px;overflow:hidden;background:#F6F1E6;font-family:'DM Sans',system-ui,sans-serif;color:#12294D">
+
+<!-- Barre du haut -->
+<div style="position:absolute;left:0;top:0;width:1280px;height:64px;box-sizing:border-box;padding:0 24px;display:flex;align-items:center;justify-content:space-between;background:#FFFFFF;border-bottom:1px solid #E6DFCF">
+  <div style="display:flex;align-items:center;gap:12px;width:420px">
+    <svg width="38" height="40" viewBox="0 0 84 88" aria-hidden="true"><ellipse cx="42" cy="83" rx="26" ry="3" fill="#000000" opacity=".12"/><path d="M10 40 C10 22 26 14 42 18 C58 12 76 22 74 40Z" fill="#86A05B"/><circle cx="57" cy="25" r="7" fill="#D4533B"/><path d="M30 20 C26 8 36 4 40 12 C36 14 34 18 30 20Z" fill="#5E7F3B"/><path d="M6 40 H78 C78 66 60 80 42 80 C24 80 6 66 6 40Z" fill="#FFFFFF" stroke="#1F4E9C" stroke-width="3"/><circle cx="31" cy="57" r="4" fill="#12294D"/><circle cx="53" cy="57" r="4" fill="#12294D"/><circle cx="23" cy="64" r="4" fill="#F4B3A0" opacity=".8"/><circle cx="61" cy="64" r="4" fill="#F4B3A0" opacity=".8"/><path d="M35 65 Q42 71 49 65" stroke="#12294D" stroke-width="3" fill="none" stroke-linecap="round"/></svg>
+    <div style="display:flex;flex-direction:column;gap:3px">
+      <h1 style="margin:0;font-family:'Outfit',sans-serif;font-weight:700;font-size:24px;line-height:1">Cuisine</h1>
+      <span style="font-size:13px;color:#4A5A73;line-height:1">Service du midi · simulation, valeurs d'exemple</span>
+    </div>
+  </div>
+  <div style="display:flex;align-items:baseline;gap:12px">
+    <span style="font-family:'Outfit',sans-serif;font-weight:700;font-size:30px;line-height:1">{{clock}}</span>
+    <span style="font-size:14px;color:#4A5A73">Rush prévu 12:30 à 13:30 (exemple)</span>
+  </div>
+  <div style="width:420px;display:flex;justify-content:flex-end;align-items:center;gap:12px">
+    <button onClick="{{toggleSound}}" aria-pressed="{{soundOn}}" style="height:44px;padding:0 16px;border-radius:999px;border:1px solid #C9D6EA;background:#FFFFFF;font-size:14px;font-weight:700;color:#12294D">{{soundLabel}}</button>
+    <span style="display:inline-flex;align-items:center;gap:8px;padding:8px 14px;border-radius:999px;font-size:14px;font-weight:700;background:{{statusBg}};color:{{statusFg}}"><span style="width:9px;height:9px;border-radius:50%;background:{{statusFg}}"></span>{{statusText}}</span>
+  </div>
+</div>
+
+<!-- Bandeau assistant / mode manuel -->
+<div style="position:absolute;left:0;top:64px;width:1280px;height:52px;box-sizing:border-box;padding:0 24px;display:flex;align-items:center;gap:16px;background:{{bannerBg}};color:{{bannerFg}};font-size:15px">
+  <span style="flex:1;min-width:0">{{bannerText}}</span>
+  <sc-if value="{{ suggestShow }}" hint-placeholder-val="{{ true }}">
+    <button onClick="{{applySuggest}}" style="height:40px;padding:0 18px;border:0;border-radius:12px;background:{{accent}};color:#FFFFFF;font-weight:700;font-size:15px">Appliquer ×1,3</button>
+  </sc-if>
+</div>
+
+<!-- Colonne 1 : à lancer / en cuisson -->
+<div class="col" style="position:absolute;left:16px;top:128px;width:400px;height:664px;overflow-y:auto;display:flex;flex-direction:column;gap:12px">
+  <div style="display:flex;align-items:center;gap:10px"><h2 style="margin:0;font-family:'Outfit',sans-serif;font-weight:700;font-size:20px">À lancer</h2><span style="min-width:26px;height:26px;box-sizing:border-box;padding:0 8px;border-radius:999px;background:#12294D;color:#FFFFFF;font-size:14px;font-weight:700;display:inline-flex;align-items:center;justify-content:center">{{alertCount}}</span></div>
+  <sc-if value="{{ noAlerts }}" hint-placeholder-val="{{ false }}">
+    <div style="padding:18px;border-radius:18px;background:#FFFFFF;border:1px dashed #C9D6EA;font-size:15px;line-height:1.4;color:#4A5A73">Rien à lancer pour l'instant. Le moteur te prévient dès qu'un composant risque de manquer.</div>
+  </sc-if>
+  <sc-for list="{{alerts}}" as="al" hint-placeholder-count="2">
+    <div style="flex:none;box-sizing:border-box;padding:16px;border-radius:18px;background:#FFFFFF;border:1px solid #E6DFCF;border-left:8px solid {{al.stripe}};box-shadow:0 2px 8px rgba(18,41,77,.08);display:flex;flex-direction:column;gap:10px">
+      <div style="display:flex;justify-content:space-between;align-items:center"><span style="font-family:'Outfit',sans-serif;font-weight:700;font-size:22px">{{al.name}}</span><span style="padding:4px 12px;border-radius:999px;font-size:13px;font-weight:700;background:{{al.levelBg}};color:{{al.levelFg}}">{{al.levelLabel}}</span></div>
+      <div style="display:flex;flex-direction:column;gap:4px"><span style="font-family:'Outfit',sans-serif;font-weight:700;font-size:30px;line-height:1.1;color:{{al.levelFg}}">{{al.tts}}</span><span style="font-size:14px;color:#4A5A73">{{al.detail}}</span></div>
+      <sc-if value="{{ al.escalShow }}" hint-placeholder-val="{{ false }}"><span style="font-size:14px;font-weight:700;color:#7A4A00">{{al.escal}}</span></sc-if>
+      <div style="display:flex;align-items:center;gap:10px">
+        <span style="flex:1;font-size:14px;color:#4A5A73">Lot proposé par le moteur</span>
+        <button aria-label="Moins de portions" onClick="{{al.dec}}" disabled="{{al.cantDec}}" style="width:44px;height:44px;border-radius:12px;border:1px solid #C9D6EA;background:#EAF0F9;font-size:22px;font-weight:700;color:#12294D">−</button>
+        <span style="min-width:48px;text-align:center;font-family:'Outfit',sans-serif;font-weight:700;font-size:24px">{{al.size}}</span>
+        <button aria-label="Plus de portions" onClick="{{al.inc}}" disabled="{{al.cantInc}}" style="width:44px;height:44px;border-radius:12px;border:1px solid #C9D6EA;background:#EAF0F9;font-size:22px;font-weight:700;color:#12294D">+</button>
+      </div>
+      <div style="display:flex;gap:10px">
+        <button onClick="{{al.launch}}" style="flex:1;height:52px;border:0;border-radius:14px;background:{{accent}};color:#FFFFFF;font-weight:700;font-size:17px">{{al.launchLabel}}</button>
+        <button onClick="{{al.later}}" style="height:52px;padding:0 16px;border-radius:14px;border:1px solid #C9D6EA;background:#FFFFFF;font-weight:700;font-size:15px;color:#12294D">Plus tard</button>
+      </div>
+    </div>
+  </sc-for>
+  <h2 style="margin:6px 0 0;font-family:'Outfit',sans-serif;font-weight:700;font-size:20px">En cuisson</h2>
+  <sc-if value="{{ noCooks }}" hint-placeholder-val="{{ false }}">
+    <div style="padding:16px;border-radius:18px;background:#FFFFFF;border:1px dashed #C9D6EA;font-size:15px;color:#4A5A73">Aucun lot en cuisson.</div>
+  </sc-if>
+  <sc-for list="{{cooks}}" as="ck" hint-placeholder-count="1">
+    <div style="flex:none;box-sizing:border-box;padding:14px 16px;border-radius:18px;background:#FFFFFF;border:1px solid #E6DFCF;display:flex;flex-direction:column;gap:8px">
+      <div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px"><span style="font-weight:700;font-size:18px">{{ck.name}}</span><span style="font-size:14px;color:#4A5A73">{{ck.line}}</span></div>
+      <div style="height:10px;border-radius:999px;background:#EAF0F9;overflow:hidden"><div style="height:10px;border-radius:999px;background:{{ck.barColor}};width:{{ck.pct}}%"></div></div>
+      <button onClick="{{ck.ready}}" style="height:48px;border-radius:12px;border:{{ck.btnBorder}};background:{{ck.btnBg}};color:{{ck.btnFg}};font-weight:700;font-size:16px">Prêt, mettre en vitrine</button>
+    </div>
+  </sc-for>
+</div>
+
+<!-- Colonne 2 : vitrine -->
+<div style="position:absolute;left:432px;top:128px;width:520px;height:664px;display:flex;flex-direction:column;gap:8px">
+  <div style="height:40px;display:flex;align-items:center;justify-content:space-between">
+    <h2 style="margin:0;font-family:'Outfit',sans-serif;font-weight:700;font-size:20px">Vitrine</h2>
+    <div style="display:flex;align-items:center;gap:8px">
+      <span style="font-size:14px;color:#4A5A73">Demande</span>
+      <button aria-label="Baisser la demande" onClick="{{demandDec}}" style="width:44px;height:44px;border-radius:12px;border:1px solid #C9D6EA;background:#FFFFFF;font-size:22px;font-weight:700;color:#12294D">−</button>
+      <span style="min-width:56px;text-align:center;font-family:'Outfit',sans-serif;font-weight:700;font-size:22px">{{multLabel}}</span>
+      <button aria-label="Augmenter la demande" onClick="{{demandInc}}" style="width:44px;height:44px;border-radius:12px;border:1px solid #C9D6EA;background:#FFFFFF;font-size:22px;font-weight:700;color:#12294D">+</button>
+    </div>
+  </div>
+  <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;overflow-y:auto;min-height:0;align-content:start;padding-right:4px;scrollbar-width:thin">
+    <sc-for list="{{tiles}}" as="t" hint-placeholder-count="10">
+      <div style="box-sizing:border-box;height:96px;padding:10px 14px;border-radius:16px;background:#FFFFFF;border:1px solid #E6DFCF;display:flex;flex-direction:column;justify-content:space-between">
+        <div style="display:flex;justify-content:space-between;align-items:center"><span style="font-weight:700;font-size:16px">{{t.name}}</span><span style="font-family:'Outfit',sans-serif;font-weight:700;font-size:28px;line-height:1">{{t.stock}}</span></div>
+        <div style="height:8px;border-radius:999px;background:#EEF1F6;overflow:hidden"><div style="height:8px;border-radius:999px;background:{{t.barColor}};width:{{t.barW}}%"></div></div>
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><span style="font-size:13px;font-weight:{{t.statusW}};color:{{t.statusFg}}">{{t.status}}</span><button aria-label="{{t.rmLabel}}" onClick="{{t.remove}}" disabled="{{t.cantRemove}}" style="height:36px;padding:0 12px;border-radius:10px;border:1px solid #C9D6EA;background:#FFFFFF;font-size:13px;font-weight:700;color:#12294D">Retirer</button></div>
+      </div>
+    </sc-for>
+  </div>
+</div>
+
+<!-- Colonne 3 : commandes -->
+<div class="col" style="position:absolute;left:968px;top:128px;width:296px;height:664px;overflow-y:auto;display:flex;flex-direction:column;gap:10px">
+  <div style="height:44px;flex:none;display:flex;align-items:center;gap:10px"><h2 style="margin:0;font-family:'Outfit',sans-serif;font-weight:700;font-size:20px">Commandes</h2><span style="font-size:14px;color:#4A5A73">{{ordersLeft}}</span></div>
+  <sc-for list="{{orders}}" as="o" hint-placeholder-count="4">
+    <div style="flex:none;box-sizing:border-box;padding:12px 14px;border-radius:16px;background:#FFFFFF;border:1px solid #E6DFCF;display:flex;flex-direction:column;gap:6px;opacity:{{o.op}}">
+      <div style="display:flex;justify-content:space-between;align-items:baseline"><b style="font-family:'Outfit',sans-serif;font-size:18px">N° {{o.id}}</b><span style="font-size:14px;color:#4A5A73">retrait {{o.time}}</span></div>
+      <span style="font-size:14px;line-height:1.35">{{o.items}}</span>
+      <button onClick="{{o.toggle}}" style="height:44px;border-radius:12px;border:{{o.bBorder}};background:{{o.bBg}};color:{{o.bFg}};font-weight:700;font-size:15px">{{o.bText}}</button>
+    </div>
+  </sc-for>
+</div>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"accent":{"editor":"color","default":"#1F4E9C"},"agentOn":{"editor":"boolean","default":true},"$preview":{"width":1280,"height":800}}'>
+class Component extends DCLogic {
+  constructor(...args) {
+    super(...args);
+    this.state = {
+      min: 0,
+      mult: 1,
+      applied: false,
+      stock: { escalope: 3, poulet: 18, thon: 6, saute: 12, vapeur: 13, chak: 12, meshouia: 10, quinoa: 7, complet: 18, sans: 0, riz: 14, boulgour: 12 },
+      age: { escalope: 36, poulet: 18, thon: 22, saute: 14, vapeur: 10, chak: 20, meshouia: 30, quinoa: 25, complet: 50, sans: 0, riz: 12, boulgour: 15 },
+      acc: {},
+      cooking: { sans: { size: 6, left: 2, total: 3 } },
+      batch: {},
+      since: { escalope: 0, thon: 0 },
+      snoozed: {},
+      ready: {},
+      sound: true
+    };
+    this.catalog().forEach((it) => { if (this.state.stock[it.id] == null) { this.state.stock[it.id] = 16; this.state.age[it.id] = 15; } });
+  }
+  sizzle(size) {
+    try {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return;
+      if (!this.ac) this.ac = new AC();
+      const ac = this.ac;
+      if (ac.state === "suspended") ac.resume();
+      const dur = Math.min(3.8, 1.8 + (size || 6) * 0.15);
+      const len = Math.floor(ac.sampleRate * dur);
+      const buf = ac.createBuffer(1, len, ac.sampleRate);
+      const d = buf.getChannelData(0);
+      for (let i = 0; i < len; i++) {
+        const crackle = Math.random() < 0.004 ? 2.2 : 0.55;
+        d[i] = (Math.random() * 2 - 1) * crackle;
+      }
+      const src = ac.createBufferSource();
+      src.buffer = buf;
+      const hp = ac.createBiquadFilter();
+      hp.type = "highpass"; hp.frequency.value = 2800;
+      const bp = ac.createBiquadFilter();
+      bp.type = "peaking"; bp.frequency.value = 7000; bp.gain.value = 6;
+      const g = ac.createGain();
+      const t0 = ac.currentTime;
+      g.gain.setValueAtTime(0.0001, t0);
+      g.gain.exponentialRampToValueAtTime(1.0, t0 + 0.012);
+      g.gain.exponentialRampToValueAtTime(0.55, t0 + 0.3);
+      g.gain.exponentialRampToValueAtTime(0.35, t0 + dur * 0.6);
+      g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+      const comp = ac.createDynamicsCompressor();
+      src.connect(hp); hp.connect(bp); bp.connect(g); g.connect(comp); comp.connect(ac.destination);
+      src.start(t0);
+    } catch (e) {}
+  }
+  catalog() {
+    return [
+      { id: "escalope", name: "Escalope grillée", rate: 1.5, lead: 10, cap: 12, limit: 40 },
+      { id: "poulet", name: "Poulet mariné", rate: 1.0, lead: 12, cap: 16, limit: 45 },
+      { id: "thon", name: "Thon grillé", rate: 0.6, lead: 8, cap: 10, limit: 40 },
+      { id: "saute", name: "Légumes sautés", rate: 1.2, lead: 6, cap: 14, limit: 30 },
+      { id: "vapeur", name: "Légumes vapeur", rate: 0.8, lead: 8, cap: 12, limit: 30 },
+      { id: "chak", name: "Chakchouka", rate: 0.7, lead: 10, cap: 12, limit: 45 },
+      { id: "meshouia", name: "Salade méchouia", rate: 0.6, lead: 4, cap: 10, limit: 60 },
+      { id: "quinoa", name: "Quinoa et herbes", rate: 0.5, lead: 5, cap: 10, limit: 60 },
+      { id: "complet", name: "Pain complet", rate: 1.4, lead: 2, cap: 20, limit: 120 },
+      { id: "sans", name: "Pain sans gluten", rate: 0.2, lead: 3, cap: 8, limit: 120 },
+      { id: "riz", name: "Riz", rate: 0.6, lead: 12, cap: 14, limit: 60 },
+      { id: "boulgour", name: "Boulgour", rate: 0.4, lead: 10, cap: 12, limit: 60 },
+      { id: "merguez", name: "Merguez maison", rate: 0.5, lead: 12, cap: 12, limit: 40 },
+      { id: "donut", name: "Chicken donut maison", rate: 0.5, lead: 12, cap: 12, limit: 30 },
+      { id: "kefta", name: "Kefta grillée", rate: 0.4, lead: 12, cap: 12, limit: 40 },
+      { id: "dinde", name: "Dinde grillée", rate: 0.4, lead: 10, cap: 12, limit: 40 },
+      { id: "saumon", name: "Saumon grillé", rate: 0.3, lead: 10, cap: 10, limit: 35 },
+      { id: "crevettes", name: "Crevettes sautées", rate: 0.3, lead: 8, cap: 10, limit: 30 },
+      { id: "oeufs", name: "Œufs durs", rate: 0.3, lead: 12, cap: 16, limit: 120 },
+      { id: "poisson", name: "Poisson blanc au four", rate: 0.25, lead: 14, cap: 10, limit: 35 },
+      { id: "tofu", name: "Tofu grillé", rate: 0.2, lead: 8, cap: 10, limit: 40 },
+      { id: "falafel", name: "Falafel", rate: 0.2, lead: 10, cap: 12, limit: 30 },
+      { id: "brochpoulet", name: "Brochette de poulet", rate: 0.4, lead: 12, cap: 12, limit: 40 },
+      { id: "brochagneau", name: "Brochette d'agneau", rate: 0.2, lead: 14, cap: 8, limit: 40 },
+      { id: "boulettes", name: "Boulettes de dinde", rate: 0.3, lead: 12, cap: 12, limit: 40 },
+      { id: "grecque", name: "Salade grecque", rate: 0.8, lead: 5, cap: 10, limit: 60 },
+      { id: "houmous", name: "Houmous", rate: 0.3, lead: 5, cap: 10, limit: 90 },
+      { id: "tzatziki", name: "Sauce yaourt-concombre", rate: 0.2, lead: 5, cap: 10, limit: 90 },
+      { id: "lentilles", name: "Lentilles", rate: 0.2, lead: 12, cap: 12, limit: 60 },
+      { id: "poischiches", name: "Pois chiches", rate: 0.2, lead: 10, cap: 12, limit: 60 },
+      { id: "harico", name: "Haricots verts sautés", rate: 0.5, lead: 8, cap: 12, limit: 60 },
+      { id: "saltun", name: "Salade tunisienne", rate: 0.6, lead: 5, cap: 10, limit: 60 },
+      { id: "salcarot", name: "Salade de carottes", rate: 0.3, lead: 5, cap: 10, limit: 60 },
+      { id: "salverte", name: "Salade verte", rate: 0.4, lead: 5, cap: 10, limit: 60 }
+    ];
+  }
+  orderList() {
+    return [
+      { id: "0139", time: "12:30", items: "Escalope grillée, Légumes sautés, Pain complet" },
+      { id: "0140", time: "12:30", items: "Poulet mariné, Légumes vapeur, Salade méchouia" },
+      { id: "0141", time: "12:40", items: "Thon grillé, Quinoa et herbes" },
+      { id: "0142", time: "12:40", items: "Chakchouka, Pain sans gluten, Légumes sautés" }
+    ];
+  }
+  computeAlerts(stock, cooking, mult, snoozed, min) {
+    return this.catalog()
+      .filter((it) => !cooking[it.id] && !((snoozed[it.id] || 0) > min))
+      .map((it) => {
+        const rate = it.rate * mult;
+        const tts = stock[it.id] <= 0 ? 0 : stock[it.id] / rate;
+        return { it, tts };
+      })
+      .filter((x) => x.tts <= x.it.lead + 3)
+      .sort((a, b) => a.tts - b.tts);
+  }
+  suggestedSize(it, mult) {
+    const raw = Math.ceil((it.rate * mult * 20) / 2) * 2;
+    return Math.min(it.cap, Math.max(4, raw));
+  }
+  componentDidMount() { this.timer = setInterval(() => this.tick(), 3000); }
+  componentWillUnmount() { clearInterval(this.timer); }
+  tick() {
+    const s = this.state;
+    const stock = { ...s.stock };
+    const age = { ...s.age };
+    const acc = { ...s.acc };
+    const cooking = { ...s.cooking };
+    this.catalog().forEach((it) => {
+      acc[it.id] = (acc[it.id] || 0) + it.rate * s.mult;
+      const sold = Math.floor(acc[it.id]);
+      acc[it.id] -= sold;
+      stock[it.id] = Math.max(0, stock[it.id] - sold);
+      if (stock[it.id] <= 0) { acc[it.id] = 0; age[it.id] = 0; } else { age[it.id] = (age[it.id] || 0) + 1; }
+    });
+    Object.keys(cooking).forEach((id) => { cooking[id] = { ...cooking[id], left: Math.max(0, cooking[id].left - 1) }; });
+    const min = s.min + 1;
+    const since = { ...s.since };
+    const ids = this.computeAlerts(stock, cooking, s.mult, s.snoozed, min).map((a) => a.it.id);
+    ids.forEach((id) => { if (since[id] == null) since[id] = min; });
+    Object.keys(since).forEach((id) => { if (ids.indexOf(id) < 0) delete since[id]; });
+    this.setState({ min, stock, age, acc, cooking, since });
+  }
+  sizeFor(it) {
+    const s = this.state;
+    return s.batch[it.id] != null ? s.batch[it.id] : this.suggestedSize(it, s.mult);
+  }
+  setSize(it, delta) {
+    const cur = this.sizeFor(it);
+    const next = Math.max(4, Math.min(it.cap, cur + delta));
+    this.setState({ batch: { ...this.state.batch, [it.id]: next } });
+  }
+  launch(it) {
+    const s = this.state;
+    const size = this.sizeFor(it);
+    if (s.sound) this.sizzle(size);
+    const batch = { ...s.batch };
+    delete batch[it.id];
+    const since = { ...s.since };
+    delete since[it.id];
+    this.setState({ cooking: { ...s.cooking, [it.id]: { size, left: it.lead, total: it.lead } }, batch, since });
+  }
+  later(it) { this.setState({ snoozed: { ...this.state.snoozed, [it.id]: this.state.min + 5 } }); }
+  ready(it) {
+    const s = this.state;
+    const c = s.cooking[it.id];
+    if (!c) return;
+    const cooking = { ...s.cooking };
+    delete cooking[it.id];
+    this.setState({ cooking, stock: { ...s.stock, [it.id]: s.stock[it.id] + c.size }, age: { ...s.age, [it.id]: 0 } });
+  }
+  removeBin(it) { this.setState({ stock: { ...this.state.stock, [it.id]: 0 }, age: { ...this.state.age, [it.id]: 0 } }); }
+  setMult(m) { this.setState({ mult: Math.max(0.5, Math.min(2, Math.round(m * 10) / 10)) }); }
+  renderVals() {
+    const p = this.props;
+    const s = this.state;
+    const accent = p.accent ?? "#1F4E9C";
+    const agentOn = p.agentOn ?? true;
+    const items = this.catalog();
+    const t = 744 + s.min;
+    const pad = (n) => (n < 10 ? "0" + n : "" + n);
+    const alerts = this.computeAlerts(s.stock, s.cooking, s.mult, s.snoozed, s.min).map((a) => {
+      const it = a.it;
+      const urgent = a.tts <= it.lead;
+      const size = this.sizeFor(it);
+      const wait = s.since[it.id] != null ? s.min - s.since[it.id] : 0;
+      return {
+        name: it.name,
+        stripe: urgent ? "#C0392B" : "#D99A2B",
+        levelLabel: urgent ? "Urgent" : "Bientôt",
+        levelBg: urgent ? "#FDE3E0" : "#FBE7C2",
+        levelFg: urgent ? "#8E1F14" : "#6B4300",
+        tts: s.stock[it.id] <= 0 ? "Épuisé" : "Rupture dans ~" + Math.max(1, Math.round(a.tts)) + " min",
+        detail: s.stock[it.id] + " en vitrine · préparation " + it.lead + " min",
+        escalShow: wait >= 3,
+        escal: "Sans réponse depuis " + wait + " min",
+        size: size,
+        cantDec: size <= 4, cantInc: size >= it.cap,
+        dec: () => this.setSize(it, -2), inc: () => this.setSize(it, 2),
+        launchLabel: "Lancer " + size + " portions",
+        launch: () => this.launch(it), later: () => this.later(it)
+      };
+    });
+    const cooks = items.filter((it) => s.cooking[it.id]).map((it) => {
+      const c = s.cooking[it.id];
+      const done = c.left <= 0;
+      return {
+        name: it.name,
+        line: done ? "Lot de " + c.size + " · prêt à sortir" : "Lot de " + c.size + " · prêt dans " + c.left + " min",
+        pct: Math.round(((c.total - c.left) / c.total) * 100),
+        barColor: done ? "#2E7D4F" : accent,
+        btnBg: done ? accent : "#FFFFFF", btnFg: done ? "#FFFFFF" : "#12294D",
+        btnBorder: done ? "0" : "1px solid #C9D6EA",
+        ready: () => this.ready(it)
+      };
+    });
+    const tiles = items.map((it) => {
+      const n = s.stock[it.id];
+      const a = s.age[it.id] || 0;
+      const frac = n > 0 ? Math.min(1, a / it.limit) : 0;
+      let status, fg, w = 500;
+      if (s.cooking[it.id]) { status = "En cuisson"; fg = "#1F3F78"; w = 700; }
+      else if (n <= 0) { status = "Épuisé"; fg = "#8E1F14"; w = 700; }
+      else if (a >= it.limit) { status = "À retirer · " + a + " min"; fg = "#8E1F14"; w = 700; }
+      else if (frac >= 0.8) { status = "En vitrine · " + a + " min"; fg = "#7A4A00"; w = 700; }
+      else { status = "En vitrine · " + a + " min"; fg = "#4A5A73"; }
+      return {
+        name: it.name, stock: n,
+        barW: Math.round(frac * 100),
+        barColor: frac >= 1 ? "#C0392B" : frac >= 0.8 ? "#D99A2B" : "#2A5FB5",
+        status: status, statusFg: fg, statusW: w,
+        rmLabel: "Retirer le bac " + it.name, cantRemove: n <= 0,
+        remove: () => this.removeBin(it)
+      };
+    });
+    const orders = this.orderList().map((o) => {
+      const done = !!s.ready[o.id];
+      return {
+        id: o.id, time: o.time, items: o.items, op: done ? 0.6 : 1,
+        bText: done ? "Prête · annuler" : "Marquer prête",
+        bBg: done ? "#FFFFFF" : accent, bFg: done ? "#12294D" : "#FFFFFF",
+        bBorder: done ? "1px solid #C9D6EA" : "0",
+        toggle: () => this.setState({ ready: { ...s.ready, [o.id]: !done } })
+      };
+    });
+    const left = this.orderList().filter((o) => !s.ready[o.id]).length;
+    let bannerText, bannerBg, bannerFg;
+    if (!agentOn) {
+      bannerText = "Mode manuel : l'assistant est indisponible. Règle la demande avec − et +, tout le reste fonctionne.";
+      bannerBg = "#FBE7C2"; bannerFg = "#5E3A00";
+    } else if (!s.applied) {
+      bannerText = "Assistant : un groupe de bureau arrive vers 12:40 (exemple). Je te suggère une demande ×1,3.";
+      bannerBg = "#E4EDFB"; bannerFg = "#12294D";
+    } else {
+      bannerText = "Demande réglée sur ×1,3. Les lots proposés sont recalculés.";
+      bannerBg = "#E2EDD6"; bannerFg = "#2B4716";
+    }
+    return {
+      accent: accent,
+      soundOn: s.sound,
+      soundLabel: s.sound ? "Son activé" : "Son coupé",
+      toggleSound: () => { const on = !s.sound; this.setState({ sound: on }); if (on) this.sizzle(6); },
+      clock: pad(Math.floor(t / 60)) + ":" + pad(t % 60),
+      statusText: agentOn ? "Assistant actif" : "Mode manuel",
+      statusBg: agentOn ? "#E2EDD6" : "#FBE7C2", statusFg: agentOn ? "#2B4716" : "#5E3A00",
+      bannerText: bannerText, bannerBg: bannerBg, bannerFg: bannerFg,
+      suggestShow: agentOn && !s.applied,
+      applySuggest: () => { this.setMult(1.3); this.setState({ applied: true }); },
+      alerts: alerts, alertCount: alerts.length, noAlerts: alerts.length === 0,
+      cooks: cooks, noCooks: cooks.length === 0,
+      tiles: tiles, orders: orders, ordersLeft: left + " à préparer",
+      multLabel: "×" + s.mult.toFixed(1).replace(".", ","),
+      demandDec: () => this.setMult(s.mult - 0.1), demandInc: () => this.setMult(s.mult + 0.1)
+    };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,107 @@
+{
+  "v": 3,
+  "attachments": {},
+  "boards": {
+    "Artboard-8gcb.dc.html": {
+      "h": 600,
+      "handmade": true,
+      "page": "page-r2z27s",
+      "title": "Artboard 1",
+      "w": 800,
+      "x": 0,
+      "y": 0
+    },
+    "Artboard-heu1.dc.html": {
+      "h": 600,
+      "handmade": true,
+      "page": "page-wbg2vd",
+      "title": "Artboard 1",
+      "w": 800,
+      "x": 0,
+      "y": 0
+    },
+    "Caisse.dc.html": {
+      "h": 780,
+      "is_interactive": true,
+      "title": "Caisse",
+      "w": 1280,
+      "x": 2720,
+      "y": 0
+    },
+    "Chef.dc.html": {
+      "h": 800,
+      "is_interactive": true,
+      "page": "page-wbg2vd",
+      "title": "Cuisine (chef)",
+      "w": 1280,
+      "x": 880,
+      "y": 0
+    },
+    "Emballage.dc.html": {
+      "h": 780,
+      "page": "page-r2z27s",
+      "title": "Emballage",
+      "w": 1280,
+      "x": 880,
+      "y": 0
+    },
+    "SacCarton.dc.html": {
+      "h": 780,
+      "page": "page-r2z27s",
+      "title": "Sac carton",
+      "w": 1280,
+      "x": 2240,
+      "y": 0
+    },
+    "Entree.dc.html": {
+      "h": 780,
+      "is_interactive": true,
+      "title": "Entrée",
+      "w": 1280,
+      "x": 0,
+      "y": 0
+    },
+    "Main.dc.html": {
+      "h": 780,
+      "is_interactive": true,
+      "title": "Vitrine",
+      "w": 1280,
+      "x": 1360,
+      "y": 0
+    }
+  },
+  "createdOnFiles": {
+    "at": "2026-12-15T14:40:00Z",
+    "v": 1
+  },
+  "designSystems": [],
+  "launch": {
+    "view": "canvas"
+  },
+  "notes": {},
+  "order": [
+    "Entree.dc.html",
+    "Main.dc.html",
+    "Caisse.dc.html",
+    "Artboard-heu1.dc.html",
+    "Chef.dc.html",
+    "Artboard-8gcb.dc.html",
+    "Emballage.dc.html",
+    "SacCarton.dc.html"
+  ],
+  "pages": [
+    {
+      "id": "page-1",
+      "name": "Page 1"
+    },
+    {
+      "id": "page-wbg2vd",
+      "name": "Page 2"
+    },
+    {
+      "id": "page-r2z27s",
+      "name": "Page 3"
+    }
+  ],
+  "title": "Ambiance du resto"
+}

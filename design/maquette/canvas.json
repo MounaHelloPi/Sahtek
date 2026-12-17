@@ -76,7 +76,8 @@
   },
   "designSystems": [],
   "launch": {
-    "view": "canvas"
+    "view": "focused",
+    "file": "Entree.dc.html"
   },
   "notes": {},
   "order": [

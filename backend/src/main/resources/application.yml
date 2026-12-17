@@ -8,6 +8,10 @@ spring:
 
 # Toutes les valeurs ci-dessous sont des hypothèses SIMULÉES (CLAUDE.md règle 4 et 5).
 sahtek:
+  engine:
+    rate-window-minutes: 30
+    safety-margin-minutes: 5
+    batch-horizon-minutes: 30
   catalog:
     - id: escalope
       name: Escalope grillée
@@ -16,6 +20,9 @@ sahtek:
       initial-stock: 30
       alert-threshold: 8
       batch-size: 12
+      production-delay-minutes: 10
+      batch-capacity: 6
+      max-batch: 48
     - id: boulgour
       name: Boulgour
       category: STARCH
@@ -23,6 +30,9 @@ sahtek:
       initial-stock: 40
       alert-threshold: 10
       batch-size: 20
+      production-delay-minutes: 8
+      batch-capacity: 10
+      max-batch: 60
     - id: mechouia
       name: Salade méchouia
       category: SALAD
@@ -30,3 +40,6 @@ sahtek:
       initial-stock: 25
       alert-threshold: 6
       batch-size: 10
+      production-delay-minutes: 5
+      batch-capacity: 5
+      max-batch: 30

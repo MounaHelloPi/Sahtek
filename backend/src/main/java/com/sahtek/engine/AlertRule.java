@@ -3,8 +3,8 @@ package com.sahtek.engine;
 import java.util.Optional;
 
 /**
- * Règle d'alerte de la tranche 1 : seuil fixe par portion. Calcul pur, sans dépendance à un autre
- * module (CLAUDE.md). Le calcul « temps avant rupture » (FR-7, FR-8) le remplacera à la tranche 2.
+ * Règle d'alerte à seuil fixe (« à N restantes ») : c'est la baseline naïve que le simulateur compare au
+ * moteur (FR-22). La politique du moteur, qui dépend du rythme de vente, est {@link AlertPolicy}.
  */
 public final class AlertRule {
 

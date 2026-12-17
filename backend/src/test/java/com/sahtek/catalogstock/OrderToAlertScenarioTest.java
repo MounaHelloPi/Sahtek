@@ -55,25 +55,70 @@ class OrderToAlertScenarioTest extends PostgresTestBase {
     }
 
     @Test
-    void commandesFontMonterLAlertePuisLeLotLaFaitDisparaitre() throws Exception {
+    void lAlerteDependDuRythmeDeVenteEtLeCycleLancePuisPretFermeLeBesoin() throws Exception {
         mvc.perform(get("/api/kitchen/alerts")).andExpect(jsonPath("$.length()").value(0));
 
-        commander("escalope", 22); // 30 - 22 = 8 : seuil atteint
+        commander("escalope", 22); // 8 restants, rythme 22/30 par minute : rupture dans ~11 min <= 10 + 5
         mvc.perform(get("/api/kitchen/alerts"))
                 .andExpect(jsonPath("$.length()").value(1))
                 .andExpect(jsonPath("$[0].portionId").value("escalope"))
                 .andExpect(jsonPath("$[0].level").value("SOON"))
                 .andExpect(jsonPath("$[0].levelLabel").value("Bientôt"))
-                .andExpect(jsonPath("$[0].action").value("Lancer 12 portions"));
+                .andExpect(jsonPath("$[0].minutesUntilRupture").value(11))
+                .andExpect(jsonPath("$[0].suggestedBatch").value(24)) // ceil(22/30*30)=22, arrondi à 6
+                .andExpect(jsonPath("$[0].action").value("Lancer 24 portions"));
 
-        commander("escalope", 4); // reste 4 : moins de la moitié du seuil
-        mvc.perform(get("/api/kitchen/alerts")).andExpect(jsonPath("$[0].level").value("URGENT"));
+        commander("escalope", 4); // 4 restants, rythme 26/30 : le lot arriverait après la rupture
+        mvc.perform(get("/api/kitchen/alerts"))
+                .andExpect(jsonPath("$[0].level").value("URGENT"))
+                .andExpect(jsonPath("$[0].suggestedBatch").value(30));
 
-        mvc.perform(post("/api/kitchen/batches").contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"portionId\":\"escalope\",\"quantity\":12}"))
-                .andExpect(status().isCreated());
+        // Un lot trop petit ne couvre pas le besoin : l'alerte reste.
+        String petit = lancer("escalope", 6);
+        mvc.perform(get("/api/kitchen/alerts")).andExpect(jsonPath("$.length()").value(1));
+        marquerPret(petit);
+        assertThat(stock.currentStock()).containsEntry("escalope", 10);
+
+        // Un lot qui couvre l'horizon fait disparaître l'alerte tant qu'il n'est pas prêt (pas de 2e alerte).
+        commander("escalope", 6); // 4 restants, rythme 32/30 : besoin 32
+        mvc.perform(get("/api/kitchen/alerts")).andExpect(jsonPath("$[0].suggestedBatch").value(36));
+        String lot = lancer("escalope", 36);
         mvc.perform(get("/api/kitchen/alerts")).andExpect(jsonPath("$.length()").value(0));
-        assertThat(stock.currentStock()).containsEntry("escalope", 16);
+        mvc.perform(get("/api/kitchen/batches"))
+                .andExpect(jsonPath("$.length()").value(1))
+                .andExpect(jsonPath("$[0].quantity").value(36));
+        assertThat(stock.currentStock()).containsEntry("escalope", 4); // en cuisson : pas encore vendable
+
+        marquerPret(lot);
+        assertThat(stock.currentStock()).containsEntry("escalope", 40);
+        mvc.perform(get("/api/kitchen/alerts")).andExpect(jsonPath("$.length()").value(0));
+        mvc.perform(get("/api/kitchen/batches")).andExpect(jsonPath("$.length()").value(0));
+    }
+
+    @Test
+    void lotInconnuOuDejaPretRefuse() throws Exception {
+        mvc.perform(post("/api/kitchen/batches/inconnu/ready")).andExpect(status().isNotFound());
+        String lot = lancer("boulgour", 10);
+        marquerPret(lot);
+        mvc.perform(post("/api/kitchen/batches/" + lot + "/ready")).andExpect(status().isNotFound());
+        assertThat(stock.currentStock()).containsEntry("boulgour", 50); // compté une seule fois
+    }
+
+    @Test
+    void rythmeEleveDeclencheLAlerteSurUnStockModeste() throws Exception {
+        commander("mechouia", 20); // 5 restants mais rythme 20/30 : rupture dans 7,5 min <= 5 + 5
+        mvc.perform(get("/api/kitchen/alerts")).andExpect(jsonPath("$[0].portionId").value("mechouia"));
+    }
+
+    private String lancer(String portionId, int quantity) throws Exception {
+        var body = mvc.perform(post("/api/kitchen/batches").contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"portionId\":\"%s\",\"quantity\":%d}".formatted(portionId, quantity)))
+                .andExpect(status().isCreated()).andReturn().getResponse().getContentAsString();
+        return body.replaceAll(".*\"batchId\":\"([^\"]+)\".*", "$1");
+    }
+
+    private void marquerPret(String batchId) throws Exception {
+        mvc.perform(post("/api/kitchen/batches/" + batchId + "/ready")).andExpect(status().isCreated());
     }
 
     @Test

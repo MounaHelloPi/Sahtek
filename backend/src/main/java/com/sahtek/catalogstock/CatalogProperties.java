@@ -9,7 +9,8 @@ import org.springframework.boot.context.properties.ConfigurationProperties;
 public record CatalogProperties(List<PortionConfig> catalog) {
 
     public record PortionConfig(String id, String name, String category, BigDecimal price,
-                                int initialStock, int alertThreshold, int batchSize) {}
+                                int initialStock, int alertThreshold, int batchSize,
+                                int productionDelayMinutes, int batchCapacity, int maxBatch) {}
 
     public PortionConfig require(String portionId) {
         return catalog.stream().filter(p -> p.id().equals(portionId)).findFirst()

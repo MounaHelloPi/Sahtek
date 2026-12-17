@@ -18,7 +18,7 @@ La scène de `Main.dc.html` dans une seule page HTML qui s'ouvre dans n'importe 
 
 ### Version de test pour des tiers (GitHub Pages, non activé)
 
-`node design/tools/build-standalone.mjs --test --out site/index.html` produit la variante de test : bandeau « Version de test, aucune commande réelle », enregistrement de talons retiré (licence à vérifier, SPEC FR-38, remplacé par un son synthétisé), lien « Donner mon avis » si la variable `FEEDBACK_URL` (adresse https) est définie. Le workflow `.github/workflows/pages.yml` la publie, **à lancer à la main** ; rien ne part tant que Pages n'est pas activé et le workflow lancé. Une page GitHub Pages est publique.
+`node design/tools/build-standalone.mjs --test --out site/index.html` produit la variante de test : bandeau « Version de test, aucune commande réelle », bruit de talons conservé (source et licence : `CREDITS.md`), lien « Donner mon avis » si la variable `FEEDBACK_URL` (adresse https) est définie. Le workflow `.github/workflows/pages.yml` la publie, **à lancer à la main** ; rien ne part tant que Pages n'est pas activé et le workflow lancé. Une page GitHub Pages est publique.
 
 ## Sources (`maquette/`)
 

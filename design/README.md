@@ -34,4 +34,4 @@ Fichiers `.dc.html` produits avec Claude Design. Ils ne s'ouvrent pas seuls dans
 
 ## À vérifier avant de rendre le dépôt public
 
-- `Main.dc.html` contient un court extrait de bruits de pas (talons), tiré d'un enregistrement de banque de sons : vérifier que sa licence autorise la diffusion.
+- `Main.dc.html` contient un court extrait de bruits de pas (talons), tiré d'un enregistrement Pixabay (auteur dragon-studio, Pixabay Content License) : attribution non obligatoire mais donnée, redistribution du fichier seul interdite (le fichier brut n'est pas dans le dépôt). Détails dans `CREDITS.md`.

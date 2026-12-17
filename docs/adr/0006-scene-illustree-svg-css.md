@@ -10,7 +10,7 @@ Scène panoramique illustrée avec des hotspots en SVG/CSS (FR-1), caméra par t
 
 ## Conséquences
 - Rendu fluide sur mobile courant, sans dépendance 3D.
-- Visuels originaux ou sous licence libre ; la licence du son de talons reste à vérifier avant publication (FR-38).
+- Visuels originaux ou sous licence libre ; le son de talons (FR-38) vient de Pixabay (auteur dragon-studio, Pixabay Content License, pas CC0) : attribution non obligatoire mais donnée, redistribution du fichier seul interdite, donc seul un extrait de 4 pas est intégré à la maquette et le fichier brut n'est pas dans le dépôt ; voir `design/CREDITS.md`. Texte légal complet à relire avant tout usage commercial.
 - Animations et son coupés si le système demande de réduire les animations.
 
 ## Questions ouvertes

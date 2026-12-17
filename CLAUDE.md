@@ -24,7 +24,7 @@ Projet portfolio : commande en ligne d'un resto healthy « paie ce que tu manges
 
 - `engine` ne dépend d'aucun autre module métier (calcul pur, testable).
 - `recommendation` expose l'interface `Recommender` ; implémentations `RulesRecommender` (défaut) et `AgentRecommender`.
-- `AgentRecommender` est enveloppé d'un coupe-circuit (Resilience4j) et d'un plafond quotidien d'appels ; en cas d'échec ou de quota, bascule vers `RulesRecommender` et mode formulaires.
+- Version livrée : `AgentRecommender` est à règles avancées, sans LLM (ADR 0013). Si un fournisseur externe (LLM) est branché plus tard, il passe par l'interface de fournisseur (ADR 0014) et `AgentRecommender` est alors enveloppé d'un coupe-circuit (Resilience4j) et d'un plafond quotidien d'appels ; en cas d'échec ou de quota, bascule vers `RulesRecommender` et mode formulaires. Ces deux mécanismes ne sont pas implémentés sans fournisseur externe.
 - Les événements (commande, lot lancé, portion retirée) sont ajoutés à un journal en ajout seul ; stock et métriques se reconstruisent depuis ce journal.
 
 ## Conventions

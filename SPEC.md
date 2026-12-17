@@ -61,7 +61,7 @@ Prix **par portion**, affiché à côté de chaque portion, par catégorie : pro
 - FR-16 Interface unique `Recommender` (règles ou agent) ; les écrans ne changent pas.
 - FR-17 L'agent (à règles avancées, sans LLM dans la version livrée, ADR 0013) propose : ajustement de prévision (jour, pic), taille de lot, explication. Il n'a aucun accès en écriture direct.
 - FR-18 Le moteur valide chaque proposition par des garde-fous.
-- FR-19 Coupe-circuit + plafond quotidien d'appels ; bascule automatique en mode manuel, avec bandeau visible.
+- FR-19 Coupe-circuit + plafond quotidien d'appels, applicables seulement si un fournisseur externe (LLM) est branché plus tard (ADR 0013) ; bascule automatique en mode manuel, avec bandeau visible. Sans fournisseur externe, il n'y a ni appel à plafonner ni circuit à couper : le mode manuel reste disponible.
 - FR-20 Mode manuel : formulaires (multiplicateur de demande, taille de lot, décision d'exception : retirer / substituer / fermer).
 
 **Simulateur**
@@ -80,7 +80,7 @@ Prix **par portion**, affiché à côté de chaque portion, par catégorie : pro
 - FR-31 Le plateau est une file de boîtes. Le client clique sur « + Nouvelle boîte », puis remplit la boîte active en cliquant sur « + Ajouter » ou en glissant-déposant une portion de la vitrine sur la boîte de son choix. Chaque boîte peut recevoir un nom (ex. un collègue). Contenu modifiable à tout moment (retirer une portion, supprimer la boîte : les portions retournent en vitrine). Une boîte vide est supprimée automatiquement au passage en caisse.
 - FR-32 Emballage facturé par boîte remplie, pas par commande : chaque boîte porte son propre coût d emballage (boîte + sac individuel ; exemple 0,60 DT, en configuration). La caisse affiche une ligne « Emballage de la boîte » dans chaque boîte, sans ligne d emballage globale, pour que chaque personne sache exactement combien payer. Total général = somme des boîtes (portions + emballage). Les boîtes vides ne sont pas facturées. Stock d emballages côté cuisine : hors de ce stade.
 - FR-34 Sous-total par boîte, emballage de la boîte compris : affiché par défaut dès qu il y a plus d une boîte à la caisse (le client peut le masquer). La somme des sous-totaux égale le total général, ce qui permet à des collègues de se répartir l addition au centime près.
-- FR-35 Commande en texte libre (assistant optionnel) : à la place des suggestions automatiques, le client ouvre le chat de Sami (FR-40) et décrit sa commande (ex. « 2 boîtes, chacune avec 1 portion d escalope grillée et de la salade méchouia, sauf une avec du pain complet et l autre avec du pain sans gluten »). L assistant répond par une proposition lisible, boîte par boîte, avec quantités ; rien n est ajouté avant la confirmation du client (« Ajouter à mes boîtes » ou « Corriger »). Il tolère les fautes de frappe, ne propose que des portions disponibles et signale celles qui sont épuisées (« bientôt de retour ») ou partielles, sans jamais révéler le stock. Les boîtes créées s ajoutent au plateau et restent modifiables. Si l agent est indisponible (clé API épuisée), le chat disparaît avec un message clair et la vitrine fonctionne seule. L interprétation est faite par des règles (mots-clés, nombres, darija, tolérance aux fautes), sans LLM dans la version livrée (ADR 0013) ; elle propose et le moteur valide (même principe que FR-17 et FR-18). Un LLM pourra remplacer ces règles plus tard derrière la même interface.
+- FR-35 Commande en texte libre (assistant optionnel) : à la place des suggestions automatiques, le client ouvre le chat de Sami (FR-40) et décrit sa commande (ex. « 2 boîtes, chacune avec 1 portion d escalope grillée et de la salade méchouia, sauf une avec du pain complet et l autre avec du pain sans gluten »). L assistant répond par une proposition lisible, boîte par boîte, avec quantités ; rien n est ajouté avant la confirmation du client (« Ajouter à mes boîtes » ou « Corriger »). Il tolère les fautes de frappe, ne propose que des portions disponibles et signale celles qui sont épuisées (« bientôt de retour ») ou partielles, sans jamais révéler le stock. Les boîtes créées s ajoutent au plateau et restent modifiables. Si l agent est indisponible (avec les règles livrées, cas rare ; avec un fournisseur externe branché plus tard : clé expirée, refusée ou épuisée, ADR 0016), le chat disparaît avec un message clair et la vitrine fonctionne seule. L interprétation est faite par des règles (mots-clés, nombres, darija, tolérance aux fautes), sans LLM dans la version livrée (ADR 0013) ; elle propose et le moteur valide (même principe que FR-17 et FR-18). Un LLM pourra remplacer ces règles plus tard derrière la même interface.
 - FR-36 Tapis roulant : le plateau de la vitrine est un tapis roulant sur lequel sont posées les boîtes. Quand le client ajoute une portion avec « + Ajouter », l'icône de la portion part de sa carte dans la vitrine et vole jusqu'à la boîte active, qui réagit à l'arrivée (le glisser-déposer n'a pas besoin de cette animation). Le tapis reste immobile pendant le choix : il ne tourne qu'au clic sur « Aller à la caisse », les boîtes partent alors vers la caisse, puis l'écran de caisse s'affiche. Animations désactivées si le système demande de réduire les animations.
 - FR-37 Chat en panneau latéral et modifications : le chat n'existe que dans la vitrine et est fermé au départ. « Écrire à Sami » ouvre un panneau à gauche ; la vitrine se décale à droite (5 colonnes au lieu de 6) et reste entièrement visible ; la zone de saisie est grande (≈ 6 lignes) ; changer de zone ferme le chat. À la confirmation, chaque portion vole de sa carte dans la vitrine vers sa boîte sur le tapis (depuis le panneau si la carte n'est pas visible) ; les portions retirées repartent vers la vitrine. Modifications par texte : retirer (« enlève le pain de la boîte 2 », « enlève une escalope »), remplacer (« remplace le riz par du boulgour dans la boîte 1 »), ajouter (« ajoute du riz dans la boîte 2 »), supprimer une boîte (numéro, rang ou nom) ou tout vider (« vide le plateau ») ; plusieurs actions par phrase. Une nouvelle boîte n'est créée que si le client écrit un nombre de boîtes (« 1 boîte avec… », « zouz 3elba ») ; sinon le chat ajoute dans la boîte active ou dans la boîte nommée. Toute proposition est appliquée seulement après confirmation du client.
 - FR-38 Entrée : un seul chemin évident vers la vitrine. Flèche plate, semi-transparente et cliquable au sol devant la porte, avec l'étiquette « Entrer · compose ton plateau ↑ » ; la porte est aussi cliquable ; au clavier, Tab puis Entrée sur la flèche. Ardoise de bienvenue avec la promesse (« Ici, tu paies ce que tu manges · Portions au choix · Prix affichés »). Passage entrée → vitrine : la caméra avance vers la porte d'un mouvement fluide, sans secousses (zoom, 1,9 s), avec 4 bruits de talons (extrait d'un enregistrement fourni, licence à vérifier avant publication), puis la vitrine apparaît en fondu. Les autres trajets restent des glissements. Animations et son coupés si le système demande de réduire les animations.
@@ -95,7 +95,7 @@ Prix **par portion**, affiché à côté de chaque portion, par catégorie : pro
 
 ## 6. Exigences non fonctionnelles
 
-- NFR-1 Le système fonctionne entièrement sans accès LLM.
+- NFR-1 Le système fonctionne entièrement sans accès LLM ; c'est le cas nominal de la version livrée (ADR 0013).
 - NFR-2 Tout calcul du moteur est couvert par des tests unitaires.
 - NFR-3 Scène fluide sur mobile courant ; repli sans 3D sur appareil faible.
 - NFR-4 Mises à jour du stock côté client en moins de quelques secondes.
@@ -134,7 +134,7 @@ Toujours rapportées avec graine, scénario et configuration.
 2. Journal d'événements en ajout seul.
 3. Interface `Recommender` à deux implémentations.
 4. Agent en proposition seule, validation par le moteur.
-5. Stratégie de repli (coupe-circuit, plafond, mode manuel).
+5. Stratégie de repli (mode manuel ; coupe-circuit et plafond seulement si un fournisseur externe est branché, ADR 0013).
 6. Scène illustrée à hotspots (SVG/CSS) plutôt que 3D.
 7. SSE pour le stock en direct.
 8. Pas de Kafka au départ.
@@ -148,7 +148,7 @@ Toujours rapportées avec graine, scénario et configuration.
 | 2 | Moteur déterministe + simulateur + baseline | Premiers chiffres comparés |
 | 3 | Scène illustrée à hotspots, vitrine en direct, caisse, commande rapide | FR-1 à FR-5 |
 | 4 | Mode manuel (formulaires) | FR-20, bascule sans agent |
-| 5 | Agent + coupe-circuit + comparaison 3 modes | FR-16 à FR-19, FR-22 |
+| 5 | Agent optionnel (règles ; coupe-circuit seulement si un fournisseur externe est branché) + comparaison 3 modes | FR-16 à FR-19, FR-22 |
 | 6 | Bonus après livraison : scène 3D (React Three Fiber) | Hors échéance du 15 janvier |
 | 7 | Déploiement AWS, README, rapport, vidéo | Démo publique |
 
@@ -160,7 +160,7 @@ Toujours rapportées avec graine, scénario et configuration.
 | 22-28 déc | 2. Moteur + simulateur (point de contrôle le 28 déc) |
 | 29 déc-4 jan | 3. Scène illustrée, vitrine en direct, caisse |
 | 5-8 jan | 4. Mode manuel |
-| 8-11 jan | 5. Agent + coupe-circuit (gel des fonctionnalités le 11 jan) |
+| 8-11 jan | 5. Agent optionnel (coupe-circuit seulement avec un fournisseur externe) (gel des fonctionnalités le 11 jan) |
 | 12-15 jan | 7. Déploiement, README, rapport, vidéo |
 
 Règles de coupe : sans chiffres du simulateur au 28 déc, rien d'autre ne commence ; sans vitrine en direct au 4 jan, le déploiement AWS se réduit à Docker Compose local + vidéo. La tranche 6 (3D) est hors échéance.

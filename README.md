@@ -47,7 +47,8 @@ Côté cuisine, un moteur pilote le rush de midi ; un agent IA **optionnel** pro
 ## Agent IA optionnel
 
 - Interface `Recommender` : `RulesRecommender` par défaut, `AgentRecommender` en proposition seulement.
-- Coupe-circuit et plafond quotidien d'appels : si la clé API est épuisée, tout continue à fonctionner avec les formulaires.
+- Version livrée : agent à règles avancées, sans LLM ni clé API (ADR 0013).
+- Coupe-circuit et plafond quotidien d'appels : prévus seulement si un fournisseur externe (LLM) est branché plus tard ; si sa clé est épuisée ou refusée, tout continue à fonctionner avec les règles et les formulaires.
 
 ## Stack prévue
 

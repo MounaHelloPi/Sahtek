@@ -454,6 +454,20 @@ class Component extends DCLogic {
       chat: []
     };
     this.catalog().forEach((it) => { if (this.state.stock[it.id] == null) this.state.stock[it.id] = 8 + ((it.id.length * 3) % 7); });
+    this.stock0 = { ...this.state.stock };
+  }
+  // « Nouvelle commande » : vitrine et caisse repartent de zéro (une boîte vide, stock simulé d'origine, livraison par défaut, chat fermé et vidé).
+  newOrder() {
+    [this.undoT, this.missT, this.landT, this.arriveT, this.beltT, this.flT].forEach((t) => clearTimeout(t));
+    this.flT = null; this.flQueue = []; this.flLive = 0; this.dg = null;
+    if (this.dragStop) this.dragStop();
+    this.setState({
+      stock: { ...this.stock0 }, boxes: [{ id: 1, name: "", items: {} }], active: 1, nextId: 2,
+      paid: false, mode: "livraison", addr: "", subs: true, rep: false,
+      zone: 1, chat: [], chatOpen: false, typing: false,
+      zoom: null, undo: null, miss: null, landed: null, arriving: null, drag: null, flights: [], beltRun: false,
+      cat: "Les plus vendus", q: "", gridEnd: false
+    });
   }
   catalog() {
     return [
@@ -1446,7 +1460,7 @@ class Component extends DCLogic {
       chatKey: (e) => { if (e && e.key === "Enter" && !e.shiftKey) { e.preventDefault(); this.sendFrom(this.formOf(e)); } },
       showOrder: !s.paid, showDone: s.paid,
       pay: () => this.setState({ paid: true, ticker: "Nouvelle commande reçue en cuisine · " + count + (count > 1 ? " portions" : " portion") }),
-      reset: () => this.setState({ boxes: [{ id: 1, name: "", items: {} }], active: 1, nextId: 2, paid: false, zone: 1, chat: [], chatOpen: false, zoom: null })
+      reset: () => this.newOrder()
     };
   }
 }

@@ -12,6 +12,10 @@ Maquettes interactives du parcours client et de l'écran cuisine. **Données sim
 
 ![Cuisine](captures/4-cuisine.png)
 
+## Page autonome (`standalone/vitrine.html`)
+
+La scène de `Main.dc.html` dans une seule page HTML qui s'ouvre dans n'importe quel navigateur (double-clic, sans serveur ni éditeur). Aucune commande réelle, **données simulées** ; la page le rappelle dans un bandeau. Elle est générée, pas écrite à la main : `node design/tools/build-standalone.mjs` relit `maquette/Main.dc.html` et y ajoute un mini-moteur (`tools/runtime.js`). Les polices viennent de Google Fonts : hors ligne, le navigateur en prend d'autres, sans conséquence sur le fonctionnement. Non publiée : GitHub Pages n'est pas activé.
+
 ## Sources (`maquette/`)
 
 Fichiers `.dc.html` produits avec Claude Design. Ils ne s'ouvrent pas seuls dans un navigateur : ils ont besoin du moteur de l'éditeur (`support.js`). Ils servent de référence pour l'implémentation React.

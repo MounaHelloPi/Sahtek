@@ -22,6 +22,7 @@ const sc = /<script type="text\/x-dc" data-dc-script data-props='([^']*)'>([\s\S
 const defs = JSON.parse(sc[1]);
 const props = {};
 for (const [k, v] of Object.entries(defs)) if (v && typeof v === "object" && "default" in v) props[k] = v.default;
+props.startZone = 0; // la page s'ouvre toujours sur l'entrée (FR-38)
 let logic = sc[2];
 const noteText = testMode ? "Version de test, aucune commande réelle · données simulées" : "Maquette de démonstration · données simulées · aucune commande réelle";
 const feedbackLink = testMode && feedback ? ` · <a href="${feedback}" target="_blank" rel="noopener" style="color:#12294D;font-weight:700;margin-left:6px">Donner mon avis</a>` : "";

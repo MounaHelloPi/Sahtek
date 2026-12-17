@@ -14,7 +14,10 @@ body{margin:0;font-family:'DM Sans',system-ui,sans-serif}
 button{font-family:inherit;cursor:pointer}
 button:disabled{cursor:not-allowed}
 button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid #E8A33D;outline-offset:2px}
-.card{transition:transform .15s;position:relative}
+.card{transition:transform .15s;position:relative;cursor:grab;user-select:none;-webkit-user-select:none}
+.ghost{position:absolute;left:0;top:0;width:60px;height:60px;margin:-30px 0 0 -30px;border-radius:50%;background:#FFFFFF;box-shadow:0 14px 26px rgba(8,20,44,.38);display:flex;align-items:center;justify-content:center;z-index:31;pointer-events:none;transform:rotate(-8deg) scale(1.08)}
+@keyframes boxLand{0%{transform:scale(1)}35%{transform:scale(1.06,.94)}70%{transform:scale(.98,1.02)}100%{transform:scale(1)}}
+@keyframes cardShake{20%{transform:translateX(-7px)}40%{transform:translateX(6px)}60%{transform:translateX(-4px)}80%{transform:translateX(2px)}}
 .tip{display:none;position:absolute;left:0;top:0;right:0;bottom:34px;box-sizing:border-box;padding:8px 10px;border-radius:15px 15px 10px 10px;pointer-events:none;background:#12294D;color:#FFFFFF;flex-direction:column;align-items:center;justify-content:center;gap:5px;text-align:center}
 .card:hover .tip,.card:focus-visible .tip{display:flex}
 .card:hover:not(:disabled){transform:translateY(-3px)}
@@ -40,6 +43,10 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px soli
 @keyframes flyIn{0%{opacity:0;transform:translate(var(--x0),var(--y0)) scale(1)}6%{opacity:1}45%{opacity:1;transform:translate(var(--mx),var(--my)) scale(1.15)}100%{opacity:1;transform:translate(var(--x1),var(--y1)) scale(.5)}}
 @keyframes flyOut{0%{opacity:0;transform:translate(var(--x0),var(--y0)) scale(1)}6%{opacity:1}45%{opacity:1;transform:translate(var(--mx),var(--my)) scale(1.15)}100%{opacity:0;transform:translate(var(--x1),var(--y1)) scale(.4)}}
 @keyframes chatIn{from{transform:translateX(-100%)}to{transform:translateX(0)}}
+@keyframes boxIn{from{transform:translateX(-200px);opacity:0}25%{opacity:1}to{transform:translateX(0)}}
+@keyframes shiftRight{from{transform:translateX(-212px)}to{transform:translateX(0)}}
+@keyframes boxSettle{0%{transform:rotate(0)}20%{transform:rotate(-3deg)}45%{transform:rotate(2deg)}65%{transform:rotate(-1deg)}82%{transform:rotate(.4deg)}100%{transform:rotate(0)}}
+@keyframes lampSway{0%,100%{transform:rotate(0)}30%{transform:rotate(.7deg)}65%{transform:rotate(-.45deg)}85%{transform:rotate(.15deg)}}
 @keyframes toCaisse{0%{transform:translateX(0);opacity:1}80%{opacity:1}100%{transform:translateX(560px);opacity:0}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
@@ -139,7 +146,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px soli
       <rect width="1280" height="474" fill="url(#wl)"></rect>
       <rect y="84" width="1280" height="6" fill="#E6DCC6"></rect>
       <use href="#vz" transform="translate(110 84) scale(1.1)"></use><use href="#vz" transform="translate(230 84) scale(1.1)"></use><use href="#vz" transform="translate(490 84) scale(1.1)"></use><use href="#vz" transform="translate(790 84) scale(1.1)"></use><use href="#vz" transform="translate(1050 84) scale(1.1)"></use><use href="#vz" transform="translate(1170 84) scale(1.1)"></use>
-      <use href="#lp" x="350" y="26"></use><use href="#lp" x="640" y="26"></use><use href="#lp" x="930" y="26"></use>
+      <use href="#lp" x="350" y="26" style="transform-origin:350px -674px;animation:{{lampAnim}}"></use><use href="#lp" x="640" y="26" style="transform-origin:640px -674px;animation:{{lampAnim2}}"></use><use href="#lp" x="930" y="26" style="transform-origin:930px -674px;animation:{{lampAnim}}"></use>
       <rect y="474" width="1280" height="18" fill="#FFFFFF"></rect>
       <rect y="492" width="1280" height="6" fill="#0E2347" opacity=".25"></rect>
       <rect y="498" width="1280" height="202" fill="url(#tl)"></rect>
@@ -159,7 +166,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px soli
       </div>
       <div data-grid="1" onScroll="{{gridScroll}}" style="display:grid;grid-template-columns:repeat({{vitCols}},minmax(0,1fr));gap:10px;max-height:350px;overflow-y:auto;align-content:start;padding-right:4px;scrollbar-width:thin">
         <sc-for list="{{cards}}" as="card" hint-placeholder-count="10">
-          <button class="card" data-card="{{card.id}}" draggable="true" onDragStart="{{card.dragStart}}" onClick="{{card.add}}" disabled="{{card.out}}" style="display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:4px;height:170px;box-sizing:border-box;padding:10px 8px;border-radius:16px;border:1px solid #E3DACA;background:#FFFFFF;box-shadow:0 3px 0 #E3DACA;color:#12294D;text-align:center;opacity:{{card.op}}">
+          <button class="card" data-card="{{card.id}}" onPointerDown="{{card.down}}" onClick="{{card.add}}" disabled="{{card.out}}" style="display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:4px;height:170px;box-sizing:border-box;padding:10px 8px;border-radius:16px;border:1px solid #E3DACA;background:#FFFFFF;box-shadow:0 3px 0 #E3DACA;color:#12294D;text-align:center;opacity:{{card.op}};animation:{{card.anim}}">
             <sc-if value="{{ card.inTray }}" hint-placeholder-val="{{ false }}"><span aria-label="{{card.trayAria}}" style="position:absolute;top:6px;right:6px;min-width:24px;height:24px;box-sizing:border-box;padding:0 6px;border-radius:999px;background:{{accent}};color:#FFFFFF;font-size:12px;font-weight:700;line-height:24px">×{{card.inTrayN}}</span></sc-if>
             <sc-if value="{{ card.showCat }}" hint-placeholder-val="{{ true }}"><span style="font-size:12px;line-height:13px;color:#4A5A73;letter-spacing:.04em;text-transform:uppercase">{{card.cat}}</span></sc-if>
             <svg width="34" height="34" viewBox="0 0 56 56" aria-hidden="true"><circle cx="28" cy="28" r="26" fill="#FFFFFF" stroke="#D5CBB7" stroke-width="2"></circle><circle cx="28" cy="28" r="18" fill="{{card.tone}}"></circle><circle cx="35" cy="22" r="7" fill="{{card.tone2}}"></circle><circle cx="21" cy="34" r="4" fill="{{card.tone2}}" opacity=".8"></circle><path d="M14 30 Q28 41 42 30" stroke="#FFFFFF" stroke-width="2" opacity=".35" fill="none"></path></svg>
@@ -175,13 +182,14 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px soli
       </div>
       <sc-if value="{{ moreShow }}" hint-placeholder-val="{{ true }}"><div aria-hidden="true" style="position:absolute;left:16px;right:16px;bottom:10px;height:54px;pointer-events:none;border-radius:0 0 14px 14px;background:linear-gradient(rgba(246,241,230,0),rgba(246,241,230,.97));display:flex;align-items:flex-end;justify-content:center;padding-bottom:6px;box-sizing:border-box"><span style="padding:4px 12px;border-radius:999px;background:#FFFFFF;box-shadow:0 2px 8px rgba(18,41,77,.15);font-size:12px;font-weight:700;color:#4A5A73">↓ {{moreLabel}}</span></div></sc-if>
     </div>
-    <div style="position:absolute;left:374px;top:514px;width:890px;height:186px;display:flex;gap:16px"><div aria-hidden="true" style="position:absolute;left:0;bottom:6px;width:684px;height:40px;border-radius:20px;border:3px solid #8E9AB3;box-sizing:border-box;background-color:#DDE2EC;background-image:linear-gradient(180deg,rgba(255,255,255,.55),rgba(255,255,255,0) 55%),repeating-linear-gradient(90deg,#DDE2EC 0 22px,#AEB8CC 22px 26px);box-shadow:0 6px 14px rgba(8,20,44,.4);animation:{{beltAnim}}"></div>
+    <div style="position:absolute;left:262px;top:514px;width:1002px;height:186px;display:flex;gap:16px"><div aria-hidden="true" style="position:absolute;left:0;bottom:6px;width:796px;height:40px;border-radius:20px;border:3px solid #8E9AB3;box-sizing:border-box;background-color:#DDE2EC;background-image:linear-gradient(180deg,rgba(255,255,255,.55),rgba(255,255,255,0) 55%),repeating-linear-gradient(90deg,#DDE2EC 0 22px,#AEB8CC 22px 26px);box-shadow:0 6px 14px rgba(8,20,44,.4);animation:{{beltAnim}}"></div>
       <div style="position:relative;z-index:1;flex:1;min-width:0;height:186px;display:flex;flex-direction:column;gap:6px">
-        <span style="align-self:flex-start;box-sizing:border-box;padding:3px 12px;border-radius:999px;background:#FFFFFF;box-shadow:0 2px 8px rgba(8,20,44,.25);font-weight:700;font-size:14px;line-height:20px">Ton plateau · {{boxLabel}} · {{countLabel}} <span style="font-weight:700;font-size:13px;color:#2E6B3F">· ≈ {{protTotal}} g de protéines</span></span>
+        <span style="align-self:flex-start;box-sizing:border-box;padding:3px 12px;border-radius:999px;background:#FFFFFF;box-shadow:0 2px 8px rgba(8,20,44,.25);font-weight:700;font-size:14px;line-height:20px">Ton plateau · {{boxLabel}} · {{countLabel}} <span style="font-weight:700;font-size:13px;color:#2E6B3F">· ≈ {{protTotal}} g de protéines</span><sc-if value="{{ missOn }}" hint-placeholder-val="{{ false }}"><span style="font-weight:700;font-size:13px;color:#8A5A00"> · Raté, la portion retourne en vitrine. Vise une boîte !</span></sc-if></span>
         
         <div style="display:flex;gap:12px;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;padding:2px 4px 10px 0">
+          <button data-box="new" onClick="{{newBox}}" style="animation:{{runFade}};flex:none;width:130px;height:134px;border-radius:14px;border:2px dashed {{newBd}};background:{{newBg}};color:#12294D;font-weight:700;font-size:14px">{{newLabel}}</button>
           <sc-for list="{{queue}}" as="b" hint-placeholder-count="2">
-            <div data-box="{{b.id}}" role="group" aria-label="{{b.aria}}" onDragOver="{{b.over}}" onDrop="{{b.drop}}" style="position:relative;animation:{{b.anim}};box-shadow:0 4px 0 rgba(8,20,44,.28);flex:none;width:200px;height:134px;box-sizing:border-box;padding:8px;border-radius:14px;border:2px solid {{b.bd}};background:{{b.bg}};display:flex;flex-direction:column;gap:6px">
+            <div data-box="{{b.id}}" role="group" aria-label="{{b.aria}}" style="position:relative;transform-origin:50% 100%;animation:{{b.anim}};box-shadow:{{b.shadow}};flex:none;width:200px;height:134px;box-sizing:border-box;padding:8px;border-radius:14px;border:2px {{b.bdStyle}} {{b.bd}};background:{{b.bg}};display:flex;flex-direction:column;gap:6px">
               <div style="display:flex;gap:6px;align-items:center">
                 <input aria-label="Nom de la boîte" placeholder="{{b.ph}}" value="{{b.name}}" maxlength="18" onInput="{{b.setName}}" onFocus="{{b.select}}" style="flex:1;min-width:0;height:36px;box-sizing:border-box;padding:0 8px;border-radius:8px;border:1px solid #C9D6EA;background:#FFFFFF;font-family:inherit;font-size:13px;font-weight:700;color:#12294D">
                 <button aria-label="Remplir {{b.ph}}" aria-pressed="{{b.on}}" onClick="{{b.select}}" style="flex:none;width:36px;height:36px;border-radius:8px;border:1px solid #C9D6EA;background:{{b.selBg}};display:flex;align-items:center;justify-content:center;padding:0"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="{{b.selFg}}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12 L10 17 L19 7"></path></svg></button>
@@ -193,9 +201,9 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px soli
                   <button aria-label="{{c.aria}}" onClick="{{c.dec}}" style="height:32px;padding:0 10px;border-radius:999px;border:1px solid #C9D6EA;background:#FFFFFF;font-size:12px;font-weight:500;color:#12294D">{{c.name}} ×{{c.qty}} −</button>
                 </sc-for>
               </div>
+              <sc-if value="{{ b.dropOn }}" hint-placeholder-val="{{ false }}"><div aria-hidden="true" style="position:absolute;inset:0;border-radius:12px;background:{{b.veil}};display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;pointer-events:none"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#8A5A00" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4 V16"></path><path d="M6 11 L12 17 L18 11"></path><path d="M5 20 H19"></path></svg><span style="font-weight:700;font-size:14px;color:#12294D">{{b.tag}}</span></div></sc-if>
             </div>
           </sc-for>
-          <button onClick="{{newBox}}" style="animation:{{runFade}};flex:none;width:130px;height:134px;border-radius:14px;border:2px dashed #9DB3D6;background:#FFFFFF;color:#12294D;font-weight:700;font-size:14px">+ Nouvelle boîte</button>
         </div>
       </div>
       <div style="position:relative;z-index:1;flex:none;width:190px;height:150px;box-sizing:border-box;padding:12px 14px;align-self:flex-end;margin-bottom:8px;display:flex;flex-direction:column;justify-content:center;gap:8px;border-radius:18px;background:#FFFFFF;box-shadow:0 8px 24px rgba(8,20,44,.3)">
@@ -297,16 +305,14 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px soli
 </sc-if>
 
 <!-- Mascotte : point d'entrée de l'agent -->
-<sc-if value="{{ inVitrine }}" hint-placeholder-val="{{ true }}"><div aria-hidden="true" style="position:absolute;left:26px;top:606px;width:72px;height:72px;border-radius:50%;background:{{accent}};border:3px solid #FFFFFF;box-shadow:0 6px 16px rgba(8,20,44,.3);display:flex;align-items:center;justify-content:center;font-family:'Outfit',sans-serif;font-weight:700;font-size:30px;color:#FFFFFF">S<span style="position:absolute;right:2px;bottom:4px;width:14px;height:14px;border-radius:50%;background:#2E9E5B;border:2px solid #FFFFFF"></span></div></sc-if>
-<sc-if value="{{ bubbleShow }}" hint-placeholder-val="{{ true }}"><div style="position:absolute;left:112px;bottom:16px;width:250px;box-sizing:border-box;padding:12px 14px;border-radius:16px;background:#FFFFFF;box-shadow:0 6px 18px rgba(8,20,44,.28);font-size:14px;line-height:1.35;display:flex;flex-direction:column;gap:8px">
+<sc-if value="{{ inVitrine }}" hint-placeholder-val="{{ true }}"><div aria-hidden="true" style="position:absolute;left:22px;top:618px;width:60px;height:60px;border-radius:50%;background:{{accent}};border:3px solid #FFFFFF;box-shadow:0 6px 16px rgba(8,20,44,.3);display:flex;align-items:center;justify-content:center;font-family:'Outfit',sans-serif;font-weight:700;font-size:26px;color:#FFFFFF">S<span style="position:absolute;right:0;bottom:2px;width:12px;height:12px;border-radius:50%;background:#2E9E5B;border:2px solid #FFFFFF"></span></div></sc-if>
+<sc-if value="{{ bubbleShow }}" hint-placeholder-val="{{ true }}"><div style="position:absolute;left:92px;bottom:16px;width:156px;box-sizing:border-box;padding:10px 12px;border-radius:16px;background:#FFFFFF;box-shadow:0 6px 18px rgba(8,20,44,.28);font-size:14px;line-height:1.3;display:flex;flex-direction:column;gap:6px">
   <sc-if value="{{ launcherShow }}" hint-placeholder-val="{{ true }}">
-    <b>Sami, à la caisse</b>
-    <span>Ahla ! Dis-moi ce que tu veux manger, comme au comptoir. Je prépare tes boîtes.</span>
+    <span><b>Ahla bik !</b> Je prépare tes boîtes.</span>
     <button onClick="{{openChat}}" style="min-height:44px;border:0;border-radius:10px;padding:9px 12px;background:{{accent}};color:#FFFFFF;font-weight:700;font-size:14px">Écrire à Sami</button>
   </sc-if>
   <sc-if value="{{ agentOff }}" hint-placeholder-val="{{ false }}">
-    <b>Sami n'est pas là pour le moment</b>
-    <span>Compose ton plateau avec la vitrine, tout marche sans lui.</span>
+    <span><b>Samahni !</b> Sami revient vite. La vitrine marche sans lui.</span>
   </sc-if>
 </div></sc-if>
 
@@ -347,6 +353,9 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px soli
   </form>
 </div>
 </sc-if>
+
+<!-- Portion tenue pendant le glisser-déposer -->
+<sc-if value="{{ dragOn }}" hint-placeholder-val="{{ false }}"><span aria-hidden="true" class="ghost" style="left:{{dragX}};top:{{dragY}}"><svg width="52" height="52" viewBox="0 0 56 56"><circle cx="28" cy="28" r="26" fill="#FFFFFF" stroke="#D5CBB7" stroke-width="2"></circle><circle cx="28" cy="28" r="18" fill="{{dragTone}}"></circle><circle cx="35" cy="22" r="7" fill="{{dragTone2}}"></circle><circle cx="21" cy="34" r="4" fill="{{dragTone2}}" opacity=".8"></circle></svg></span></sc-if>
 
 <!-- Portions en vol (vitrine ↔ boîtes) -->
 <sc-for list="{{flights}}" as="f" hint-placeholder-count="0"><span aria-hidden="true" class="fly" style="--x0:{{f.x0}};--y0:{{f.y0}};--x1:{{f.x1}};--y1:{{f.y1}};--mx:{{f.mx}};--my:{{f.my}};animation-name:{{f.anim}};animation-delay:{{f.delay}}"><svg width="40" height="40" viewBox="0 0 56 56"><circle cx="28" cy="28" r="26" fill="#FFFFFF" stroke="#D5CBB7" stroke-width="2"></circle><circle cx="28" cy="28" r="18" fill="{{f.tone}}"></circle><circle cx="35" cy="22" r="7" fill="{{f.tone2}}"></circle><circle cx="21" cy="34" r="4" fill="{{f.tone2}}" opacity=".8"></circle></svg></span></sc-for>
@@ -490,7 +499,7 @@ class Component extends DCLogic {
   componentDidMount() {
     this.timer = setInterval(() => this.tick(), 4500);
   }
-  componentWillUnmount() { clearInterval(this.timer); }
+  componentWillUnmount() { clearInterval(this.timer); this.dragStop(); }
   // Le plateau est une file de boîtes : chaque boîte a un nom facultatif et son contenu.
   boxCount(b) { return Object.keys(b.items).reduce((a, k) => a + b.items[k], 0); }
   trayOf() {
@@ -596,9 +605,78 @@ class Component extends DCLogic {
     const f = this.fix(s.boxes.filter((b) => b.id !== boxId), s.active, false);
     this.setState({ stock, boxes: f.boxes, active: f.active });
   }
+  // Glisser-déposer à la souris ou au stylet : la portion suit le pointeur, les boîtes s'éclairent, la boîte survolée attend la portion.
+  // Au doigt, la grille garde son défilement : on touche la carte (« + Ajouter ») et la portion vole jusqu'à la boîte active.
+  dragDown(e, it) {
+    if (!e || e.button !== 0 || e.pointerType === "touch" || (this.state.stock[it.id] || 0) <= 0) return;
+    const card = e.currentTarget, root = card && card.closest ? card.closest("[data-scene]") : null;
+    if (!root) return;
+    this.dragStop();
+    this.dg = { id: it.id, tone: it.tone, tone2: it.tone2, x0: e.clientX, y0: e.clientY, on: false, root, card };
+    this.onDgMove = this.onDgMove || ((ev) => this.dragMove(ev));
+    this.onDgUp = this.onDgUp || ((ev) => this.dragUp(ev));
+    window.addEventListener("pointermove", this.onDgMove);
+    window.addEventListener("pointerup", this.onDgUp);
+    window.addEventListener("pointercancel", this.onDgUp);
+  }
+  dragMove(ev) {
+    const d = this.dg;
+    if (!d) return;
+    if (!d.on) { if (Math.hypot(ev.clientX - d.x0, ev.clientY - d.y0) < 6) return; d.on = true; }
+    if (ev.preventDefault) ev.preventDefault();
+    const rr = d.root.getBoundingClientRect(), k = (rr.width / (d.root.offsetWidth || 1280)) || 1;
+    const el = document.elementFromPoint(ev.clientX, ev.clientY);
+    const bx = el && el.closest ? el.closest("[data-box]") : null;
+    d.over = bx ? bx.getAttribute("data-box") : null;
+    d.cx = ev.clientX; d.cy = ev.clientY;
+    this.dgNext = { id: d.id, tone: d.tone, tone2: d.tone2, x: Math.round((ev.clientX - rr.left) / k), y: Math.round((ev.clientY - rr.top) / k), over: d.over };
+    if (!this.dgRaf) this.dgRaf = requestAnimationFrame(() => { this.dgRaf = null; if (this.dg) this.setState({ drag: this.dgNext }); });
+  }
+  dragStop() {
+    if (this.onDgMove) window.removeEventListener("pointermove", this.onDgMove);
+    if (this.onDgUp) { window.removeEventListener("pointerup", this.onDgUp); window.removeEventListener("pointercancel", this.onDgUp); }
+    if (this.dgRaf) { cancelAnimationFrame(this.dgRaf); this.dgRaf = null; }
+  }
+  dragUp(ev) {
+    const d = this.dg;
+    this.dg = null;
+    this.dragStop();
+    if (!d || !d.on) return;
+    this.noClick = Date.now();
+    const over = ev.type === "pointercancel" ? null : d.over;
+    this.setState({ drag: null });
+    if (over === "new") {
+      const s = this.state, nid = s.nextId;
+      if ((s.stock[d.id] || 0) <= 0) return;
+      this.setState({ stock: { ...s.stock, [d.id]: s.stock[d.id] - 1 }, boxes: s.boxes.concat([{ id: nid, name: "", items: { [d.id]: 1 } }]), active: nid, nextId: nid + 1 });
+      this.arrive(nid);
+    } else if (over) {
+      const b = this.state.boxes.find((x) => String(x.id) === over);
+      if (b) { this.addTo(b.id, d.id); this.land(b.id); }
+    } else {
+      const icon = d.card.querySelector ? d.card.querySelector("svg") : null;
+      const to = icon ? icon.getBoundingClientRect() : d.card.getBoundingClientRect();
+      this.flyRect(d.root, { left: (d.cx || d.x0) - 23, top: (d.cy || d.y0) - 23, width: 46, height: 46 }, to, d.id, 0, null, true);
+      this.setState({ miss: d.id });
+      clearTimeout(this.missT);
+      this.missT = setTimeout(() => this.setState({ miss: null }), 1800);
+    }
+  }
+  land(boxId) {
+    this.setState({ landed: boxId });
+    clearTimeout(this.landT);
+    this.landT = setTimeout(() => this.setState({ landed: null }), 480);
+  }
   newBox() {
     const s = this.state;
     this.setState({ boxes: s.boxes.concat([{ id: s.nextId, name: "", items: {} }]), active: s.nextId, nextId: s.nextId + 1 });
+    this.arrive(s.nextId);
+  }
+  // Nouvelle boîte : elle arrive par la gauche, le tapis roule pour lui faire de la place, puis elle se pose en se balançant un peu.
+  arrive(boxId) {
+    this.setState({ arriving: boxId });
+    clearTimeout(this.arriveT);
+    this.arriveT = setTimeout(() => this.setState({ arriving: null }), this.reduced() ? 0 : 1450);
   }
   // Entrée → vitrine : on avance vers la porte en deux pas (caméra qui marche), avec le bruit des pas.
   walkIn() {
@@ -1055,18 +1133,20 @@ class Component extends DCLogic {
     const qn = this.norm(s.q || "");
     const byQ = qn ? items.filter((it) => { const h = this.norm(it.name + " " + it.cat + " " + this.compoOf(it.id)); return qn.split(" ").every((w) => h.includes(w)); }) : null;
     const shown = byQ ? byQ : s.cat === "Les plus vendus" ? top12 : s.cat === "Tout" ? items.slice().sort((a, b) => catList.indexOf(a.cat) - catList.indexOf(b.cat)) : items.filter((it) => it.cat === s.cat);
+    const dragId = s.drag ? s.drag.id : null, over = s.drag ? s.drag.over : null;
     const cards = shown.map((it) => {
       const n = s.stock[it.id];
       const out = n <= 0;
       return {
         id: it.id, cat: it.cat, name: it.name, qty: this.qtyOf(it.id), prot: this.protOf(it.id), compo: this.compoOf(it.id), showProt: it.cat === "Protéines", showGi: it.cat === "Féculents" || it.cat === "Pains", inTray: (s.tray[it.id] || 0) > 0, inTrayN: s.tray[it.id] || 0, trayAria: (s.tray[it.id] || 0) + " dans ton plateau", showCat: !!qn || s.cat === "Les plus vendus" || s.cat === "Tout", gi: this.giOf(it.id).t, giFg: this.giOf(it.id).fg, price: this.fmt(it.price), tone: it.tone, tone2: it.tone2,
         out: out,
-        label: out ? "Bientôt de retour" : "+ Ajouter",
+        label: out ? "Bientôt de retour" : (dragId === it.id ? "En main…" : "+ Ajouter"),
         chipBg: out ? "#E3E3E3" : "#EAF0F9",
         chipFg: out ? "#4F4F4F" : "#1F3F78",
-        op: out ? 0.8 : 1,
-        add: (e) => this.addFly(e, it.id),
-        dragStart: (e) => { this.dragId = it.id; if (e && e.dataTransfer) { e.dataTransfer.setData("text/plain", it.id); e.dataTransfer.effectAllowed = "copy"; } }
+        op: out ? 0.8 : (dragId === it.id ? 0.45 : 1),
+        anim: s.miss === it.id ? "cardShake .4s ease-out" : "none",
+        add: (e) => { if (this.noClick && Date.now() - this.noClick < 350) return; this.addFly(e, it.id); },
+        down: (e) => this.dragDown(e, it)
       };
     });
     const count = items.reduce((a, it) => a + (s.tray[it.id] || 0), 0);
@@ -1093,17 +1173,18 @@ class Component extends DCLogic {
       const act = b.id === s.active;
       return {
         name: b.name || "", ph: "Boîte " + (i + 1), aria: "Boîte " + (i + 1) + (act ? ", active" : ""),
-        bd: act ? accent : "#E3DACA", bg: act ? "#EAF0F9" : "#F6F1E6",
+        bd: dragId ? "#E0A93B" : (act ? accent : "#E3DACA"), bg: act ? "#EAF0F9" : "#F6F1E6",
         empty: this.boxCount(b) === 0, hint: act ? "Clique sur une portion ou glisse-la ici" : "Choisir cette boîte", on: act ? "true" : "false", selBg: act ? accent : "#FFFFFF", selFg: act ? "#FFFFFF" : "#4A5A73",
-        id: b.id, anim: s.beltRun ? "toCaisse .95s ease-in forwards" : "none",
+        id: b.id, anim: s.beltRun ? "toCaisse .95s ease-in forwards" : (s.arriving === b.id ? "boxIn .6s ease-out, boxSettle .8s ease-out .6s" : s.arriving ? "shiftRight .6s ease-out" : (s.landed === b.id ? "boxLand .45s ease-out" : "none")),
+        dropOn: !!dragId, tag: over === String(b.id) ? "Lâche, elle arrive !" : "Dépose ici", veil: over === String(b.id) ? "rgba(255,241,201,.92)" : "rgba(255,241,201,.6)",
+        bdStyle: dragId ? "dashed" : "solid",
+        shadow: over === String(b.id) ? "0 0 0 4px #E0A93B,0 4px 0 rgba(8,20,44,.28)" : "0 4px 0 rgba(8,20,44,.28)",
         select: () => this.setState({ active: b.id }),
-        over: (e) => { if (e && e.preventDefault) e.preventDefault(); },
-        drop: (e) => { if (e && e.preventDefault) e.preventDefault(); const id = this.dragId; this.dragId = null; if (id) this.addTo(b.id, id); },
         setName: (e) => { if (e && e.target) b.name = e.target.value; },
         del: () => this.delBox(b.id),
         chips: items.filter((it) => (b.items[it.id] || 0) > 0).map((it) => ({ name: it.name, qty: b.items[it.id], aria: "Retirer une portion : " + it.name, dec: () => this.dec(b.id, it.id) }))
       };
-    });
+    }).reverse();
     const catNames = ["Les plus vendus", "Tout"].concat(items.map((x) => x.cat).filter((c, i, a) => a.indexOf(c) === i));
     const cats = catNames.map((c) => {
       const on = !qn && s.cat === c;
@@ -1179,6 +1260,10 @@ class Component extends DCLogic {
       isEmpty: count === 0, notEmpty: count > 0,
       ticker: s.ticker,
       flights: s.flights || [],
+      dragOn: !!s.drag, dragX: s.drag ? s.drag.x + "px" : "0px", dragY: s.drag ? s.drag.y + "px" : "0px", dragTone: s.drag ? s.drag.tone : "#CCCCCC", dragTone2: s.drag ? s.drag.tone2 : "#EEEEEE",
+      missOn: !!s.miss,
+      newLabel: s.drag ? (s.drag.over === "new" ? "Lâche : nouvelle boîte" : "Dépose ici : nouvelle boîte") : "+ Nouvelle boîte",
+      newBd: s.drag ? "#E0A93B" : "#9DB3D6", newBg: s.drag && s.drag.over === "new" ? "#FFF1C9" : "#FFFFFF",
       isDelivery: isDel, addr: s.addr || "", addrBd: isDel && !(s.addr || "").trim() ? "#E0A93B" : "#C9D6EA",
       setAddr: (e) => { if (e && e.target) this.setState({ addr: e.target.value }); },
       payOff: isDel && !(s.addr || "").trim(), payOp: isDel && !(s.addr || "").trim() ? 0.5 : 1,
@@ -1187,7 +1272,8 @@ class Component extends DCLogic {
       totalLabel: isDel ? "Total, emballage et livraison inclus" : "Total, emballage inclus",
       doneWhere: isDel ? "Livraison à : " + (s.addr || "").trim() + " · estimée dans 30 min (exemple)" : "À retirer au comptoir · prêt dans 12 min (exemple)",
       delivFmt: this.fmt(deliv), delivSingle: dm > 0 && filled.length === 1, delivSplit: dm > 0 && filled.length > 1, nBoxesLabel: filled.length + " boîtes",
-      beltAnim: s.beltRun ? "beltA .2s linear infinite" : "none",
+      beltAnim: s.beltRun ? "beltA .2s linear infinite" : (s.arriving ? "beltA .2s linear 3" : "none"),
+      lampAnim: s.beltRun ? "lampSway 1.4s ease-in-out" : "none", lampAnim2: s.beltRun ? "lampSway 1.4s ease-in-out .12s" : "none",
       runFade: s.beltRun ? "toCaisse .95s ease-in forwards" : "none",
       agentOff: !agentOn,
       inVitrine: s.zone === 1,

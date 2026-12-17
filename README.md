@@ -5,7 +5,7 @@
 **Ici, tu paies ce que tu manges.**
 
 Resto healthy en ligne : le client compose son repas portion par portion, prix affichés, et commande pour le bureau.
-Côté cuisine, un moteur pilote le rush de midi ; un agent IA **optionnel** propose, le moteur dispose.
+Côté cuisine, un moteur pilote le rush de midi ; un assistant à règles **optionnel** propose, le moteur dispose.
 
 ![Données simulées](https://img.shields.io/badge/donn%C3%A9es-simul%C3%A9es-F6F1E6?style=flat-square&labelColor=12294D)
 ![Livraison](https://img.shields.io/badge/livraison-15%20janvier%202027-1F4E9C?style=flat-square)
@@ -17,7 +17,7 @@ Côté cuisine, un moteur pilote le rush de midi ; un agent IA **optionnel** pro
 
 <sub>« Sahtek » est un nom provisoire. Projet portfolio : stock, ventes, valeurs nutritionnelles, prix et délais sont tous simulés.</sub>
 
-[Parcours client](#le-parcours-client) · [Côté cuisine](#côté-cuisine) · [Agent IA](#agent-ia-optionnel) · [Stack](#stack-prévue) · [Maquettes](#maquettes) · [Documents](#documents)
+[Parcours client](#le-parcours-client) · [Côté cuisine](#côté-cuisine) · [Assistant à règles](#assistant-à-règles-optionnel) · [Stack](#stack-prévue) · [Maquettes](#maquettes) · [Documents](#documents)
 
 </div>
 
@@ -44,10 +44,11 @@ Côté cuisine, un moteur pilote le rush de midi ; un agent IA **optionnel** pro
 - **Une action principale par carte**, gros boutons, états toujours doublés d'un libellé.
 - Le backoffice reçoit **le même soin de design** que le front client.
 
-## Agent IA optionnel
+## Assistant à règles optionnel
 
 - Interface `Recommender` : `RulesRecommender` par défaut, `AgentRecommender` en proposition seulement.
-- Coupe-circuit et plafond quotidien d'appels : si la clé API est épuisée, tout continue à fonctionner avec les formulaires.
+- Version livrée : assistant à règles avancées, sans LLM ni clé API (ADR 0013).
+- Coupe-circuit et plafond quotidien d'appels : prévus seulement si un fournisseur externe (LLM) est branché plus tard ; si sa clé est épuisée ou refusée, tout continue à fonctionner avec les règles et les formulaires.
 
 ## Stack prévue
 

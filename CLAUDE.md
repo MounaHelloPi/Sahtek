@@ -1,6 +1,6 @@
 # CLAUDE.md — resto-healthy
 
-Projet portfolio : commande en ligne d'un resto healthy « paie ce que tu manges », avec un moteur de pilotage du rush et un agent IA **optionnel**. Toutes les données sont **simulées**. Voir `SPEC.md` pour le détail fonctionnel. Échéance de livraison : 15 janvier 2027.
+Projet portfolio : commande en ligne d'un resto healthy « paie ce que tu manges », avec un moteur de pilotage du rush et un assistant à règles **optionnel**. Toutes les données sont **simulées**. Voir `SPEC.md` pour le détail fonctionnel. Échéance de livraison : 15 janvier 2027.
 
 ## Règles non négociables
 
@@ -10,8 +10,9 @@ Projet portfolio : commande en ligne d'un resto healthy « paie ce que tu manges
 4. **Seuils métier = configuration**, jamais en dur (durée max en vitrine, délai de production, marge, capacité des lots).
 5. **Pas de chiffre inventé.** Les métriques viennent du simulateur, avec la graine et la config qui les ont produites.
 6. **Le README et les rapports disent que les données sont simulées.**
-7. **Le backoffice est un produit à part entière.** L'écran cuisine reçoit le même soin de design que le front client : cibles tactiles ≥ 44 px, une action principale par carte, textes lisibles, pas de clignotement, états doublés d'un libellé (jamais la couleur seule), repli complet sans agent. Critères détaillés dans `SPEC.md` § 6b.
+7. **Le backoffice est un produit à part entière.** L'écran cuisine reçoit le même soin de design que le front client : cibles tactiles ≥ 44 px, une action principale par carte, textes lisibles, pas de clignotement, états doublés d'un libellé (jamais la couleur seule), repli complet sans assistant. Critères détaillés dans `SPEC.md` § 6b.
 8. **Le client ne voit jamais le stock** (ni quantités, ni « plus que N »). Il voit seulement « + Ajouter » ou « Bientôt de retour ». Seul le chef voit les chiffres.
+9. **Déterministe d'abord, tokens au minimum.** Le code déterministe est la voie par défaut ; un LLM (et son raisonnement approfondi) n'est appelé que si c'est pertinent selon le critère de l'ADR 0015. L'optimisation des coûts en tokens est le but technique du backend ; elle se mesure sur le simulateur.
 
 ## Stack
 
@@ -24,7 +25,7 @@ Projet portfolio : commande en ligne d'un resto healthy « paie ce que tu manges
 
 - `engine` ne dépend d'aucun autre module métier (calcul pur, testable).
 - `recommendation` expose l'interface `Recommender` ; implémentations `RulesRecommender` (défaut) et `AgentRecommender`.
-- `AgentRecommender` est enveloppé d'un coupe-circuit (Resilience4j) et d'un plafond quotidien d'appels ; en cas d'échec ou de quota, bascule vers `RulesRecommender` et mode formulaires.
+- Version livrée : `AgentRecommender` est à règles avancées, sans LLM (ADR 0013). Si un fournisseur externe (LLM) est branché plus tard, il passe par l'interface de fournisseur (ADR 0014) et `AgentRecommender` est alors enveloppé d'un coupe-circuit (Resilience4j) et d'un plafond quotidien d'appels ; en cas d'échec ou de quota, bascule vers `RulesRecommender` et mode formulaires. Ces deux mécanismes ne sont pas implémentés sans fournisseur externe.
 - Les événements (commande, lot lancé, portion retirée) sont ajoutés à un journal en ajout seul ; stock et métriques se reconstruisent depuis ce journal.
 
 ## Conventions

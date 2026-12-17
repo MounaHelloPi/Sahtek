@@ -18,5 +18,9 @@ Les ADR 0001 à 0009 reprennent la liste du § 9 de `SPEC.md` ; 0010 à 0012 con
 | [0010](0010-stock-invisible-au-client.md) | Le client ne voit jamais le stock |
 | [0011](0011-facturation-par-boite.md) | Emballage et livraison facturés par boîte |
 | [0012](0012-seuils-metier-en-configuration.md) | Seuils métier en configuration |
+| [0013](0013-agent-a-regles-sans-llm.md) | Assistant à règles avancées, sans LLM dans la version livrée |
+| [0014](0014-abstraction-fournisseur.md) | Couche d'abstraction du fournisseur, distincte de `Recommender` |
+| [0015](0015-sobriete-en-tokens.md) | Sobriété en tokens dès la conception |
+| [0016](0016-autonomie-cle-expiree.md) | Autonomie si une clé de fournisseur est expirée ou refusée |
 
 Les données du projet sont **simulées** ; les ADR n'y changent rien.

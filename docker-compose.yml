@@ -1,0 +1,24 @@
+# Lancement local : docker compose up --build  (cuisine : http://localhost:8080/kitchen.html)
+# Identifiants de développement uniquement, jamais de secret réel dans le dépôt (NFR-6).
+services:
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_DB: sahtek
+      POSTGRES_USER: sahtek
+      POSTGRES_PASSWORD: sahtek
+    ports:
+      - "5432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U sahtek"]
+      interval: 3s
+      retries: 20
+  backend:
+    build: ./backend
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      SAHTEK_DB_URL: jdbc:postgresql://db:5432/sahtek
+    ports:
+      - "8080:8080"

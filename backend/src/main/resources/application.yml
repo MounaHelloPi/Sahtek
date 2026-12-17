@@ -43,3 +43,20 @@ sahtek:
       production-delay-minutes: 5
       batch-capacity: 5
       max-batch: 30
+
+  # Scénario du simulateur : HYPOTHÈSES simulées, à valider (SPEC § 12 : volume au rush à confirmer).
+  simulator:
+    service-start: 2027-01-04T11:00:00Z
+    duration-minutes: 180
+    base-orders-per-hour: 20
+    rush-orders-per-hour: 50
+    rush-start-minute: 60
+    rush-end-minute: 120
+    items-per-order: 3
+    kitchen-reaction-minutes: 2
+    popularity:
+      escalope: 0.40
+      boulgour: 0.35
+      mechouia: 0.25
+    seed: 42
+    runs: 30

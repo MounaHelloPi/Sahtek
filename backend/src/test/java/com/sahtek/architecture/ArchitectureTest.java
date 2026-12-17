@@ -27,6 +27,14 @@ class ArchitectureTest {
             .should().dependOnClassesThat().resideInAnyPackage("..orders..", "..kitchen..", "..engine..");
 
     @ArchTest
+    static final ArchRule simulateurNeToucheNiAuxApisNiAuJournal = noClasses().that().resideInAPackage("..simulator..")
+            .should().dependOnClassesThat().resideInAnyPackage("..orders..", "..kitchen..", "..journal..");
+
+    @ArchTest
+    static final ArchRule personneNeDependDuSimulateur = noClasses().that().resideOutsideOfPackage("..simulator..")
+            .should().dependOnClassesThat().resideInAPackage("..simulator..");
+
+    @ArchTest
     static final ArchRule horlogeInjectableSeulement = noClasses()
             .should().callMethod(Instant.class, "now")
             .orShould().callMethod(LocalDateTime.class, "now");

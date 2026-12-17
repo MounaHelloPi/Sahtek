@@ -1,7 +1,7 @@
 // Génère design/standalone/vitrine.html à partir de design/maquette/Main.dc.html.
 // Usage : node design/tools/build-standalone.mjs [--test] [--out <fichier>]
 //   --test  version de test pour des tiers : bandeau « Version de test, aucune commande réelle »,
-//           enregistrement de talons retiré (licence à vérifier, SPEC FR-38 ; le son synthétisé le remplace),
+//           (le bruit de talons est conservé : source et licence dans design/CREDITS.md),
 //           lien « Donner mon avis » si la variable d'environnement FEEDBACK_URL est définie (https: ou mailto:).
 import { readFileSync, writeFileSync, mkdirSync } from "node:fs";
 import { dirname, join } from "node:path";
@@ -23,11 +23,6 @@ const defs = JSON.parse(sc[1]);
 const props = {};
 for (const [k, v] of Object.entries(defs)) if (v && typeof v === "object" && "default" in v) props[k] = v.default;
 let logic = sc[2];
-if (testMode) {
-  const re = /heelsData\(\) \{ return "[^"]*"; \}/;
-  if (!re.test(logic)) throw new Error("heelsData() introuvable : adapter le script");
-  logic = logic.replace(re, 'heelsData() { return ""; }');
-}
 const noteText = testMode ? "Version de test, aucune commande réelle · données simulées" : "Maquette de démonstration · données simulées · aucune commande réelle";
 const feedbackLink = testMode && feedback ? ` · <a href="${feedback}" target="_blank" rel="noopener" style="color:#12294D;font-weight:700;margin-left:6px">Donner mon avis</a>` : "";
 const json = (s) => JSON.stringify(s).replace(/</g, "\\u003c");

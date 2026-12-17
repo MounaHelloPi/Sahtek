@@ -18,7 +18,7 @@ La scène de `Main.dc.html` dans une seule page HTML qui s'ouvre dans n'importe 
 
 ### Version de test pour des tiers (GitHub Pages, non activé)
 
-`node design/tools/build-standalone.mjs --test --out site/index.html` produit la variante de test : bandeau « Version de test, aucune commande réelle », enregistrement de talons retiré (licence à vérifier, SPEC FR-38, remplacé par un son synthétisé), lien « Donner mon avis » si la variable `FEEDBACK_URL` (adresse https) est définie. Le workflow `.github/workflows/pages.yml` la publie, **à lancer à la main** ; rien ne part tant que Pages n'est pas activé et le workflow lancé. Une page GitHub Pages est publique.
+`node design/tools/build-standalone.mjs --test --out site/index.html` produit la variante de test : bandeau « Version de test, aucune commande réelle », bruit de talons conservé (source et licence : `CREDITS.md`), lien « Donner mon avis » si la variable `FEEDBACK_URL` (adresse https) est définie. Le workflow `.github/workflows/pages.yml` la publie, **à lancer à la main** ; rien ne part tant que Pages n'est pas activé et le workflow lancé. Une page GitHub Pages est publique.
 
 ## Sources (`maquette/`)
 
@@ -34,4 +34,4 @@ Fichiers `.dc.html` produits avec Claude Design. Ils ne s'ouvrent pas seuls dans
 
 ## À vérifier avant de rendre le dépôt public
 
-- `Main.dc.html` contient un court extrait de bruits de pas (talons), tiré d'un enregistrement de banque de sons : vérifier que sa licence autorise la diffusion.
+- `Main.dc.html` contient un court extrait de bruits de pas (talons), tiré d'un enregistrement Pixabay (auteur dragon-studio, Pixabay Content License) : attribution non obligatoire mais donnée, redistribution du fichier seul interdite (le fichier brut n'est pas dans le dépôt). Détails dans `CREDITS.md`.

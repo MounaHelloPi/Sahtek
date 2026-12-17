@@ -44,7 +44,10 @@ Projet portfolio : commande en ligne d'un resto healthy « paie ce que tu manges
 
 ## Commandes
 
-À renseigner dès la tranche 1 (ne pas en inventer avant) : build, tests, lancement local, simulateur.
+Backend (dossier `backend/`, Java 21, Maven) :
+- Build et tests : `cd backend && mvn -B verify` (PostgreSQL embarqué, pas besoin de Docker).
+- Lancement local : `docker compose up --build`, puis écran cuisine sur `http://localhost:8080/kitchen.html`.
+- Simulateur : à renseigner à la tranche 2.
 
 ## Hors périmètre
 

@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sahtek · Cuisine</title>
+<style>
+  body { font: 16px/1.5 system-ui, sans-serif; margin: 0; background: #F6F1E6; color: #12294D; }
+  header { padding: 16px 24px; background: #12294D; color: #F6F1E6; }
+  header small { display: block; opacity: .8; }
+  main { max-width: 720px; margin: 0 auto; padding: 24px; display: grid; gap: 16px; }
+  .card { background: #fff; border: 3px solid #12294D; border-radius: 12px; padding: 16px; }
+  .card.urgent, .card.out { border-style: double; border-width: 6px; }
+  .tag { font-weight: 700; text-transform: uppercase; letter-spacing: .04em; font-size: 14px; }
+  button { min-height: 48px; min-width: 44px; padding: 0 20px; font: inherit; font-weight: 700;
+           background: #1F4E9C; color: #fff; border: 0; border-radius: 8px; cursor: pointer; }
+  button:focus-visible { outline: 3px solid #12294D; outline-offset: 2px; }
+  .empty { text-align: center; padding: 32px; }
+</style>
+</head>
+<body>
+<header><strong>Cuisine</strong><small>Données simulées · mise à jour toutes les 5 s</small></header>
+<main id="alerts" aria-live="polite"></main>
+<script>
+const root = document.getElementById('alerts');
+async function load() {
+  const alerts = await (await fetch('/api/kitchen/alerts')).json();
+  root.replaceChildren();
+  if (alerts.length === 0) {
+    const d = document.createElement('div');
+    d.className = 'card empty';
+    d.textContent = 'Rien à lancer pour l\u2019instant';
+    root.append(d);
+    return;
+  }
+  for (const a of alerts) {
+    const c = document.createElement('section');
+    c.className = 'card ' + a.level.toLowerCase();
+    const tag = document.createElement('div'); tag.className = 'tag'; tag.textContent = a.levelLabel;
+    const h = document.createElement('h2'); h.textContent = a.name;
+    const p = document.createElement('p'); p.textContent = 'Il reste ' + a.remaining + ' portions.';
+    const b = document.createElement('button'); b.textContent = a.action;
+    b.onclick = async () => {
+      b.disabled = true;
+      await fetch('/api/kitchen/batches', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ portionId: a.portionId, quantity: a.suggestedBatch }) });
+      load();
+    };
+    c.append(tag, h, p, b);
+    root.append(c);
+  }
+}
+load(); setInterval(load, 5000);
+</script>
+</body>
+</html>

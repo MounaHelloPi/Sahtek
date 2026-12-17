@@ -1,6 +1,6 @@
 # ADR 0014 — Couche d'abstraction du fournisseur, distincte de `Recommender`
 
-**Statut :** Proposée
+**Statut :** Acceptée
 
 ## Contexte
 Mouna veut pouvoir changer de fournisseur (LLM hébergé, modèle local ou autre) sans toucher au métier. `Recommender` (ADR 0003) sépare les règles de l'assistant, mais ne dit pas comment l'assistant parle à un fournisseur. Aucun fournisseur n'est favorisé : les critères de succès trancheront (ADR 0013).

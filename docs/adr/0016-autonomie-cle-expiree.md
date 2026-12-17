@@ -1,6 +1,6 @@
 # ADR 0016 — Autonomie si une clé de fournisseur est expirée ou refusée
 
-**Statut :** Proposée
+**Statut :** Acceptée
 
 ## Contexte
 Une clé d'accès peut expirer, être révoquée ou refusée. Le restaurant doit continuer à fonctionner (NFR-1). L'ADR 0005 prévoit déjà coupe-circuit et repli, mais ne traite pas ce cas précis. Aucun fournisseur n'est favorisé.

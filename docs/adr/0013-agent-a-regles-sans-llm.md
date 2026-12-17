@@ -1,6 +1,6 @@
 # ADR 0013 — Assistant à règles avancées, sans LLM dans la version livrée
 
-**Statut :** Proposée
+**Statut :** Acceptée
 
 ## Contexte
 `AgentRecommender` (ADR 0003) devait s'appuyer sur un LLM. Trois pistes ont été comparées, sans préférence de fournisseur : API d'un fournisseur de LLM avec appel d'outils, modèle hébergé en local, assistant à règles avancées. Mouna a choisi les règles avancées (16 déc. 2026). Cela contredisait SPEC § 1, FR-17 et FR-35, mis à jour avec cet ADR.

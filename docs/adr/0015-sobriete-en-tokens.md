@@ -1,6 +1,6 @@
 # ADR 0015 — Déterministe d'abord, sobriété en tokens dès la conception
 
-**Statut :** Proposée
+**Statut :** Acceptée
 
 ## Contexte
 Tout futur appel à un LLM coûte des tokens, donc du coût et de la latence, et le plafond d'appels (ADR 0005) ne limite que leur nombre. Mouna veut ces techniques en amont, pas en optimisation tardive. Aucun fournisseur n'est favorisé ; les adaptateurs de l'ADR 0014 portent ces techniques.

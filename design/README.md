@@ -12,13 +12,21 @@ Maquettes interactives du parcours client et de l'écran cuisine. **Données sim
 
 ![Cuisine](captures/4-cuisine.png)
 
+## Page autonome (`standalone/vitrine.html`)
+
+La scène de `Main.dc.html` dans une seule page HTML qui s'ouvre dans n'importe quel navigateur (double-clic, sans serveur ni éditeur). Aucune commande réelle, **données simulées** ; la page le rappelle dans un bandeau. Elle est générée, pas écrite à la main : `node design/tools/build-standalone.mjs` relit `maquette/Main.dc.html` et y ajoute un mini-moteur (`tools/runtime.js`). Les polices viennent de Google Fonts : hors ligne, le navigateur en prend d'autres, sans conséquence sur le fonctionnement. Non publiée : GitHub Pages n'est pas activé.
+
+### Version de test pour des tiers (GitHub Pages, non activé)
+
+`node design/tools/build-standalone.mjs --test --out site/index.html` produit la variante de test : bandeau « Version de test, aucune commande réelle », enregistrement de talons retiré (licence à vérifier, SPEC FR-38, remplacé par un son synthétisé), lien « Donner mon avis » si la variable `FEEDBACK_URL` (adresse https) est définie. Le workflow `.github/workflows/pages.yml` la publie, **à lancer à la main** ; rien ne part tant que Pages n'est pas activé et le workflow lancé. Une page GitHub Pages est publique.
+
 ## Sources (`maquette/`)
 
 Fichiers `.dc.html` produits avec Claude Design. Ils ne s'ouvrent pas seuls dans un navigateur : ils ont besoin du moteur de l'éditeur (`support.js`). Ils servent de référence pour l'implémentation React.
 
 | Fichier | Contenu |
 |---|---|
-| `Main.dc.html` | Scène complète : entrée, vitrine, tapis roulant, chat de Sami, caisse |
+| `Main.dc.html` | Scène complète : entrée, vitrine, tapis roulant, chat de Sami, caisse ; mouvements de la vitrine décrits dans `SPEC.md` FR-46 |
 | `Entree.dc.html`, `Caisse.dc.html` | Même scène, ouverte sur l'entrée ou la caisse |
 | `Chef.dc.html` | Écran cuisine : lots à lancer, vitrine triée par priorité, commandes par boîte (livraison ou à emporter), demande prévue |
 | `Emballage.dc.html`, `SacCarton.dc.html` | Emballage (ancienne version, à mettre à jour : une boîte par personne) |

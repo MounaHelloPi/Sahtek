@@ -1,0 +1,41 @@
+# Publie la vitrine de test (design/standalone) sur GitHub Pages.
+# Déclenchement manuel uniquement : rien n'est publié tant que quelqu'un ne lance pas ce workflow
+# depuis l'onglet Actions, et seulement après avoir activé Pages (Settings > Pages > Source : GitHub Actions).
+# Une page GitHub Pages est publique. Données simulées, aucune commande réelle.
+name: Publier la vitrine de test
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Générer la page de test
+        env:
+          # Variable de dépôt facultative (Settings > Secrets and variables > Actions > Variables) :
+          # adresse https d'un formulaire ou lien mailto. Par défaut : mailto vers l'adresse de Mouna (visible publiquement, accord du 17 déc. 2026).
+          FEEDBACK_URL: ${{ vars.FEEDBACK_URL || 'mailto:mounaa.benhmida@gmail.com?subject=Avis%20sur%20la%20maquette%20Sahtek' }}
+        run: node design/tools/build-standalone.mjs --test --out site/index.html
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+      - id: deployment
+        uses: actions/deploy-pages@v4

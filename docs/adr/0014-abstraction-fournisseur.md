@@ -19,3 +19,4 @@ Un test d'architecture (ArchUnit ou équivalent) échoue si un package hors `rec
 ## Questions ouvertes
 - Forme exacte de la demande et de la réponse : à définir avec la première tranche agent.
 - Critères de succès (coût, latence, repli, testabilité, confidentialité) et leurs seuils : à fixer avant tout choix de LLM.
+- Le jour où un LLM serait envisagé : comparer Spring AI (bibliothèque d'abstraction multi-fournisseurs) avec un adaptateur écrit à la main derrière `ProviderClient`. Comparaison neutre entre fournisseurs, sur les mêmes critères de succès (coût, latence, repli, testabilité, confidentialité, budget de tokens de l'ADR 0015) et sur la capacité à garder l'interface de ce document inchangée. Ni l'un ni l'autre n'est favorisé a priori ; sans LLM branché, rien n'est à décider (ADR 0013).

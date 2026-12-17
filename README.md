@@ -76,6 +76,7 @@ Sources et détails dans [`design/`](design/README.md).
 | [`CLAUDE.md`](CLAUDE.md) | Règles de travail et d'architecture du projet |
 | [`docs/adr/`](docs/adr/README.md) | Décisions d'architecture |
 | [`design/`](design/README.md) | Maquettes interactives et captures |
+| [`docs/stack-java-spring.md`](docs/stack-java-spring.md) | Fonctions Java et Spring retenues, avec leur justification |
 
 ## Statut
 

@@ -30,8 +30,8 @@ jobs:
       - name: Générer la page de test
         env:
           # Variable de dépôt facultative (Settings > Secrets and variables > Actions > Variables) :
-          # adresse https d'un formulaire ou d'une page d'avis. Sans elle, pas de lien « Donner mon avis ».
-          FEEDBACK_URL: ${{ vars.FEEDBACK_URL }}
+          # adresse https d'un formulaire ou lien mailto. Par défaut : mailto vers l'adresse de Mouna (visible publiquement, accord du 17 déc. 2026).
+          FEEDBACK_URL: ${{ vars.FEEDBACK_URL || 'mailto:mounaa.benhmida@gmail.com?subject=Avis%20sur%20la%20maquette%20Sahtek' }}
         run: node design/tools/build-standalone.mjs --test --out site/index.html
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3

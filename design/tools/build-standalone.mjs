@@ -2,7 +2,7 @@
 // Usage : node design/tools/build-standalone.mjs [--test] [--out <fichier>]
 //   --test  version de test pour des tiers : bandeau « Version de test, aucune commande réelle »,
 //           enregistrement de talons retiré (licence à vérifier, SPEC FR-38 ; le son synthétisé le remplace),
-//           lien « Donner mon avis » si la variable d'environnement FEEDBACK_URL est définie (https uniquement).
+//           lien « Donner mon avis » si la variable d'environnement FEEDBACK_URL est définie (https: ou mailto:).
 import { readFileSync, writeFileSync, mkdirSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -12,7 +12,7 @@ const args = process.argv.slice(2);
 const testMode = args.includes("--test");
 const outArg = args.indexOf("--out") >= 0 ? args[args.indexOf("--out") + 1] : null;
 const feedback = (process.env.FEEDBACK_URL || "").trim();
-if (feedback && !/^https:\/\/[^\s"'<>]+$/.test(feedback)) throw new Error("FEEDBACK_URL doit être une adresse https:// sans espace");
+if (feedback && !/^(https:\/\/|mailto:)[^\s"'<>]+$/.test(feedback)) throw new Error("FEEDBACK_URL doit être une adresse https:// ou mailto: sans espace");
 const src = readFileSync(join(here, "../maquette/Main.dc.html"), "utf8");
 const runtime = readFileSync(join(here, "runtime.js"), "utf8");
 

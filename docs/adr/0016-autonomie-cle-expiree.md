@@ -18,7 +18,7 @@ Ce cas complète l'ADR 0005 ; il passe par l'interface de l'ADR 0014.
 - Le chat de Sami disparaît avec un message clair (FR-35) pendant la panne, puis revient seul.
 
 ## Critère de vérification
-Un test de simulateur utilise un adaptateur dont la clé est refusée en cours de rush : aucune commande ni lancement n'est bloqué, `RulesRecommender` répond, le bandeau « Mode manuel » apparaît, l'alerte ne contient pas la clé. Quand l'adaptateur accepte de nouveau, l'agent reprend sans redémarrage.
+Un test de simulateur utilise un adaptateur dont la clé est refusée en cours de rush : aucune commande ni lancement n'est bloqué, `RulesRecommender` répond, le bandeau « Mode manuel » apparaît, l'alerte ne contient pas la clé. Quand l'adaptateur accepte de nouveau, l'assistant reprend sans redémarrage.
 
 ## Questions ouvertes
 - Fréquence de la sonde de reprise et canal d'alerte de l'exploitant : à définir (SPEC § 7).

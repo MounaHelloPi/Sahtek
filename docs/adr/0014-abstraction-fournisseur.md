@@ -3,7 +3,7 @@
 **Statut :** Proposée
 
 ## Contexte
-Mouna veut pouvoir changer de fournisseur (LLM hébergé, modèle local ou autre) sans toucher au métier. `Recommender` (ADR 0003) sépare les règles de l'agent, mais ne dit pas comment l'agent parle à un fournisseur. Aucun fournisseur n'est favorisé : les critères de succès trancheront (ADR 0013).
+Mouna veut pouvoir changer de fournisseur (LLM hébergé, modèle local ou autre) sans toucher au métier. `Recommender` (ADR 0003) sépare les règles de l'assistant, mais ne dit pas comment l'assistant parle à un fournisseur. Aucun fournisseur n'est favorisé : les critères de succès trancheront (ADR 0013).
 
 ## Décision
 Le module `recommendation` définit une interface de fournisseur, par exemple `ProviderClient`, distincte de `Recommender`. Elle prend une demande neutre (contexte, consigne, format de sortie attendu) et rend une réponse structurée, ou une erreur typée (indisponible, quota, réponse invalide). `AgentRecommender` ne dépend que de cette interface. Chaque fournisseur est un adaptateur dans son propre package, choisi par configuration. Le coupe-circuit et le plafond (ADR 0005) enveloppent l'interface, pas un fournisseur. Version livrée : adaptateur à règles (ADR 0013).

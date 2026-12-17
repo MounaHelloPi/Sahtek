@@ -1,6 +1,6 @@
 # CLAUDE.md — resto-healthy
 
-Projet portfolio : commande en ligne d'un resto healthy « paie ce que tu manges », avec un moteur de pilotage du rush et un agent IA **optionnel**. Toutes les données sont **simulées**. Voir `SPEC.md` pour le détail fonctionnel. Échéance de livraison : 15 janvier 2027.
+Projet portfolio : commande en ligne d'un resto healthy « paie ce que tu manges », avec un moteur de pilotage du rush et un assistant à règles **optionnel**. Toutes les données sont **simulées**. Voir `SPEC.md` pour le détail fonctionnel. Échéance de livraison : 15 janvier 2027.
 
 ## Règles non négociables
 
@@ -10,7 +10,7 @@ Projet portfolio : commande en ligne d'un resto healthy « paie ce que tu manges
 4. **Seuils métier = configuration**, jamais en dur (durée max en vitrine, délai de production, marge, capacité des lots).
 5. **Pas de chiffre inventé.** Les métriques viennent du simulateur, avec la graine et la config qui les ont produites.
 6. **Le README et les rapports disent que les données sont simulées.**
-7. **Le backoffice est un produit à part entière.** L'écran cuisine reçoit le même soin de design que le front client : cibles tactiles ≥ 44 px, une action principale par carte, textes lisibles, pas de clignotement, états doublés d'un libellé (jamais la couleur seule), repli complet sans agent. Critères détaillés dans `SPEC.md` § 6b.
+7. **Le backoffice est un produit à part entière.** L'écran cuisine reçoit le même soin de design que le front client : cibles tactiles ≥ 44 px, une action principale par carte, textes lisibles, pas de clignotement, états doublés d'un libellé (jamais la couleur seule), repli complet sans assistant. Critères détaillés dans `SPEC.md` § 6b.
 8. **Le client ne voit jamais le stock** (ni quantités, ni « plus que N »). Il voit seulement « + Ajouter » ou « Bientôt de retour ». Seul le chef voit les chiffres.
 
 ## Stack

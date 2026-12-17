@@ -12,6 +12,7 @@ Projet portfolio : commande en ligne d'un resto healthy « paie ce que tu manges
 6. **Le README et les rapports disent que les données sont simulées.**
 7. **Le backoffice est un produit à part entière.** L'écran cuisine reçoit le même soin de design que le front client : cibles tactiles ≥ 44 px, une action principale par carte, textes lisibles, pas de clignotement, états doublés d'un libellé (jamais la couleur seule), repli complet sans assistant. Critères détaillés dans `SPEC.md` § 6b.
 8. **Le client ne voit jamais le stock** (ni quantités, ni « plus que N »). Il voit seulement « + Ajouter » ou « Bientôt de retour ». Seul le chef voit les chiffres.
+9. **Déterministe d'abord, tokens au minimum.** Le code déterministe est la voie par défaut ; un LLM (et son raisonnement approfondi) n'est appelé que si c'est pertinent selon le critère de l'ADR 0015. L'optimisation des coûts en tokens est le but technique du backend ; elle se mesure sur le simulateur.
 
 ## Stack
 

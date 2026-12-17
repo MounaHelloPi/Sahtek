@@ -1,9 +1,14 @@
-# ADR 0015 — Sobriété en tokens dès la conception
+# ADR 0015 — Déterministe d'abord, sobriété en tokens dès la conception
 
 **Statut :** Proposée
 
 ## Contexte
 Tout futur appel à un LLM coûte des tokens, donc du coût et de la latence, et le plafond d'appels (ADR 0005) ne limite que leur nombre. Mouna veut ces techniques en amont, pas en optimisation tardive. Aucun fournisseur n'est favorisé ; les adaptateurs de l'ADR 0014 portent ces techniques.
+
+## Principes (Mouna, 17 déc. 2026)
+1. **Le code déterministe est la voie par défaut.** Tout ce que des règles, du calcul ou une table savent faire se fait sans LLM.
+2. **Un LLM, et a fortiori un raisonnement approfondi (« thinking »), n'intervient que lorsque c'est pertinent.** Critère proposé : l'appel n'est déclenché que si (a) les règles ne peuvent pas produire le résultat (par exemple texte libre ambigu qu'aucune règle n'interprète) et (b) le gain attendu justifie le coût en tokens, selon des seuils en configuration (ADR 0012). Le raisonnement approfondi est désactivé par défaut et activé par cas d'usage, jamais globalement. Les seuils sont à valider sur le simulateur, pas inventés.
+3. **L'optimisation des coûts en tokens est le but technique « backend » du projet.** Son indicateur principal, mesuré par le simulateur : tokens par rush et par commande, et part des décisions prises sans appel à un LLM.
 
 ## Décision
 Tout adaptateur de fournisseur externe respecte, dès sa première version :

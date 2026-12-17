@@ -12,6 +12,7 @@ Dans la version livrée, l'assistant est implémenté par des règles avancées,
 - Aucun appel externe, aucune clé API, aucun coût d'appel : résultats reproductibles (NFR-5) et simulateur sans enregistrement de réponses.
 - Le coupe-circuit et le plafond d'appels (ADR 0005) n'ont pas d'objet tant qu'aucun LLM n'est branché ; on les garde dans l'architecture et on ne les implémente qu'avec un LLM.
 - La règle 1 de `CLAUDE.md` reste vraie, trivialement. La métrique « coût d'appels assistant » (SPEC § 8) vaut zéro et sera rapportée comme telle.
+- Cohérent avec le principe « déterministe d'abord, LLM seulement quand c'est pertinent » et l'objectif de sobriété en tokens (ADR 0015, NFR-8) : la version livrée est le cas limite à zéro token.
 - Le volet IA du portfolio est plus faible ; le rapport le dit honnêtement (SPEC § 11).
 
 ## Questions ouvertes

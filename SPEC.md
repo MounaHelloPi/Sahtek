@@ -7,6 +7,7 @@ Projet portfolio. Un resto healthy en ligne : le client compose son repas portio
 Objectifs de démonstration :
 - architecture événementielle propre et testée ;
 - cœur déterministe + assistant optionnel à règles avancées, sans LLM dans la version livrée (LLM encadré possible plus tard, dégradation propre sans lui) ;
+- déterministe d'abord : un LLM n'intervient que lorsque c'est pertinent, et l'optimisation des tokens est le but technique du backend (NFR-8) ;
 - évaluation chiffrée sur simulateur : baseline vs moteur vs moteur + assistant ;
 - interface immersive (scène illustrée à zones cliquables) avec repli « commande rapide ».
 
@@ -102,7 +103,7 @@ Prix **par portion**, affiché à côté de chaque portion, par catégorie : pro
 - NFR-5 Reproductibilité : même graine + même config = mêmes résultats.
 - NFR-6 Secrets (clé API) hors dépôt.
 - NFR-7 Le backoffice (cuisine) est conçu avec le même niveau d'exigence que le front client (voir § 6b).
-- NFR-8 Sobriété en tokens dès la conception (ADR 0015) : tout appel à un fournisseur externe a un budget de tokens configurable, un contexte réduit au nécessaire, un cache, un regroupement des appels quand c'est possible, le plus petit modèle suffisant, et une mesure de consommation par adaptateur, rapportée avec la graine et la config (§ 8).
+- NFR-8 Déterministe d'abord, tokens au minimum (ADR 0015). L'optimisation des coûts en tokens est le but technique « backend » du projet. (a) Tout ce que le code déterministe sait faire est fait sans LLM. (b) Un appel à un fournisseur externe, et a fortiori un mode de raisonnement approfondi (« thinking »), n'est déclenché que s'il est pertinent selon un critère explicite et configurable (ADR 0015) ; il est désactivé par défaut. (c) Tout appel a un budget de tokens configurable, un contexte réduit au nécessaire, un cache, un regroupement des appels quand c'est possible, le plus petit modèle suffisant, et une mesure de consommation par adaptateur, rapportée avec la graine et la config (§ 8).
 
 ## 6b. Critères de design du backoffice
 
@@ -124,7 +125,7 @@ Par composant : délai de production, capacité de lot, durée max de qualité e
 - Gaspillage (portions retirées / cuites).
 - Avance moyenne des alertes sur la rupture.
 - Temps d'attente de préparation.
-- Coût d'appels assistant par rush simulé.
+- Coût d'appels assistant par rush simulé, dont tokens (entrée et sortie) par rush et par commande, et part des décisions prises sans appel à un LLM (objectif principal du backend, NFR-8).
 
 Toujours rapportées avec graine, scénario et configuration.
 

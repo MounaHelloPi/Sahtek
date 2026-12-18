@@ -6,6 +6,7 @@ import com.sahtek.catalogstock.StockSnapshot.SalesSample;
 import com.sahtek.journal.EventJournal;
 import com.sahtek.journal.EventTypes;
 import com.sahtek.journal.JournalEvent;
+import java.time.Instant;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -40,7 +41,11 @@ public class StockService {
             sales.put(p.id(), new ArrayList<>());
         });
 
+        Instant first = null;
         for (JournalEvent e : journal.readAll()) {
+            if (first == null) {
+                first = e.occurredAt();
+            }
             JsonNode payload = e.payload();
             switch (e.type()) {
                 case EventTypes.ORDER_PLACED -> payload.get("items").forEach(item -> {
@@ -67,6 +72,6 @@ public class StockService {
                 default -> { /* événement d'une autre tranche : ignoré */ }
             }
         }
-        return new StockSnapshot(ready, inProgress, List.copyOf(open.values()), sales);
+        return new StockSnapshot(ready, inProgress, List.copyOf(open.values()), sales, first);
     }
 }

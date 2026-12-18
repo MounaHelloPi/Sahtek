@@ -3,10 +3,8 @@ package com.sahtek.kitchen;
 import com.sahtek.catalogstock.CatalogProperties;
 import com.sahtek.catalogstock.StockService;
 import com.sahtek.catalogstock.StockSnapshot;
-import com.sahtek.engine.AlertPolicy;
-import com.sahtek.engine.EngineParams;
-import com.sahtek.engine.PortionParams;
-import com.sahtek.engine.RateEstimator;
+import com.sahtek.engine.LaunchInput;
+import com.sahtek.engine.LaunchPolicy;
 import com.sahtek.engine.Sale;
 import com.sahtek.journal.EventJournal;
 import com.sahtek.journal.EventTypes;
@@ -46,36 +44,36 @@ public class KitchenController {
 
     private final StockService stock;
     private final CatalogProperties catalog;
-    private final EngineParams engine;
+    private final LaunchPolicy policy;
     private final EventJournal journal;
     private final Clock clock;
 
-    public KitchenController(StockService stock, CatalogProperties catalog, EngineParams engine,
+    public KitchenController(StockService stock, CatalogProperties catalog, LaunchPolicy policy,
                              EventJournal journal, Clock clock) {
         this.stock = stock;
         this.catalog = catalog;
-        this.engine = engine;
+        this.policy = policy;
         this.journal = journal;
         this.clock = clock;
     }
 
-    /** Alertes actionnables, les plus urgentes d'abord (SPEC § 6b). Le rythme vient des ventes récentes. */
+    /** Alertes actionnables, les plus urgentes d'abord (SPEC § 6b). La politique active est choisie par configuration. */
     @GetMapping("/alerts")
     public List<Alert> alerts() {
         StockSnapshot snap = stock.snapshot();
         Instant now = clock.instant();
+        Instant historyStart = snap.firstEventAt() == null ? now : snap.firstEventAt();
         return catalog.catalog().stream()
                 .flatMap(p -> {
                     int remaining = snap.ready().getOrDefault(p.id(), 0);
                     List<Sale> sales = snap.sales().getOrDefault(p.id(), List.of()).stream()
                             .map(s -> new Sale(s.at(), s.quantity())).toList();
-                    double rate = RateEstimator.perMinute(sales, now, engine.rateWindowMinutes());
-                    var params = new PortionParams(p.productionDelayMinutes(), p.batchCapacity(), p.maxBatch());
-                    return AlertPolicy.evaluate(remaining, rate, snap.inProgress().getOrDefault(p.id(), 0), params, engine)
-                            .stream().map(a -> new Alert(p.id(), p.name(), remaining, a.level().name(),
-                                    a.level().label(),
-                                    Double.isInfinite(a.minutesUntilRupture()) ? null : Math.round(a.minutesUntilRupture()),
-                                    a.suggestedBatch(), "Lancer " + a.suggestedBatch() + " portions"));
+                    var input = new LaunchInput(p.id(), remaining, snap.inProgress().getOrDefault(p.id(), 0), sales,
+                            now, historyStart);
+                    return policy.decide(input).stream()
+                            .map(l -> new Alert(p.id(), p.name(), remaining, l.level().name(), l.level().label(),
+                                    Double.isInfinite(l.minutesUntilRupture()) ? null : Math.round(l.minutesUntilRupture()),
+                                    l.quantity(), "Lancer " + l.quantity() + " portions"));
                 })
                 .sorted(Comparator.comparing((Alert a) -> a.level().equals("OUT") ? 0 : a.level().equals("URGENT") ? 1 : 2)
                         .thenComparing(Alert::name))

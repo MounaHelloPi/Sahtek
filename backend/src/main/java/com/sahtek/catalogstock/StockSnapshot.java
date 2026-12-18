@@ -10,9 +10,11 @@ import java.util.Map;
  *
  * @param ready      portions prêtes à vendre par portion
  * @param inProgress portions en cuisson par portion (lots lancés, pas encore prêts)
+ * @param firstEventAt date du premier événement du journal, {@code null} si le journal est vide
  */
 public record StockSnapshot(Map<String, Integer> ready, Map<String, Integer> inProgress,
-                            List<OpenBatch> openBatches, Map<String, List<SalesSample>> sales) {
+                            List<OpenBatch> openBatches, Map<String, List<SalesSample>> sales,
+                            Instant firstEventAt) {
 
     public record OpenBatch(String batchId, String portionId, int quantity, Instant startedAt) {}
 

@@ -14,7 +14,7 @@ sahtek:
     # Politique « rate »
     rate-window-minutes: 30
     rate-min-window-minutes: 10   # début de service : on divise par le temps écoulé, jamais sous ce plancher
-    safety-margin-minutes: 5
+    safety-margin-minutes: 10
     batch-horizon-minutes: 30
     # Politique « trend » : demande = (v + pente × T/2) × T avec T = cuisson du plat + margin-minutes.
     trend:

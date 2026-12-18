@@ -63,7 +63,7 @@
     "engine" : {
       "rateWindowMinutes" : 30,
       "rateMinWindowMinutes" : 10,
-      "safetyMarginMinutes" : 5,
+      "safetyMarginMinutes" : 10,
       "batchHorizonMinutes" : 30
     },
     "trend" : {
@@ -117,15 +117,15 @@
     "label" : "Moteur actuel : rythme récent",
     "mode" : "ENGINE",
     "demanded" : 277.0,
-    "sold" : 266.8,
-    "unmet" : 10.2,
-    "unmetRate" : 0.03682310469314079,
-    "ruptureEvents" : 3.433333333333333,
-    "ruptureMinutes" : 14.3,
-    "batches" : 10.6,
-    "produced" : 248.83333333333334,
-    "surplusAtEnd" : 70.96666666666667,
-    "averageStock" : 66.0125925925926
+    "sold" : 271.76666666666665,
+    "unmet" : 5.233333333333333,
+    "unmetRate" : 0.018892900120336942,
+    "ruptureEvents" : 1.9,
+    "ruptureMinutes" : 7.0,
+    "batches" : 10.9,
+    "produced" : 260.96666666666664,
+    "surplusAtEnd" : 79.06666666666666,
+    "averageStock" : 75.7612962962963
   }, {
     "label" : "Moteur profil horaire + tendance",
     "mode" : "ENGINE_TREND",
@@ -169,9 +169,9 @@
   "comparisons" : [ {
     "label" : "Moteur actuel : rythme récent",
     "versus" : "Baseline : alerte à N restantes",
-    "seedsBetter" : 26,
+    "seedsBetter" : 30,
     "seedsEqual" : 0,
-    "seedsWorse" : 4
+    "seedsWorse" : 0
   }, {
     "label" : "Moteur profil horaire + tendance",
     "versus" : "Baseline : alerte à N restantes",
@@ -181,9 +181,9 @@
   }, {
     "label" : "Moteur profil horaire + tendance",
     "versus" : "Moteur actuel : rythme récent",
-    "seedsBetter" : 20,
-    "seedsEqual" : 0,
-    "seedsWorse" : 10
+    "seedsBetter" : 9,
+    "seedsEqual" : 4,
+    "seedsWorse" : 17
   } ],
   "windowMarginGrid" : [ {
     "windowMinutes" : 10,
@@ -339,42 +339,42 @@
   "warmupFloor" : [ {
     "windowMinutes" : 30,
     "minWindowMinutes" : 1,
-    "marginMinutes" : 5,
-    "unmet" : 7.9,
-    "unmetRate" : 0.028519855595667873,
-    "ruptureMinutes" : 10.633333333333333,
-    "batches" : 9.7,
-    "averageStock" : 80.7837037037037,
-    "surplusAtEnd" : 70.7
+    "marginMinutes" : 10,
+    "unmet" : 3.8666666666666667,
+    "unmetRate" : 0.013959085439229843,
+    "ruptureMinutes" : 4.333333333333333,
+    "batches" : 9.566666666666666,
+    "averageStock" : 94.38611111111112,
+    "surplusAtEnd" : 76.2
   }, {
     "windowMinutes" : 30,
     "minWindowMinutes" : 5,
-    "marginMinutes" : 5,
-    "unmet" : 10.166666666666666,
-    "unmetRate" : 0.036702767749699154,
-    "ruptureMinutes" : 14.166666666666666,
-    "batches" : 10.566666666666666,
-    "averageStock" : 67.1351851851852,
-    "surplusAtEnd" : 71.43333333333334
+    "marginMinutes" : 10,
+    "unmet" : 4.566666666666666,
+    "unmetRate" : 0.016486161251504212,
+    "ruptureMinutes" : 6.066666666666666,
+    "batches" : 10.733333333333333,
+    "averageStock" : 78.13611111111112,
+    "surplusAtEnd" : 78.66666666666667
   }, {
     "windowMinutes" : 30,
     "minWindowMinutes" : 10,
-    "marginMinutes" : 5,
-    "unmet" : 10.2,
-    "unmetRate" : 0.03682310469314079,
-    "ruptureMinutes" : 14.3,
-    "batches" : 10.6,
-    "averageStock" : 66.0125925925926,
-    "surplusAtEnd" : 70.96666666666667
+    "marginMinutes" : 10,
+    "unmet" : 5.233333333333333,
+    "unmetRate" : 0.018892900120336942,
+    "ruptureMinutes" : 7.0,
+    "batches" : 10.9,
+    "averageStock" : 75.7612962962963,
+    "surplusAtEnd" : 79.06666666666666
   }, {
     "windowMinutes" : 30,
     "minWindowMinutes" : 30,
-    "marginMinutes" : 5,
-    "unmet" : 10.166666666666666,
-    "unmetRate" : 0.036702767749699154,
-    "ruptureMinutes" : 14.333333333333334,
-    "batches" : 10.6,
-    "averageStock" : 66.02296296296296,
-    "surplusAtEnd" : 71.53333333333333
+    "marginMinutes" : 10,
+    "unmet" : 5.5,
+    "unmetRate" : 0.019855595667870037,
+    "ruptureMinutes" : 7.133333333333334,
+    "batches" : 11.033333333333333,
+    "averageStock" : 74.42981481481482,
+    "surplusAtEnd" : 77.93333333333334
   } ]
 }

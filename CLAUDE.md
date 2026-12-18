@@ -1,6 +1,6 @@
 # CLAUDE.md — resto-healthy
 
-Projet portfolio : commande en ligne d'un resto healthy « paie ce que tu manges », avec un moteur de pilotage du rush et un assistant à règles **optionnel**. Toutes les données sont **simulées**. Voir `SPEC.md` pour le détail fonctionnel. Échéance de livraison : 15 janvier 2027.
+Projet portfolio : commande en ligne d'un resto healthy « paie ce que tu manges », avec un moteur de pilotage du rush et un assistant à règles **optionnel**. Toutes les données sont **simulées**. Voir `SPEC.md` pour le détail fonctionnel. **Pour reprendre le travail, lis d'abord `docs/REPRISE.md`** (état, décisions, prochaine étape). Échéance de livraison : 15 janvier 2027.
 
 ## Règles non négociables
 

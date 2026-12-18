@@ -17,7 +17,7 @@ import org.springframework.context.annotation.Configuration;
 public class LaunchPolicyConfig {
 
     @Bean
-    public LaunchPolicy launchPolicy(@Value("${sahtek.engine.policy:rate}") String policy, CatalogProperties catalog,
+    public LaunchPolicy launchPolicy(@Value("${sahtek.engine.policy:trend}") String policy, CatalogProperties catalog,
                                      EngineParams engine, TrendParams trend) {
         return switch (policy) {
             case "rate" -> new RateLaunchPolicy(engine, PortionPlans.rate(catalog));

@@ -47,8 +47,8 @@ Prix **par portion**, affiché à côté de chaque portion, par catégorie : pro
 **Moteur**
 - FR-6 Suivre le stock total par composant = vitrine + réserve + en cuisson.
 - FR-7 Calculer le temps avant rupture : `restant / rythme` (rythme = moyenne glissante des ventes/précommandes).
-- FR-8 Déclencher une alerte quand `temps avant rupture ≤ délai de production + marge` et qu'aucun lot en cours ne couvre le besoin.
-- FR-9 Proposer une taille de lot : `ceil(rythme × horizon)`, arrondie à la capacité du grill, plafonnée.
+- FR-8 Déclencher une alerte quand le stock prévu à l'arrivée d'un lot passe sous le stock minimum du plat, et qu'aucun lot en cours ne couvre le besoin (zone neutre contre les bascules). Politique par défaut « profil horaire + tendance » (ADR 0017) : demande = `(v + pente × T/2) × T`, `T` = cuisson + marge, `v` = profil de l'heure corrigé par les ventes observées. Variante « rythme » : alerte quand `temps avant rupture ≤ délai de production + marge`.
+- FR-9 Proposer une taille de lot : le manque prévu, arrondi à un palier configuré (par exemple 4, 6, 8, 12) entre un lot min et un lot max. Variante « rythme » : `ceil(rythme × horizon)`, arrondie à la capacité du grill, plafonnée. Tous les paramètres sont en configuration (ADR 0012).
 - FR-10 Suivre l'âge de chaque bac ; retrait à la durée max de qualité (configurable par composant).
 - FR-11 Fermer automatiquement un composant épuisé dans la vitrine.
 

@@ -7,7 +7,7 @@ import org.junit.jupiter.api.Test;
 class BatchSizerAndPolicyTest {
 
     private static final PortionParams GRILL = new PortionParams(10, 6, 48);
-    private static final EngineParams PARAMS = new EngineParams(30, 5, 30);
+    private static final EngineParams PARAMS = new EngineParams(30, 30, 5, 30);
 
     @Test
     void lotArrondiAuMultipleDeCapacite() {

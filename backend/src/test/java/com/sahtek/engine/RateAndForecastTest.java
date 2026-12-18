@@ -44,4 +44,23 @@ class RateAndForecastTest {
         assertThat(RuptureForecast.minutesUntilRupture(12, 0)).isEqualTo(Double.POSITIVE_INFINITY);
         assertThat(RuptureForecast.minutesUntilRupture(0, 3)).isZero();
     }
+
+    @Test
+    void debutDeServiceOnDiviseParLeTempsEcouleSansDescendreSousLePlancher() {
+        var sales = List.of(new Sale(NOW.minusSeconds(60), 10));
+        Instant start = NOW.minusSeconds(5 * 60);
+        // 5 min écoulées, fenêtre 30 : 10 portions / 5 min = 2 par minute (au lieu de 10/30)
+        assertThat(RateEstimator.perMinute(sales, NOW, start, 30, 1)).isCloseTo(2.0, within(1e-9));
+        // plancher 10 min : 10 / 10 = 1 par minute
+        assertThat(RateEstimator.perMinute(sales, NOW, start, 30, 10)).isCloseTo(1.0, within(1e-9));
+        // plancher égal à la fenêtre : pas de correction, comportement d'origine
+        assertThat(RateEstimator.perMinute(sales, NOW, start, 30, 30)).isCloseTo(10.0 / 30, within(1e-9));
+    }
+
+    @Test
+    void fenetrePleineLaCorrectionNeChangeRien() {
+        var sales = List.of(new Sale(NOW.minusSeconds(60), 6), new Sale(NOW.minusSeconds(40 * 60), 50));
+        Instant start = NOW.minusSeconds(2 * 3600);
+        assertThat(RateEstimator.perMinute(sales, NOW, start, 30, 5)).isEqualTo(RateEstimator.perMinute(sales, NOW, 30));
+    }
 }

@@ -13,6 +13,7 @@ sahtek:
     policy: rate
     # Politique « rate »
     rate-window-minutes: 30
+    rate-min-window-minutes: 10   # début de service : on divise par le temps écoulé, jamais sous ce plancher
     safety-margin-minutes: 5
     batch-horizon-minutes: 30
     # Politique « trend » : demande = (v + pente × T/2) × T avec T = cuisson du plat + margin-minutes.
@@ -95,3 +96,7 @@ sahtek:
     runs: 30
     # Test de robustesse du profil horaire : on le fausse (× ces facteurs) pour voir si la politique tendance tient.
     robustness-profile-scales: [0.5, 1.5]
+    # Sensibilité de la politique « rythme » : fenêtres et marges testées, puis planchers de début de service.
+    sensitivity-windows: [10, 20, 30, 45, 60]
+    sensitivity-margins: [0, 5, 10]
+    sensitivity-min-windows: [1, 5, 10, 30]   # 30 = pas de correction (la fenêtre entière)

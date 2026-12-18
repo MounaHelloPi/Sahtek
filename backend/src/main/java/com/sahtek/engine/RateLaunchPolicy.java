@@ -20,7 +20,8 @@ public final class RateLaunchPolicy implements LaunchPolicy {
         if (portion == null) {
             throw new IllegalArgumentException("Portion inconnue de la politique : " + in.portionId());
         }
-        double rate = RateEstimator.perMinute(in.sales(), in.now(), params.rateWindowMinutes());
+        double rate = RateEstimator.perMinute(in.sales(), in.now(), in.historyStart(), params.rateWindowMinutes(),
+                params.rateMinWindowMinutes());
         return AlertPolicy.evaluate(in.ready(), rate, in.inProgress(), portion, params)
                 .map(a -> new Launch(a.level(), a.minutesUntilRupture(), a.suggestedBatch()));
     }

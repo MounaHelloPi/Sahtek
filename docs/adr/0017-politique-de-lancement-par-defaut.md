@@ -20,6 +20,12 @@ Critère : **préférer un algorithme simple et stable à un algorithme plus fin
 - On accepte 10,2 portions manquées par service au lieu de 7,5 dans le scénario simulé, avec un stock plus élevé (66 contre 38 en moyenne).
 - Changer de politique ne touche ni la cuisine, ni le journal, ni les écrans.
 
+## Sensibilité mesurée (graines 42 à 71, `docs/simulation/rapport.md`)
+- Marge : la plus efficace. À fenêtre 30 min, marge 0 / 5 / 10 min donnent 24,5 / 10,2 / 5,2 portions manquées par service, pour un stock moyen de 54 / 66 / 76.
+- Fenêtre : la raccourcir réduit les manques mais coûte plus de stock (marge 5 min : fenêtre 10 min → 5,3 manquées et 94 en stock moyen, contre 10,2 et 66 à 30 min). À manques égaux, augmenter la marge coûte moins de stock que raccourcir la fenêtre, et garde un rythme moins sensible au bruit.
+- Correction de début de service (division par le temps écoulé, plancher `rate-min-window-minutes`) : sans effet dans ce scénario, car le rush commence après la première demi-heure. Un plancher de 1 min réduit les manques (7,9) mais gonfle le stock (81) : trop réactif. Plancher de 10 min conservé.
+- Limite : la demande simulée monte en marche d'escalier au début du rush, ce qui favorise les fenêtres courtes ; une montée progressive les favoriserait moins.
+
 ## Questions ouvertes
 - Réserves de la variante, à lever avant tout changement de défaut : origine des profils horaires (historique du journal ou saisie du chef), limite de lots simultanés par plat dans le simulateur, valeurs des poids, de la zone neutre et des paliers.
-- Sensibilité de « rythme » à la fenêtre et à la marge : à mesurer sur le simulateur avant de fixer les valeurs.
+- Valeurs de la fenêtre et de la marge : à choisir selon le compromis manques / stock ci-dessus ; la marge actuelle (5 min) et la fenêtre (30 min) restent des hypothèses.

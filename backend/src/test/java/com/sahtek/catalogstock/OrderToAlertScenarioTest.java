@@ -27,7 +27,7 @@ import org.springframework.http.MediaType;
 /** Scénario de bout en bout de la tranche 1 : commande → journal → stock → alerte cuisine. */
 @SpringBootTest
 @AutoConfigureMockMvc
-@org.springframework.test.context.TestPropertySource(properties = "sahtek.engine.policy=rate")
+@org.springframework.test.context.TestPropertySource(properties = {"sahtek.engine.policy=rate", "sahtek.engine.rate-min-window-minutes=30"})
 class OrderToAlertScenarioTest extends PostgresTestBase {
 
     @TestConfiguration

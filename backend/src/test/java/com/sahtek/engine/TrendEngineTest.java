@@ -177,7 +177,7 @@ class TrendEngineTest {
 
     @Test
     void laPolitiqueRythmeRestePossibleDerriereLaMemeInterface() {
-        LaunchPolicy rate = new RateLaunchPolicy(new EngineParams(30, 5, 30), Map.of("escalope", new PortionParams(10, 6, 48)));
+        LaunchPolicy rate = new RateLaunchPolicy(new EngineParams(30, 30, 5, 30), Map.of("escalope", new PortionParams(10, 6, 48)));
         var launch = rate.decide(input(10, 0, steady(1, 60))).orElseThrow();
         assertThat(launch.level()).isEqualTo(AlertLevel.URGENT);
         assertThat(launch.quantity()).isEqualTo(30);

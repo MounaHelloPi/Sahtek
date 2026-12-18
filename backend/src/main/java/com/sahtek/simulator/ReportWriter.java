@@ -34,8 +34,8 @@ public final class ReportWriter {
                 sim.durationMinutes(), sim.serviceStart(), sim.baseOrdersPerHour(), sim.rushOrdersPerHour(),
                 sim.rushStartMinute(), sim.rushEndMinute(), sim.itemsPerOrder(), sim.kitchenReactionMinutes()));
         sb.append("- Popularité : ").append(sim.popularity()).append("\n");
-        sb.append(String.format(Locale.ROOT, "- Moteur actuel (rythme) : fenêtre %d min, marge %d min, horizon de lot %d min%n",
-                eng.rateWindowMinutes(), eng.safetyMarginMinutes(), eng.batchHorizonMinutes()));
+        sb.append(String.format(Locale.ROOT, "- Moteur actuel (rythme) : fenêtre %d min (plancher de début de service %d min), marge %d min, horizon de lot %d min%n",
+                eng.rateWindowMinutes(), eng.rateMinWindowMinutes(), eng.safetyMarginMinutes(), eng.batchHorizonMinutes()));
         var t = r.scenario().trend();
         sb.append(String.format(Locale.ROOT, "- Moteur profil + tendance : fuseau %s, marge %d min, fenêtre %d min, poids des ventes observées %.2f, poids de la pente %.2f, zone neutre %d portions, paliers %s%n%n",
                 t.timeZone(), t.marginMinutes(), t.rateWindowMinutes(), t.observationWeight(), t.slopeWeight(),
@@ -56,6 +56,22 @@ public final class ReportWriter {
         for (Report.Comparison c : r.comparisons()) {
             sb.append(String.format(Locale.ROOT, "- **%s** contre **%s** : mieux sur %d graines, à égalité sur %d, moins bien sur %d%n",
                     c.label(), c.versus(), c.seedsBetter(), c.seedsEqual(), c.seedsWorse()));
+        }
+        sb.append("\n## Sensibilité de la politique « rythme » à la fenêtre et à la marge\n\n"
+                + "Plancher de début de service fixé à la valeur de la configuration ; mêmes graines que ci-dessus.\n\n"
+                + "| Fenêtre (min) | Marge (min) | Manquées | Part manquée | Minutes à zéro | Lots | Stock moyen | Stock en fin de service |\n|---|---|---|---|---|---|---|---|\n");
+        for (Report.SensitivityRow x : r.windowMarginGrid()) {
+            sb.append(String.format(Locale.ROOT, "| %d | %d | %.1f | %.1f %% | %.1f | %.1f | %.1f | %.1f |%n",
+                    x.windowMinutes(), x.marginMinutes(), x.unmet(), 100 * x.unmetRate(), x.ruptureMinutes(),
+                    x.batches(), x.averageStock(), x.surplusAtEnd()));
+        }
+        sb.append("\n## Correction de début de service (plancher de la fenêtre)\n\n"
+                + "Un plancher égal à la fenêtre désactive la correction (comportement d'origine).\n\n"
+                + "| Plancher (min) | Manquées | Part manquée | Minutes à zéro | Lots | Stock moyen | Stock en fin de service |\n|---|---|---|---|---|---|---|\n");
+        for (Report.SensitivityRow x : r.warmupFloor()) {
+            sb.append(String.format(Locale.ROOT, "| %d | %.1f | %.1f %% | %.1f | %.1f | %.1f | %.1f |%n",
+                    x.minWindowMinutes(), x.unmet(), 100 * x.unmetRate(), x.ruptureMinutes(), x.batches(),
+                    x.averageStock(), x.surplusAtEnd()));
         }
         sb.append("\n## Limites\n\n- Mode « moteur + assistant à règles » : pas encore simulé (tranche 5).\n"
                 + "- Gaspillage : non mesuré (durée de qualité en vitrine pas encore simulée) ; « stock prêt en fin de service » n'est qu'un indicateur de surproduction.\n"

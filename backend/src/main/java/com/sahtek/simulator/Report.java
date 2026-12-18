@@ -6,7 +6,8 @@ import java.util.function.ToDoubleFunction;
 
 /** Rapport de métriques (FR-23) : résultats moyens sur plusieurs graines, avec la configuration qui les produit. */
 public record Report(String notice, long firstSeed, int runs, Scenario scenario, List<VariantSummary> variants,
-                     List<Comparison> comparisons) {
+                     List<Comparison> comparisons, List<SensitivityRow> windowMarginGrid,
+                     List<SensitivityRow> warmupFloor) {
 
     public static final String NOTICE =
             "Données simulées. Ces chiffres viennent du simulateur avec la graine et la configuration ci-dessous ; "
@@ -18,6 +19,11 @@ public record Report(String notice, long firstSeed, int runs, Scenario scenario,
     public record VariantSummary(String label, Mode mode, double demanded, double sold, double unmet,
                                  double unmetRate, double ruptureEvents, double ruptureMinutes, double batches,
                                  double produced, double surplusAtEnd, double averageStock) {}
+
+    /** Résultat moyen de la politique « rythme » pour un jeu de paramètres (sensibilité). */
+    public record SensitivityRow(int windowMinutes, int minWindowMinutes, int marginMinutes, double unmet,
+                                 double unmetRate, double ruptureMinutes, double batches, double averageStock,
+                                 double surplusAtEnd) {}
 
     /** Comparaison appariée sur les portions manquées : même demande pour chaque graine. */
     public record Comparison(String label, String versus, int seedsBetter, int seedsEqual, int seedsWorse) {}
@@ -50,7 +56,34 @@ public record Report(String notice, long firstSeed, int runs, Scenario scenario,
                 compare(variants, results, 1, 0),
                 compare(variants, results, 2, 0),
                 compare(variants, results, 2, 1));
-        return new Report(NOTICE, firstSeed, runs, scenario, summaries, comparisons);
+        var sim = scenario.simulator();
+        var base = scenario.engine();
+        List<SensitivityRow> grid = new ArrayList<>();
+        for (int window : sim.sensitivityWindows()) {
+            for (int margin : sim.sensitivityMargins()) {
+                grid.add(sensitivity(scenario, base.with(window, base.rateMinWindowMinutes(), margin), firstSeed, runs));
+            }
+        }
+        List<SensitivityRow> warmup = new ArrayList<>();
+        for (int floor : sim.sensitivityMinWindows()) {
+            warmup.add(sensitivity(scenario, base.with(base.rateWindowMinutes(), floor, base.safetyMarginMinutes()),
+                    firstSeed, runs));
+        }
+        return new Report(NOTICE, firstSeed, runs, scenario, summaries, comparisons, grid, warmup);
+    }
+
+    private static SensitivityRow sensitivity(Scenario scenario, com.sahtek.engine.EngineParams engine,
+                                              long firstSeed, int runs) {
+        var s = new Scenario(scenario.catalog(), engine, scenario.trend(), scenario.simulator());
+        List<Metrics> list = new ArrayList<>();
+        for (int i = 0; i < runs; i++) {
+            list.add(Simulation.run(s, Mode.ENGINE, firstSeed + i));
+        }
+        double demanded = mean(list, Metrics::demanded);
+        double unmet = mean(list, Metrics::unmet);
+        return new SensitivityRow(engine.rateWindowMinutes(), engine.rateMinWindowMinutes(), engine.safetyMarginMinutes(),
+                unmet, demanded == 0 ? 0 : unmet / demanded, mean(list, Metrics::ruptureMinutes),
+                mean(list, Metrics::batches), mean(list, Metrics::averageStock), mean(list, Metrics::surplusAtEnd));
     }
 
     private static Comparison compare(List<Variant> v, List<List<Metrics>> r, int a, int b) {

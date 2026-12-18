@@ -1,5 +1,5 @@
 {
-  "notice" : "Données simulées. Ces chiffres viennent du simulateur avec la graine et la configuration ci-dessous ; volume de commandes, popularité et réactivité de la cuisine sont des hypothèses.",
+  "notice" : "Données simulées. Ces chiffres viennent du simulateur avec la graine et la configuration ci-dessous ; volume de commandes, popularité, profils horaires et réactivité de la cuisine sont des hypothèses.",
   "firstSeed" : 42,
   "runs" : 30,
   "scenario" : {
@@ -14,7 +14,14 @@
         "batchSize" : 12,
         "productionDelayMinutes" : 10,
         "batchCapacity" : 6,
-        "maxBatch" : 48
+        "maxBatch" : 48,
+        "minStock" : 4,
+        "hourlyProfile" : {
+          "11" : 0.4,
+          "12" : 1.0,
+          "13" : 0.4,
+          "14" : 0.4
+        }
       }, {
         "id" : "boulgour",
         "name" : "Boulgour",
@@ -25,7 +32,14 @@
         "batchSize" : 20,
         "productionDelayMinutes" : 8,
         "batchCapacity" : 10,
-        "maxBatch" : 60
+        "maxBatch" : 60,
+        "minStock" : 5,
+        "hourlyProfile" : {
+          "11" : 0.35,
+          "12" : 0.875,
+          "13" : 0.35,
+          "14" : 0.35
+        }
       }, {
         "id" : "mechouia",
         "name" : "Salade méchouia",
@@ -36,7 +50,14 @@
         "batchSize" : 10,
         "productionDelayMinutes" : 5,
         "batchCapacity" : 5,
-        "maxBatch" : 30
+        "maxBatch" : 30,
+        "minStock" : 3,
+        "hourlyProfile" : {
+          "11" : 0.25,
+          "12" : 0.625,
+          "13" : 0.25,
+          "14" : 0.25
+        }
       } ]
     },
     "engine" : {
@@ -44,8 +65,20 @@
       "safetyMarginMinutes" : 5,
       "batchHorizonMinutes" : 30
     },
+    "trend" : {
+      "timeZone" : "Africa/Tunis",
+      "marginMinutes" : 5,
+      "rateWindowMinutes" : 30,
+      "observationWeight" : 0.5,
+      "slopeWeight" : 1.0,
+      "neutralZone" : 2,
+      "batchSteps" : [ 4, 6, 8, 12 ],
+      "batchMin" : 4,
+      "batchMax" : 12,
+      "profileScale" : 1.0
+    },
     "simulator" : {
-      "serviceStart" : "2027-01-04T11:00:00Z",
+      "serviceStart" : "2027-01-04T10:00:00Z",
       "durationMinutes" : 180,
       "baseOrdersPerHour" : 20.0,
       "rushOrdersPerHour" : 50.0,
@@ -59,10 +92,12 @@
         "mechouia" : 0.25
       },
       "seed" : 42,
-      "runs" : 30
+      "runs" : 30,
+      "robustnessProfileScales" : [ 0.5, 1.5 ]
     }
   },
-  "modes" : [ {
+  "variants" : [ {
+    "label" : "Baseline : alerte à N restantes",
     "mode" : "BASELINE",
     "demanded" : 277.0,
     "sold" : 257.0,
@@ -72,8 +107,10 @@
     "ruptureMinutes" : 23.266666666666666,
     "batches" : 15.766666666666667,
     "produced" : 208.93333333333334,
-    "surplusAtEnd" : 36.733333333333334
+    "surplusAtEnd" : 36.733333333333334,
+    "averageStock" : 40.72592592592593
   }, {
+    "label" : "Moteur actuel : rythme récent",
     "mode" : "ENGINE",
     "demanded" : 277.0,
     "sold" : 266.8333333333333,
@@ -83,34 +120,65 @@
     "ruptureMinutes" : 14.333333333333334,
     "batches" : 10.6,
     "produced" : 249.43333333333334,
-    "surplusAtEnd" : 71.53333333333333
-  } ],
-  "engineVsBaseline" : {
-    "seedsEngineBetter" : 26,
-    "seedsEqual" : 0,
-    "seedsEngineWorse" : 4
-  },
-  "firstSeedDetail" : [ {
-    "mode" : "BASELINE",
-    "seed" : 42,
-    "demanded" : 267,
-    "sold" : 257,
-    "unmet" : 10,
-    "ruptureEvents" : 3,
-    "ruptureMinutes" : 12,
-    "batches" : 15,
-    "produced" : 202,
-    "surplusAtEnd" : 28
+    "surplusAtEnd" : 71.53333333333333,
+    "averageStock" : 66.02296296296296
   }, {
-    "mode" : "ENGINE",
-    "seed" : 42,
-    "demanded" : 267,
-    "sold" : 249,
-    "unmet" : 18,
-    "ruptureEvents" : 4,
-    "ruptureMinutes" : 27,
-    "batches" : 10,
-    "produced" : 202,
-    "surplusAtEnd" : 48
+    "label" : "Moteur profil horaire + tendance",
+    "mode" : "ENGINE_TREND",
+    "demanded" : 277.0,
+    "sold" : 269.46666666666664,
+    "unmet" : 7.533333333333333,
+    "unmetRate" : 0.027196149217809867,
+    "ruptureEvents" : 3.8,
+    "ruptureMinutes" : 9.8,
+    "batches" : 44.4,
+    "produced" : 206.53333333333333,
+    "surplusAtEnd" : 21.533333333333335,
+    "averageStock" : 38.001296296296296
+  }, {
+    "label" : "Profil + tendance, profil faussé × 0.5",
+    "mode" : "ENGINE_TREND",
+    "demanded" : 277.0,
+    "sold" : 259.6333333333333,
+    "unmet" : 17.366666666666667,
+    "unmetRate" : 0.06269554753309266,
+    "ruptureEvents" : 7.233333333333333,
+    "ruptureMinutes" : 21.6,
+    "batches" : 42.53333333333333,
+    "produced" : 193.46666666666667,
+    "surplusAtEnd" : 18.7,
+    "averageStock" : 34.056666666666665
+  }, {
+    "label" : "Profil + tendance, profil faussé × 1.5",
+    "mode" : "ENGINE_TREND",
+    "demanded" : 277.0,
+    "sold" : 273.4,
+    "unmet" : 3.6,
+    "unmetRate" : 0.012996389891696752,
+    "ruptureEvents" : 1.7333333333333334,
+    "ruptureMinutes" : 4.3,
+    "batches" : 45.233333333333334,
+    "produced" : 215.0,
+    "surplusAtEnd" : 26.466666666666665,
+    "averageStock" : 42.62185185185185
+  } ],
+  "comparisons" : [ {
+    "label" : "Moteur actuel : rythme récent",
+    "versus" : "Baseline : alerte à N restantes",
+    "seedsBetter" : 26,
+    "seedsEqual" : 0,
+    "seedsWorse" : 4
+  }, {
+    "label" : "Moteur profil horaire + tendance",
+    "versus" : "Baseline : alerte à N restantes",
+    "seedsBetter" : 29,
+    "seedsEqual" : 0,
+    "seedsWorse" : 1
+  }, {
+    "label" : "Moteur profil horaire + tendance",
+    "versus" : "Moteur actuel : rythme récent",
+    "seedsBetter" : 20,
+    "seedsEqual" : 0,
+    "seedsWorse" : 10
   } ]
 }

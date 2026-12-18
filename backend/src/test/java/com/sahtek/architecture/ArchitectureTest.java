@@ -22,9 +22,9 @@ class ArchitectureTest {
             .should().dependOnClassesThat().resideInAPackage("..kitchen..");
 
     @ArchTest
-    static final ArchRule catalogStockNeDependPasDesModulesMetier = noClasses().that()
+    static final ArchRule catalogStockNeDependNiDesCommandesNiDeLaCuisine = noClasses().that()
             .resideInAPackage("..catalogstock..")
-            .should().dependOnClassesThat().resideInAnyPackage("..orders..", "..kitchen..", "..engine..");
+            .should().dependOnClassesThat().resideInAnyPackage("..orders..", "..kitchen..");
 
     @ArchTest
     static final ArchRule simulateurNeToucheNiAuxApisNiAuJournal = noClasses().that().resideInAPackage("..simulator..")

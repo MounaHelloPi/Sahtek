@@ -58,8 +58,8 @@ class SimulationTest {
     @Test
     void sansDemandeAucunLotAucuneRupture() {
         var quiet = new SimulatorProperties(scenario.simulator().serviceStart(), 120, 0, 0, 30, 60, 3, 2,
-                Map.of("escalope", 0.4, "boulgour", 0.35, "mechouia", 0.25), 1, 1);
-        var s = new Scenario(scenario.catalog(), scenario.engine(), quiet);
+                Map.of("escalope", 0.4, "boulgour", 0.35, "mechouia", 0.25), 1, 1, java.util.List.of());
+        var s = new Scenario(scenario.catalog(), scenario.engine(), scenario.trend(), quiet);
         for (Mode mode : Mode.values()) {
             Metrics m = Simulation.run(s, mode, 1);
             assertThat(m.demanded()).isZero();

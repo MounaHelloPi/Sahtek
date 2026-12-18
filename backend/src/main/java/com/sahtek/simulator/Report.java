@@ -1,59 +1,80 @@
 package com.sahtek.simulator;
 
 import java.util.ArrayList;
-import java.util.EnumMap;
 import java.util.List;
-import java.util.Map;
-import java.util.stream.Collectors;
+import java.util.function.ToDoubleFunction;
 
 /** Rapport de métriques (FR-23) : résultats moyens sur plusieurs graines, avec la configuration qui les produit. */
-public record Report(String notice, long firstSeed, int runs, Scenario scenario, List<ModeSummary> modes,
-                     Comparison engineVsBaseline, List<Metrics> firstSeedDetail) {
+public record Report(String notice, long firstSeed, int runs, Scenario scenario, List<VariantSummary> variants,
+                     List<Comparison> comparisons) {
 
     public static final String NOTICE =
             "Données simulées. Ces chiffres viennent du simulateur avec la graine et la configuration ci-dessous ; "
-                    + "volume de commandes, popularité et réactivité de la cuisine sont des hypothèses.";
+                    + "volume de commandes, popularité, profils horaires et réactivité de la cuisine sont des hypothèses.";
 
-    public record ModeSummary(Mode mode, double demanded, double sold, double unmet, double unmetRate,
-                              double ruptureEvents, double ruptureMinutes, double batches, double produced,
-                              double surplusAtEnd) {}
+    /** Une variante comparée : un libellé, un mode et le scénario (profil éventuellement faussé) qu'elle utilise. */
+    record Variant(String label, Mode mode, Scenario scenario) {}
 
-    /** Comparaison appariée : pour chaque graine, le moteur contre la baseline sur la même demande. */
-    public record Comparison(int seedsEngineBetter, int seedsEqual, int seedsEngineWorse) {}
+    public record VariantSummary(String label, Mode mode, double demanded, double sold, double unmet,
+                                 double unmetRate, double ruptureEvents, double ruptureMinutes, double batches,
+                                 double produced, double surplusAtEnd, double averageStock) {}
+
+    /** Comparaison appariée sur les portions manquées : même demande pour chaque graine. */
+    public record Comparison(String label, String versus, int seedsBetter, int seedsEqual, int seedsWorse) {}
 
     public static Report build(Scenario scenario, long firstSeed, int runs) {
-        Map<Mode, List<Metrics>> byMode = new EnumMap<>(Mode.class);
-        for (Mode mode : Mode.values()) {
+        List<Variant> variants = new ArrayList<>();
+        variants.add(new Variant("Baseline : alerte à N restantes", Mode.BASELINE, scenario));
+        variants.add(new Variant("Moteur actuel : rythme récent", Mode.ENGINE, scenario));
+        variants.add(new Variant("Moteur profil horaire + tendance", Mode.ENGINE_TREND, scenario));
+        for (double scale : scenario.simulator().robustnessProfileScales()) {
+            variants.add(new Variant(String.format(java.util.Locale.ROOT,
+                    "Profil + tendance, profil faussé × %.1f", scale), Mode.ENGINE_TREND,
+                    new Scenario(scenario.catalog(), scenario.engine(), scenario.trend().withProfileScale(scale),
+                            scenario.simulator())));
+        }
+
+        List<List<Metrics>> results = new ArrayList<>();
+        for (Variant v : variants) {
             List<Metrics> list = new ArrayList<>();
             for (int i = 0; i < runs; i++) {
-                list.add(Simulation.run(scenario, mode, firstSeed + i));
+                list.add(Simulation.run(v.scenario(), v.mode(), firstSeed + i));
             }
-            byMode.put(mode, list);
+            results.add(list);
         }
-        List<ModeSummary> summaries = byMode.entrySet().stream().map(e -> summarize(e.getKey(), e.getValue())).toList();
+        List<VariantSummary> summaries = new ArrayList<>();
+        for (int i = 0; i < variants.size(); i++) {
+            summaries.add(summarize(variants.get(i), results.get(i)));
+        }
+        List<Comparison> comparisons = List.of(
+                compare(variants, results, 1, 0),
+                compare(variants, results, 2, 0),
+                compare(variants, results, 2, 1));
+        return new Report(NOTICE, firstSeed, runs, scenario, summaries, comparisons);
+    }
 
+    private static Comparison compare(List<Variant> v, List<List<Metrics>> r, int a, int b) {
         int better = 0, equal = 0, worse = 0;
-        for (int i = 0; i < runs; i++) {
-            int base = byMode.get(Mode.BASELINE).get(i).unmet();
-            int eng = byMode.get(Mode.ENGINE).get(i).unmet();
-            if (eng < base) better++;
-            else if (eng == base) equal++;
+        for (int i = 0; i < r.get(a).size(); i++) {
+            int x = r.get(a).get(i).unmet();
+            int y = r.get(b).get(i).unmet();
+            if (x < y) better++;
+            else if (x == y) equal++;
             else worse++;
         }
-        List<Metrics> detail = byMode.values().stream().map(l -> l.get(0)).collect(Collectors.toList());
-        return new Report(NOTICE, firstSeed, runs, scenario, summaries, new Comparison(better, equal, worse), detail);
+        return new Comparison(v.get(a).label(), v.get(b).label(), better, equal, worse);
     }
 
-    private static ModeSummary summarize(Mode mode, List<Metrics> list) {
+    private static VariantSummary summarize(Variant v, List<Metrics> list) {
         double demanded = mean(list, Metrics::demanded);
         double unmet = mean(list, Metrics::unmet);
-        return new ModeSummary(mode, demanded, mean(list, Metrics::sold), unmet,
+        return new VariantSummary(v.label(), v.mode(), demanded, mean(list, Metrics::sold), unmet,
                 demanded == 0 ? 0 : unmet / demanded, mean(list, Metrics::ruptureEvents),
                 mean(list, Metrics::ruptureMinutes), mean(list, Metrics::batches), mean(list, Metrics::produced),
-                mean(list, Metrics::surplusAtEnd));
+                mean(list, Metrics::surplusAtEnd), mean(list, Metrics::averageStock));
     }
 
-    private static double mean(List<Metrics> list, java.util.function.ToIntFunction<Metrics> f) {
-        return list.stream().mapToInt(f).average().orElse(0);
+    private static double mean(List<Metrics> list, ToDoubleFunction<Metrics> f) {
+        return list.stream().mapToDouble(f).average().orElse(0);
     }
 }

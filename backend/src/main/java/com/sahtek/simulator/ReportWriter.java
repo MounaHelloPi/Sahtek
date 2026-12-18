@@ -34,26 +34,33 @@ public final class ReportWriter {
                 sim.durationMinutes(), sim.serviceStart(), sim.baseOrdersPerHour(), sim.rushOrdersPerHour(),
                 sim.rushStartMinute(), sim.rushEndMinute(), sim.itemsPerOrder(), sim.kitchenReactionMinutes()));
         sb.append("- Popularité : ").append(sim.popularity()).append("\n");
-        sb.append(String.format(Locale.ROOT, "- Moteur : fenêtre de rythme %d min, marge %d min, horizon de lot %d min%n%n",
+        sb.append(String.format(Locale.ROOT, "- Moteur actuel (rythme) : fenêtre %d min, marge %d min, horizon de lot %d min%n",
                 eng.rateWindowMinutes(), eng.safetyMarginMinutes(), eng.batchHorizonMinutes()));
+        var t = r.scenario().trend();
+        sb.append(String.format(Locale.ROOT, "- Moteur profil + tendance : fuseau %s, marge %d min, fenêtre %d min, poids des ventes observées %.2f, poids de la pente %.2f, zone neutre %d portions, paliers %s%n%n",
+                t.timeZone(), t.marginMinutes(), t.rateWindowMinutes(), t.observationWeight(), t.slopeWeight(),
+                t.neutralZone(), t.batchSteps()));
 
-        sb.append("## Portions\n\n| Portion | Stock initial | Seuil baseline | Lot baseline | Délai de production (min) | Capacité de lot | Lot max |\n|---|---|---|---|---|---|---|\n");
-        r.scenario().catalog().catalog().forEach(p -> sb.append(String.format(Locale.ROOT, "| %s | %d | %d | %d | %d | %d | %d |%n",
+        sb.append("## Portions\n\n| Portion | Stock initial | Seuil baseline | Lot baseline | Cuisson (min) | Capacité de lot | Lot max | Stock minimum | Profil horaire (portions/min) |\n|---|---|---|---|---|---|---|---|---|\n");
+        r.scenario().catalog().catalog().forEach(p -> sb.append(String.format(Locale.ROOT, "| %s | %d | %d | %d | %d | %d | %d | %d | %s |%n",
                 p.id(), p.initialStock(), p.alertThreshold(), p.batchSize(), p.productionDelayMinutes(),
-                p.batchCapacity(), p.maxBatch())));
+                p.batchCapacity(), p.maxBatch(), p.minStock(), new java.util.TreeMap<>(p.hourlyProfile()))));
 
-        sb.append("\n## Résultats (moyennes par service)\n\n| Mode | Portions demandées | Vendues | Manquées | Part manquée | Ruptures | Minutes à zéro | Lots lancés | Portions produites | Stock prêt en fin de service |\n|---|---|---|---|---|---|---|---|---|---|\n");
-        for (Report.ModeSummary m : r.modes()) {
-            sb.append(String.format(Locale.ROOT, "| %s | %.1f | %.1f | %.1f | %.1f %% | %.1f | %.1f | %.1f | %.1f | %.1f |%n",
-                    m.mode(), m.demanded(), m.sold(), m.unmet(), 100 * m.unmetRate(), m.ruptureEvents(),
-                    m.ruptureMinutes(), m.batches(), m.produced(), m.surplusAtEnd()));
+        sb.append("\n## Résultats (moyennes par service)\n\n| Variante | Demandées | Vendues | Manquées | Part manquée | Ruptures | Minutes à zéro | Lots | Produites | Stock moyen | Stock en fin de service |\n|---|---|---|---|---|---|---|---|---|---|---|\n");
+        for (Report.VariantSummary m : r.variants()) {
+            sb.append(String.format(Locale.ROOT, "| %s | %.1f | %.1f | %.1f | %.1f %% | %.1f | %.1f | %.1f | %.1f | %.1f | %.1f |%n",
+                    m.label(), m.demanded(), m.sold(), m.unmet(), 100 * m.unmetRate(), m.ruptureEvents(),
+                    m.ruptureMinutes(), m.batches(), m.produced(), m.averageStock(), m.surplusAtEnd()));
         }
-        var c = r.engineVsBaseline();
-        sb.append(String.format(Locale.ROOT, "%nComparaison appariée sur les portions manquées, même demande pour chaque graine : le moteur fait mieux sur %d graines, à égalité sur %d, moins bien sur %d.%n",
-                c.seedsEngineBetter(), c.seedsEqual(), c.seedsEngineWorse()));
+        sb.append("\n## Comparaisons appariées (portions manquées, même demande pour chaque graine)\n\n");
+        for (Report.Comparison c : r.comparisons()) {
+            sb.append(String.format(Locale.ROOT, "- **%s** contre **%s** : mieux sur %d graines, à égalité sur %d, moins bien sur %d%n",
+                    c.label(), c.versus(), c.seedsBetter(), c.seedsEqual(), c.seedsWorse()));
+        }
         sb.append("\n## Limites\n\n- Mode « moteur + assistant à règles » : pas encore simulé (tranche 5).\n"
                 + "- Gaspillage : non mesuré (durée de qualité en vitrine pas encore simulée) ; « stock prêt en fin de service » n'est qu'un indicateur de surproduction.\n"
                 + "- Temps d'attente de préparation : non mesuré.\n"
+                + "- Les profils horaires configurés reproduisent la demande simulée : la variante profil + tendance les connaît à l'avance. Les lignes « profil faussé » mesurent ce que devient la politique quand ce profil est faux.\n"
                 + "- Les volumes, la popularité et les délais sont des hypothèses, pas des mesures.\n");
         return sb.toString();
     }

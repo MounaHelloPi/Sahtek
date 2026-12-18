@@ -2,6 +2,7 @@ package com.sahtek.simulator;
 
 import com.sahtek.catalogstock.CatalogProperties;
 import com.sahtek.engine.EngineParams;
+import com.sahtek.engine.TrendParams;
 import java.io.IOException;
 import org.springframework.boot.context.properties.bind.Binder;
 import org.springframework.boot.context.properties.source.ConfigurationPropertySources;
@@ -25,6 +26,7 @@ public final class ScenarioLoader {
             return new Scenario(
                     binder.bind("sahtek", CatalogProperties.class).get(),
                     binder.bind("sahtek.engine", EngineParams.class).get(),
+                    binder.bind("sahtek.engine.trend", TrendParams.class).get(),
                     binder.bind("sahtek.simulator", SimulatorProperties.class).get());
         } catch (IOException e) {
             throw new IllegalStateException("Configuration illisible : " + yaml, e);

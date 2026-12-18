@@ -4,6 +4,8 @@ package com.sahtek.simulator;
 public enum Mode {
     /** Alerte naïve : à N portions restantes, lot de taille fixe. */
     BASELINE,
-    /** Moteur : alerte au temps avant rupture calculé sur le rythme de vente récent, lot dimensionné. */
-    ENGINE
+    /** Moteur « rythme » : alerte au temps avant rupture calculé sur le rythme de vente récent, lot dimensionné. */
+    ENGINE,
+    /** Moteur « profil horaire + tendance » : base horaire corrigée par les ventes et la pente, lot par paliers. */
+    ENGINE_TREND
 }

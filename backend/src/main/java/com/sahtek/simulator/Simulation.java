@@ -1,11 +1,14 @@
 package com.sahtek.simulator;
 
 import com.sahtek.catalogstock.CatalogProperties.PortionConfig;
-import com.sahtek.engine.AlertPolicy;
 import com.sahtek.engine.AlertRule;
-import com.sahtek.engine.PortionParams;
-import com.sahtek.engine.RateEstimator;
+import com.sahtek.catalogstock.PortionPlans;
+import com.sahtek.engine.LaunchInput;
+import com.sahtek.engine.LaunchPolicy;
+import com.sahtek.engine.LinearTrendDemand;
+import com.sahtek.engine.RateLaunchPolicy;
 import com.sahtek.engine.Sale;
+import com.sahtek.engine.TrendLaunchPolicy;
 import java.time.Clock;
 import java.time.Duration;
 import java.util.ArrayList;
@@ -17,7 +20,6 @@ public final class Simulation {
 
     private static final class PortionState {
         final PortionConfig config;
-        final PortionParams params;
         int ready;
         boolean inRupture;
         final List<int[]> pending = new ArrayList<>(); // {minute de disponibilité, quantité}
@@ -25,7 +27,6 @@ public final class Simulation {
 
         PortionState(PortionConfig config) {
             this.config = config;
-            this.params = new PortionParams(config.productionDelayMinutes(), config.batchCapacity(), config.maxBatch());
             this.ready = config.initialStock();
         }
 
@@ -44,6 +45,8 @@ public final class Simulation {
         double[] cumulative = cumulativeWeights(portions, sim);
 
         int demanded = 0, sold = 0, unmet = 0, ruptureEvents = 0, ruptureMinutes = 0, batches = 0, produced = 0;
+        long stockMinutes = 0;
+        LaunchPolicy policy = policyFor(mode, scenario);
 
         for (int minute = 0; minute < sim.durationMinutes(); minute++) {
             clock.set(sim.serviceStart().plus(Duration.ofMinutes(minute)));
@@ -81,7 +84,8 @@ public final class Simulation {
                 }
                 p.inRupture = p.ready == 0;
 
-                int quantity = decideBatch(mode, p, clock, scenario);
+                stockMinutes += p.ready;
+                int quantity = decideBatch(mode, policy, p, clock, sim.serviceStart());
                 if (quantity > 0) {
                     p.pending.add(new int[] {minute + sim.kitchenReactionMinutes() + p.config.productionDelayMinutes(), quantity});
                     batches++;
@@ -90,21 +94,29 @@ public final class Simulation {
             }
         }
         int surplus = portions.stream().mapToInt(p -> p.ready).sum();
-        return new Metrics(mode, seed, demanded, sold, unmet, ruptureEvents, ruptureMinutes, batches, produced, surplus);
+        return new Metrics(mode, seed, demanded, sold, unmet, ruptureEvents, ruptureMinutes, batches, produced, surplus,
+                (double) stockMinutes / sim.durationMinutes());
+    }
+
+    private static LaunchPolicy policyFor(Mode mode, Scenario scenario) {
+        return switch (mode) {
+            case BASELINE -> null;
+            case ENGINE -> new RateLaunchPolicy(scenario.engine(), PortionPlans.rate(scenario.catalog()));
+            case ENGINE_TREND -> new TrendLaunchPolicy(scenario.trend(), PortionPlans.trend(scenario.catalog()),
+                    new LinearTrendDemand(scenario.trend().slopeWeight()));
+        };
     }
 
     /** Taille du lot à lancer maintenant, 0 si la cuisine n'a rien à lancer. Pas de 2e alerte tant qu'un lot couvre. */
-    private static int decideBatch(Mode mode, PortionState p, Clock clock, Scenario scenario) {
+    private static int decideBatch(Mode mode, LaunchPolicy policy, PortionState p, Clock clock,
+                                   java.time.Instant serviceStart) {
         int pending = p.pendingQuantity();
-        return switch (mode) {
-            case BASELINE -> pending == 0 && AlertRule.evaluate(p.ready, p.config.alertThreshold()).isPresent()
+        if (mode == Mode.BASELINE) {
+            return pending == 0 && AlertRule.evaluate(p.ready, p.config.alertThreshold()).isPresent()
                     ? p.config.batchSize() : 0;
-            case ENGINE -> {
-                double rate = RateEstimator.perMinute(p.sales, clock.instant(), scenario.engine().rateWindowMinutes());
-                yield AlertPolicy.evaluate(p.ready, rate, pending, p.params, scenario.engine())
-                        .map(AlertPolicy.Alert::suggestedBatch).orElse(0);
-            }
-        };
+        }
+        var input = new LaunchInput(p.config.id(), p.ready, pending, p.sales, clock.instant(), serviceStart);
+        return policy.decide(input).map(l -> l.quantity()).orElse(0);
     }
 
     private static double[] cumulativeWeights(List<PortionState> portions, SimulatorProperties sim) {

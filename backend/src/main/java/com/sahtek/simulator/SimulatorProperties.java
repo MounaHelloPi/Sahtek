@@ -12,7 +12,7 @@ import org.springframework.boot.context.properties.ConfigurationProperties;
 public record SimulatorProperties(Instant serviceStart, int durationMinutes, double baseOrdersPerHour,
                                   double rushOrdersPerHour, int rushStartMinute, int rushEndMinute,
                                   int itemsPerOrder, int kitchenReactionMinutes, Map<String, Double> popularity,
-                                  long seed, int runs) {
+                                  long seed, int runs, java.util.List<Double> robustnessProfileScales) {
 
     /** Commandes par heure à la minute {@code minute} du service. */
     public double ordersPerHourAt(int minute) {

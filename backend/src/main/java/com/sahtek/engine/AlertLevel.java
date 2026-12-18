@@ -3,9 +3,9 @@ package com.sahtek.engine;
 public enum AlertLevel {
     /** Plus rien à vendre. */
     OUT("Épuisé"),
-    /** Il reste moins de la moitié du seuil. */
+    /** Le lot arriverait après la rupture (temps avant rupture ≤ délai de production), ou moins de la moitié du seuil fixe (baseline). */
     URGENT("Urgent"),
-    /** Le seuil est atteint. */
+    /** Rupture prévue dans le délai de production plus la marge, ou seuil fixe atteint (baseline). */
     SOON("Bientôt");
 
     private final String label;

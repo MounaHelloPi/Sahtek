@@ -23,30 +23,44 @@
 <main id="alerts" aria-live="polite"></main>
 <script>
 const root = document.getElementById('alerts');
+function el(tag, cls, text) {
+  const e = document.createElement(tag);
+  if (cls) e.className = cls;
+  if (text !== undefined) e.textContent = text;
+  return e;
+}
+async function post(url, body) {
+  await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: body ? JSON.stringify(body) : undefined });
+}
 async function load() {
-  const alerts = await (await fetch('/api/kitchen/alerts')).json();
+  const [alerts, batches] = await Promise.all([
+    fetch('/api/kitchen/alerts').then(r => r.json()),
+    fetch('/api/kitchen/batches').then(r => r.json())]);
   root.replaceChildren();
-  if (alerts.length === 0) {
-    const d = document.createElement('div');
-    d.className = 'card empty';
-    d.textContent = 'Rien à lancer pour l\u2019instant';
-    root.append(d);
+  for (const b of batches) {
+    const c = el('section', 'card');
+    const ready = new Date(b.expectedReadyAt).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
+    c.append(el('div', 'tag', 'En cuisson'), el('h2', '', b.name),
+      el('p', '', b.quantity + ' portions, prêtes vers ' + ready + '.'));
+    const btn = el('button', '', 'Prêt · ' + b.quantity + ' portions');
+    btn.onclick = async () => { btn.disabled = true; await post('/api/kitchen/batches/' + b.batchId + '/ready'); load(); };
+    c.append(btn);
+    root.append(c);
+  }
+  if (alerts.length === 0 && batches.length === 0) {
+    root.append(el('div', 'card empty', 'Rien à lancer pour l\u2019instant'));
     return;
   }
   for (const a of alerts) {
-    const c = document.createElement('section');
-    c.className = 'card ' + a.level.toLowerCase();
-    const tag = document.createElement('div'); tag.className = 'tag'; tag.textContent = a.levelLabel;
-    const h = document.createElement('h2'); h.textContent = a.name;
-    const p = document.createElement('p'); p.textContent = 'Il reste ' + a.remaining + ' portions.';
-    const b = document.createElement('button'); b.textContent = a.action;
-    b.onclick = async () => {
-      b.disabled = true;
-      await fetch('/api/kitchen/batches', { method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ portionId: a.portionId, quantity: a.suggestedBatch }) });
-      load();
-    };
-    c.append(tag, h, p, b);
+    const c = el('section', 'card ' + a.level.toLowerCase());
+    const when = a.minutesUntilRupture === null ? '' : ' Rupture dans ~' + a.minutesUntilRupture + ' min au rythme actuel.';
+    c.append(el('div', 'tag', a.levelLabel), el('h2', '', a.name),
+      el('p', '', 'Il reste ' + a.remaining + ' portions.' + when));
+    const btn = el('button', '', a.action);
+    btn.onclick = async () => { btn.disabled = true;
+      await post('/api/kitchen/batches', { portionId: a.portionId, quantity: a.suggestedBatch }); load(); };
+    c.append(btn);
     root.append(c);
   }
 }

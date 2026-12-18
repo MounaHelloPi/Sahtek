@@ -47,8 +47,8 @@ Prix **par portion**, affiché à côté de chaque portion, par catégorie : pro
 **Moteur**
 - FR-6 Suivre le stock total par composant = vitrine + réserve + en cuisson.
 - FR-7 Calculer le temps avant rupture : `restant / rythme` (rythme = moyenne glissante des ventes/précommandes).
-- FR-8 Déclencher une alerte quand `temps avant rupture ≤ délai de production + marge` et qu'aucun lot en cours ne couvre le besoin.
-- FR-9 Proposer une taille de lot : `ceil(rythme × horizon)`, arrondie à la capacité du grill, plafonnée.
+- FR-8 Déclencher une alerte quand `temps avant rupture ≤ délai de production + marge` et qu'aucun lot en cours ne couvre le besoin. Politique par défaut « rythme » (ADR 0017 : simple et stable). Variante optionnelle « profil horaire + tendance » : alerte quand le stock prévu à l'arrivée d'un lot, avec demande = `(v + pente × T/2) × T`, passe sous le stock minimum du plat, avec zone neutre.
+- FR-9 Proposer une taille de lot : `ceil(rythme × horizon)`, arrondie à la capacité du grill, plafonnée. Variante « profil + tendance » : le manque prévu, arrondi à un palier configuré entre un lot min et un lot max. Politique choisie par `sahtek.engine.policy` ; tous les paramètres sont en configuration (ADR 0012).
 - FR-10 Suivre l'âge de chaque bac ; retrait à la durée max de qualité (configurable par composant).
 - FR-11 Fermer automatiquement un composant épuisé dans la vitrine.
 

@@ -1,0 +1,88 @@
+package com.sahtek.simulator;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+import com.sahtek.catalogstock.CatalogProperties;
+import java.util.Map;
+import org.junit.jupiter.api.Test;
+
+class SimulationTest {
+
+    private final Scenario scenario = ScenarioLoader.fromClasspath("application.yml");
+
+    @Test
+    void laConfigurationEstLueSansBaseDeDonnees() {
+        assertThat(scenario.catalog().catalog()).extracting(CatalogProperties.PortionConfig::id)
+                .containsExactly("escalope", "boulgour", "mechouia");
+        assertThat(scenario.engine().rateWindowMinutes()).isEqualTo(30);
+        assertThat(scenario.simulator().popularity()).containsKeys("escalope", "boulgour", "mechouia");
+    }
+
+    @Test
+    void memeGraineMemeConfigMemesResultats() {
+        for (Mode mode : Mode.values()) {
+            assertThat(Simulation.run(scenario, mode, 7)).isEqualTo(Simulation.run(scenario, mode, 7));
+        }
+        assertThat(Report.build(scenario, 7, 5)).isEqualTo(Report.build(scenario, 7, 5));
+        assertThat(ReportWriter.toJson(Report.build(scenario, 7, 3))).isEqualTo(ReportWriter.toJson(Report.build(scenario, 7, 3)));
+    }
+
+    @Test
+    void desGrainesDifferentesDonnentDesDemandesDifferentes() {
+        assertThat(Simulation.run(scenario, Mode.BASELINE, 1).demanded())
+                .isNotEqualTo(Simulation.run(scenario, Mode.BASELINE, 2).demanded());
+    }
+
+    @Test
+    void lesDeuxModesVoientLaMemeDemande() {
+        // La demande ne dépend que de la graine : la comparaison entre modes est apparié.
+        for (long seed = 1; seed <= 10; seed++) {
+            assertThat(Simulation.run(scenario, Mode.ENGINE, seed).demanded())
+                    .isEqualTo(Simulation.run(scenario, Mode.BASELINE, seed).demanded());
+        }
+    }
+
+    @Test
+    void comptabiliteCoherente() {
+        for (Mode mode : Mode.values()) {
+            for (long seed = 1; seed <= 10; seed++) {
+                Metrics m = Simulation.run(scenario, mode, seed);
+                assertThat(m.sold() + m.unmet()).isEqualTo(m.demanded());
+                assertThat(m.ruptureEvents()).isLessThanOrEqualTo(m.ruptureMinutes());
+                assertThat(m.surplusAtEnd()).isGreaterThanOrEqualTo(0);
+                assertThat(m.produced()).isGreaterThanOrEqualTo(m.batches());
+            }
+        }
+    }
+
+    @Test
+    void sansDemandeAucunLotAucuneRupture() {
+        var quiet = new SimulatorProperties(scenario.simulator().serviceStart(), 120, 0, 0, 30, 60, 3, 2,
+                Map.of("escalope", 0.4, "boulgour", 0.35, "mechouia", 0.25), 1, 1, java.util.List.of(), java.util.List.of(), java.util.List.of(), java.util.List.of());
+        var s = new Scenario(scenario.catalog(), scenario.engine(), scenario.trend(), quiet);
+        for (Mode mode : Mode.values()) {
+            Metrics m = Simulation.run(s, mode, 1);
+            assertThat(m.demanded()).isZero();
+            assertThat(m.batches()).isZero();
+            assertThat(m.unmet()).isZero();
+            assertThat(m.ruptureMinutes()).isZero();
+        }
+    }
+
+    @Test
+    void lePoissonRespecteSaMoyenne() {
+        var random = new java.util.Random(3);
+        double total = 0;
+        int n = 20000;
+        for (int i = 0; i < n; i++) total += Simulation.poisson(random, 0.8);
+        assertThat(total / n).isBetween(0.77, 0.83);
+        assertThat(Simulation.poisson(random, 0)).isZero();
+    }
+
+    @Test
+    void leRapportDitQueLesDonneesSontSimulees() {
+        Report report = Report.build(scenario, 42, 3);
+        assertThat(ReportWriter.toMarkdown(report)).contains("Données simulées").contains("42").contains("application.yml");
+        assertThat(ReportWriter.toJson(report)).contains("Données simulées").contains("\"firstSeed\"");
+    }
+}

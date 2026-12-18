@@ -1,10 +1,15 @@
 package com.sahtek.catalogstock;
 
 import com.fasterxml.jackson.databind.JsonNode;
+import com.sahtek.catalogstock.StockSnapshot.OpenBatch;
+import com.sahtek.catalogstock.StockSnapshot.SalesSample;
 import com.sahtek.journal.EventJournal;
 import com.sahtek.journal.EventTypes;
 import com.sahtek.journal.JournalEvent;
+import java.time.Instant;
+import java.util.ArrayList;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 import org.springframework.stereotype.Service;
 
@@ -20,22 +25,53 @@ public class StockService {
         this.catalog = catalog;
     }
 
-    /** Stock restant par portion. Réservé à la cuisine : ne jamais l'exposer au client (ADR 0010). */
+    /** Stock prêt à vendre par portion. Réservé à la cuisine : ne jamais l'exposer au client (ADR 0010). */
     public Map<String, Integer> currentStock() {
-        Map<String, Integer> stock = new LinkedHashMap<>();
-        catalog.catalog().forEach(p -> stock.put(p.id(), p.initialStock()));
+        return snapshot().ready();
+    }
+
+    public StockSnapshot snapshot() {
+        Map<String, Integer> ready = new LinkedHashMap<>();
+        Map<String, Integer> inProgress = new LinkedHashMap<>();
+        Map<String, List<SalesSample>> sales = new LinkedHashMap<>();
+        Map<String, OpenBatch> open = new LinkedHashMap<>();
+        catalog.catalog().forEach(p -> {
+            ready.put(p.id(), p.initialStock());
+            inProgress.put(p.id(), 0);
+            sales.put(p.id(), new ArrayList<>());
+        });
+
+        Instant first = null;
         for (JournalEvent e : journal.readAll()) {
+            if (first == null) {
+                first = e.occurredAt();
+            }
+            JsonNode payload = e.payload();
             switch (e.type()) {
-                case EventTypes.ORDER_PLACED ->
-                        e.payload().get("items").forEach(item -> add(stock, item, -1));
-                case EventTypes.BATCH_READY -> add(stock, e.payload(), +1);
+                case EventTypes.ORDER_PLACED -> payload.get("items").forEach(item -> {
+                    String id = item.get("portionId").asText();
+                    int quantity = item.get("quantity").asInt();
+                    ready.merge(id, -quantity, Integer::sum);
+                    sales.computeIfAbsent(id, k -> new ArrayList<>()).add(new SalesSample(e.occurredAt(), quantity));
+                });
+                case EventTypes.BATCH_STARTED -> {
+                    String id = payload.get("portionId").asText();
+                    int quantity = payload.get("quantity").asInt();
+                    inProgress.merge(id, quantity, Integer::sum);
+                    String batchId = payload.get("batchId").asText();
+                    open.put(batchId, new OpenBatch(batchId, id, quantity, e.occurredAt()));
+                }
+                case EventTypes.BATCH_READY -> {
+                    String id = payload.get("portionId").asText();
+                    int quantity = payload.get("quantity").asInt();
+                    ready.merge(id, quantity, Integer::sum);
+                    if (payload.hasNonNull("batchId") && open.remove(payload.get("batchId").asText()) != null) {
+                        inProgress.merge(id, -quantity, Integer::sum);
+                    }
+                }
                 default -> { /* événement d'une autre tranche : ignoré */ }
             }
         }
-        return stock;
-    }
-
-    private static void add(Map<String, Integer> stock, JsonNode node, int sign) {
-        stock.merge(node.get("portionId").asText(), sign * node.get("quantity").asInt(), Integer::sum);
+        return new StockSnapshot(ready, inProgress, List.copyOf(open.values()), sales, first);
     }
 }

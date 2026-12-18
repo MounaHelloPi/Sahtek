@@ -10,7 +10,7 @@ spring:
 sahtek:
   engine:
     # Politique de lancement active en cuisine : rate (rythme récent) ou trend (profil horaire + tendance).
-    policy: trend
+    policy: rate
     # Politique « rate »
     rate-window-minutes: 30
     safety-margin-minutes: 5

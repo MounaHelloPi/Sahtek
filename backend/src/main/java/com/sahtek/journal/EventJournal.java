@@ -1,8 +1,8 @@
 package com.sahtek.journal;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.core.JacksonException;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 import java.sql.Timestamp;
 import java.time.Clock;
 import java.util.List;
@@ -27,7 +27,7 @@ public class EventJournal {
         String json;
         try {
             json = mapper.writeValueAsString(payload);
-        } catch (JsonProcessingException e) {
+        } catch (JacksonException e) {
             throw new IllegalArgumentException("Payload non sérialisable pour l'événement " + type, e);
         }
         return jdbc.queryForObject(
@@ -49,7 +49,7 @@ public class EventJournal {
     private JsonNode parse(String json) {
         try {
             return mapper.readTree(json);
-        } catch (JsonProcessingException e) {
+        } catch (JacksonException e) {
             throw new IllegalStateException("Payload illisible dans le journal", e);
         }
     }

@@ -1,6 +1,6 @@
 package com.sahtek.catalogstock;
 
-import com.fasterxml.jackson.databind.JsonNode;
+import tools.jackson.databind.JsonNode;
 import com.sahtek.catalogstock.StockSnapshot.OpenBatch;
 import com.sahtek.catalogstock.StockSnapshot.SalesSample;
 import com.sahtek.journal.EventJournal;

@@ -54,7 +54,7 @@ Côté cuisine, un moteur pilote le rush de midi ; un assistant à règles **opt
 
 | Couche | Choix |
 |---|---|
-| Backend | Java, Spring Boot (monolithe modulaire), PostgreSQL |
+| Backend | Java 25, Spring Boot 4.2 (monolithe modulaire), PostgreSQL |
 | Front | React + TypeScript, SSE pour le temps réel |
 | Infra | Docker Compose, GitHub Actions, AWS en dernière étape |
 

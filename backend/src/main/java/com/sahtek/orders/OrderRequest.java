@@ -6,6 +6,6 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotEmpty;
 import java.util.List;
 
-public record OrderRequest(@NotEmpty @Valid List<Item> items) {
+public record OrderRequest(@NotEmpty List<@Valid Item> items) {
     public record Item(@NotBlank String portionId, @Min(1) int quantity) {}
 }

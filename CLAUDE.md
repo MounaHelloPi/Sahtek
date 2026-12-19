@@ -44,7 +44,7 @@ Projet portfolio : commande en ligne d'un resto healthy « paie ce que tu manges
 
 ## Commandes
 
-Backend (dossier `backend/`, Java 21, Maven) :
+Backend (dossier `backend/`, Java 25, Spring Boot 4.2, Maven) :
 - Build et tests : `cd backend && mvn -B verify` (PostgreSQL embarqué, pas besoin de Docker).
 - Lancement local : `docker compose up --build`, puis écran cuisine sur `http://localhost:8080/kitchen.html`.
 - Simulateur (baseline contre moteur, graine et runs en options) : `cd backend && mvn -q compile exec:java -Dexec.args="--seed=42 --runs=30 --out=target/simulator"` ; rapport commité dans `docs/simulation/`.

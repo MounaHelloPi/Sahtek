@@ -53,6 +53,7 @@
     <dependency>
       <groupId>org.springframework.boot</groupId>
       <artifactId>spring-boot-starter-webmvc-test</artifactId>
+      <version>4.2.1</version>
       <scope>test</scope>
     </dependency>
     <!-- PostgreSQL réel pour les tests, sans Docker : même moteur qu'en production. -->

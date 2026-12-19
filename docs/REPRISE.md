@@ -12,7 +12,7 @@ Fichier à lire en premier pour reprendre le travail. Toutes les données du pro
 ## Décisions prises
 
 - Journal d'événements : table PostgreSQL en ajout seul, JSON versionné (ADR 0002). Pas de Kafka (ADR 0008).
-- Outils : Maven, Java 21, Spring Boot 3.5. Tests avec PostgreSQL embarqué (zonky), sans Docker.
+- Outils : Maven, Java 25, Spring Boot 4.2.1 (ADR 0018). Tests avec PostgreSQL embarqué (zonky), sans Docker.
 - Moteur : politique « rythme » simple par défaut (`sahtek.engine.policy: rate`), marge 10 min, fenêtre 30 min, plancher de début de service 10 min. La variante « profil horaire + tendance » reste en option (`trend`, marge 5 min). Critère de Mouna : un algorithme simple et stable plutôt qu'un algorithme fin qui peut diverger (ADR 0017). Aucune valeur en dur : tout dans `application.yml`.
 - Assistant : à règles avancées, **sans LLM** dans la version livrée (ADR 0013). ADR 0013 à 0016 sont **acceptées**.
 - Neutralité entre fournisseurs si un LLM est un jour branché (ADR 0014) : aucun n'est favorisé, Anthropic compris. Spring AI ou adaptateur écrit à la main : question restée ouverte.

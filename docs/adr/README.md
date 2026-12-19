@@ -23,5 +23,6 @@ Les ADR 0001 à 0009 reprennent la liste du § 9 de `SPEC.md` ; 0010 à 0012 con
 | [0015](0015-sobriete-en-tokens.md) | Sobriété en tokens dès la conception |
 | [0016](0016-autonomie-cle-expiree.md) | Autonomie si une clé de fournisseur est expirée ou refusée |
 | [0017](0017-politique-de-lancement-par-defaut.md) | Politique de lancement : « rythme » simple par défaut, « profil + tendance » en option |
+| [0018](0018-migration-boot-4-java-25.md) | Migration vers Spring Boot 4.2 et Java 25 |
 
 Les données du projet sont **simulées** ; les ADR n'y changent rien.

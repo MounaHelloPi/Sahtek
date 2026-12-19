@@ -1,6 +1,6 @@
 package com.sahtek.journal;
 
-import com.fasterxml.jackson.databind.JsonNode;
+import tools.jackson.databind.JsonNode;
 import java.time.Instant;
 
 /** Un événement du journal. {@code version} est la version du schéma du payload (ADR 0002). */

@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import type { Portion } from './catalog';
+import { ActivityBanner } from './components/ActivityBanner';
 import { Belt } from './components/Belt';
 import { BoxOnBelt } from './components/BoxOnBelt';
 import { BoxZoom } from './components/BoxZoom';
@@ -375,6 +376,7 @@ export function App({ start = 'entree' }: AppProps) {
         </div>
       </header>
       <main className={arrived ? 'wall wall--arrive' : 'wall'}>
+        <ActivityBanner portions={portions} />
         <div className="camera-view" style={viewHeight === undefined ? undefined : { height: viewHeight }}>
           {/* Bande de trois zones : la caméra glisse de l'une à l'autre (FR-1a). Les zones hors écran sont inertes. */}
           <div
@@ -389,7 +391,13 @@ export function App({ start = 'entree' }: AppProps) {
               aria-hidden={zoneIndex !== 0 || undefined}
               inert={zoneIndex !== 0}
             >
-              <Entree walking={walking} onEnter={enter} onQuick={quick} />
+              <Entree
+                walking={walking}
+                onEnter={enter}
+                onQuick={quick}
+                onCaisse={() => pickZone('caisse')}
+                caisseLock={zoneLocks.caisse}
+              />
             </section>
             <div
               ref={(el) => {

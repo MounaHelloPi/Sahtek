@@ -9,7 +9,12 @@ export interface Portion {
   category: string;
   price: number;
   available: boolean;
+  /** 1 = le plus vendu ; absent ou null si la portion n'est pas dans le top (FR-30). */
+  bestSellerRank?: number | null;
 }
+
+/** Nombre de portions dans « Les plus vendus » (FR-30). Le serveur ne renvoie jamais plus de rangs. */
+export const BEST_SELLERS = 'BEST_SELLERS';
 
 /** Libellés des catégories renvoyées par le backend, dans l'ordre d'affichage. */
 const CATEGORY_LABELS: Record<string, string> = {
@@ -29,10 +34,22 @@ export function categoryLabel(category: string): string {
   return CATEGORY_LABELS[category] ?? category;
 }
 
-/** Onglets : « Tout » puis les catégories présentes, dans l'ordre de la maquette. */
+/** Portions classées, du plus vendu au moins vendu (FR-30). */
+export function bestSellers(portions: Portion[]): Portion[] {
+  return portions
+    .filter((p) => p.bestSellerRank != null)
+    .sort((a, b) => (a.bestSellerRank ?? 0) - (b.bestSellerRank ?? 0));
+}
+
+/**
+ * Onglets : « Les plus vendus » en tête (accueil, FR-30) tant qu'un classement existe, puis « Tout »
+ * et les catégories présentes, dans l'ordre de la maquette.
+ */
 export function tabs(portions: Portion[]): { key: string; label: string; count: number }[] {
   const present = [...new Set(portions.map((p) => p.category))].sort(byCategoryOrder);
+  const top = bestSellers(portions).length;
   return [
+    ...(top > 0 ? [{ key: BEST_SELLERS, label: 'Les plus vendus', count: top }] : []),
     { key: ALL, label: 'Tout', count: portions.length },
     ...present.map((c) => ({
       key: c,
@@ -63,6 +80,9 @@ export function visiblePortions(portions: Portion[], tab: string, query: string)
       const haystack = normalize(`${p.name} ${categoryLabel(p.category)}`);
       return words.every((w) => haystack.includes(w));
     });
+  }
+  if (tab === BEST_SELLERS) {
+    return bestSellers(portions);
   }
   if (tab === ALL) {
     return [...portions].sort((a, b) => byCategoryOrder(a.category, b.category));

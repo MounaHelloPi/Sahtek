@@ -1,5 +1,5 @@
 import { useMemo, useState, type PointerEvent } from 'react';
-import { ALL, tabs, visiblePortions, type Portion } from '../catalog';
+import { ALL, BEST_SELLERS, tabs, visiblePortions, type Portion } from '../catalog';
 import type { CatalogLoad } from '../hooks/useCatalog';
 import { PortionCard } from './PortionCard';
 
@@ -20,12 +20,14 @@ interface Props {
  * à la souris ou au stylet, on peut aussi glisser une carte sur la boîte de son choix (FR-46c).
  */
 export function Vitrine({ load, onRetry, counts, onAdd, onDragStart, draggingId, missedId }: Props) {
-  const [tab, setTab] = useState(ALL);
+  const [tab, setTab] = useState(BEST_SELLERS);
   const [query, setQuery] = useState('');
 
   const portions = load.state === 'ready' ? load.portions : [];
   const tabList = useMemo(() => tabs(portions), [portions]);
-  const shown = useMemo(() => visiblePortions(portions, tab, query), [portions, tab, query]);
+  // Accueil : « Les plus vendus » s'il existe, sinon « Tout ». Un onglet absent ne reste jamais actif.
+  const activeTab = tabList.some((t) => t.key === tab) ? tab : ALL;
+  const shown = useMemo(() => visiblePortions(portions, activeTab, query), [portions, activeTab, query]);
   const searching = query.trim() !== '';
 
   return (
@@ -37,7 +39,7 @@ export function Vitrine({ load, onRetry, counts, onAdd, onDragStart, draggingId,
         <div className="vitrine__bar">
           <div className="tabs" role="group" aria-label="Catégories">
             {tabList.map((t) => {
-              const on = !searching && t.key === tab;
+              const on = !searching && t.key === activeTab;
               return (
                 <button
                   key={t.key}
@@ -98,7 +100,7 @@ export function Vitrine({ load, onRetry, counts, onAdd, onDragStart, draggingId,
             <PortionCard
               key={p.id}
               portion={p}
-              showCategory={searching || tab === ALL}
+              showCategory={searching || activeTab === ALL || activeTab === BEST_SELLERS}
               inTray={counts[p.id] ?? 0}
               dragging={draggingId === p.id}
               shaking={missedId === p.id}

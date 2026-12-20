@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { ALL, formatPrice, tabs, visiblePortions, type Portion } from './catalog';
+import { ALL, BEST_SELLERS, bestSellers, formatPrice, tabs, visiblePortions, type Portion } from './catalog';
 
 const portions: Portion[] = [
   { id: 'mechouia', name: 'Salade méchouia', category: 'SALAD', price: 3, available: true },
@@ -15,6 +15,28 @@ describe('tabs', () => {
       'Salades 1',
       'Féculents 1',
     ]);
+  });
+});
+
+describe('Les plus vendus (FR-30)', () => {
+  const ranked: Portion[] = [
+    { ...portions[0], bestSellerRank: 2 },
+    { ...portions[1], bestSellerRank: 1 },
+    { ...portions[2], bestSellerRank: null },
+  ];
+
+  it('n’ajoute pas d’onglet sans classement', () => {
+    expect(tabs(portions).some((t) => t.key === BEST_SELLERS)).toBe(false);
+  });
+
+  it('place « Les plus vendus » en tête, avec le nombre de portions classées', () => {
+    const first = tabs(ranked)[0];
+    expect(first).toEqual({ key: BEST_SELLERS, label: 'Les plus vendus', count: 2 });
+  });
+
+  it('trie par rang et exclut les portions sans rang', () => {
+    expect(bestSellers(ranked).map((p) => p.id)).toEqual(['escalope', 'mechouia']);
+    expect(visiblePortions(ranked, BEST_SELLERS, '').map((p) => p.id)).toEqual(['escalope', 'mechouia']);
   });
 });
 

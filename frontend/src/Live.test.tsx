@@ -82,6 +82,21 @@ describe('vitrine en direct', () => {
     expect(within(dialog).getByText('Boulgour')).toBeInTheDocument();
   });
 
+  it('annonce un lot prêt au retour d’une portion, jamais une rupture', async () => {
+    render(<App start="vitrine" />);
+    await screen.findByRole('button', { name: /Boulgour, 2,00 DT, ajouter/ });
+    const stream = FakeEventSource.instances[0];
+    const banner = document.querySelector('.activity') as HTMLElement;
+
+    // Épuisement : rien dans le bandeau (décision : un produit hors stock ne s'affiche pas).
+    stream.push('availability', availability(false));
+    expect(banner).toBeEmptyDOMElement();
+
+    // Retour en vitrine : le bandeau annonce le lot prêt, sans chiffre.
+    stream.push('availability', availability(true));
+    expect(screen.getByText('Lot prêt : Boulgour est de retour en vitrine.')).toBeInTheDocument();
+  });
+
   it('ferme le flux quand la page s’en va', async () => {
     const { unmount } = render(<App start="vitrine" />);
     await screen.findByRole('button', { name: /Boulgour/ });

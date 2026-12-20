@@ -1,5 +1,6 @@
 package com.sahtek.orders;
 
+import com.sahtek.catalogstock.BestSellers;
 import com.sahtek.catalogstock.CatalogProperties;
 import com.sahtek.catalogstock.PublicAvailability;
 import com.sahtek.catalogstock.PublicAvailability.PortionAvailability;
@@ -23,27 +24,33 @@ import org.springframework.web.servlet.mvc.method.annotation.SseEmitter;
 @RequestMapping("/api")
 public class OrderController {
 
-    public record CatalogEntry(String id, String name, String category, BigDecimal price, boolean available) {}
+    /** {@code bestSellerRank} : 1 = le plus vendu, {@code null} si la portion n'est pas dans le top (FR-30). */
+    public record CatalogEntry(String id, String name, String category, BigDecimal price, boolean available,
+                               Integer bestSellerRank) {}
 
     private final OrderService orders;
     private final CatalogProperties catalog;
     private final PublicAvailability availability;
     private final CatalogStream stream;
+    private final BestSellers bestSellers;
 
     public OrderController(OrderService orders, CatalogProperties catalog, PublicAvailability availability,
-                           CatalogStream stream) {
+                           CatalogStream stream, BestSellers bestSellers) {
         this.orders = orders;
         this.catalog = catalog;
         this.availability = availability;
         this.stream = stream;
+        this.bestSellers = bestSellers;
     }
 
     @GetMapping("/catalog")
     public List<CatalogEntry> catalog() {
         Map<String, Boolean> available = availability.current().stream()
                 .collect(Collectors.toMap(PortionAvailability::id, PortionAvailability::available));
+        Map<String, Integer> ranks = bestSellers.ranks();
         return catalog.catalog().stream()
-                .map(p -> new CatalogEntry(p.id(), p.name(), p.category(), p.price(), available.get(p.id())))
+                .map(p -> new CatalogEntry(p.id(), p.name(), p.category(), p.price(), available.get(p.id()),
+                        ranks.get(p.id())))
                 .toList();
     }
 

@@ -1643,6 +1643,24 @@ body:has(.ghost) {
   border-radius: 24px;
 }
 
+.hotspot--caisse {
+  left: 74%;
+  top: 60%;
+  min-height: 44px;
+  padding: 0 4px;
+  border-radius: 999px;
+}
+
+.hotspot--caisse:hover:not(:disabled) .hotspot__label,
+.hotspot--caisse:focus-visible .hotspot__label {
+  background: rgba(255, 255, 255, 0.95);
+}
+
+.hotspot--caisse[aria-disabled='true'] {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
 .hotspot--arrow svg {
   width: 81%;
   height: auto;
@@ -1732,4 +1750,33 @@ body:has(.ghost) {
     padding: 5px 10px;
     font-size: 12px;
   }
+}
+
+/* Bandeau d'activité (FR-1d) : calme, sans clignotement ; réservé de la place pour éviter un saut. */
+.activity {
+  min-height: 36px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 4px 16px;
+}
+
+.activity__msg {
+  margin: 0;
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: #FFFFFFE6;
+  border: 1px solid #1F4E9C33;
+  color: #1B2A41;
+  font-size: 14px;
+  animation: activity-in 0.4s ease-out;
+}
+
+@keyframes activity-in {
+  from { opacity: 0; transform: translateY(-4px); }
+  to { opacity: 1; transform: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .activity__msg { animation: none; }
 }

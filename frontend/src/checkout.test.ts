@@ -7,6 +7,8 @@ const settings: CheckoutSettings = {
   deliveryFee: 4,
   deliveryEstimateMinutes: 30,
   pickupEstimateMinutes: 12,
+  orderCutoff: '13:30',
+  ordersOpen: true,
 };
 const prices: Record<string, number> = { escalope: 6.5, boulgour: 2, pain: 0.825 };
 const priceOf = (id: string) => prices[id];

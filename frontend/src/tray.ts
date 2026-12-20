@@ -1,0 +1,137 @@
+/**
+ * Plateau = file de boîtes (FR-31). Logique pure, sans React : chaque action renvoie un nouvel état.
+ * Les boîtes sont rangées par ordre de création ; la plus ancienne est la plus proche de la caisse.
+ * Les quantités ne concernent que le plateau du client, jamais le stock (CLAUDE.md règle 8).
+ */
+
+export interface Line {
+  portionId: string;
+  quantity: number;
+}
+
+export interface Box {
+  id: number;
+  name: string;
+  lines: Line[];
+}
+
+export interface Tray {
+  boxes: Box[];
+  activeId: number | null;
+  nextId: number;
+}
+
+/** Au départ : une seule boîte vide sur le tapis (FR-42, « Nouvelle commande »). */
+export function emptyTray(): Tray {
+  return { boxes: [{ id: 1, name: '', lines: [] }], activeId: 1, nextId: 2 };
+}
+
+/** Prend une boîte vide sur la pile ; elle devient la boîte active (FR-46a). */
+export function takeBox(tray: Tray): Tray {
+  const box: Box = { id: tray.nextId, name: '', lines: [] };
+  return { boxes: [...tray.boxes, box], activeId: box.id, nextId: tray.nextId + 1 };
+}
+
+export function selectBox(tray: Tray, boxId: number): Tray {
+  return tray.boxes.some((b) => b.id === boxId) ? { ...tray, activeId: boxId } : tray;
+}
+
+export function renameBox(tray: Tray, boxId: number, name: string): Tray {
+  return updateBox(tray, boxId, (b) => ({ ...b, name }));
+}
+
+/** Ajoute une portion à la boîte donnée, ou à la boîte active ; sans boîte, en prend une. */
+export function addPortion(tray: Tray, portionId: string, boxId?: number): Tray {
+  let current = tray;
+  let target = boxId ?? current.activeId;
+  if (target === null || !current.boxes.some((b) => b.id === target)) {
+    current = takeBox(current);
+    target = current.activeId!;
+  }
+  return updateBox(current, target, (b) => ({ ...b, lines: setQuantity(b.lines, portionId, quantityIn(b, portionId) + 1) }));
+}
+
+/** Une portion de moins ; à zéro, la ligne disparaît. */
+export function decrement(tray: Tray, boxId: number, portionId: string): Tray {
+  return updateBox(tray, boxId, (b) => ({ ...b, lines: setQuantity(b.lines, portionId, quantityIn(b, portionId) - 1) }));
+}
+
+export function removeLine(tray: Tray, boxId: number, portionId: string): Tray {
+  return updateBox(tray, boxId, (b) => ({ ...b, lines: setQuantity(b.lines, portionId, 0) }));
+}
+
+/** Déplace une portion (une seule) d'une boîte vers une autre. */
+export function movePortion(tray: Tray, fromId: number, toId: number, portionId: string): Tray {
+  const from = tray.boxes.find((b) => b.id === fromId);
+  if (fromId === toId || !from || quantityIn(from, portionId) === 0 || !tray.boxes.some((b) => b.id === toId)) {
+    return tray;
+  }
+  return addPortion(decrement(tray, fromId, portionId), portionId, toId);
+}
+
+export function clearBox(tray: Tray, boxId: number): Tray {
+  return updateBox(tray, boxId, (b) => ({ ...b, lines: [] }));
+}
+
+/** Supprime une boîte ; si c'était la boîte active, la plus récente des autres le devient. */
+export function deleteBox(tray: Tray, boxId: number): Tray {
+  const boxes = tray.boxes.filter((b) => b.id !== boxId);
+  const activeId = tray.activeId === boxId ? (boxes.at(-1)?.id ?? null) : tray.activeId;
+  return { ...tray, boxes, activeId };
+}
+
+export function quantityIn(box: Box, portionId: string): number {
+  return box.lines.find((l) => l.portionId === portionId)?.quantity ?? 0;
+}
+
+export function portionCount(box: Box): number {
+  return box.lines.reduce((sum, l) => sum + l.quantity, 0);
+}
+
+/** Total par portion sur toutes les boîtes (pastille « ×n » des cartes). */
+export function countsByPortion(tray: Tray): Record<string, number> {
+  const counts: Record<string, number> = {};
+  for (const box of tray.boxes) {
+    for (const line of box.lines) {
+      counts[line.portionId] = (counts[line.portionId] ?? 0) + line.quantity;
+    }
+  }
+  return counts;
+}
+
+/** « Boîte 2 », ou « Sonia (boîte 2) » si elle a un nom. Numéro = rang sur le tapis. */
+export function boxLabel(tray: Tray, boxId: number): string {
+  const index = tray.boxes.findIndex((b) => b.id === boxId);
+  const box = tray.boxes[index];
+  if (!box) return '';
+  const name = box.name.trim();
+  return name ? `${name} (boîte ${index + 1})` : `Boîte ${index + 1}`;
+}
+
+/** Somme des portions en millimes, pour éviter les erreurs d'arrondi des flottants. */
+export function portionsTotal(tray: Tray, priceOf: (portionId: string) => number): number {
+  let millimes = 0;
+  for (const box of tray.boxes) {
+    for (const line of box.lines) {
+      millimes += Math.round(priceOf(line.portionId) * 1000) * line.quantity;
+    }
+  }
+  return millimes / 1000;
+}
+
+export function boxTotal(box: Box, priceOf: (portionId: string) => number): number {
+  return portionsTotal({ boxes: [box], activeId: box.id, nextId: box.id + 1 }, priceOf);
+}
+
+function setQuantity(lines: Line[], portionId: string, quantity: number): Line[] {
+  if (quantity <= 0) return lines.filter((l) => l.portionId !== portionId);
+  if (lines.some((l) => l.portionId === portionId)) {
+    return lines.map((l) => (l.portionId === portionId ? { ...l, quantity } : l));
+  }
+  return [...lines, { portionId, quantity }];
+}
+
+function updateBox(tray: Tray, boxId: number, change: (box: Box) => Box): Tray {
+  if (!tray.boxes.some((b) => b.id === boxId)) return tray;
+  return { ...tray, boxes: tray.boxes.map((b) => (b.id === boxId ? change(b) : b)) };
+}

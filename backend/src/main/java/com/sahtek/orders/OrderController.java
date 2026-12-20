@@ -1,17 +1,22 @@
 package com.sahtek.orders;
 
 import com.sahtek.catalogstock.CatalogProperties;
-import com.sahtek.catalogstock.StockService;
+import com.sahtek.catalogstock.PublicAvailability;
+import com.sahtek.catalogstock.PublicAvailability.PortionAvailability;
 import jakarta.validation.Valid;
 import java.math.BigDecimal;
 import java.util.List;
+import java.util.Map;
+import java.util.stream.Collectors;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.servlet.mvc.method.annotation.SseEmitter;
 
 /** API publique (client). Elle n'expose aucune quantité de stock (CLAUDE.md règle 8, FR-24). */
 @RestController
@@ -22,21 +27,30 @@ public class OrderController {
 
     private final OrderService orders;
     private final CatalogProperties catalog;
-    private final StockService stock;
+    private final PublicAvailability availability;
+    private final CatalogStream stream;
 
-    public OrderController(OrderService orders, CatalogProperties catalog, StockService stock) {
+    public OrderController(OrderService orders, CatalogProperties catalog, PublicAvailability availability,
+                           CatalogStream stream) {
         this.orders = orders;
         this.catalog = catalog;
-        this.stock = stock;
+        this.availability = availability;
+        this.stream = stream;
     }
 
     @GetMapping("/catalog")
     public List<CatalogEntry> catalog() {
-        var current = stock.currentStock();
+        Map<String, Boolean> available = availability.current().stream()
+                .collect(Collectors.toMap(PortionAvailability::id, PortionAvailability::available));
         return catalog.catalog().stream()
-                .map(p -> new CatalogEntry(p.id(), p.name(), p.category(), p.price(),
-                        current.getOrDefault(p.id(), 0) > 0))
+                .map(p -> new CatalogEntry(p.id(), p.name(), p.category(), p.price(), available.get(p.id())))
                 .toList();
+    }
+
+    /** Vitrine en direct (SSE, ADR 0007) : disponibilité de chaque portion, puis chaque changement. */
+    @GetMapping(value = "/catalog/stream", produces = MediaType.TEXT_EVENT_STREAM_VALUE)
+    public SseEmitter catalogStream() {
+        return stream.subscribe();
     }
 
     @PostMapping("/orders")

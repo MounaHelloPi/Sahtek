@@ -8,6 +8,10 @@ spring:
 
 # Toutes les valeurs ci-dessous sont des hypothèses SIMULÉES (CLAUDE.md règle 4 et 5).
 sahtek:
+  # Flux SSE de la vitrine (ADR 0007) : réglages techniques, pas des seuils métier.
+  stream:
+    timeout: PT30M      # durée d'une connexion ; le navigateur se reconnecte tout seul ensuite
+    heartbeat: PT20S    # commentaire « ping » pour garder la connexion ouverte derrière un proxy
   engine:
     # Politique de lancement active en cuisine : rate (rythme récent) ou trend (profil horaire + tendance).
     policy: rate

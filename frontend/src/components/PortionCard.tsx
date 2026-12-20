@@ -1,11 +1,17 @@
+import type { PointerEvent } from 'react';
 import { categoryLabel, formatPrice, type Portion } from '../catalog';
-import { tonesOf } from '../visuals';
+import { PortionIcon } from './PortionIcon';
 
 interface Props {
   portion: Portion;
   showCategory: boolean;
   inTray: number;
-  onAdd: (portion: Portion) => void;
+  /** La portion est en main (glisser en cours) : la carte affiche « En main… ». */
+  dragging: boolean;
+  /** Lâchée hors d'une boîte : la carte tremble quand la portion revient (FR-46c). */
+  shaking: boolean;
+  onAdd: (portion: Portion, card: HTMLElement) => void;
+  onDragStart: (event: PointerEvent<HTMLElement>, portion: Portion) => void;
 }
 
 /**
@@ -13,22 +19,26 @@ interface Props {
  * « Bientôt de retour » (CLAUDE.md règle 8). Une portion épuisée reste focusable (aria-disabled)
  * pour que les lecteurs d'écran l'annoncent, mais un clic ne fait rien.
  */
-export function PortionCard({ portion, showCategory, inTray, onAdd }: Props) {
+export function PortionCard({ portion, showCategory, inTray, dragging, shaking, onAdd, onDragStart }: Props) {
   const out = !portion.available;
-  const [tone, tone2] = tonesOf(portion.id, portion.category);
   const price = formatPrice(portion.price);
   const label = out
     ? `${portion.name}, ${price}, bientôt de retour`
     : `${portion.name}, ${price}, ajouter${inTray > 0 ? ` (déjà ${inTray} dans ton plateau)` : ''}`;
+  const classes = ['card', out ? 'card--out' : '', dragging ? 'card--dragging' : '', shaking ? 'card--shake' : '']
+    .filter(Boolean)
+    .join(' ');
 
   return (
     <button
       type="button"
-      className={out ? 'card card--out' : 'card'}
+      className={classes}
+      data-card={portion.id}
       aria-disabled={out || undefined}
       aria-label={label}
-      onClick={() => {
-        if (!out) onAdd(portion);
+      onPointerDown={(e) => onDragStart(e, portion)}
+      onClick={(e) => {
+        if (!out) onAdd(portion, e.currentTarget);
       }}
     >
       {inTray > 0 && (
@@ -37,17 +47,11 @@ export function PortionCard({ portion, showCategory, inTray, onAdd }: Props) {
         </span>
       )}
       {showCategory && <span className="card__category">{categoryLabel(portion.category)}</span>}
-      <svg width="34" height="34" viewBox="0 0 56 56" aria-hidden="true">
-        <circle cx="28" cy="28" r="26" fill="#FFFFFF" stroke="#D5CBB7" strokeWidth="2" />
-        <circle cx="28" cy="28" r="18" fill={tone} />
-        <circle cx="35" cy="22" r="7" fill={tone2} />
-        <circle cx="21" cy="34" r="4" fill={tone2} opacity=".8" />
-        <path d="M14 30 Q28 41 42 30" stroke="#FFFFFF" strokeWidth="2" opacity=".35" fill="none" />
-      </svg>
+      <PortionIcon id={portion.id} category={portion.category} />
       <span className="card__name">{portion.name}</span>
       <span className="card__price">{price}</span>
       <span className="card__chip" aria-hidden="true">
-        {out ? 'Bientôt de retour' : '+ Ajouter'}
+        {out ? 'Bientôt de retour' : dragging ? 'En main…' : '+ Ajouter'}
       </span>
     </button>
   );

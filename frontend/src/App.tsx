@@ -1,7 +1,209 @@
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import type { Portion } from './catalog';
+import { Belt } from './components/Belt';
+import { BoxOnBelt } from './components/BoxOnBelt';
+import { BoxZoom } from './components/BoxZoom';
+import { DragGhost } from './components/DragGhost';
 import { Logo } from './components/Logo';
+import { Pile } from './components/Pile';
+import { UndoBar } from './components/UndoBar';
 import { Vitrine } from './components/Vitrine';
+import { useCatalog } from './hooks/useCatalog';
+import { usePortionDrag, type DropTarget } from './hooks/usePortionDrag';
+import { useTray } from './hooks/useTray';
+import { flyIcon } from './effects/motion';
+import { playToc } from './effects/toc';
+import {
+  addPortion,
+  boxLabel,
+  clearBox,
+  countsByPortion,
+  decrement,
+  deleteBox,
+  movePortion,
+  portionCount,
+  portionsTotal,
+  removeLine,
+  renameBox,
+  selectBox,
+  takeBox,
+  type Box,
+} from './tray';
+
+type Motion = { boxId: number; kind: 'arrive' | 'land' } | null;
+
+/** Durée des petites animations de boîte (arrivée, portion posée), en millisecondes. */
+const MOTION_MS = 900;
+/** Durée du message « Raté… » et du tremblement de la carte (FR-46c), comme dans la maquette. */
+const MISS_MS = 1800;
+
+/** Rectangle de l'icône d'une carte (point de départ ou d'arrivée d'un vol). */
+function iconOf(card: HTMLElement): { icon: Element | null; rect: DOMRect } {
+  const icon = card.querySelector('svg');
+  return { icon, rect: (icon ?? card).getBoundingClientRect() };
+}
+
+function boxElement(boxId: number): HTMLElement | null {
+  return document.querySelector<HTMLElement>(`[data-drop="box:${boxId}"]`);
+}
 
 export function App() {
+  const { load, retry } = useCatalog();
+  const { tray, apply, applyUndoable, undo, undoLast, dismissUndo } = useTray();
+  const [zoomId, setZoomId] = useState<number | null>(null);
+  const [motion, setMotion] = useState<Motion>(null);
+  const [lifting, setLifting] = useState(false);
+  const [announce, setAnnounce] = useState('');
+  const [missedId, setMissedId] = useState<string | null>(null);
+  const [missShown, setMissShown] = useState(false);
+  const missTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  const zoomOpener = useRef<HTMLElement | null>(null);
+  const motionTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+
+  const portions = useMemo(() => (load.state === 'ready' ? load.portions : []), [load]);
+  const portionsById = useMemo(() => new Map(portions.map((p) => [p.id, p])), [portions]);
+  const nameOf = useCallback((id: string) => portionsById.get(id)?.name ?? id, [portionsById]);
+  const priceOf = useCallback((id: string) => portionsById.get(id)?.price ?? 0, [portionsById]);
+  const counts = useMemo(() => countsByPortion(tray), [tray]);
+  const total = portionsTotal(tray, priceOf);
+  const empty = tray.boxes.every((b) => portionCount(b) === 0);
+
+  useEffect(
+    () => () => {
+      clearTimeout(motionTimer.current);
+      clearTimeout(missTimer.current);
+    },
+    [],
+  );
+
+  const play = useCallback((next: Motion) => {
+    clearTimeout(motionTimer.current);
+    setMotion(next);
+    motionTimer.current = setTimeout(() => {
+      setMotion(null);
+      setLifting(false);
+    }, MOTION_MS);
+  }, []);
+
+  /** Portion posée dans une boîte : la boîte s'écrase un peu et on entend le « toc ». */
+  const landIn = useCallback(
+    (boxId: number) => {
+      play({ boxId, kind: 'land' });
+      playToc();
+    },
+    [play],
+  );
+
+  /** Portion lâchée sur une boîte (elle devient active) ou sur la pile (nouvelle boîte qui la contient). */
+  const dropOn = useCallback(
+    (portion: Portion, target: DropTarget) => {
+      if (target.kind === 'pile') {
+        const withBox = takeBox(tray);
+        const next = addPortion(withBox, portion.id);
+        apply(() => next);
+        setLifting(true);
+        play({ boxId: next.activeId!, kind: 'arrive' });
+        playToc();
+        setAnnounce(`Nouvelle boîte : ${boxLabel(next, next.activeId!)}, avec ${portion.name}.`);
+        return;
+      }
+      const next = selectBox(addPortion(tray, portion.id, target.boxId), target.boxId);
+      apply(() => next);
+      landIn(target.boxId);
+      setAnnounce(`Ajouté dans ${boxLabel(next, target.boxId)} : ${portion.name}.`);
+    },
+    [tray, apply, play, landIn],
+  );
+
+  /** Lâchée hors d'une boîte : la portion revole vers sa carte, qui tremble (FR-46c). */
+  const miss = useCallback((portion: Portion, point: { x: number; y: number }, card: HTMLElement) => {
+    const { icon, rect } = iconOf(card);
+    const from = new DOMRect(point.x - 23, point.y - 23, 46, 46);
+    clearTimeout(missTimer.current);
+    setMissShown(true);
+    void flyIcon(icon, from, rect, 'back').then(() => setMissedId(portion.id));
+    missTimer.current = setTimeout(() => {
+      setMissShown(false);
+      setMissedId(null);
+    }, MISS_MS);
+  }, []);
+
+  const { drag, startDrag, isClickAfterDrag } = usePortionDrag({ onDrop: dropOn, onMiss: miss });
+
+  /** « + Ajouter » : la portion vole de sa carte jusqu'à la boîte active (FR-36). */
+  const add = useCallback(
+    (portion: Portion, card: HTMLElement) => {
+      if (isClickAfterDrag()) return;
+      const next = addPortion(tray, portion.id);
+      const target = next.activeId!;
+      const newBox = next.boxes.length > tray.boxes.length;
+      apply(() => next);
+      setAnnounce(`Ajouté dans ${boxLabel(next, target)} : ${portion.name}.`);
+      if (newBox) {
+        play({ boxId: target, kind: 'arrive' });
+        playToc();
+        return;
+      }
+      const { icon, rect } = iconOf(card);
+      requestAnimationFrame(() => {
+        const box = boxElement(target);
+        if (!box) return landIn(target);
+        void flyIcon(icon, rect, box.getBoundingClientRect()).then(() => landIn(target));
+      });
+    },
+    [tray, apply, play, landIn, isClickAfterDrag],
+  );
+
+  const dropState = (target: DropTarget): 'off' | 'ready' | 'over' => {
+    if (!drag) return 'off';
+    const over = drag.over;
+    const same = over?.kind === target.kind && (over.kind === 'pile' || (target.kind === 'box' && over.boxId === target.boxId));
+    return same ? 'over' : 'ready';
+  };
+
+  const take = useCallback(() => {
+    const next = takeBox(tray);
+    apply(() => next);
+    setLifting(true);
+    play({ boxId: next.activeId!, kind: 'arrive' });
+    setAnnounce(`${boxLabel(next, next.activeId!)} posée sur le tapis. C’est la boîte active.`);
+  }, [tray, apply, play]);
+
+  const closeZoom = useCallback(() => {
+    setZoomId(null);
+    const opener = zoomOpener.current;
+    zoomOpener.current = null;
+    // La boîte peut avoir été vidée : son bouton existe toujours, on lui rend le focus.
+    requestAnimationFrame(() => opener?.focus());
+  }, []);
+
+  const zoomBox = tray.boxes.find((b) => b.id === zoomId) ?? null;
+
+  const boxes = [...tray.boxes].reverse().map((box) => {
+    const number = tray.boxes.indexOf(box) + 1;
+    const label = boxLabel(tray, box.id);
+    return (
+      <BoxOnBelt
+        key={box.id}
+        box={box}
+        label={label}
+        number={number}
+        active={box.id === tray.activeId}
+        motion={motion?.boxId === box.id ? motion.kind : null}
+        drop={dropState({ kind: 'box', boxId: box.id })}
+        portionsById={portionsById}
+        onOpen={(b: Box, opener) => {
+          zoomOpener.current = opener;
+          apply((t) => selectBox(t, b.id));
+          setZoomId(b.id);
+        }}
+        onSelect={(b) => apply((t) => selectBox(t, b.id))}
+        onRename={(b, name) => apply((t) => renameBox(t, b.id, name))}
+        onDelete={(b) => applyUndoable((t) => deleteBox(t, b.id), `${label} supprimée`)}
+      />
+    );
+  });
+
   return (
     <div className="page">
       <header className="topbar">
@@ -16,8 +218,50 @@ export function App() {
       </header>
       <main className="wall">
         <Decor />
-        <Vitrine />
+        <Vitrine
+          load={load}
+          onRetry={retry}
+          counts={counts}
+          onAdd={add}
+          onDragStart={startDrag}
+          draggingId={drag?.portion.id ?? null}
+          missedId={missedId}
+        />
+        {load.state === 'ready' && (
+          <div className="floor-wrap">
+            {undo && <UndoBar label={undo.label} onUndo={undoLast} onDismiss={dismissUndo} />}
+            <p className="miss" role="status">
+              {missShown ? 'Raté, la portion retourne en vitrine. Vise une boîte !' : ''}
+            </p>
+            <Belt
+              pile={<Pile onTake={take} lifting={lifting} drop={dropState({ kind: 'pile' })} />}
+              boxes={boxes}
+              total={total}
+              empty={empty}
+            />
+          </div>
+        )}
       </main>
+      {zoomBox && (
+        <BoxZoom
+          box={zoomBox}
+          label={boxLabel(tray, zoomBox.id)}
+          portionsById={portionsById}
+          destinations={tray.boxes.filter((b) => b.id !== zoomBox.id).map((b) => ({ id: b.id, label: boxLabel(tray, b.id) }))}
+          onIncrement={(id) => apply((t) => addPortion(t, id, zoomBox.id))}
+          onDecrement={(id) => applyUndoable((t) => decrement(t, zoomBox.id, id), `Une portion en moins : ${nameOf(id)}`)}
+          onRemove={(id) => applyUndoable((t) => removeLine(t, zoomBox.id, id), `Retiré de la boîte : ${nameOf(id)}`)}
+          onMove={(id, to) =>
+            applyUndoable((t) => movePortion(t, zoomBox.id, to, id), `Déplacé vers ${boxLabel(tray, to)} : ${nameOf(id)}`)
+          }
+          onClear={() => applyUndoable((t) => clearBox(t, zoomBox.id), `${boxLabel(tray, zoomBox.id)} vidée`)}
+          onClose={closeZoom}
+        />
+      )}
+      {drag && <DragGhost drag={drag} />}
+      <p className="visually-hidden" role="status" aria-live="polite">
+        {announce}
+      </p>
     </div>
   );
 }

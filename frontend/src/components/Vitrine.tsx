@@ -1,48 +1,27 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
-import { fetchCatalog } from '../api';
+import { useMemo, useState, type PointerEvent } from 'react';
 import { ALL, tabs, visiblePortions, type Portion } from '../catalog';
+import type { CatalogLoad } from '../hooks/useCatalog';
 import { PortionCard } from './PortionCard';
 
-type Load = { state: 'loading' } | { state: 'error' } | { state: 'ready'; portions: Portion[] };
+interface Props {
+  load: CatalogLoad;
+  onRetry: () => void;
+  /** Nombre de chaque portion dans le plateau, toutes boîtes confondues (pastille « ×n »). */
+  counts: Record<string, number>;
+  onAdd: (portion: Portion, card: HTMLElement) => void;
+  onDragStart: (event: PointerEvent<HTMLElement>, portion: Portion) => void;
+  /** Portion en main pendant un glisser, et portion lâchée hors d'une boîte (la carte tremble). */
+  draggingId: string | null;
+  missedId: string | null;
+}
 
 /**
- * Vitrine (FR-2) : onglets par catégorie, recherche, cartes. Le plateau n'est ici qu'un compteur
- * par portion ; les boîtes (FR-31, FR-46) viennent à l'étape suivante.
+ * Vitrine (FR-2) : onglets par catégorie, recherche, cartes. « + Ajouter » remplit la boîte active ;
+ * à la souris ou au stylet, on peut aussi glisser une carte sur la boîte de son choix (FR-46c).
  */
-export function Vitrine() {
-  const [load, setLoad] = useState<Load>({ state: 'loading' });
+export function Vitrine({ load, onRetry, counts, onAdd, onDragStart, draggingId, missedId }: Props) {
   const [tab, setTab] = useState(ALL);
   const [query, setQuery] = useState('');
-  const [tray, setTray] = useState<Record<string, number>>({});
-  const [announce, setAnnounce] = useState('');
-  const [attempt, setAttempt] = useState(0);
-
-  useEffect(() => {
-    const controller = new AbortController();
-    fetchCatalog(controller.signal)
-      .then((portions) => setLoad({ state: 'ready', portions }))
-      .catch((error: unknown) => {
-        if (!controller.signal.aborted) {
-          console.error(error);
-          setLoad({ state: 'error' });
-        }
-      });
-    return () => controller.abort();
-  }, [attempt]);
-
-  const retry = useCallback(() => {
-    setLoad({ state: 'loading' });
-    setAttempt((n) => n + 1);
-  }, []);
-
-  const add = useCallback(
-    (portion: Portion) => {
-      const n = (tray[portion.id] ?? 0) + 1;
-      setTray({ ...tray, [portion.id]: n });
-      setAnnounce(`${portion.name} ajouté au plateau (${n}).`);
-    },
-    [tray],
-  );
 
   const portions = load.state === 'ready' ? load.portions : [];
   const tabList = useMemo(() => tabs(portions), [portions]);
@@ -108,7 +87,7 @@ export function Vitrine() {
       {load.state === 'error' && (
         <div className="vitrine__message" role="alert">
           <p>La vitrine ne répond pas pour l'instant.</p>
-          <button type="button" className="button" onClick={retry}>
+          <button type="button" className="button" onClick={onRetry}>
             Réessayer
           </button>
         </div>
@@ -120,8 +99,11 @@ export function Vitrine() {
               key={p.id}
               portion={p}
               showCategory={searching || tab === ALL}
-              inTray={tray[p.id] ?? 0}
-              onAdd={add}
+              inTray={counts[p.id] ?? 0}
+              dragging={draggingId === p.id}
+              shaking={missedId === p.id}
+              onAdd={onAdd}
+              onDragStart={onDragStart}
             />
           ))}
           {shown.length === 0 && (
@@ -131,9 +113,6 @@ export function Vitrine() {
           )}
         </div>
       )}
-      <p className="visually-hidden" role="status" aria-live="polite">
-        {announce}
-      </p>
     </section>
   );
 }

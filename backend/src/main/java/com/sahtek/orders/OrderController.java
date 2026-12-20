@@ -25,8 +25,10 @@ import org.springframework.web.servlet.mvc.method.annotation.SseEmitter;
 public class OrderController {
 
     /** {@code bestSellerRank} : 1 = le plus vendu, {@code null} si la portion n'est pas dans le top (FR-30). */
+    /** Grammage ou nombre de pièces, protéines et IG : valeurs de la configuration, jamais de stock (FR-24, FR-25). */
     public record CatalogEntry(String id, String name, String category, BigDecimal price, boolean available,
-                               Integer bestSellerRank) {}
+                               Integer bestSellerRank, String unit, int quantity, Integer proteinGrams,
+                               Integer glycemicIndex) {}
 
     private final OrderService orders;
     private final CatalogProperties catalog;
@@ -50,7 +52,7 @@ public class OrderController {
         Map<String, Integer> ranks = bestSellers.ranks();
         return catalog.catalog().stream()
                 .map(p -> new CatalogEntry(p.id(), p.name(), p.category(), p.price(), available.get(p.id()),
-                        ranks.get(p.id())))
+                        ranks.get(p.id()), p.unit(), p.quantity(), p.proteinGrams(), p.glycemicIndex()))
                 .toList();
     }
 

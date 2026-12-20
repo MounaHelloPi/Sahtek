@@ -40,11 +40,6 @@ export function Belt({ pile, boxes, total, totalLabel, empty, running, onCheckou
           >
             Aller à la caisse →
           </button>
-          {empty && (
-            <span id="total-hint" className="total__hint">
-              Ajoute une portion pour continuer
-            </span>
-          )}
         </div>
       </div>
     </section>

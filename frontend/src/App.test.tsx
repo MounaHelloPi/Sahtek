@@ -61,7 +61,6 @@ describe('boîtes et tapis', () => {
     await ready();
     expect(box('Boîte 1, active')).toHaveTextContent('Clique sur une portion pour la mettre ici');
     expect(screen.getByRole('button', { name: 'Aller à la caisse →' })).toBeDisabled();
-    expect(screen.getByText('Ajoute une portion pour continuer')).toBeInTheDocument();
     expect(await screen.findByText('livraison estimée 30 min (exemple)', { exact: false })).toBeInTheDocument();
   });
 

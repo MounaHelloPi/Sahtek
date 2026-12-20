@@ -11,6 +11,40 @@ export interface Portion {
   available: boolean;
   /** 1 = le plus vendu ; absent ou null si la portion n'est pas dans le top (FR-30). */
   bestSellerRank?: number | null;
+  /** GRAM ou PIECE (FR-25). */
+  unit?: string;
+  quantity?: number;
+  /** Estimation de protéines par portion, protéines seulement (FR-26). */
+  proteinGrams?: number | null;
+  /** IG approximatif, féculents et pains seulement (FR-27). */
+  glycemicIndex?: number | null;
+}
+
+/** Quantité d'une portion : « 120 g » ou « 3 pièces ». Absente si la configuration ne la donne pas. */
+export function quantityLabel(portion: Portion): string | null {
+  if (!portion.quantity) return null;
+  if (portion.unit === 'PIECE') return `${portion.quantity} ${portion.quantity > 1 ? 'pièces' : 'pièce'}`;
+  return `${portion.quantity} g`;
+}
+
+/** Protéines, catégorie Protéines seulement (FR-26) : « ≈ 37 g de protéines ». */
+export function proteinLabel(portion: Portion): string | null {
+  if (portion.category !== 'PROTEIN' || portion.proteinGrams == null) return null;
+  return `≈ ${portion.proteinGrams} g de protéines`;
+}
+
+/** Niveau d'IG en toutes lettres (FR-27) : bas ≤ 55, moyen 56 à 69, élevé ≥ 70. */
+export function glycemicLevel(index: number): 'bas' | 'moyen' | 'élevé' {
+  if (index <= 55) return 'bas';
+  if (index <= 69) return 'moyen';
+  return 'élevé';
+}
+
+/** IG, féculents et pains seulement (FR-27) : « IG ≈ 53 · bas ». */
+export function glycemicLabel(portion: Portion): string | null {
+  if (portion.category !== 'STARCH' && portion.category !== 'BREAD') return null;
+  if (portion.glycemicIndex == null) return null;
+  return `IG ≈ ${portion.glycemicIndex} · ${glycemicLevel(portion.glycemicIndex)}`;
 }
 
 /** Nombre de portions dans « Les plus vendus » (FR-30). Le serveur ne renvoie jamais plus de rangs. */

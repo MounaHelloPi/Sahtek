@@ -56,6 +56,13 @@ export function Vitrine({ load, onRetry, counts, onAdd, onDragStart, draggingId,
               );
             })}
           </div>
+          <span
+            className="indicative"
+            title="Quantités, protéines et IG indicatifs"
+            aria-label="Quantités, protéines et IG indicatifs"
+          >
+            <span aria-hidden="true">ⓘ</span> indicatif
+          </span>
           <div className="search">
             <svg
               width="16"

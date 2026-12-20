@@ -3,7 +3,6 @@ package com.sahtek.simulator;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import com.sahtek.catalogstock.CatalogProperties;
-import java.util.Map;
 import org.junit.jupiter.api.Test;
 
 class SimulationTest {
@@ -13,7 +12,7 @@ class SimulationTest {
     @Test
     void laConfigurationEstLueSansBaseDeDonnees() {
         assertThat(scenario.catalog().catalog()).extracting(CatalogProperties.PortionConfig::id)
-                .containsExactly("escalope", "boulgour", "mechouia");
+                .hasSize(34).contains("escalope", "boulgour", "mechouia");
         assertThat(scenario.engine().rateWindowMinutes()).isEqualTo(30);
         assertThat(scenario.simulator().popularity()).containsKeys("escalope", "boulgour", "mechouia");
     }
@@ -58,7 +57,7 @@ class SimulationTest {
     @Test
     void sansDemandeAucunLotAucuneRupture() {
         var quiet = new SimulatorProperties(scenario.simulator().serviceStart(), 120, 0, 0, 30, 60, 3, 2,
-                Map.of("escalope", 0.4, "boulgour", 0.35, "mechouia", 0.25), 1, 1, java.util.List.of(), java.util.List.of(), java.util.List.of(), java.util.List.of());
+                scenario.simulator().popularity(), 1, 1, java.util.List.of(), java.util.List.of(), java.util.List.of(), java.util.List.of());
         var s = new Scenario(scenario.catalog(), scenario.engine(), scenario.trend(), quiet);
         for (Mode mode : Mode.values()) {
             Metrics m = Simulation.run(s, mode, 1);

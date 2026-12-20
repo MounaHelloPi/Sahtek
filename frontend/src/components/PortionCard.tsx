@@ -1,5 +1,5 @@
 import type { PointerEvent } from 'react';
-import { categoryLabel, formatPrice, type Portion } from '../catalog';
+import { categoryLabel, formatPrice, glycemicLabel, proteinLabel, quantityLabel, type Portion } from '../catalog';
 import { PortionIcon } from './PortionIcon';
 
 interface Props {
@@ -22,6 +22,9 @@ interface Props {
 export function PortionCard({ portion, showCategory, inTray, dragging, shaking, onAdd, onDragStart }: Props) {
   const out = !portion.available;
   const price = formatPrice(portion.price);
+  const quantity = quantityLabel(portion);
+  // Protéines et IG : estimations indicatives, affichées seulement dans leur catégorie (FR-26, FR-27).
+  const nutrition = proteinLabel(portion) ?? glycemicLabel(portion);
   const label = out
     ? `${portion.name}, ${price}, bientôt de retour`
     : `${portion.name}, ${price}, ajouter${inTray > 0 ? ` (déjà ${inTray} dans ton plateau)` : ''}`;
@@ -49,7 +52,11 @@ export function PortionCard({ portion, showCategory, inTray, dragging, shaking, 
       {showCategory && <span className="card__category">{categoryLabel(portion.category)}</span>}
       <PortionIcon id={portion.id} category={portion.category} />
       <span className="card__name">{portion.name}</span>
-      <span className="card__price">{price}</span>
+      <span className="card__price">
+        {price}
+        {quantity && <span className="card__qty"> · {quantity}</span>}
+      </span>
+      {nutrition && <span className="card__nutri">{nutrition}</span>}
       <span className="card__chip" aria-hidden="true">
         {out ? 'Bientôt de retour' : dragging ? 'En main…' : '+ Ajouter'}
       </span>

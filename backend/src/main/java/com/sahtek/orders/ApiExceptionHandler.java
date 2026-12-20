@@ -17,6 +17,11 @@ public class ApiExceptionHandler {
                 .body(Map.of("portionId", e.portionId(), "message", "Bientôt de retour"));
     }
 
+    @ExceptionHandler(OrdersClosedException.class)
+    ResponseEntity<Map<String, String>> closed(OrdersClosedException e) {
+        return ResponseEntity.status(HttpStatus.CONFLICT).body(Map.of("message", e.getMessage()));
+    }
+
     @ExceptionHandler(InvalidOrderException.class)
     ResponseEntity<Map<String, String>> invalid(InvalidOrderException e) {
         return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(Map.of("message", e.getMessage()));

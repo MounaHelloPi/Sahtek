@@ -18,6 +18,8 @@ sahtek:
     delivery-fee: 4.000             # frais de livraison, une fois par commande, partagés entre les boîtes
     delivery-estimate-minutes: 30   # délai annoncé en livraison
     pickup-estimate-minutes: 12     # délai annoncé à emporter
+    order-cutoff: "13:30"           # heure limite de commande (FR-5) : fin de service 14 h moins le délai de livraison
+    time-zone: Africa/Tunis         # fuseau de l'heure limite
   engine:
     # Politique de lancement active en cuisine : rate (rythme récent) ou trend (profil horaire + tendance).
     policy: rate

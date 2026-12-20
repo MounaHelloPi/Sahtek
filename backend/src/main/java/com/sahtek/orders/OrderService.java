@@ -34,8 +34,20 @@ public class OrderService {
         this.clock = clock;
     }
 
+    /** Heure limite (FR-5) : comparée à l'heure locale du fuseau configuré, avec l'horloge injectée. */
+    public boolean ordersOpen() {
+        return clock.instant().atZone(checkout.timeZone()).toLocalTime().isBefore(checkout.orderCutoff());
+    }
+
+    public CheckoutSettings settings() {
+        return CheckoutSettings.of(checkout, ordersOpen());
+    }
+
     @Transactional
     public OrderConfirmation place(OrderRequest request) {
+        if (!ordersOpen()) {
+            throw new OrdersClosedException(settings().orderCutoff());
+        }
         Mode mode = request.mode() == null ? Mode.PICKUP : request.mode();
         String address = request.address() == null ? "" : request.address().trim();
         if (mode == Mode.DELIVERY && address.isEmpty()) {

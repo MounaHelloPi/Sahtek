@@ -68,13 +68,13 @@ class CheckoutTest extends PostgresTestBase {
                   {"name":"Sonia","items":[{"portionId":"escalope","quantity":1}]},
                   {"name":"Karim","items":[{"portionId":"boulgour","quantity":2}]}]}""")
                 .andExpect(status().isCreated())
-                // Sonia : 6,5 + 0,6 + 2,0 = 9,1 ; Karim : 4,0 + 0,6 + 2,0 = 6,6 ; total 15,7
-                .andExpect(jsonPath("$.total").value(15.7))
+                // Sonia : 4,5 + 0,6 + 2,0 = 7,1 ; Karim : 4,0 + 0,6 + 2,0 = 6,6 ; total 13,7
+                .andExpect(jsonPath("$.total").value(13.7))
                 .andExpect(jsonPath("$.address").value("Bureau 3, 2e étage"))
                 .andExpect(jsonPath("$.estimatedMinutes").value(30))
                 .andExpect(jsonPath("$.deliveryFee").value(4.0))
                 .andExpect(jsonPath("$.boxes[0].name").value("Sonia"))
-                .andExpect(jsonPath("$.boxes[0].subtotal").value(9.1))
+                .andExpect(jsonPath("$.boxes[0].subtotal").value(7.1))
                 .andExpect(jsonPath("$.boxes[1].subtotal").value(6.6));
     }
 

@@ -3,12 +3,17 @@ import type { Portion } from './catalog';
 import { Belt } from './components/Belt';
 import { BoxOnBelt } from './components/BoxOnBelt';
 import { BoxZoom } from './components/BoxZoom';
+import { Caisse } from './components/Caisse';
+import { Confirmation } from './components/Confirmation';
 import { DragGhost } from './components/DragGhost';
 import { Logo } from './components/Logo';
 import { Pile } from './components/Pile';
 import { UndoBar } from './components/UndoBar';
 import { Vitrine } from './components/Vitrine';
+import { etaLabel, priceTray, totalLabel } from './checkout';
 import { useCatalog } from './hooks/useCatalog';
+import { useCheckoutFlow } from './hooks/useCheckoutFlow';
+import { useCheckoutSettings } from './hooks/useCheckoutSettings';
 import { usePortionDrag, type DropTarget } from './hooks/usePortionDrag';
 import { useTray } from './hooks/useTray';
 import { flyIcon } from './effects/motion';
@@ -65,8 +70,31 @@ export function App() {
   const nameOf = useCallback((id: string) => portionsById.get(id)?.name ?? id, [portionsById]);
   const priceOf = useCallback((id: string) => portionsById.get(id)?.price ?? 0, [portionsById]);
   const counts = useMemo(() => countsByPortion(tray), [tray]);
-  const total = portionsTotal(tray, priceOf);
+  const settings = useCheckoutSettings();
   const empty = tray.boxes.every((b) => portionCount(b) === 0);
+
+  const closeZoomNow = useCallback(() => setZoomId(null), []);
+  const flow = useCheckoutFlow({
+    tray,
+    apply,
+    portionsById,
+    settings,
+    onLeaveVitrine: useCallback(() => {
+      closeZoomNow();
+      dismissUndo();
+    }, [closeZoomNow, dismissUndo]),
+  });
+  const { view, mode } = flow;
+  const price = settings ? priceTray(tray, priceOf, settings, mode) : null;
+  // Sans les tarifs (serveur muet), on n'affiche que les portions plutôt qu'un total faux.
+  const total = price ? price.total : portionsTotal(tray, priceOf);
+  const [sway, setSway] = useState(false);
+  useEffect(() => {
+    if (view !== 'caisse') return;
+    setSway(true);
+    const t = setTimeout(() => setSway(false), 1500);
+    return () => clearTimeout(t);
+  }, [view]);
 
   useEffect(
     () => () => {
@@ -157,7 +185,8 @@ export function App() {
   const dropState = (target: DropTarget): 'off' | 'ready' | 'over' => {
     if (!drag) return 'off';
     const over = drag.over;
-    const same = over?.kind === target.kind && (over.kind === 'pile' || (target.kind === 'box' && over.boxId === target.boxId));
+    const same =
+      over?.kind === target.kind && (over.kind === 'pile' || (target.kind === 'box' && over.boxId === target.boxId));
     return same ? 'over' : 'ready';
   };
 
@@ -214,32 +243,66 @@ export function App() {
             <span>nom provisoire</span>
           </div>
         </div>
-        <p className="simulated">Démo : données simulées, aucune commande réelle</p>
+        <div className="topbar__info">
+          {settings && (
+            <p className="eta">
+              {etaLabel(settings, mode)[0].toUpperCase() + etaLabel(settings, mode).slice(1)} (exemple)
+            </p>
+          )}
+          <p className="simulated">Démo : données simulées, aucune commande réelle</p>
+        </div>
       </header>
       <main className="wall">
-        <Decor />
-        <Vitrine
-          load={load}
-          onRetry={retry}
-          counts={counts}
-          onAdd={add}
-          onDragStart={startDrag}
-          draggingId={drag?.portion.id ?? null}
-          missedId={missedId}
-        />
-        {load.state === 'ready' && (
-          <div className="floor-wrap">
-            {undo && <UndoBar label={undo.label} onUndo={undoLast} onDismiss={dismissUndo} />}
-            <p className="miss" role="status">
-              {missShown ? 'Raté, la portion retourne en vitrine. Vise une boîte !' : ''}
-            </p>
-            <Belt
-              pile={<Pile onTake={take} lifting={lifting} drop={dropState({ kind: 'pile' })} />}
-              boxes={boxes}
-              total={total}
-              empty={empty}
-            />
-          </div>
+        <Decor sway={sway} />
+        <div hidden={view !== 'vitrine'}>
+          <Vitrine
+            load={load}
+            onRetry={retry}
+            counts={counts}
+            onAdd={add}
+            onDragStart={startDrag}
+            draggingId={drag?.portion.id ?? null}
+            missedId={missedId}
+          />
+          {load.state === 'ready' && (
+            <div className="floor-wrap">
+              {undo && <UndoBar label={undo.label} onUndo={undoLast} onDismiss={dismissUndo} />}
+              <p className="miss" role="status">
+                {missShown ? 'Raté, la portion retourne en vitrine. Vise une boîte !' : ''}
+              </p>
+              <Belt
+                pile={<Pile onTake={take} lifting={lifting} drop={dropState({ kind: 'pile' })} />}
+                boxes={boxes}
+                total={total}
+                totalLabel={price ? totalLabel(mode) : 'Total des portions'}
+                empty={empty}
+                running={flow.running}
+                onCheckout={flow.goCaisse}
+              />
+            </div>
+          )}
+        </div>
+        {view === 'caisse' && settings && price && (
+          <Caisse
+            tray={tray}
+            price={price}
+            mode={mode}
+            address={flow.address}
+            portionsById={portionsById}
+            paying={flow.paying}
+            error={flow.error}
+            onMode={flow.setMode}
+            onAddress={flow.setAddress}
+            onIncrement={(boxId, id) => apply((t) => addPortion(t, id, boxId))}
+            onDecrement={(boxId, id) => apply((t) => decrement(t, boxId, id))}
+            onRemove={(boxId, id) => apply((t) => removeLine(t, boxId, id))}
+            onDeleteBox={(boxId) => apply((t) => deleteBox(t, boxId))}
+            onBack={flow.backToVitrine}
+            onPay={() => void flow.pay()}
+          />
+        )}
+        {view === 'done' && flow.order && (
+          <Confirmation order={flow.order.confirmation} portions={flow.order.portions} onNew={flow.newOrder} />
         )}
       </main>
       {zoomBox && (
@@ -247,12 +310,19 @@ export function App() {
           box={zoomBox}
           label={boxLabel(tray, zoomBox.id)}
           portionsById={portionsById}
-          destinations={tray.boxes.filter((b) => b.id !== zoomBox.id).map((b) => ({ id: b.id, label: boxLabel(tray, b.id) }))}
+          destinations={tray.boxes
+            .filter((b) => b.id !== zoomBox.id)
+            .map((b) => ({ id: b.id, label: boxLabel(tray, b.id) }))}
           onIncrement={(id) => apply((t) => addPortion(t, id, zoomBox.id))}
-          onDecrement={(id) => applyUndoable((t) => decrement(t, zoomBox.id, id), `Une portion en moins : ${nameOf(id)}`)}
+          onDecrement={(id) =>
+            applyUndoable((t) => decrement(t, zoomBox.id, id), `Une portion en moins : ${nameOf(id)}`)
+          }
           onRemove={(id) => applyUndoable((t) => removeLine(t, zoomBox.id, id), `Retiré de la boîte : ${nameOf(id)}`)}
           onMove={(id, to) =>
-            applyUndoable((t) => movePortion(t, zoomBox.id, to, id), `Déplacé vers ${boxLabel(tray, to)} : ${nameOf(id)}`)
+            applyUndoable(
+              (t) => movePortion(t, zoomBox.id, to, id),
+              `Déplacé vers ${boxLabel(tray, to)} : ${nameOf(id)}`,
+            )
           }
           onClear={() => applyUndoable((t) => clearBox(t, zoomBox.id), `${boxLabel(tray, zoomBox.id)} vidée`)}
           onClose={closeZoom}
@@ -267,7 +337,7 @@ export function App() {
 }
 
 /** Lampes et vases bleus au mur, comme dans la scène de la maquette. Décoratif. */
-function Decor() {
+function Decor({ sway }: { sway: boolean }) {
   const vases = [110, 230, 490, 790, 1050, 1170];
   const lamps = [350, 640, 930];
   return (
@@ -286,11 +356,13 @@ function Decor() {
       ))}
       {lamps.map((x) => (
         <g key={x} transform={`translate(${x} 26)`}>
-          <line x1="0" y1="-40" x2="0" y2="0" stroke="#7A5A2E" strokeWidth="2" />
-          <circle cx="0" cy="40" r="96" fill="url(#glow)" />
-          <path d="M-46 36 A46 40 0 0 1 46 36Z" fill="#C99D5E" stroke="#8E6A33" strokeWidth="2" />
-          <path d="M-30 36 Q-26 12 -12 5 M0 36 V1 M30 36 Q26 12 12 5" fill="none" stroke="#A47B3F" strokeWidth="2" />
-          <ellipse cx="0" cy="38" rx="30" ry="5" fill="#FFE9A8" />
+          <g className={sway ? 'lamp lamp--sway' : 'lamp'}>
+            <line x1="0" y1="-40" x2="0" y2="0" stroke="#7A5A2E" strokeWidth="2" />
+            <circle cx="0" cy="40" r="96" fill="url(#glow)" />
+            <path d="M-46 36 A46 40 0 0 1 46 36Z" fill="#C99D5E" stroke="#8E6A33" strokeWidth="2" />
+            <path d="M-30 36 Q-26 12 -12 5 M0 36 V1 M30 36 Q26 12 12 5" fill="none" stroke="#A47B3F" strokeWidth="2" />
+            <ellipse cx="0" cy="38" rx="30" ry="5" fill="#FFE9A8" />
+          </g>
         </g>
       ))}
     </svg>

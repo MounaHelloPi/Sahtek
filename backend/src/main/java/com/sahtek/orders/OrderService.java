@@ -4,8 +4,11 @@ import com.sahtek.catalogstock.CatalogProperties;
 import com.sahtek.catalogstock.StockService;
 import com.sahtek.journal.EventJournal;
 import com.sahtek.journal.EventTypes;
+import com.sahtek.orders.OrderConfirmation.BoxSummary;
+import com.sahtek.orders.OrderRequest.Mode;
 import java.math.BigDecimal;
 import java.time.Clock;
+import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -19,37 +22,89 @@ public class OrderService {
     private final EventJournal journal;
     private final StockService stock;
     private final CatalogProperties catalog;
+    private final CheckoutProperties checkout;
     private final Clock clock;
 
-    public OrderService(EventJournal journal, StockService stock, CatalogProperties catalog, Clock clock) {
+    public OrderService(EventJournal journal, StockService stock, CatalogProperties catalog,
+                        CheckoutProperties checkout, Clock clock) {
         this.journal = journal;
         this.stock = stock;
         this.catalog = catalog;
+        this.checkout = checkout;
         this.clock = clock;
     }
 
     @Transactional
     public OrderConfirmation place(OrderRequest request) {
+        Mode mode = request.mode() == null ? Mode.PICKUP : request.mode();
+        String address = request.address() == null ? "" : request.address().trim();
+        if (mode == Mode.DELIVERY && address.isEmpty()) {
+            throw new InvalidOrderException("Indique où livrer");
+        }
+        List<Pricing.Box> boxes = filledBoxes(request);
+        if (boxes.isEmpty()) {
+            throw new InvalidOrderException("La commande ne contient aucune portion");
+        }
+
         journal.lockForWrite();
 
+        // Le stock se joue sur le total par portion, toutes boîtes confondues.
         Map<String, Integer> wanted = new LinkedHashMap<>();
-        request.items().forEach(i -> wanted.merge(i.portionId(), i.quantity(), Integer::sum));
-
+        boxes.forEach(b -> b.lines().forEach(l -> wanted.merge(l.portionId(), l.quantity(), Integer::sum)));
         Map<String, Integer> available = stock.currentStock();
-        BigDecimal total = BigDecimal.ZERO;
         for (var entry : wanted.entrySet()) {
             var portion = catalog.require(entry.getKey());
             if (available.getOrDefault(portion.id(), 0) < entry.getValue()) {
                 throw new PortionUnavailableException(portion.id());
             }
-            total = total.add(portion.price().multiply(BigDecimal.valueOf(entry.getValue())));
+        }
+
+        Pricing.Result price = Pricing.price(boxes, id -> catalog.require(id).price(), checkout.packagingPerBox(),
+                checkout.deliveryFee(), mode == Mode.DELIVERY);
+        List<BoxSummary> summaries = new ArrayList<>();
+        List<Map<String, Object>> journalBoxes = new ArrayList<>();
+        for (int i = 0; i < boxes.size(); i++) {
+            var p = price.boxes().get(i);
+            summaries.add(new BoxSummary(p.name(), p.portions(), p.packaging(), p.delivery(), p.subtotal()));
+            journalBoxes.add(Map.of("name", p.name(), "items", itemsOf(boxes.get(i)), "subtotal", p.subtotal()));
         }
 
         String orderId = UUID.randomUUID().toString();
-        List<Map<String, Object>> items = wanted.entrySet().stream()
-                .map(e -> Map.<String, Object>of("portionId", e.getKey(), "quantity", e.getValue()))
-                .toList();
-        journal.append(EventTypes.ORDER_PLACED, 1, Map.of("orderId", orderId, "items", items));
-        return new OrderConfirmation(orderId, total, clock.instant());
+        // « items » (total par portion) reste la seule donnée lue pour reconstruire le stock.
+        journal.append(EventTypes.ORDER_PLACED, 1, Map.of(
+                "orderId", orderId,
+                "items", wanted.entrySet().stream()
+                        .map(e -> Map.<String, Object>of("portionId", e.getKey(), "quantity", e.getValue())).toList(),
+                "boxes", journalBoxes,
+                "mode", mode.name(),
+                "address", address,
+                "total", price.total()));
+        int minutes = mode == Mode.DELIVERY ? checkout.deliveryEstimateMinutes() : checkout.pickupEstimateMinutes();
+        return new OrderConfirmation(orderId, price.total(), clock.instant(), mode, address, minutes,
+                price.deliveryTotal(), summaries);
+    }
+
+    /** Boîtes à facturer : celles qui contiennent au moins une portion (les vides sont écartées). */
+    private static List<Pricing.Box> filledBoxes(OrderRequest request) {
+        List<OrderRequest.BoxRequest> requested = request.boxes() != null
+                ? request.boxes()
+                : List.of(new OrderRequest.BoxRequest("", request.items()));
+        List<Pricing.Box> boxes = new ArrayList<>();
+        for (var box : requested) {
+            Map<String, Integer> merged = new LinkedHashMap<>();
+            if (box.items() != null) {
+                box.items().forEach(i -> merged.merge(i.portionId(), i.quantity(), Integer::sum));
+            }
+            if (!merged.isEmpty()) {
+                boxes.add(new Pricing.Box(box.name() == null ? "" : box.name().trim(),
+                        merged.entrySet().stream().map(e -> new Pricing.Line(e.getKey(), e.getValue())).toList()));
+            }
+        }
+        return boxes;
+    }
+
+    private static List<Map<String, Object>> itemsOf(Pricing.Box box) {
+        return box.lines().stream()
+                .map(l -> Map.<String, Object>of("portionId", l.portionId(), "quantity", l.quantity())).toList();
     }
 }

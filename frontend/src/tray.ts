@@ -80,6 +80,14 @@ export function deleteBox(tray: Tray, boxId: number): Tray {
   return { ...tray, boxes, activeId };
 }
 
+/** Au passage en caisse, les boîtes vides disparaissent (FR-31). Une boîte active supprimée passe à la plus récente. */
+export function removeEmptyBoxes(tray: Tray): Tray {
+  const boxes = tray.boxes.filter((b) => b.lines.length > 0);
+  if (boxes.length === tray.boxes.length) return tray;
+  const activeId = boxes.some((b) => b.id === tray.activeId) ? tray.activeId : (boxes.at(-1)?.id ?? null);
+  return { ...tray, boxes, activeId };
+}
+
 export function quantityIn(box: Box, portionId: string): number {
   return box.lines.find((l) => l.portionId === portionId)?.quantity ?? 0;
 }

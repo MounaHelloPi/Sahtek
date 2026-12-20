@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { App } from './App';
 import { applyAvailability, STREAM_URL } from './hooks/useCatalog';
+import { stubApi } from './test-api';
 
 const catalog = [
   { id: 'escalope', name: 'Escalope grillée', category: 'PROTEIN', price: 6.5, available: true },
@@ -34,10 +35,7 @@ class FakeEventSource {
 beforeEach(() => {
   FakeEventSource.instances = [];
   vi.stubGlobal('EventSource', FakeEventSource);
-  vi.stubGlobal(
-    'fetch',
-    vi.fn(async () => new Response(JSON.stringify(catalog), { status: 200, headers: { 'Content-Type': 'application/json' } })),
-  );
+  stubApi({ catalog });
 });
 
 afterEach(() => {

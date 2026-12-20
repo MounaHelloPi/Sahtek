@@ -1,4 +1,5 @@
 import type { Portion } from './catalog';
+import type { CheckoutSettings, Mode } from './checkout';
 
 /** GET /api/catalog : catalogue public, avec la seule disponibilité (pas de quantité). */
 export async function fetchCatalog(signal?: AbortSignal): Promise<Portion[]> {
@@ -17,4 +18,78 @@ export async function fetchCatalog(signal?: AbortSignal): Promise<Portion[]> {
     price: Number(entry.price),
     available: Boolean(entry.available),
   }));
+}
+
+/** GET /api/checkout/settings : emballage par boîte, livraison et délais (valeurs de la configuration). */
+export async function fetchCheckoutSettings(signal?: AbortSignal): Promise<CheckoutSettings> {
+  const response = await fetch('/api/checkout/settings', { signal, headers: { Accept: 'application/json' } });
+  if (!response.ok) {
+    throw new Error(`Réglages de la caisse indisponibles (HTTP ${response.status})`);
+  }
+  const body = (await response.json()) as Record<string, unknown>;
+  return {
+    packagingPerBox: Number(body.packagingPerBox),
+    deliveryFee: Number(body.deliveryFee),
+    deliveryEstimateMinutes: Number(body.deliveryEstimateMinutes),
+    pickupEstimateMinutes: Number(body.pickupEstimateMinutes),
+  };
+}
+
+export interface OrderPayload {
+  mode: Mode;
+  address: string;
+  boxes: { name: string; items: { portionId: string; quantity: number }[] }[];
+}
+
+export interface OrderConfirmation {
+  orderId: string;
+  total: number;
+  mode: Mode;
+  address: string;
+  estimatedMinutes: number;
+  deliveryFee: number;
+  boxes: { name: string; subtotal: number }[];
+}
+
+/** Échec d'une commande : `portionId` est renseigné quand une portion vient de s'épuiser (409). */
+export class OrderError extends Error {
+  readonly status: number;
+  readonly portionId: string | null;
+
+  constructor(status: number, message: string, portionId: string | null = null) {
+    super(message);
+    this.status = status;
+    this.portionId = portionId;
+  }
+}
+
+/** POST /api/orders. Le serveur recalcule le prix et vérifie la disponibilité : il fait foi. */
+export async function placeOrder(payload: OrderPayload): Promise<OrderConfirmation> {
+  let response: Response;
+  try {
+    response = await fetch('/api/orders', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+      body: JSON.stringify(payload),
+    });
+  } catch {
+    throw new OrderError(0, 'La caisse ne répond pas pour l’instant. Réessaie dans un instant.');
+  }
+  const body = (await response.json().catch(() => ({}))) as Record<string, unknown>;
+  if (!response.ok) {
+    const portionId = typeof body.portionId === 'string' ? body.portionId : null;
+    const message = typeof body.message === 'string' ? body.message : 'La commande a échoué.';
+    throw new OrderError(response.status, message, portionId);
+  }
+  return {
+    orderId: String(body.orderId),
+    total: Number(body.total),
+    mode: body.mode === 'PICKUP' ? 'PICKUP' : 'DELIVERY',
+    address: String(body.address ?? ''),
+    estimatedMinutes: Number(body.estimatedMinutes),
+    deliveryFee: Number(body.deliveryFee),
+    boxes: Array.isArray(body.boxes)
+      ? body.boxes.map((b: { name?: unknown; subtotal?: unknown }) => ({ name: String(b.name ?? ''), subtotal: Number(b.subtotal) }))
+      : [],
+  };
 }

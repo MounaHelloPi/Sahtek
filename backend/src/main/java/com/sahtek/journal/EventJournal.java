@@ -6,6 +6,7 @@ import tools.jackson.databind.ObjectMapper;
 import java.sql.Timestamp;
 import java.time.Clock;
 import java.util.List;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Repository;
 
@@ -16,11 +17,13 @@ public class EventJournal {
     private final JdbcTemplate jdbc;
     private final ObjectMapper mapper;
     private final Clock clock;
+    private final ApplicationEventPublisher events;
 
-    public EventJournal(JdbcTemplate jdbc, ObjectMapper mapper, Clock clock) {
+    public EventJournal(JdbcTemplate jdbc, ObjectMapper mapper, Clock clock, ApplicationEventPublisher events) {
         this.jdbc = jdbc;
         this.mapper = mapper;
         this.clock = clock;
+        this.events = events;
     }
 
     public long append(String type, int version, Object payload) {
@@ -30,9 +33,11 @@ public class EventJournal {
         } catch (JacksonException e) {
             throw new IllegalArgumentException("Payload non sérialisable pour l'événement " + type, e);
         }
-        return jdbc.queryForObject(
+        long id = jdbc.queryForObject(
                 "INSERT INTO events(type, version, occurred_at, payload) VALUES (?, ?, ?, ?::jsonb) RETURNING id",
                 Long.class, type, version, Timestamp.from(clock.instant()), json);
+        events.publishEvent(new JournalAppended(id, type));
+        return id;
     }
 
     public List<JournalEvent> readAll() {

@@ -1501,6 +1501,37 @@ body:has(.ghost) {
   height: 100%;
 }
 
+.entree__quick {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  min-height: 44px;
+  padding: 8px 16px;
+  border: 0;
+  border-radius: 14px;
+  background: var(--accent);
+  color: #ffffff;
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 20px;
+  box-shadow: 0 3px 10px rgba(18, 41, 77, 0.25);
+}
+
+.entree__quick span {
+  font-size: 12px;
+  font-weight: 500;
+  opacity: 0.85;
+}
+
+.entree__quick:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
 .hotspot {
   position: absolute;
   padding: 0;

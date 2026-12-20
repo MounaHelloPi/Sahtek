@@ -139,6 +139,13 @@ export function App({ start = 'entree' }: AppProps) {
     walkTimer.current = setTimeout(arrive, WALK_MS);
   }, [walking, view, backToVitrine]);
 
+  /** Commande rapide (FR-4) : directement à la vitrine, sans la scène ni l'avancée. */
+  const quick = useCallback(() => {
+    if (walking) return;
+    setEntered(true);
+    setAnnounce('Commande rapide : tu es à la vitrine.');
+  }, [walking]);
+
   const pickZone = useCallback(
     (target: Zone) => {
       if (walking) return;
@@ -314,7 +321,7 @@ export function App({ start = 'entree' }: AppProps) {
         </div>
       </header>
       <main className={entered ? (arrived ? 'wall wall--arrive' : 'wall') : 'wall wall--entree'}>
-        {!entered && <Entree walking={walking} onEnter={enter} />}
+        {!entered && <Entree walking={walking} onEnter={enter} onQuick={quick} />}
         {entered && <Decor sway={sway} />}
         <div hidden={!entered || view !== 'vitrine'}>
           <Vitrine

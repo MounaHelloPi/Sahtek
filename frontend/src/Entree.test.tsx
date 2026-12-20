@@ -35,6 +35,16 @@ describe('entrée', () => {
     expect(screen.getByText('Tu regardes :', { exact: false })).toHaveTextContent('La vitrine');
   });
 
+  it('la commande rapide ouvre la vitrine tout de suite, sans avancer vers la porte', async () => {
+    stubApi({ catalog });
+    const user = userEvent.setup();
+    render(<App />);
+    await user.click(screen.getByRole('button', { name: /Commande rapide/ }));
+    expect(await screen.findByRole('button', { name: /Escalope grillée, 6,50 DT, ajouter/ })).toBeInTheDocument();
+    expect(screen.getByText('Tu regardes :', { exact: false })).toHaveTextContent('La vitrine');
+    expect(screen.queryByRole('button', { name: /Commande rapide/ })).not.toBeInTheDocument();
+  });
+
   it('entre tout de suite si le système demande de réduire les animations', async () => {
     stubApi({ catalog });
     vi.stubGlobal('matchMedia', (query: string) => ({ matches: query.includes('reduce') }));

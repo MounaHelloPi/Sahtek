@@ -2,6 +2,8 @@ interface Props {
   /** Le client vient de cliquer : la caméra avance vers la porte (FR-38). */
   walking: boolean;
   onEnter: () => void;
+  /** Commande rapide (FR-4) : la vitrine tout de suite, sans la scène ni l'avancée. */
+  onQuick: () => void;
 }
 
 /**
@@ -9,7 +11,7 @@ interface Props {
  * (la porte et la flèche au sol) placés en pourcentages de l'image (FR-1b), donc fidèles à toute
  * largeur. Les deux sont de vrais boutons : Tab puis Entrée au clavier (FR-1f).
  */
-export function Entree({ walking, onEnter }: Props) {
+export function Entree({ walking, onEnter, onQuick }: Props) {
   return (
     <section className="entree" aria-label="L’entrée du resto">
       <div className={walking ? 'entree__stage entree__stage--walking' : 'entree__stage'}>
@@ -141,6 +143,10 @@ export function Entree({ walking, onEnter }: Props) {
           </span>
         </button>
       </div>
+      <button type="button" className="entree__quick" onClick={onQuick} disabled={walking}>
+        Commande rapide
+        <span>directement à la vitrine</span>
+      </button>
     </section>
   );
 }

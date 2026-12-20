@@ -139,7 +139,7 @@ export function Entree({ walking, onEnter, onQuick }: Props) {
           </svg>
           <span className="hotspot__label">
             <b>Entrer</b>
-            <span>compose ton plateau ↑</span>
+            <span>· compose ton plateau ↑</span>
           </span>
         </button>
       </div>

@@ -64,3 +64,41 @@ describe('entrée', () => {
     expect(screen.getByText('Tu regardes :', { exact: false })).toHaveTextContent('L’entrée');
   });
 });
+
+describe('scène : caméra, flèches de bord, ambiance', () => {
+  it('glisse de zone en zone, et la flèche de bord ramène à l’entrée', async () => {
+    stubApi({ catalog });
+    const user = userEvent.setup();
+    const { container } = render(<App start="vitrine" />);
+    expect(container.querySelector('.camera')).toHaveStyle({ transform: 'translateX(-33.33333333333333%)' });
+    expect(screen.queryByRole('button', { name: 'Entrer : aller à la vitrine' })).not.toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Zone précédente : Entrée' }));
+    expect(container.querySelector('.camera')).toHaveStyle({ transform: 'translateX(0%)' });
+    expect(screen.getByRole('button', { name: 'Entrer : aller à la vitrine' })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Zone précédente : Entrée' })).not.toBeInTheDocument();
+  });
+
+  it('la flèche vers la caisse reste grisée tant que le plateau est vide', () => {
+    stubApi({ catalog });
+    render(<App start="vitrine" />);
+    const next = screen.getByRole('button', { name: 'Zone suivante : Caisse' });
+    expect(next).toHaveAttribute('aria-disabled', 'true');
+    expect(next).toHaveAttribute('title', 'Ajoute une portion pour continuer');
+  });
+
+  it('affiche l’étiquette de la porte comme dans le SPEC (FR-38)', () => {
+    stubApi({ catalog });
+    render(<App />);
+    expect(screen.getByText('· compose ton plateau ↑')).toBeInTheDocument();
+  });
+
+  it('l’ambiance sonore est coupée par défaut et se bascule', async () => {
+    stubApi({ catalog });
+    const user = userEvent.setup();
+    render(<App />);
+    const toggle = screen.getByRole('button', { name: 'Ambiance sonore : coupée' });
+    expect(toggle).toHaveAttribute('aria-pressed', 'false');
+    await user.click(toggle);
+    expect(screen.getByRole('button', { name: 'Ambiance sonore : activée' })).toHaveAttribute('aria-pressed', 'true');
+  });
+});

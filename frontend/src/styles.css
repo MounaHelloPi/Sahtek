@@ -100,8 +100,88 @@ input:focus-visible {
 .wall {
   position: relative;
   flex: 1;
-  padding: 86px 24px 32px;
   background: linear-gradient(180deg, #fbf8f1, #efe7d6);
+}
+
+/* Caméra (FR-1a, FR-38) : une bande de trois zones, entrée, vitrine, caisse. La fenêtre
+   ne montre qu'une zone à la fois, sa hauteur est celle de la zone affichée. */
+.camera-view {
+  position: relative;
+  overflow: hidden;
+}
+
+.camera {
+  display: flex;
+  align-items: flex-start;
+  width: 300%;
+  transition: transform 0.7s cubic-bezier(0.22, 0.61, 0.36, 1);
+}
+
+.camera--snap {
+  transition: none;
+}
+
+.zone-panel {
+  position: relative;
+  flex: 0 0 calc(100% / 3);
+  min-width: 0;
+}
+
+.zone-panel--vitrine,
+.zone-panel--caisse {
+  padding: 86px 24px 32px;
+}
+
+/* Flèches de bord (FR-1a) : zone voisine, en complément du sélecteur. */
+.edge-arrow {
+  position: absolute;
+  top: 50%;
+  z-index: 3;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.82);
+  color: var(--ink);
+  box-shadow: 0 3px 10px rgba(18, 41, 77, 0.15);
+  transform: translateY(-50%);
+}
+
+.edge-arrow:hover:not([aria-disabled='true']) {
+  background: #ffffff;
+}
+
+.edge-arrow--prev {
+  left: 8px;
+}
+
+.edge-arrow--next {
+  right: 8px;
+}
+
+.edge-arrow[aria-disabled='true'] {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+/* Ambiance sonore (FR-1f) : coupée par défaut. */
+.sound-toggle {
+  min-height: 44px;
+  padding: 0 14px;
+  border: 1px solid #d9cdb6;
+  border-radius: 999px;
+  background: #ffffff;
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.sound-toggle[aria-pressed='true'] {
+  background: #eaf0f9;
+  border-color: var(--accent);
 }
 
 .decor {
@@ -1471,11 +1551,6 @@ body:has(.ghost) {
 }
 
 /* Entrée (FR-1, FR-38) */
-.wall--entree {
-  padding: 0;
-  overflow: hidden;
-}
-
 .entree {
   position: relative;
   width: 100%;

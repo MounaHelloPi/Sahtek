@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import type { Portion } from './catalog';
 import { Belt } from './components/Belt';
 import { BoxOnBelt } from './components/BoxOnBelt';
@@ -6,6 +6,7 @@ import { BoxZoom } from './components/BoxZoom';
 import { Caisse } from './components/Caisse';
 import { Confirmation } from './components/Confirmation';
 import { DragGhost } from './components/DragGhost';
+import { EdgeArrows } from './components/EdgeArrows';
 import { Entree } from './components/Entree';
 import { Logo } from './components/Logo';
 import { Pile } from './components/Pile';
@@ -18,6 +19,7 @@ import { useCheckoutFlow } from './hooks/useCheckoutFlow';
 import { useCheckoutSettings } from './hooks/useCheckoutSettings';
 import { usePortionDrag, type DropTarget } from './hooks/usePortionDrag';
 import { useTray } from './hooks/useTray';
+import { playHeelSteps, setAmbience } from './effects/audio';
 import { flyIcon, prefersReducedMotion } from './effects/motion';
 import { playToc } from './effects/toc';
 import {
@@ -47,6 +49,8 @@ const MISS_MS = 1800;
 export const WALK_MS = 1900;
 /** Durée du fondu d'arrivée dans la vitrine. */
 const ARRIVE_MS = 700;
+/** Ordre des zones sur la bande de la caméra : entrée, vitrine, caisse (FR-1a). */
+const ZONE_INDEX: Record<Zone, number> = { entree: 0, vitrine: 1, caisse: 2 };
 
 /** Rectangle de l'icône d'une carte (point de départ ou d'arrivée d'un vol). */
 function iconOf(card: HTMLElement): { icon: Element | null; rect: DOMRect } {
@@ -68,6 +72,13 @@ export function App({ start = 'entree' }: AppProps) {
   const [walking, setWalking] = useState(false);
   const [arrived, setArrived] = useState(false);
   const walkTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  // Caméra (FR-1a) : sans transition quand on saute, par exemple après la marche vers la porte.
+  const [snap, setSnap] = useState(false);
+  const snapTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  const panels = useRef<(HTMLElement | null)[]>([]);
+  const [viewHeight, setViewHeight] = useState<number | undefined>(undefined);
+  // Ambiance sonore optionnelle, coupée par défaut (FR-1f).
+  const [ambient, setAmbient] = useState(false);
   const { load, retry } = useCatalog();
   const { tray, apply, applyUndoable, undo, undoLast, dismissUndo } = useTray();
   const [zoomId, setZoomId] = useState<number | null>(null);
@@ -116,17 +127,32 @@ export function App({ start = 'entree' }: AppProps) {
       clearTimeout(motionTimer.current);
       clearTimeout(missTimer.current);
       clearTimeout(walkTimer.current);
+      clearTimeout(snapTimer.current);
     },
     [],
   );
 
+  useEffect(() => {
+    setAmbience(ambient);
+    return () => setAmbience(false);
+  }, [ambient]);
+
   const zone: Zone = !entered ? 'entree' : view === 'vitrine' ? 'vitrine' : 'caisse';
+  const zoneIndex = ZONE_INDEX[zone];
   const { backToVitrine, showCaisse } = flow;
+
+  /** Le prochain changement de zone se fait sans glissement (arrivée après la marche, commande rapide). */
+  const snapNext = useCallback(() => {
+    setSnap(true);
+    clearTimeout(snapTimer.current);
+    snapTimer.current = setTimeout(() => setSnap(false), 60);
+  }, []);
 
   /** Entrée → vitrine : la caméra avance vers la porte, puis la vitrine apparaît en fondu (FR-38). */
   const enter = useCallback(() => {
     if (walking) return;
     const arrive = () => {
+      snapNext();
       setEntered(true);
       setWalking(false);
       setArrived(true);
@@ -135,16 +161,29 @@ export function App({ start = 'entree' }: AppProps) {
     if (view === 'caisse') backToVitrine();
     if (prefersReducedMotion()) return arrive();
     setWalking(true);
+    playHeelSteps();
     setAnnounce('Tu entres dans le resto.');
     walkTimer.current = setTimeout(arrive, WALK_MS);
-  }, [walking, view, backToVitrine]);
+  }, [walking, view, backToVitrine, snapNext]);
 
   /** Commande rapide (FR-4) : directement à la vitrine, sans la scène ni l'avancée. */
   const quick = useCallback(() => {
     if (walking) return;
+    snapNext();
     setEntered(true);
     setAnnounce('Commande rapide : tu es à la vitrine.');
-  }, [walking]);
+  }, [walking, snapNext]);
+
+  // La hauteur de la fenêtre de caméra suit la zone affichée : l'entrée reste courte (FR-38).
+  useLayoutEffect(() => {
+    const panel = panels.current[zoneIndex];
+    if (!panel || typeof ResizeObserver === 'undefined') return;
+    const measure = () => setViewHeight(panel.offsetHeight);
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(panel);
+    return () => observer.disconnect();
+  }, [zoneIndex]);
 
   const pickZone = useCallback(
     (target: Zone) => {
@@ -324,64 +363,106 @@ export function App({ start = 'entree' }: AppProps) {
                 : `Commandes closes depuis ${settings.orderCutoff}`}
             </p>
           )}
+          <button
+            type="button"
+            className="sound-toggle"
+            aria-pressed={ambient}
+            onClick={() => setAmbient((on) => !on)}
+          >
+            {ambient ? 'Ambiance sonore : activée' : 'Ambiance sonore : coupée'}
+          </button>
           <p className="simulated">Démo : données simulées, aucune commande réelle</p>
         </div>
       </header>
-      <main className={entered ? (arrived ? 'wall wall--arrive' : 'wall') : 'wall wall--entree'}>
-        {!entered && <Entree walking={walking} onEnter={enter} onQuick={quick} />}
-        {entered && <Decor sway={sway} />}
-        <div hidden={!entered || view !== 'vitrine'}>
-          <Vitrine
-            load={load}
-            onRetry={retry}
-            counts={counts}
-            onAdd={add}
-            onDragStart={startDrag}
-            draggingId={drag?.portion.id ?? null}
-            missedId={missedId}
-          />
-          {load.state === 'ready' && (
-            <div className="floor-wrap">
-              {undo && <UndoBar label={undo.label} onUndo={undoLast} onDismiss={dismissUndo} />}
-              <p className="miss" role="status">
-                {missShown ? 'Raté, la portion retourne en vitrine. Vise une boîte !' : ''}
-              </p>
-              <Belt
-                pile={<Pile onTake={take} lifting={lifting} drop={dropState({ kind: 'pile' })} />}
-                boxes={boxes}
-                total={total}
-                totalLabel={price ? totalLabel(mode) : 'Total des portions'}
-                empty={empty}
-                running={flow.running}
-                onCheckout={flow.goCaisse}
+      <main className={arrived ? 'wall wall--arrive' : 'wall'}>
+        <div className="camera-view" style={viewHeight === undefined ? undefined : { height: viewHeight }}>
+          {/* Bande de trois zones : la caméra glisse de l'une à l'autre (FR-1a). Les zones hors écran sont inertes. */}
+          <div
+            className={snap ? 'camera camera--snap' : 'camera'}
+            style={{ transform: `translateX(-${(zoneIndex * 100) / 3}%)` }}
+          >
+            <section
+              ref={(el) => {
+                panels.current[0] = el;
+              }}
+              className="zone-panel zone-panel--entree"
+              aria-hidden={zoneIndex !== 0 || undefined}
+              inert={zoneIndex !== 0}
+            >
+              <Entree walking={walking} onEnter={enter} onQuick={quick} />
+            </section>
+            <div
+              ref={(el) => {
+                panels.current[1] = el;
+              }}
+              className="zone-panel zone-panel--vitrine"
+              aria-hidden={zoneIndex !== 1 || undefined}
+              inert={zoneIndex !== 1}
+            >
+              <Decor sway={sway} />
+              <Vitrine
+                load={load}
+                onRetry={retry}
+                counts={counts}
+                onAdd={add}
+                onDragStart={startDrag}
+                draggingId={drag?.portion.id ?? null}
+                missedId={missedId}
               />
+              {load.state === 'ready' && (
+                <div className="floor-wrap">
+                  {undo && <UndoBar label={undo.label} onUndo={undoLast} onDismiss={dismissUndo} />}
+                  <p className="miss" role="status">
+                    {missShown ? 'Raté, la portion retourne en vitrine. Vise une boîte !' : ''}
+                  </p>
+                  <Belt
+                    pile={<Pile onTake={take} lifting={lifting} drop={dropState({ kind: 'pile' })} />}
+                    boxes={boxes}
+                    total={total}
+                    totalLabel={price ? totalLabel(mode) : 'Total des portions'}
+                    empty={empty}
+                    running={flow.running}
+                    onCheckout={flow.goCaisse}
+                  />
+                </div>
+              )}
             </div>
-          )}
+            <div
+              ref={(el) => {
+                panels.current[2] = el;
+              }}
+              className="zone-panel zone-panel--caisse"
+              aria-hidden={zoneIndex !== 2 || undefined}
+              inert={zoneIndex !== 2}
+            >
+              {entered && view === 'caisse' && settings && price && (
+                <Caisse
+                  tray={tray}
+                  price={price}
+                  mode={mode}
+                  address={flow.address}
+                  portionsById={portionsById}
+                  paying={flow.paying}
+                  error={flow.error}
+                  closed={!settings.ordersOpen}
+                  cutoff={settings.orderCutoff}
+                  onMode={flow.setMode}
+                  onAddress={flow.setAddress}
+                  onIncrement={(boxId, id) => apply((t) => addPortion(t, id, boxId))}
+                  onDecrement={(boxId, id) => apply((t) => decrement(t, boxId, id))}
+                  onRemove={(boxId, id) => apply((t) => removeLine(t, boxId, id))}
+                  onDeleteBox={(boxId) => apply((t) => deleteBox(t, boxId))}
+                  onBack={flow.backToVitrine}
+                  onPay={() => void flow.pay()}
+                />
+              )}
+              {entered && view === 'done' && flow.order && (
+                <Confirmation order={flow.order.confirmation} portions={flow.order.portions} onNew={flow.newOrder} />
+              )}
+            </div>
+          </div>
+          <EdgeArrows zone={zone} disabled={zoneLocks} onPick={pickZone} />
         </div>
-        {entered && view === 'caisse' && settings && price && (
-          <Caisse
-            tray={tray}
-            price={price}
-            mode={mode}
-            address={flow.address}
-            portionsById={portionsById}
-            paying={flow.paying}
-            error={flow.error}
-            closed={!settings.ordersOpen}
-            cutoff={settings.orderCutoff}
-            onMode={flow.setMode}
-            onAddress={flow.setAddress}
-            onIncrement={(boxId, id) => apply((t) => addPortion(t, id, boxId))}
-            onDecrement={(boxId, id) => apply((t) => decrement(t, boxId, id))}
-            onRemove={(boxId, id) => apply((t) => removeLine(t, boxId, id))}
-            onDeleteBox={(boxId) => apply((t) => deleteBox(t, boxId))}
-            onBack={flow.backToVitrine}
-            onPay={() => void flow.pay()}
-          />
-        )}
-        {entered && view === 'done' && flow.order && (
-          <Confirmation order={flow.order.confirmation} portions={flow.order.portions} onNew={flow.newOrder} />
-        )}
       </main>
       {zoomBox && (
         <BoxZoom

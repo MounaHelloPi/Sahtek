@@ -1,4 +1,4 @@
-import { act, render, screen, within } from '@testing-library/react';
+import { act, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { App } from './App';
@@ -53,7 +53,8 @@ describe('vitrine en direct', () => {
   it('s’abonne au flux une fois le catalogue chargé', async () => {
     render(<App start="vitrine" />);
     await screen.findByRole('button', { name: /Boulgour, 2,00 DT, ajouter/ });
-    expect(FakeEventSource.instances.map((s) => s.url)).toEqual([STREAM_URL]);
+    // L'abonnement part dans un effet, juste après le premier affichage du catalogue.
+    await waitFor(() => expect(FakeEventSource.instances.map((s) => s.url)).toEqual([STREAM_URL]));
   });
 
   it('passe une portion à « Bientôt de retour » puis la remet, sans recharger', async () => {

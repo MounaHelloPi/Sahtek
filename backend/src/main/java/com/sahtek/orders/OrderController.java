@@ -29,11 +29,9 @@ public class OrderController {
     private final CatalogProperties catalog;
     private final PublicAvailability availability;
     private final CatalogStream stream;
-    private final CheckoutProperties checkout;
 
     public OrderController(OrderService orders, CatalogProperties catalog, PublicAvailability availability,
-                           CatalogStream stream, CheckoutProperties checkout) {
-        this.checkout = checkout;
+                           CatalogStream stream) {
         this.orders = orders;
         this.catalog = catalog;
         this.availability = availability;
@@ -57,8 +55,8 @@ public class OrderController {
 
     /** Tarifs et délais de la caisse (emballage par boîte, livraison), pour afficher le total avant de payer. */
     @GetMapping("/checkout/settings")
-    public CheckoutProperties checkoutSettings() {
-        return checkout;
+    public CheckoutSettings checkoutSettings() {
+        return orders.settings();
     }
 
     @PostMapping("/orders")

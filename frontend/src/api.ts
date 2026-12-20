@@ -32,6 +32,8 @@ export async function fetchCheckoutSettings(signal?: AbortSignal): Promise<Check
     deliveryFee: Number(body.deliveryFee),
     deliveryEstimateMinutes: Number(body.deliveryEstimateMinutes),
     pickupEstimateMinutes: Number(body.pickupEstimateMinutes),
+    orderCutoff: String(body.orderCutoff ?? ""),
+    ordersOpen: body.ordersOpen !== false,
   };
 }
 

@@ -12,6 +12,10 @@ export interface CheckoutSettings {
   deliveryFee: number;
   deliveryEstimateMinutes: number;
   pickupEstimateMinutes: number;
+  /** Heure limite de commande, « HH:mm » (FR-5). */
+  orderCutoff: string;
+  /** Calculé par le serveur avec son horloge au chargement des réglages. */
+  ordersOpen: boolean;
 }
 
 export interface BoxPrice {

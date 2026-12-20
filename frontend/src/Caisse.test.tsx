@@ -37,8 +37,8 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-async function toCaisse(order?: ApiOptions['order']) {
-  const fetchMock = stubApi({ catalog, order });
+async function toCaisse(order?: ApiOptions['order'], ordersOpen = true) {
+  const fetchMock = stubApi({ catalog, order, ordersOpen });
   const user = userEvent.setup();
   render(<App start="vitrine" />);
   await user.click(await screen.findByRole('button', { name: /Escalope grillée, 6,50 DT, ajouter/ }));
@@ -182,5 +182,19 @@ describe('départ du tapis', () => {
 
     await vi.advanceTimersByTimeAsync(BELT_MS);
     expect(await screen.findByLabelText('Reçu')).toBeInTheDocument();
+  });
+
+  it('annonce l’heure limite et laisse payer avant (FR-5)', async () => {
+    const { user } = await toCaisse();
+    await user.click(await screen.findByRole('radio', { name: /À emporter/ }));
+    expect(screen.getByText('Commande avant 13:30')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /Payer/ })).toBeEnabled();
+  });
+
+  it('bloque le paiement après l’heure limite et le dit', async () => {
+    await toCaisse(undefined, false);
+    expect(screen.getByText('Commandes closes depuis 13:30')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /Payer/ })).toBeDisabled();
+    expect(screen.getByRole('alert')).toHaveTextContent('Les commandes sont closes pour aujourd’hui (heure limite : 13:30)');
   });
 });

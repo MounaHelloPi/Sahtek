@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useMemo, useState, type PointerEvent } from 'react';
 import { ALL, tabs, visiblePortions, type Portion } from '../catalog';
 import type { CatalogLoad } from '../hooks/useCatalog';
 import { PortionCard } from './PortionCard';
@@ -8,11 +8,18 @@ interface Props {
   onRetry: () => void;
   /** Nombre de chaque portion dans le plateau, toutes boîtes confondues (pastille « ×n »). */
   counts: Record<string, number>;
-  onAdd: (portion: Portion) => void;
+  onAdd: (portion: Portion, card: HTMLElement) => void;
+  onDragStart: (event: PointerEvent<HTMLElement>, portion: Portion) => void;
+  /** Portion en main pendant un glisser, et portion lâchée hors d'une boîte (la carte tremble). */
+  draggingId: string | null;
+  missedId: string | null;
 }
 
-/** Vitrine (FR-2) : onglets par catégorie, recherche, cartes. « + Ajouter » remplit la boîte active. */
-export function Vitrine({ load, onRetry, counts, onAdd }: Props) {
+/**
+ * Vitrine (FR-2) : onglets par catégorie, recherche, cartes. « + Ajouter » remplit la boîte active ;
+ * à la souris ou au stylet, on peut aussi glisser une carte sur la boîte de son choix (FR-46c).
+ */
+export function Vitrine({ load, onRetry, counts, onAdd, onDragStart, draggingId, missedId }: Props) {
   const [tab, setTab] = useState(ALL);
   const [query, setQuery] = useState('');
 
@@ -93,7 +100,10 @@ export function Vitrine({ load, onRetry, counts, onAdd }: Props) {
               portion={p}
               showCategory={searching || tab === ALL}
               inTray={counts[p.id] ?? 0}
+              dragging={draggingId === p.id}
+              shaking={missedId === p.id}
               onAdd={onAdd}
+              onDragStart={onDragStart}
             />
           ))}
           {shown.length === 0 && (

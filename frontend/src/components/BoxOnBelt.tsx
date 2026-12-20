@@ -11,6 +11,8 @@ interface Props {
   active: boolean;
   /** Animation à jouer : arrivée depuis la pile, ou petit écrasement quand une portion tombe dedans. */
   motion: 'arrive' | 'land' | null;
+  /** Pendant un glisser : la boîte attend la portion (« Dépose ici »), ou elle est survolée. */
+  drop: 'off' | 'ready' | 'over';
   portionsById: Map<string, Portion>;
   onOpen: (box: Box, opener: HTMLElement) => void;
   onSelect: (box: Box) => void;
@@ -22,13 +24,16 @@ interface Props {
  * Boîte kraft ouverte sur le tapis (FR-46b) : contenu en pastilles, nom modifiable, ✓ pour la
  * remplir, × pour la supprimer. Un clic sur l'intérieur ouvre le gros plan si elle est remplie.
  */
-export function BoxOnBelt({ box, label, number, active, motion, portionsById, onOpen, onSelect, onRename, onDelete }: Props) {
+export function BoxOnBelt(props: Props) {
+  const { box, label, number, active, motion, drop, portionsById, onOpen, onSelect, onRename, onDelete } = props;
   const count = portionCount(box);
   const filled = count > 0;
-  const classes = ['kbox', active ? 'kbox--active' : '', motion ? `kbox--${motion}` : ''].filter(Boolean).join(' ');
+  const classes = ['kbox', active ? 'kbox--active' : '', motion ? `kbox--${motion}` : '', drop !== 'off' ? `kbox--drop-${drop}` : '']
+    .filter(Boolean)
+    .join(' ');
 
   return (
-    <div className={classes} role="group" aria-label={`${label}${active ? ', active' : ''}`}>
+    <div className={classes} data-drop={`box:${box.id}`} role="group" aria-label={`${label}${active ? ', active' : ''}`}>
       <button
         type="button"
         className="kbox__inside"
@@ -76,6 +81,16 @@ export function BoxOnBelt({ box, label, number, active, motion, portionsById, on
           ×
         </button>
       </div>
+      {drop !== 'off' && (
+        <div className="kbox__veil" aria-hidden="true">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#8A5A00" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round">
+            <path d="M12 4 V16" />
+            <path d="M6 11 L12 17 L18 11" />
+            <path d="M5 20 H19" />
+          </svg>
+          <span>{drop === 'over' ? 'Lâche, elle arrive !' : 'Dépose ici'}</span>
+        </div>
+      )}
     </div>
   );
 }

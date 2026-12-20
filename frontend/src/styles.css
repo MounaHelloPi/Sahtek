@@ -919,6 +919,134 @@ input:focus-visible {
   }
 }
 
+/* Glisser-déposer et vol des portions (FR-36, FR-46c) */
+.card {
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.card:not([aria-disabled='true']) {
+  cursor: grab;
+}
+
+.card--dragging {
+  opacity: 0.45;
+}
+
+.card--shake {
+  animation: cardShake 0.4s ease-out;
+}
+
+.ghost {
+  position: fixed;
+  z-index: 31;
+  width: 60px;
+  height: 60px;
+  margin: -30px 0 0 -30px;
+  border-radius: 50%;
+  background: #ffffff;
+  box-shadow: 0 14px 26px rgba(8, 20, 44, 0.38);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+  transform: rotate(-8deg) scale(1.08);
+}
+
+body:has(.ghost) {
+  cursor: grabbing;
+}
+
+.flight {
+  position: fixed;
+  left: 0;
+  top: 0;
+  z-index: 30;
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  background: #ffffff;
+  box-shadow: 0 8px 18px rgba(8, 20, 44, 0.35);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+}
+
+.kbox--drop-ready,
+.kbox--drop-over {
+  border-style: dashed;
+  border-color: #e0a93b;
+}
+
+.kbox--drop-over {
+  box-shadow: 0 0 0 4px #e0a93b, inset 0 2px 0 rgba(255, 255, 255, 0.35), 12px 14px 16px -8px rgba(8, 20, 44, 0.5);
+}
+
+.kbox__veil {
+  position: absolute;
+  inset: 0;
+  border-radius: 3px 3px 12px 12px;
+  background: rgba(255, 241, 201, 0.6);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  pointer-events: none;
+  font-weight: 700;
+  font-size: 14px;
+  color: var(--ink);
+}
+
+.kbox--drop-over .kbox__veil {
+  background: rgba(255, 241, 201, 0.92);
+}
+
+.pile--drop-ready .pile__label,
+.pile--drop-over .pile__label {
+  border-style: dashed;
+  border-color: #e0a93b;
+}
+
+.pile--drop-over .pile__label {
+  background: #fff1c9;
+}
+
+.miss {
+  position: absolute;
+  left: 150px;
+  top: -14px;
+  z-index: 3;
+  margin: 0;
+}
+
+.miss:not(:empty) {
+  padding: 3px 12px;
+  border-radius: 999px;
+  background: #ffffff;
+  box-shadow: 0 2px 8px rgba(8, 20, 44, 0.25);
+  font-weight: 700;
+  font-size: 13px;
+  line-height: 20px;
+  color: #8a5a00;
+}
+
+@keyframes cardShake {
+  20% {
+    transform: translateX(-7px);
+  }
+  40% {
+    transform: translateX(6px);
+  }
+  60% {
+    transform: translateX(-4px);
+  }
+  80% {
+    transform: translateX(2px);
+  }
+}
+
 /* Messages de chargement et d'erreur */
 .vitrine__message {
   margin: 0;

@@ -11,11 +11,21 @@ function StackedBox({ x, y, width, top = false }: { x: number; y: number; width:
   );
 }
 
-/** Pile de boîtes vides sur un guéridon en fer forgé bleu (FR-46a). Un clic en prend une. */
-export function Pile({ onTake, lifting }: { onTake: () => void; lifting: boolean }) {
+/**
+ * Pile de boîtes vides sur un guéridon en fer forgé bleu (FR-46a). Un clic en prend une ; une portion
+ * lâchée dessus crée une boîte qui la contient (FR-46c).
+ */
+export function Pile({ onTake, lifting, drop }: { onTake: () => void; lifting: boolean; drop: 'off' | 'ready' | 'over' }) {
+  const label = drop === 'over' ? 'Lâche : nouvelle boîte' : drop === 'ready' ? 'Dépose ici : nouvelle boîte' : '+ Nouvelle boîte';
   return (
-    <button type="button" className="pile" aria-label="Prendre une boîte vide sur la pile" onClick={onTake}>
-      <span className="pile__label">+ Nouvelle boîte</span>
+    <button
+      type="button"
+      className={drop === 'off' ? 'pile' : `pile pile--drop-${drop}`}
+      data-drop="pile"
+      aria-label="Prendre une boîte vide sur la pile"
+      onClick={onTake}
+    >
+      <span className="pile__label">{label}</span>
       <svg width="120" height="140" viewBox="0 0 120 140" aria-hidden="true">
         <ellipse cx="60" cy="136" rx="46" ry="4" fill="#08142C" opacity=".3" />
         <path

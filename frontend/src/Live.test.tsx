@@ -1,4 +1,4 @@
-import { act, render, screen, within } from '@testing-library/react';
+import { act, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { App } from './App';
@@ -53,7 +53,8 @@ describe('vitrine en direct', () => {
   it('s’abonne au flux une fois le catalogue chargé', async () => {
     render(<App start="vitrine" />);
     await screen.findByRole('button', { name: /Boulgour, 2,00 DT, ajouter/ });
-    expect(FakeEventSource.instances.map((s) => s.url)).toEqual([STREAM_URL]);
+    // L'abonnement part dans un effet, juste après le premier affichage du catalogue.
+    await waitFor(() => expect(FakeEventSource.instances.map((s) => s.url)).toEqual([STREAM_URL]));
   });
 
   it('passe une portion à « Bientôt de retour » puis la remet, sans recharger', async () => {
@@ -79,6 +80,21 @@ describe('vitrine en direct', () => {
     const dialog = screen.getByRole('dialog', { name: 'Boîte 1' });
     expect(within(dialog).getByRole('button', { name: 'Une portion de plus : Boulgour' })).toBeDisabled();
     expect(within(dialog).getByText('Boulgour')).toBeInTheDocument();
+  });
+
+  it('annonce un lot prêt au retour d’une portion, jamais une rupture', async () => {
+    render(<App start="vitrine" />);
+    await screen.findByRole('button', { name: /Boulgour, 2,00 DT, ajouter/ });
+    const stream = FakeEventSource.instances[0];
+    const banner = document.querySelector('.activity') as HTMLElement;
+
+    // Épuisement : rien dans le bandeau (décision : un produit hors stock ne s'affiche pas).
+    stream.push('availability', availability(false));
+    expect(banner).toBeEmptyDOMElement();
+
+    // Retour en vitrine : le bandeau annonce le lot prêt, sans chiffre.
+    stream.push('availability', availability(true));
+    expect(screen.getByText('Lot prêt : Boulgour est de retour en vitrine.')).toBeInTheDocument();
   });
 
   it('ferme le flux quand la page s’en va', async () => {

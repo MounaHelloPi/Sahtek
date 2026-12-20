@@ -12,6 +12,9 @@ sahtek:
   stream:
     timeout: PT30M      # durée d'une connexion ; le navigateur se reconnecte tout seul ensuite
     heartbeat: PT20S    # commentaire « ping » pour garder la connexion ouverte derrière un proxy
+  # Vitrine (FR-30) : taille de « Les plus vendus ». Le classement vient des ventes du journal, jamais saisi.
+  storefront:
+    best-seller-count: 12
   # Caisse (FR-32, FR-41, FR-42) : tarifs et délais d'EXEMPLE, à confirmer.
   checkout:
     packaging-per-box: 0.600        # emballage facturé par boîte remplie (boîte + sac individuel)

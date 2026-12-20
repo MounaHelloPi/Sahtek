@@ -17,6 +17,7 @@ export async function fetchCatalog(signal?: AbortSignal): Promise<Portion[]> {
     category: String(entry.category),
     price: Number(entry.price),
     available: Boolean(entry.available),
+    bestSellerRank: entry.bestSellerRank == null ? null : Number(entry.bestSellerRank),
   }));
 }
 

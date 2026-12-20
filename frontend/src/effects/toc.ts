@@ -3,17 +3,12 @@
  * Web Audio, volume bas, aucun fichier ni licence. Repris tel quel de la maquette (plop()).
  * Ne récompense rien : il confirme seulement que la portion est posée.
  */
-let context: AudioContext | null = null;
-
-type AudioWindow = Window & { webkitAudioContext?: typeof AudioContext };
+import { audioContext } from './audio';
 
 export function playToc(): void {
   try {
-    const Ctor = window.AudioContext ?? (window as AudioWindow).webkitAudioContext;
-    if (!Ctor) return;
-    context ??= new Ctor();
-    const ac = context;
-    if (ac.state === 'suspended') void ac.resume();
+    const ac = audioContext();
+    if (!ac) return;
 
     const t = ac.currentTime + 0.01;
     const out = ac.createGain();

@@ -100,8 +100,88 @@ input:focus-visible {
 .wall {
   position: relative;
   flex: 1;
-  padding: 86px 24px 32px;
   background: linear-gradient(180deg, #fbf8f1, #efe7d6);
+}
+
+/* Caméra (FR-1a, FR-38) : une bande de trois zones, entrée, vitrine, caisse. La fenêtre
+   ne montre qu'une zone à la fois, sa hauteur est celle de la zone affichée. */
+.camera-view {
+  position: relative;
+  overflow: hidden;
+}
+
+.camera {
+  display: flex;
+  align-items: flex-start;
+  width: 300%;
+  transition: transform 0.7s cubic-bezier(0.22, 0.61, 0.36, 1);
+}
+
+.camera--snap {
+  transition: none;
+}
+
+.zone-panel {
+  position: relative;
+  flex: 0 0 calc(100% / 3);
+  min-width: 0;
+}
+
+.zone-panel--vitrine,
+.zone-panel--caisse {
+  padding: 86px 24px 32px;
+}
+
+/* Flèches de bord (FR-1a) : zone voisine, en complément du sélecteur. */
+.edge-arrow {
+  position: absolute;
+  top: 50%;
+  z-index: 3;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.82);
+  color: var(--ink);
+  box-shadow: 0 3px 10px rgba(18, 41, 77, 0.15);
+  transform: translateY(-50%);
+}
+
+.edge-arrow:hover:not([aria-disabled='true']) {
+  background: #ffffff;
+}
+
+.edge-arrow--prev {
+  left: 8px;
+}
+
+.edge-arrow--next {
+  right: 8px;
+}
+
+.edge-arrow[aria-disabled='true'] {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+/* Ambiance sonore (FR-1f) : coupée par défaut. */
+.sound-toggle {
+  min-height: 44px;
+  padding: 0 14px;
+  border: 1px solid #d9cdb6;
+  border-radius: 999px;
+  background: #ffffff;
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.sound-toggle[aria-pressed='true'] {
+  background: #eaf0f9;
+  border-color: var(--accent);
 }
 
 .decor {
@@ -1471,11 +1551,6 @@ body:has(.ghost) {
 }
 
 /* Entrée (FR-1, FR-38) */
-.wall--entree {
-  padding: 0;
-  overflow: hidden;
-}
-
 .entree {
   position: relative;
   width: 100%;
@@ -1568,6 +1643,24 @@ body:has(.ghost) {
   border-radius: 24px;
 }
 
+.hotspot--caisse {
+  left: 74%;
+  top: 60%;
+  min-height: 44px;
+  padding: 0 4px;
+  border-radius: 999px;
+}
+
+.hotspot--caisse:hover:not(:disabled) .hotspot__label,
+.hotspot--caisse:focus-visible .hotspot__label {
+  background: rgba(255, 255, 255, 0.95);
+}
+
+.hotspot--caisse[aria-disabled='true'] {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
 .hotspot--arrow svg {
   width: 81%;
   height: auto;
@@ -1657,4 +1750,33 @@ body:has(.ghost) {
     padding: 5px 10px;
     font-size: 12px;
   }
+}
+
+/* Bandeau d'activité (FR-1d) : calme, sans clignotement ; réservé de la place pour éviter un saut. */
+.activity {
+  min-height: 36px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 4px 16px;
+}
+
+.activity__msg {
+  margin: 0;
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: #FFFFFFE6;
+  border: 1px solid #1F4E9C33;
+  color: #1B2A41;
+  font-size: 14px;
+  animation: activity-in 0.4s ease-out;
+}
+
+@keyframes activity-in {
+  from { opacity: 0; transform: translateY(-4px); }
+  to { opacity: 1; transform: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .activity__msg { animation: none; }
 }

@@ -40,6 +40,11 @@ public record TrendParams(String timeZone, int marginMinutes, int rateWindowMinu
         return ZoneId.of(timeZone);
     }
 
+    public TrendParams withObservationWeight(double weight) {
+        return new TrendParams(timeZone, marginMinutes, rateWindowMinutes, weight, slopeWeight,
+                neutralZone, batchSteps, batchMin, batchMax, profileScale);
+    }
+
     public TrendParams withProfileScale(double scale) {
         return new TrendParams(timeZone, marginMinutes, rateWindowMinutes, observationWeight, slopeWeight,
                 neutralZone, batchSteps, batchMin, batchMax, scale);

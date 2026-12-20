@@ -7,6 +7,10 @@ public final class EventTypes {
     public static final String BATCH_STARTED = "BATCH_STARTED";
     /** Lot prêt : les portions rejoignent la vitrine. */
     public static final String BATCH_READY = "BATCH_READY";
+    /** Portions retirées ou jetées par la cuisine (FR-15, FR-10) : d'une quantité, ou un bac entier si {@code bacId} est fourni. */
+    public static final String STOCK_DISCARDED = "STOCK_DISCARDED";
+    /** Commande préparée en cuisine (« Prête » : remise au livreur ou appel du client). Ne touche pas le stock. */
+    public static final String ORDER_READY = "ORDER_READY";
 
     private EventTypes() {}
 }

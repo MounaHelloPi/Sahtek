@@ -7,7 +7,7 @@ import java.util.function.ToDoubleFunction;
 /** Rapport de métriques (FR-23) : résultats moyens sur plusieurs graines, avec la configuration qui les produit. */
 public record Report(String notice, long firstSeed, int runs, Scenario scenario, List<VariantSummary> variants,
                      List<Comparison> comparisons, List<SensitivityRow> windowMarginGrid,
-                     List<SensitivityRow> warmupFloor) {
+                     List<SensitivityRow> warmupFloor, DivergenceSweep divergence) {
 
     public static final String NOTICE =
             "Données simulées. Ces chiffres viennent du simulateur avec la graine et la configuration ci-dessous ; "
@@ -25,6 +25,15 @@ public record Report(String notice, long firstSeed, int runs, Scenario scenario,
                                  double unmetRate, double ruptureMinutes, double batches, double averageStock,
                                  double surplusAtEnd) {}
 
+    /**
+     * Balayage du seuil d'écart de l'assistant. {@code profileScales} : 1.0 (profil juste) puis les facteurs
+     * de robustesse. {@code trendUnmet} : portions manquées moyennes de la politique tendance sans règle, par
+     * facteur. Chaque {@link DivergenceRow} donne les portions manquées moyennes de l'assistant par facteur.
+     */
+    public record DivergenceSweep(List<Double> profileScales, List<Double> trendUnmet, List<DivergenceRow> rows) {}
+
+    public record DivergenceRow(double divergenceRatio, List<Double> unmet) {}
+
     /** Comparaison appariée sur les portions manquées : même demande pour chaque graine. */
     public record Comparison(String label, String versus, int seedsBetter, int seedsEqual, int seedsWorse) {}
 
@@ -33,11 +42,14 @@ public record Report(String notice, long firstSeed, int runs, Scenario scenario,
         variants.add(new Variant("Baseline : alerte à N restantes", Mode.BASELINE, scenario));
         variants.add(new Variant("Moteur actuel : rythme récent", Mode.ENGINE, scenario));
         variants.add(new Variant("Moteur profil horaire + tendance", Mode.ENGINE_TREND, scenario));
+        variants.add(new Variant("Moteur + assistant à règles", Mode.ENGINE_ASSISTANT, scenario));
         for (double scale : scenario.simulator().robustnessProfileScales()) {
+            var faussé = new Scenario(scenario.catalog(), scenario.engine(), scenario.trend().withProfileScale(scale),
+                    scenario.assistant(), scenario.simulator());
             variants.add(new Variant(String.format(java.util.Locale.ROOT,
-                    "Profil + tendance, profil faussé × %.1f", scale), Mode.ENGINE_TREND,
-                    new Scenario(scenario.catalog(), scenario.engine(), scenario.trend().withProfileScale(scale),
-                            scenario.simulator())));
+                    "Profil + tendance, profil faussé × %.1f", scale), Mode.ENGINE_TREND, faussé));
+            variants.add(new Variant(String.format(java.util.Locale.ROOT,
+                    "Assistant à règles, profil faussé × %.1f", scale), Mode.ENGINE_ASSISTANT, faussé));
         }
 
         List<List<Metrics>> results = new ArrayList<>();
@@ -55,7 +67,11 @@ public record Report(String notice, long firstSeed, int runs, Scenario scenario,
         List<Comparison> comparisons = List.of(
                 compare(variants, results, 1, 0),
                 compare(variants, results, 2, 0),
-                compare(variants, results, 2, 1));
+                compare(variants, results, 2, 1),
+                compare(variants, results, 3, 2),
+                // Variantes « profil faussé » : l'assistant suit l'ordre trend, assistant pour chaque facteur.
+                compare(variants, results, 5, 4),
+                compare(variants, results, 7, 6));
         var sim = scenario.simulator();
         var base = scenario.engine();
         List<SensitivityRow> grid = new ArrayList<>();
@@ -69,12 +85,45 @@ public record Report(String notice, long firstSeed, int runs, Scenario scenario,
             warmup.add(sensitivity(scenario, base.with(base.rateWindowMinutes(), floor, base.safetyMarginMinutes()),
                     firstSeed, runs));
         }
-        return new Report(NOTICE, firstSeed, runs, scenario, summaries, comparisons, grid, warmup);
+        return new Report(NOTICE, firstSeed, runs, scenario, summaries, comparisons, grid, warmup,
+                divergence(scenario, firstSeed, runs));
+    }
+
+    /** Pour chaque facteur de profil (juste, puis robustesse) et chaque seuil : portions manquées moyennes. */
+    private static DivergenceSweep divergence(Scenario scenario, long firstSeed, int runs) {
+        List<Double> scales = new ArrayList<>();
+        scales.add(1.0);
+        scenario.simulator().robustnessProfileScales().forEach(scales::add);
+        List<Double> trendUnmet = new ArrayList<>();
+        for (double scale : scales) {
+            var s = new Scenario(scenario.catalog(), scenario.engine(), scenario.trend().withProfileScale(scale),
+                    scenario.assistant(), scenario.simulator());
+            trendUnmet.add(meanUnmet(s, Mode.ENGINE_TREND, firstSeed, runs));
+        }
+        List<DivergenceRow> rows = new ArrayList<>();
+        for (double ratio : scenario.simulator().sensitivityDivergenceRatios()) {
+            List<Double> unmet = new ArrayList<>();
+            for (double scale : scales) {
+                var s = new Scenario(scenario.catalog(), scenario.engine(), scenario.trend().withProfileScale(scale),
+                        new com.sahtek.recommendation.AssistantParams(ratio), scenario.simulator());
+                unmet.add(meanUnmet(s, Mode.ENGINE_ASSISTANT, firstSeed, runs));
+            }
+            rows.add(new DivergenceRow(ratio, unmet));
+        }
+        return new DivergenceSweep(scales, trendUnmet, rows);
+    }
+
+    private static double meanUnmet(Scenario s, Mode mode, long firstSeed, int runs) {
+        List<Metrics> list = new ArrayList<>();
+        for (int i = 0; i < runs; i++) {
+            list.add(Simulation.run(s, mode, firstSeed + i));
+        }
+        return mean(list, Metrics::unmet);
     }
 
     private static SensitivityRow sensitivity(Scenario scenario, com.sahtek.engine.EngineParams engine,
                                               long firstSeed, int runs) {
-        var s = new Scenario(scenario.catalog(), engine, scenario.trend(), scenario.simulator());
+        var s = new Scenario(scenario.catalog(), engine, scenario.trend(), scenario.assistant(), scenario.simulator());
         List<Metrics> list = new ArrayList<>();
         for (int i = 0; i < runs; i++) {
             list.add(Simulation.run(s, Mode.ENGINE, firstSeed + i));

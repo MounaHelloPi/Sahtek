@@ -31,6 +31,12 @@ class ArchitectureTest {
             .should().dependOnClassesThat().resideInAnyPackage("..orders..", "..kitchen..", "..journal..");
 
     @ArchTest
+    static final ArchRule recommendationNeDependQueDeLEngine = noClasses().that()
+            .resideInAPackage("..recommendation..")
+            .should().dependOnClassesThat().resideInAnyPackage(
+                    "..orders..", "..catalogstock..", "..kitchen..", "..journal..", "..config..", "..simulator..");
+
+    @ArchTest
     static final ArchRule personneNeDependDuSimulateur = noClasses().that().resideOutsideOfPackage("..simulator..")
             .should().dependOnClassesThat().resideInAPackage("..simulator..");
 

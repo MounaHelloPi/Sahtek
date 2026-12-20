@@ -12,6 +12,8 @@ import { Entree } from './components/Entree';
 import { Logo } from './components/Logo';
 import { Pile } from './components/Pile';
 import { Sami } from './components/Sami';
+import { SamiChat } from './components/SamiChat';
+import { applySamiActions } from './sami';
 import { UndoBar } from './components/UndoBar';
 import { Vitrine } from './components/Vitrine';
 import { ZoneBar, type Zone } from './components/ZoneBar';
@@ -89,6 +91,7 @@ export function App({ start = 'entree' }: AppProps) {
   const [announce, setAnnounce] = useState('');
   const [missedId, setMissedId] = useState<string | null>(null);
   const [missShown, setMissShown] = useState(false);
+  const [samiOpen, setSamiOpen] = useState(false);
   const missTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const zoomOpener = useRef<HTMLElement | null>(null);
   const motionTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
@@ -413,7 +416,18 @@ export function App({ start = 'entree' }: AppProps) {
                   <p className="miss" role="status">
                     {missShown ? 'Raté, la portion retourne en vitrine. Vise une boîte !' : ''}
                   </p>
-                  <Sami />
+                  <Sami open={samiOpen} onToggle={() => setSamiOpen((open) => !open)} />
+                  {samiOpen && (
+                    <SamiChat
+                      tray={tray}
+                      nameOf={nameOf}
+                      onApply={(actions) => {
+                        apply((current) => applySamiActions(current, actions));
+                        setAnnounce('Sami a mis à jour tes boîtes.');
+                      }}
+                      onClose={() => setSamiOpen(false)}
+                    />
+                  )}
                   <Belt
                     pile={<Pile onTake={take} lifting={lifting} drop={dropState({ kind: 'pile' })} />}
                     boxes={boxes}

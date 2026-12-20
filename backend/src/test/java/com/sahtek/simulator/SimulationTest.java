@@ -3,6 +3,7 @@ package com.sahtek.simulator;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import com.sahtek.catalogstock.CatalogProperties;
+import com.sahtek.recommendation.AssistantParams;
 import org.junit.jupiter.api.Test;
 
 class SimulationTest {
@@ -57,14 +58,26 @@ class SimulationTest {
     @Test
     void sansDemandeAucunLotAucuneRupture() {
         var quiet = new SimulatorProperties(scenario.simulator().serviceStart(), 120, 0, 0, 30, 60, 3, 2,
-                scenario.simulator().popularity(), 1, 1, java.util.List.of(), java.util.List.of(), java.util.List.of(), java.util.List.of());
-        var s = new Scenario(scenario.catalog(), scenario.engine(), scenario.trend(), quiet);
+                scenario.simulator().popularity(), 1, 1, java.util.List.of(), java.util.List.of(), java.util.List.of(), java.util.List.of(), java.util.List.of());
+        var s = new Scenario(scenario.catalog(), scenario.engine(), scenario.trend(), scenario.assistant(), quiet);
         for (Mode mode : Mode.values()) {
             Metrics m = Simulation.run(s, mode, 1);
             assertThat(m.demanded()).isZero();
             assertThat(m.batches()).isZero();
             assertThat(m.unmet()).isZero();
             assertThat(m.ruptureMinutes()).isZero();
+        }
+    }
+
+    @Test
+    void sansEcartAcceptableLAssistantEstLeMoteurTendance() {
+        // Seuil infini : la règle ne bascule jamais, donc l'assistant décide comme le moteur « profil + tendance ».
+        var never = new Scenario(scenario.catalog(), scenario.engine(), scenario.trend(),
+                new AssistantParams(Double.MAX_VALUE), scenario.simulator());
+        for (long seed = 1; seed <= 5; seed++) {
+            assertThat(Simulation.run(never, Mode.ENGINE_ASSISTANT, seed))
+                    .usingRecursiveComparison().ignoringFields("mode")
+                    .isEqualTo(Simulation.run(scenario, Mode.ENGINE_TREND, seed));
         }
     }
 

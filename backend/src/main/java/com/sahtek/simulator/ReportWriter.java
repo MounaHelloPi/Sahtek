@@ -74,8 +74,31 @@ public final class ReportWriter {
                     x.minWindowMinutes(), x.unmet(), 100 * x.unmetRate(), x.ruptureMinutes(), x.batches(),
                     x.averageStock(), x.surplusAtEnd()));
         }
-        sb.append("\n## Limites\n\n- Mode « moteur + assistant à règles » : pas encore simulé (tranche 5).\n"
-                + "- Gaspillage : non mesuré (durée de qualité en vitrine pas encore simulée) ; « stock prêt en fin de service » n'est qu'un indicateur de surproduction.\n"
+        var div = r.divergence();
+        sb.append("\n## Sensibilité de l'assistant au seuil d'écart\n\n"
+                + "Portions manquées moyennes par service, selon le facteur appliqué au profil horaire (× 1.0 = profil juste). "
+                + "Référence : politique profil + tendance sans règle.\n\n");
+        sb.append("| Seuil d'écart | ");
+        for (double scale : div.profileScales()) {
+            sb.append(String.format(Locale.ROOT, "Profil × %.1f | ", scale));
+        }
+        sb.append("\n|---|").append("---|".repeat(div.profileScales().size())).append("\n");
+        sb.append("| Référence : profil + tendance | ");
+        for (double u : div.trendUnmet()) {
+            sb.append(String.format(Locale.ROOT, "%.1f | ", u));
+        }
+        sb.append("\n");
+        for (Report.DivergenceRow row : div.rows()) {
+            sb.append(String.format(Locale.ROOT, "| %.0f %% | ", 100 * row.divergenceRatio()));
+            for (double u : row.unmet()) {
+                sb.append(String.format(Locale.ROOT, "%.1f | ", u));
+            }
+            sb.append("\n");
+        }
+        sb.append(String.format(Locale.ROOT, "%n## Limites%n%n"
+                + "- Assistant à règles (ADR 0013) : base observée si l'écart au profil dépasse %.0f %% (hypothèse à valider). Appels à un LLM : 0 ; tokens : 0 ; part des décisions prises sans LLM : 100 %% (ADR 0015).%n",
+                100 * r.scenario().assistant().divergenceRatio()));
+        sb.append("- Gaspillage : non mesuré (durée de qualité en vitrine pas encore simulée) ; « stock prêt en fin de service » n'est qu'un indicateur de surproduction.\n"
                 + "- Temps d'attente de préparation : non mesuré.\n"
                 + "- Les profils horaires configurés reproduisent la demande simulée : la variante profil + tendance les connaît à l'avance. Les lignes « profil faussé » mesurent ce que devient la politique quand ce profil est faux.\n"
                 + "- Les volumes, la popularité et les délais sont des hypothèses, pas des mesures.\n");

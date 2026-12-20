@@ -51,13 +51,13 @@ const availability = (boulgour: boolean) => ({
 
 describe('vitrine en direct', () => {
   it('s’abonne au flux une fois le catalogue chargé', async () => {
-    render(<App />);
+    render(<App start="vitrine" />);
     await screen.findByRole('button', { name: /Boulgour, 2,00 DT, ajouter/ });
     expect(FakeEventSource.instances.map((s) => s.url)).toEqual([STREAM_URL]);
   });
 
   it('passe une portion à « Bientôt de retour » puis la remet, sans recharger', async () => {
-    render(<App />);
+    render(<App start="vitrine" />);
     await screen.findByRole('button', { name: /Boulgour, 2,00 DT, ajouter/ });
     const stream = FakeEventSource.instances[0];
 
@@ -70,7 +70,7 @@ describe('vitrine en direct', () => {
 
   it('désactive le + du gros plan quand une portion du plateau s’épuise', async () => {
     const user = userEvent.setup();
-    render(<App />);
+    render(<App start="vitrine" />);
     await user.click(await screen.findByRole('button', { name: /Boulgour, 2,00 DT, ajouter/ }));
     await user.click(screen.getByRole('button', { name: 'Voir et modifier le contenu de Boîte 1' }));
 
@@ -82,7 +82,7 @@ describe('vitrine en direct', () => {
   });
 
   it('ferme le flux quand la page s’en va', async () => {
-    const { unmount } = render(<App />);
+    const { unmount } = render(<App start="vitrine" />);
     await screen.findByRole('button', { name: /Boulgour/ });
     unmount();
     expect(FakeEventSource.instances[0].closed).toBe(true);

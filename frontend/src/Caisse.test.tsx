@@ -40,7 +40,7 @@ afterEach(() => {
 async function toCaisse(order?: ApiOptions['order']) {
   const fetchMock = stubApi({ catalog, order });
   const user = userEvent.setup();
-  render(<App />);
+  render(<App start="vitrine" />);
   await user.click(await screen.findByRole('button', { name: /Escalope grillée, 6,50 DT, ajouter/ }));
   await user.click(screen.getByRole('button', { name: /Escalope grillée/ }));
   await screen.findByText('17,60 DT');
@@ -152,7 +152,7 @@ describe('caisse', () => {
   it('supprime les boîtes vides en passant en caisse', async () => {
     const stub = stubApi({ catalog });
     const user = userEvent.setup();
-    render(<App />);
+    render(<App start="vitrine" />);
     await user.click(await screen.findByRole('button', { name: /Escalope grillée, 6,50 DT, ajouter/ }));
     await user.click(screen.getByRole('button', { name: 'Prendre une boîte vide sur la pile' }));
     expect(screen.getByRole('group', { name: /^Boîte 2/ })).toBeInTheDocument();
@@ -173,7 +173,7 @@ describe('départ du tapis', () => {
     vi.useFakeTimers({ shouldAdvanceTime: true });
     stubApi({ catalog });
     const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
-    render(<App />);
+    render(<App start="vitrine" />);
     await user.click(await screen.findByRole('button', { name: /Escalope grillée, 6,50 DT, ajouter/ }));
 
     await user.click(screen.getByRole('button', { name: 'Aller à la caisse →' }));

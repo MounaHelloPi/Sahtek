@@ -6,17 +6,19 @@ import { BoxZoom } from './components/BoxZoom';
 import { Caisse } from './components/Caisse';
 import { Confirmation } from './components/Confirmation';
 import { DragGhost } from './components/DragGhost';
+import { Entree } from './components/Entree';
 import { Logo } from './components/Logo';
 import { Pile } from './components/Pile';
 import { UndoBar } from './components/UndoBar';
 import { Vitrine } from './components/Vitrine';
+import { ZoneBar, type Zone } from './components/ZoneBar';
 import { etaLabel, priceTray, totalLabel } from './checkout';
 import { useCatalog } from './hooks/useCatalog';
 import { useCheckoutFlow } from './hooks/useCheckoutFlow';
 import { useCheckoutSettings } from './hooks/useCheckoutSettings';
 import { usePortionDrag, type DropTarget } from './hooks/usePortionDrag';
 import { useTray } from './hooks/useTray';
-import { flyIcon } from './effects/motion';
+import { flyIcon, prefersReducedMotion } from './effects/motion';
 import { playToc } from './effects/toc';
 import {
   addPortion,
@@ -41,6 +43,10 @@ type Motion = { boxId: number; kind: 'arrive' | 'land' } | null;
 const MOTION_MS = 900;
 /** Durée du message « Raté… » et du tremblement de la carte (FR-46c), comme dans la maquette. */
 const MISS_MS = 1800;
+/** Durée de l'avancée vers la porte, de l'entrée à la vitrine (FR-38). */
+export const WALK_MS = 1900;
+/** Durée du fondu d'arrivée dans la vitrine. */
+const ARRIVE_MS = 700;
 
 /** Rectangle de l'icône d'une carte (point de départ ou d'arrivée d'un vol). */
 function iconOf(card: HTMLElement): { icon: Element | null; rect: DOMRect } {
@@ -52,7 +58,16 @@ function boxElement(boxId: number): HTMLElement | null {
   return document.querySelector<HTMLElement>(`[data-drop="box:${boxId}"]`);
 }
 
-export function App() {
+interface AppProps {
+  /** Le lien s'ouvre toujours sur l'entrée (FR-38) ; les tests démarrent dans la vitrine. */
+  start?: 'entree' | 'vitrine';
+}
+
+export function App({ start = 'entree' }: AppProps) {
+  const [entered, setEntered] = useState(start === 'vitrine');
+  const [walking, setWalking] = useState(false);
+  const [arrived, setArrived] = useState(false);
+  const walkTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const { load, retry } = useCatalog();
   const { tray, apply, applyUndoable, undo, undoLast, dismissUndo } = useTray();
   const [zoomId, setZoomId] = useState<number | null>(null);
@@ -100,9 +115,61 @@ export function App() {
     () => () => {
       clearTimeout(motionTimer.current);
       clearTimeout(missTimer.current);
+      clearTimeout(walkTimer.current);
     },
     [],
   );
+
+  const zone: Zone = !entered ? 'entree' : view === 'vitrine' ? 'vitrine' : 'caisse';
+  const { backToVitrine, showCaisse } = flow;
+
+  /** Entrée → vitrine : la caméra avance vers la porte, puis la vitrine apparaît en fondu (FR-38). */
+  const enter = useCallback(() => {
+    if (walking) return;
+    const arrive = () => {
+      setEntered(true);
+      setWalking(false);
+      setArrived(true);
+      walkTimer.current = setTimeout(() => setArrived(false), ARRIVE_MS);
+    };
+    if (view === 'caisse') backToVitrine();
+    if (prefersReducedMotion()) return arrive();
+    setWalking(true);
+    setAnnounce('Tu entres dans le resto.');
+    walkTimer.current = setTimeout(arrive, WALK_MS);
+  }, [walking, view, backToVitrine]);
+
+  /** Commande rapide (FR-4) : directement à la vitrine, sans la scène ni l'avancée. */
+  const quick = useCallback(() => {
+    if (walking) return;
+    setEntered(true);
+    setAnnounce('Commande rapide : tu es à la vitrine.');
+  }, [walking]);
+
+  const pickZone = useCallback(
+    (target: Zone) => {
+      if (walking) return;
+      if (target === 'entree') {
+        closeZoomNow();
+        dismissUndo();
+        setEntered(false);
+      } else if (target === 'vitrine') {
+        if (entered) backToVitrine();
+        else enter();
+      } else {
+        setEntered(true);
+        showCaisse();
+      }
+    },
+    [walking, entered, enter, backToVitrine, showCaisse, closeZoomNow, dismissUndo],
+  );
+  const zoneLocks: Partial<Record<Zone, string>> = {};
+  if (view === 'done') {
+    zoneLocks.entree = 'Commande envoyée : utilise « Nouvelle commande »';
+    zoneLocks.vitrine = zoneLocks.entree;
+  } else if (empty && view !== 'caisse') {
+    zoneLocks.caisse = 'Ajoute une portion pour continuer';
+  }
 
   const play = useCallback((next: Motion) => {
     clearTimeout(motionTimer.current);
@@ -243,6 +310,7 @@ export function App() {
             <span>nom provisoire</span>
           </div>
         </div>
+        <ZoneBar zone={zone} disabled={zoneLocks} onPick={pickZone} />
         <div className="topbar__info">
           {settings && (
             <p className="eta">
@@ -252,9 +320,10 @@ export function App() {
           <p className="simulated">Démo : données simulées, aucune commande réelle</p>
         </div>
       </header>
-      <main className="wall">
-        <Decor sway={sway} />
-        <div hidden={view !== 'vitrine'}>
+      <main className={entered ? (arrived ? 'wall wall--arrive' : 'wall') : 'wall wall--entree'}>
+        {!entered && <Entree walking={walking} onEnter={enter} onQuick={quick} />}
+        {entered && <Decor sway={sway} />}
+        <div hidden={!entered || view !== 'vitrine'}>
           <Vitrine
             load={load}
             onRetry={retry}
@@ -282,7 +351,7 @@ export function App() {
             </div>
           )}
         </div>
-        {view === 'caisse' && settings && price && (
+        {entered && view === 'caisse' && settings && price && (
           <Caisse
             tray={tray}
             price={price}
@@ -301,7 +370,7 @@ export function App() {
             onPay={() => void flow.pay()}
           />
         )}
-        {view === 'done' && flow.order && (
+        {entered && view === 'done' && flow.order && (
           <Confirmation order={flow.order.confirmation} portions={flow.order.portions} onNew={flow.newOrder} />
         )}
       </main>

@@ -1,0 +1,66 @@
+import { act, render, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { App, WALK_MS } from './App';
+import { stubApi } from './test-api';
+
+const catalog = [{ id: 'escalope', name: 'Escalope grillée', category: 'PROTEIN', price: 6.5, available: true }];
+
+afterEach(() => {
+  vi.useRealTimers();
+  vi.unstubAllGlobals();
+});
+
+describe('entrée', () => {
+  it('ouvre toujours sur l’entrée, avec la promesse et deux chemins vers la vitrine', () => {
+    stubApi({ catalog });
+    render(<App />);
+    expect(screen.getByText('Tu regardes :', { exact: false })).toHaveTextContent('L’entrée');
+    expect(screen.getByRole('button', { name: 'Entrer : aller à la vitrine' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Entrer et composer ton plateau' })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /Escalope grillée/ })).not.toBeInTheDocument();
+  });
+
+  it('avance vers la porte puis montre la vitrine', async () => {
+    stubApi({ catalog });
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
+    render(<App />);
+    await user.click(screen.getByRole('button', { name: 'Entrer et composer ton plateau' }));
+    expect(screen.getByRole('button', { name: 'Entrer : aller à la vitrine' })).toBeDisabled();
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(WALK_MS + 50);
+    });
+    expect(await screen.findByRole('button', { name: /Escalope grillée, 6,50 DT, ajouter/ })).toBeInTheDocument();
+    expect(screen.getByText('Tu regardes :', { exact: false })).toHaveTextContent('La vitrine');
+  });
+
+  it('la commande rapide ouvre la vitrine tout de suite, sans avancer vers la porte', async () => {
+    stubApi({ catalog });
+    const user = userEvent.setup();
+    render(<App />);
+    await user.click(screen.getByRole('button', { name: /Commande rapide/ }));
+    expect(await screen.findByRole('button', { name: /Escalope grillée, 6,50 DT, ajouter/ })).toBeInTheDocument();
+    expect(screen.getByText('Tu regardes :', { exact: false })).toHaveTextContent('La vitrine');
+    expect(screen.queryByRole('button', { name: /Commande rapide/ })).not.toBeInTheDocument();
+  });
+
+  it('entre tout de suite si le système demande de réduire les animations', async () => {
+    stubApi({ catalog });
+    vi.stubGlobal('matchMedia', (query: string) => ({ matches: query.includes('reduce') }));
+    const user = userEvent.setup();
+    render(<App />);
+    await user.click(screen.getByRole('button', { name: 'Entrer : aller à la vitrine' }));
+    expect(await screen.findByRole('button', { name: /Escalope grillée, 6,50 DT, ajouter/ })).toBeInTheDocument();
+  });
+
+  it('revient à l’entrée par le sélecteur, et la caisse reste fermée tant que le plateau est vide', async () => {
+    stubApi({ catalog });
+    const user = userEvent.setup();
+    render(<App start="vitrine" />);
+    const caisse = screen.getByRole('button', { name: 'Caisse' });
+    expect(caisse).toHaveAttribute('aria-disabled', 'true');
+    await user.click(screen.getByRole('button', { name: 'Entrée' }));
+    expect(screen.getByText('Tu regardes :', { exact: false })).toHaveTextContent('L’entrée');
+  });
+});

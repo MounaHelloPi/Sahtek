@@ -8,7 +8,7 @@ Fichier à lire en premier pour reprendre le travail. Toutes les données du pro
 - **Tranche 2** (moteur « rythme », simulateur avec graine, baseline) : fusionnée sur `main` (PR 8). Rapport : `docs/simulation/rapport.md` (graines 42 à 71).
 - Maquettes front validées : fusionnées (PR 3 à 6), dans `design/maquette/` ; la caisse n'existe encore qu'en maquette.
 - Modules backend présents (`backend/src/main/java/com/sahtek/`) : `journal`, `orders`, `catalogstock`, `engine`, `kitchen`, `simulator`, `config`. Le module `recommendation` n'existe pas encore (tranche 5).
-- Front React + TypeScript (Vite) dans `frontend/` : vitrine (catalogue, onglets, recherche, « + Ajouter » / « Bientôt de retour ») sur la branche `tranche3-catalogue` (PR 12, non fusionnée). Sur `tranche3-boites` : pile, tapis, boîtes, gros plan et « Annuler » (FR-46a, b, d, e) commités, puis glisser-déposer, vol des portions et « toc » (FR-36, FR-46c), vérifiés par Mouna dans le navigateur. Pas encore de SSE ni de caisse.
+- Front React + TypeScript (Vite) dans `frontend/` : vitrine (catalogue, onglets, recherche, « + Ajouter » / « Bientôt de retour ») sur la branche `tranche3-catalogue` (PR 12, non fusionnée). Sur `tranche3-boites` : pile, tapis, boîtes, gros plan et « Annuler » (FR-46a, b, d, e) commités, puis glisser-déposer, vol des portions et « toc » (FR-36, FR-46c), vérifiés par Mouna dans le navigateur. Vitrine en direct (SSE, FR-3) : `GET /api/catalog/stream` pousse la disponibilité (booléens seulement), le front s'y abonne. Pas encore de caisse.
 
 ## Décisions prises
 
@@ -22,6 +22,7 @@ Fichier à lire en premier pour reprendre le travail. Toutes les données du pro
 - Vitrine : prix du backend (`application.yml`), pas ceux de la maquette ; grammage et nutrition laissés de côté (décision de Mouna, 20 déc.). Onglet « Les plus vendus » absent tant qu'aucun classement n'est exposé au client.
 - Total de la vitrine = portions seules (« Emballage et livraison ajoutés à la caisse ») : emballage par boîte (FR-32) et livraison (FR-41) iront dans `application.yml` avec la caisse, jamais en dur dans le front (accord de Mouna, 20 déc.).
 - Lancement en dev : la base dans Docker, le backend et le front depuis IntelliJ (choix de Mouna, 20 déc.).
+- Flux SSE (ADR 0007) : chaque connexion reçoit l'état complet puis chaque changement, ce qui règle la reprise après coupure (EventSource se reconnecte seul). Le journal publie `JournalAppended` ; `PublicAvailability` recalcule après validation de la transaction et ne pousse que si l'état change. Délai et battement dans `sahtek.stream`. Le bandeau d'activité (FR-1d : stock bas, épuisée, lot prêt) n'est pas fait : « stock bas » côté client est à arbitrer avec la règle 8.
 - Le design est validé par Mouna avant tout envoi au dépôt.
 
 ## Ce qui reste ouvert
@@ -41,6 +42,8 @@ Lancement en dev (base dans Docker, backend et front depuis IntelliJ) :
 
 Pour savoir qui occupe un port sous Windows : `Get-NetTCPConnection -LocalPort 8080` (PowerShell).
 
+Sur le PC de Mouna, la stratégie de contrôle d'application de Windows bloque les binaires natifs de PostgreSQL embarqué (`pg_ctl.exe`) et d'oxlint : les tests backend qui ont besoin de la base et le lint du front ne tournent qu'en CI. Maven n'est pas dans le PATH : celui d'IntelliJ est dans `IntelliJ IDEA 2026.3.2\plugins\maven-plugin\lib\maven3\bin\mvn.cmd` (avec `JAVA_HOME` sur le JDK 25 de `~/.jdks`).
+
 ```
 cd backend && mvn -B verify                    # build + tests (PostgreSQL embarqué)
 docker compose up --build                      # tout dans Docker, sans IDE : http://localhost:8080/kitchen.html
@@ -53,6 +56,6 @@ Le rapport du simulateur est commité dans `docs/simulation/`. La CI est dans `.
 ## Prochaine étape recommandée
 
 1. Mouna dépose le son de la caisse (source et licence dans `design/CREDITS.md`).
-2. Tranche 3, suite : vitrine en direct (SSE), puis caisse (avec emballage et livraison en configuration). Reprendre le design de `design/maquette/`, hotspots accessibles au clavier, cibles ≥ 44 px.
+2. Tranche 3, suite : caisse (avec emballage et livraison en configuration), puis scène à hotspots et commande rapide (FR-1, FR-4). Reprendre le design de `design/maquette/`, hotspots accessibles au clavier, cibles ≥ 44 px.
 3. Échéances : vitrine en direct au 4 janvier, gel des fonctionnalités le 11 janvier, livraison le 15 janvier 2027.
 4. Au moindre doute sur un seuil métier, un prix ou le contenu d'une ADR : demander à Mouna.

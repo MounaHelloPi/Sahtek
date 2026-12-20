@@ -8,7 +8,7 @@ Fichier à lire en premier pour reprendre le travail. Toutes les données du pro
 - **Tranche 2** (moteur « rythme », simulateur avec graine, baseline) : fusionnée sur `main` (PR 8). Rapport : `docs/simulation/rapport.md` (graines 42 à 71).
 - Maquettes front validées : fusionnées (PR 3 à 6), dans `design/maquette/` ; la caisse n'existe encore qu'en maquette.
 - Modules backend présents (`backend/src/main/java/com/sahtek/`) : `journal`, `orders`, `catalogstock`, `engine`, `kitchen`, `simulator`, `config`. Le module `recommendation` n'existe pas encore (tranche 5).
-- Front React + TypeScript (Vite) dans `frontend/` : vitrine (catalogue, onglets, recherche, « + Ajouter » / « Bientôt de retour ») sur la branche `tranche3-catalogue` (PR 12, non fusionnée). Sur `tranche3-boites` : pile, tapis, boîtes, gros plan et « Annuler » (FR-46a, b, d, e) commités ; glisser-déposer, vol des portions et « toc » (FR-36, FR-46c) écrits, en attente de vérification visuelle. Pas encore de SSE ni de caisse.
+- Front React + TypeScript (Vite) dans `frontend/` : vitrine (catalogue, onglets, recherche, « + Ajouter » / « Bientôt de retour ») sur la branche `tranche3-catalogue` (PR 12, non fusionnée). Sur `tranche3-boites` : pile, tapis, boîtes, gros plan et « Annuler » (FR-46a, b, d, e) commités, puis glisser-déposer, vol des portions et « toc » (FR-36, FR-46c), vérifiés par Mouna dans le navigateur. Pas encore de SSE ni de caisse.
 
 ## Décisions prises
 
@@ -53,6 +53,6 @@ Le rapport du simulateur est commité dans `docs/simulation/`. La CI est dans `.
 ## Prochaine étape recommandée
 
 1. Mouna dépose le son de la caisse (source et licence dans `design/CREDITS.md`).
-2. Tranche 3, suite : vérifier puis commiter le glisser-déposer, ensuite vitrine en direct (SSE), puis caisse (avec emballage et livraison en configuration). Reprendre le design de `design/maquette/`, hotspots accessibles au clavier, cibles ≥ 44 px.
+2. Tranche 3, suite : vitrine en direct (SSE), puis caisse (avec emballage et livraison en configuration). Reprendre le design de `design/maquette/`, hotspots accessibles au clavier, cibles ≥ 44 px.
 3. Échéances : vitrine en direct au 4 janvier, gel des fonctionnalités le 11 janvier, livraison le 15 janvier 2027.
 4. Au moindre doute sur un seuil métier, un prix ou le contenu d'une ADR : demander à Mouna.

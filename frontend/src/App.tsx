@@ -317,6 +317,13 @@ export function App({ start = 'entree' }: AppProps) {
               {etaLabel(settings, mode)[0].toUpperCase() + etaLabel(settings, mode).slice(1)} (exemple)
             </p>
           )}
+          {settings && (
+            <p className="eta">
+              {settings.ordersOpen
+                ? `Commande avant ${settings.orderCutoff}`
+                : `Commandes closes depuis ${settings.orderCutoff}`}
+            </p>
+          )}
           <p className="simulated">Démo : données simulées, aucune commande réelle</p>
         </div>
       </header>
@@ -360,6 +367,8 @@ export function App({ start = 'entree' }: AppProps) {
             portionsById={portionsById}
             paying={flow.paying}
             error={flow.error}
+            closed={!settings.ordersOpen}
+            cutoff={settings.orderCutoff}
             onMode={flow.setMode}
             onAddress={flow.setAddress}
             onIncrement={(boxId, id) => apply((t) => addPortion(t, id, boxId))}

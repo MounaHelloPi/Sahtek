@@ -11,6 +11,9 @@ interface Props {
   portionsById: Map<string, Portion>;
   paying: boolean;
   error: string | null;
+  /** Heure limite dépassée (FR-5) : payer est impossible. */
+  closed: boolean;
+  cutoff: string;
   onMode: (mode: Mode) => void;
   onAddress: (address: string) => void;
   onIncrement: (boxId: number, portionId: string) => void;
@@ -26,7 +29,7 @@ interface Props {
  * emballage et sa part de livraison), le retrait et le paiement à droite. Paiement simulé.
  */
 export function Caisse(props: Props) {
-  const { tray, price, mode, address, portionsById, paying, error } = props;
+  const { tray, price, mode, address, portionsById, paying, error, closed, cutoff } = props;
   const [showSubtotals, setShowSubtotals] = useState(true);
   const many = price.boxes.length > 1;
   const delivery = mode === 'DELIVERY';
@@ -189,9 +192,14 @@ export function Caisse(props: Props) {
             </label>
           )}
 
-          <button type="button" className="button button--big" disabled={needsAddress || paying} onClick={props.onPay}>
+          <button type="button" className="button button--big" disabled={needsAddress || paying || closed} onClick={props.onPay}>
             {paying ? 'Paiement en cours…' : `Payer ${total} (démo)`}
           </button>
+          {closed && (
+            <p className="pay__error" role="alert">
+              Les commandes sont closes pour aujourd’hui (heure limite : {cutoff}).
+            </p>
+          )}
           {needsAddress && (
             <span id="address-hint" className="pay__hint">
               Indique où livrer pour payer.

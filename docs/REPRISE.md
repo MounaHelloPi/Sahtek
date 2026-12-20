@@ -1,4 +1,4 @@
-# Point de reprise (mis à jour le 18 décembre 2026)
+# Point de reprise (mis à jour le 20 décembre 2026)
 
 Fichier à lire en premier pour reprendre le travail. Toutes les données du projet sont **simulées**. Règles non négociables : `CLAUDE.md`. Détail fonctionnel : `SPEC.md`. Si ce fichier et le dépôt divergent, le dépôt a raison : corriger ce fichier.
 
@@ -6,8 +6,9 @@ Fichier à lire en premier pour reprendre le travail. Toutes les données du pro
 
 - **Tranche 1** (squelette commande → stock → alerte écran cuisine, CI, Docker Compose) : fusionnée sur `main` (PR 7).
 - **Tranche 2** (moteur « rythme », simulateur avec graine, baseline) : fusionnée sur `main` (PR 8). Rapport : `docs/simulation/rapport.md` (graines 42 à 71).
-- Maquettes front validées : fusionnées (PR 3 à 6), dans `design/maquette/` ; la vitrine et la caisse n'existent encore qu'en maquette.
-- Modules backend présents (`backend/src/main/java/com/sahtek/`) : `journal`, `orders`, `catalogstock`, `engine`, `kitchen`, `simulator`, `config`. Le module `recommendation` n'existe pas encore (tranche 5). Aucun front React pour l'instant.
+- Maquettes front validées : fusionnées (PR 3 à 6), dans `design/maquette/` ; la caisse n'existe encore qu'en maquette.
+- Modules backend présents (`backend/src/main/java/com/sahtek/`) : `journal`, `orders`, `catalogstock`, `engine`, `kitchen`, `simulator`, `config`. Le module `recommendation` n'existe pas encore (tranche 5).
+- Front React + TypeScript (Vite) dans `frontend/` : vitrine (catalogue, onglets, recherche, « + Ajouter » / « Bientôt de retour »). Le plateau n'est encore qu'un compteur par portion ; pas de boîtes, pas de SSE, pas de caisse.
 
 ## Décisions prises
 
@@ -18,6 +19,7 @@ Fichier à lire en premier pour reprendre le travail. Toutes les données du pro
 - Neutralité entre fournisseurs si un LLM est un jour branché (ADR 0014) : aucun n'est favorisé, Anthropic compris. Spring AI ou adaptateur écrit à la main : question restée ouverte.
 - Périmètre : pas de design ni de stock d'emballage, mais la facturation par boîte reste (FR-32, FR-34).
 - Design : décor de resto de Sidi Bou Saïd, pas de pixel ni de rétro ; jamais d'incitation (étoiles, combo, récompense). Le client ne voit jamais le stock. Voir SPEC FR-46a à f.
+- Vitrine : prix du backend (`application.yml`), pas ceux de la maquette ; grammage et nutrition laissés de côté (décision de Mouna, 20 déc.). Onglet « Les plus vendus » absent tant qu'aucun classement n'est exposé au client.
 - Le design est validé par Mouna avant tout envoi au dépôt.
 
 ## Ce qui reste ouvert
@@ -32,6 +34,8 @@ Fichier à lire en premier pour reprendre le travail. Toutes les données du pro
 ```
 cd backend && mvn -B verify                    # build + tests (PostgreSQL embarqué)
 docker compose up --build                      # puis http://localhost:8080/kitchen.html
+cd frontend && npm ci && npx vite              # vitrine sur http://localhost:5173 (/api vers le backend)
+cd frontend && npm test                        # tests du front (Vitest)
 cd backend && mvn -q compile exec:java -Dexec.args="--seed=42 --runs=30 --out=target/simulator"   # simulateur
 ```
 
@@ -40,6 +44,6 @@ Le rapport du simulateur est commité dans `docs/simulation/`. La CI est dans `.
 ## Prochaine étape recommandée
 
 1. Mouna dépose le son de la caisse (source et licence dans `design/CREDITS.md`).
-2. Démarrer la tranche 3 par un front React + TypeScript minimal branché sur le backend : catalogue, vitrine en direct (SSE), puis caisse. Reprendre le design de `design/maquette/`, hotspots accessibles au clavier, cibles ≥ 44 px.
+2. Tranche 3, suite : boîtes et tapis (FR-31, FR-46), vitrine en direct (SSE), puis caisse. Reprendre le design de `design/maquette/`, hotspots accessibles au clavier, cibles ≥ 44 px.
 3. Échéances : vitrine en direct au 4 janvier, gel des fonctionnalités le 11 janvier, livraison le 15 janvier 2027.
 4. Au moindre doute sur un seuil métier, un prix ou le contenu d'une ADR : demander à Mouna.

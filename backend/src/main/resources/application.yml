@@ -47,7 +47,7 @@ sahtek:
     - id: escalope
       name: Escalope grillée
       category: PROTEIN
-      price: 6.500
+      price: 4.500
       initial-stock: 30
       alert-threshold: 8
       batch-size: 12
@@ -55,6 +55,9 @@ sahtek:
       batch-capacity: 6
       max-batch: 48
       min-stock: 4
+      unit: GRAM          # FR-25 : grammes cuits
+      quantity: 120
+      protein-grams: 37   # FR-26 : estimation indicative (maquette), à valider par un nutritionniste
       hourly-profile:   # heure locale: portions par minute attendues (hypothèse simulée)
         "11": 0.4
         "12": 1.0
@@ -71,6 +74,9 @@ sahtek:
       batch-capacity: 10
       max-batch: 60
       min-stock: 5
+      unit: GRAM
+      quantity: 150       # FR-25 : grammes cuits
+      glycemic-index: 48  # FR-27 : IG approximatif (maquette), à valider
       hourly-profile:   # heure locale: portions par minute attendues (hypothèse simulée)
         "11": 0.35
         "12": 0.875
@@ -79,7 +85,7 @@ sahtek:
     - id: mechouia
       name: Salade méchouia
       category: SALAD
-      price: 3.000
+      price: 2.500
       initial-stock: 25
       alert-threshold: 6
       batch-size: 10
@@ -87,11 +93,47 @@ sahtek:
       batch-capacity: 5
       max-batch: 30
       min-stock: 3
+      unit: GRAM
+      quantity: 120       # FR-25 : grammes
       hourly-profile:   # heure locale: portions par minute attendues (hypothèse simulée)
         "11": 0.25
         "12": 0.625
         "13": 0.25
         "14": 0.25
+    # Portions de la maquette (design/standalone/vitrine.html). Prix, unités, protéines et IG viennent de la maquette.
+    # Stock, seuils, lots, délais et profil horaire : VALEURS PAR DÉFAUT SIMULÉES (hypothèse), à remplacer.
+    # Popularité du simulateur à 0 : ces portions ne sont pas vendues dans le scénario (SPEC § 12).
+    - { id: poulet, name: "Poulet mariné", category: PROTEIN, price: 4.000, initial-stock: 20, alert-threshold: 5, batch-size: 10, production-delay-minutes: 8, batch-capacity: 5, max-batch: 30, min-stock: 3, unit: GRAM, quantity: 150, protein-grams: 40, hourly-profile: {"11": 0.25, "12": 0.625, "13": 0.25, "14": 0.25} }
+    - { id: thon, name: "Thon grillé", category: PROTEIN, price: 5.000, initial-stock: 20, alert-threshold: 5, batch-size: 10, production-delay-minutes: 8, batch-capacity: 5, max-batch: 30, min-stock: 3, unit: GRAM, quantity: 120, protein-grams: 33, hourly-profile: {"11": 0.25, "12": 0.625, "13": 0.25, "14": 0.25} }
+    - { id: saute, name: "Légumes sautés", category: VEGETABLE, price: 2.000, initial-stock: 20, alert-threshold: 5, batch-size: 10, production-delay-minutes: 8, batch-capacity: 5, max-batch: 30, min-stock: 3, unit: GRAM, quantity: 150, hourly-profile: {"11": 0.25, "12": 0.625, "13": 0.25, "14": 0.25} }
+    - { id: vapeur, name: "Légumes vapeur", category: VEGETABLE, price: 2.000, initial-stock: 20, alert-threshold: 5, batch-size: 10, production-delay-minutes: 8, batch-capacity: 5, max-batch: 30, min-stock: 3, unit: GRAM, quantity: 150, hourly-profile: {"11": 0.25, "12": 0.625, "13": 0.25, "14": 0.25} }
+    - { id: chak, name: "Chakchouka", category: SAUCE, price: 3.000, initial-stock: 20, alert-threshold: 5, batch-size: 10, production-delay-minutes: 8, batch-capacity: 5, max-batch: 30, min-stock: 3, unit: GRAM, quantity: 200, hourly-profile: {"11": 0.25, "12": 0.625, "13": 0.25, "14": 0.25} }
+    - { id: quinoa, name: "Quinoa et herbes", category: STARCH, price: 3.000, initial-stock: 20, alert-threshold: 5, batch-size: 10, production-delay-minutes: 8, batch-capacity: 5, max-batch: 30, min-stock: 3, unit: GRAM, quantity: 150, glycemic-index: 53, hourly-profile: {"11": 0.25, "12": 0.625, "13": 0.25, "14": 0.25} }
+    - { id: complet, name: "Pain complet", category: BREAD, price: 0.800, initial-stock: 20, alert-threshold: 5, batch-size: 10, production-delay-minutes: 8, batch-capacity: 5, max-batch: 30, min-stock: 3, unit: PIECE, quantity: 2, glycemic-index: 60, hourly-profile: {"11": 0.25, "12": 0.625, "13": 0.25, "14": 0.25} }
+    - { id: sans, name: "Pain sans gluten", category: BREAD, price: 1.500, initial-stock: 20, alert-threshold: 5, batch-size: 10, production-delay-minutes: 8, batch-capacity: 5, max-batch: 30, min-stock: 3, unit: PIECE, quantity: 2, glycemic-index: 75, hourly-profile: {"11": 0.25, "12": 0.625, "13": 0.25, "14": 0.25} }
+    - { id: riz, name: "Riz", category: STARCH, price: 1.500, initial-stock: 20, alert-threshold: 5, batch-size: 10, production-delay-minutes: 8, batch-capacity: 5, max-batch: 30, min-stock: 3, unit: GRAM, quantity: 150, glycemic-index: 60, hourly-profile: {"11": 0.25, "12": 0.625, "13": 0.25, "14": 0.25} }
+    - { id: merguez, name: "Merguez maison", category: PROTEIN, price: 5.000, initial-stock: 20, alert-threshold: 5, batch-size: 10, production-delay-minutes: 8, batch-capacity: 5, max-batch: 30, min-stock: 3, unit: PIECE, quantity: 4, protein-grams: 18, hourly-profile: {"11": 0.25, "12": 0.625, "13": 0.25, "14": 0.25} }
+    - { id: donut, name: "Chicken donut maison", category: PROTEIN, price: 4.000, initial-stock: 20, alert-threshold: 5, batch-size: 10, production-delay-minutes: 8, batch-capacity: 5, max-batch: 30, min-stock: 3, unit: PIECE, quantity: 3, protein-grams: 16, hourly-profile: {"11": 0.25, "12": 0.625, "13": 0.25, "14": 0.25} }
+    - { id: kefta, name: "Kefta grillée", category: PROTEIN, price: 5.000, initial-stock: 20, alert-threshold: 5, batch-size: 10, production-delay-minutes: 8, batch-capacity: 5, max-batch: 30, min-stock: 3, unit: PIECE, quantity: 3, protein-grams: 24, hourly-profile: {"11": 0.25, "12": 0.625, "13": 0.25, "14": 0.25} }
+    - { id: dinde, name: "Dinde grillée", category: PROTEIN, price: 4.500, initial-stock: 20, alert-threshold: 5, batch-size: 10, production-delay-minutes: 8, batch-capacity: 5, max-batch: 30, min-stock: 3, unit: GRAM, quantity: 120, protein-grams: 36, hourly-profile: {"11": 0.25, "12": 0.625, "13": 0.25, "14": 0.25} }
+    - { id: saumon, name: "Saumon grillé", category: PROTEIN, price: 7.000, initial-stock: 20, alert-threshold: 5, batch-size: 10, production-delay-minutes: 8, batch-capacity: 5, max-batch: 30, min-stock: 3, unit: GRAM, quantity: 120, protein-grams: 29, hourly-profile: {"11": 0.25, "12": 0.625, "13": 0.25, "14": 0.25} }
+    - { id: crevettes, name: "Crevettes sautées", category: PROTEIN, price: 6.000, initial-stock: 20, alert-threshold: 5, batch-size: 10, production-delay-minutes: 8, batch-capacity: 5, max-batch: 30, min-stock: 3, unit: GRAM, quantity: 120, protein-grams: 18, hourly-profile: {"11": 0.25, "12": 0.625, "13": 0.25, "14": 0.25} }
+    - { id: oeufs, name: "Œufs durs", category: PROTEIN, price: 1.500, initial-stock: 20, alert-threshold: 5, batch-size: 10, production-delay-minutes: 8, batch-capacity: 5, max-batch: 30, min-stock: 3, unit: PIECE, quantity: 2, protein-grams: 12, hourly-profile: {"11": 0.25, "12": 0.625, "13": 0.25, "14": 0.25} }
+    - { id: poisson, name: "Poisson blanc au four", category: PROTEIN, price: 5.500, initial-stock: 20, alert-threshold: 5, batch-size: 10, production-delay-minutes: 8, batch-capacity: 5, max-batch: 30, min-stock: 3, unit: GRAM, quantity: 120, protein-grams: 29, hourly-profile: {"11": 0.25, "12": 0.625, "13": 0.25, "14": 0.25} }
+    - { id: tofu, name: "Tofu grillé", category: PROTEIN, price: 3.500, initial-stock: 20, alert-threshold: 5, batch-size: 10, production-delay-minutes: 8, batch-capacity: 5, max-batch: 30, min-stock: 3, unit: GRAM, quantity: 150, protein-grams: 12, hourly-profile: {"11": 0.25, "12": 0.625, "13": 0.25, "14": 0.25} }
+    - { id: falafel, name: "Falafel", category: PROTEIN, price: 3.000, initial-stock: 20, alert-threshold: 5, batch-size: 10, production-delay-minutes: 8, batch-capacity: 5, max-batch: 30, min-stock: 3, unit: PIECE, quantity: 4, protein-grams: 11, hourly-profile: {"11": 0.25, "12": 0.625, "13": 0.25, "14": 0.25} }
+    - { id: brochpoulet, name: "Brochette de poulet", category: PROTEIN, price: 5.000, initial-stock: 20, alert-threshold: 5, batch-size: 10, production-delay-minutes: 8, batch-capacity: 5, max-batch: 30, min-stock: 3, unit: PIECE, quantity: 2, protein-grams: 34, hourly-profile: {"11": 0.25, "12": 0.625, "13": 0.25, "14": 0.25} }
+    - { id: brochagneau, name: "Brochette d'agneau", category: PROTEIN, price: 6.500, initial-stock: 20, alert-threshold: 5, batch-size: 10, production-delay-minutes: 8, batch-capacity: 5, max-batch: 30, min-stock: 3, unit: PIECE, quantity: 2, protein-grams: 28, hourly-profile: {"11": 0.25, "12": 0.625, "13": 0.25, "14": 0.25} }
+    - { id: boulettes, name: "Boulettes de dinde", category: PROTEIN, price: 4.500, initial-stock: 20, alert-threshold: 5, batch-size: 10, production-delay-minutes: 8, batch-capacity: 5, max-batch: 30, min-stock: 3, unit: PIECE, quantity: 4, protein-grams: 24, hourly-profile: {"11": 0.25, "12": 0.625, "13": 0.25, "14": 0.25} }
+    - { id: grecque, name: "Salade grecque", category: SALAD, price: 3.500, initial-stock: 20, alert-threshold: 5, batch-size: 10, production-delay-minutes: 8, batch-capacity: 5, max-batch: 30, min-stock: 3, unit: GRAM, quantity: 200, hourly-profile: {"11": 0.25, "12": 0.625, "13": 0.25, "14": 0.25} }
+    - { id: houmous, name: "Houmous", category: SAUCE, price: 2.000, initial-stock: 20, alert-threshold: 5, batch-size: 10, production-delay-minutes: 8, batch-capacity: 5, max-batch: 30, min-stock: 3, unit: GRAM, quantity: 60, hourly-profile: {"11": 0.25, "12": 0.625, "13": 0.25, "14": 0.25} }
+    - { id: tzatziki, name: "Sauce yaourt-concombre", category: SAUCE, price: 1.500, initial-stock: 20, alert-threshold: 5, batch-size: 10, production-delay-minutes: 8, batch-capacity: 5, max-batch: 30, min-stock: 3, unit: GRAM, quantity: 60, hourly-profile: {"11": 0.25, "12": 0.625, "13": 0.25, "14": 0.25} }
+    - { id: lentilles, name: "Lentilles", category: STARCH, price: 2.000, initial-stock: 20, alert-threshold: 5, batch-size: 10, production-delay-minutes: 8, batch-capacity: 5, max-batch: 30, min-stock: 3, unit: GRAM, quantity: 150, glycemic-index: 30, hourly-profile: {"11": 0.25, "12": 0.625, "13": 0.25, "14": 0.25} }
+    - { id: poischiches, name: "Pois chiches", category: STARCH, price: 2.000, initial-stock: 20, alert-threshold: 5, batch-size: 10, production-delay-minutes: 8, batch-capacity: 5, max-batch: 30, min-stock: 3, unit: GRAM, quantity: 150, glycemic-index: 30, hourly-profile: {"11": 0.25, "12": 0.625, "13": 0.25, "14": 0.25} }
+    - { id: harico, name: "Haricots verts sautés", category: VEGETABLE, price: 2.000, initial-stock: 20, alert-threshold: 5, batch-size: 10, production-delay-minutes: 8, batch-capacity: 5, max-batch: 30, min-stock: 3, unit: GRAM, quantity: 100, hourly-profile: {"11": 0.25, "12": 0.625, "13": 0.25, "14": 0.25} }
+    - { id: saltun, name: "Salade tunisienne", category: SALAD, price: 2.500, initial-stock: 20, alert-threshold: 5, batch-size: 10, production-delay-minutes: 8, batch-capacity: 5, max-batch: 30, min-stock: 3, unit: GRAM, quantity: 150, hourly-profile: {"11": 0.25, "12": 0.625, "13": 0.25, "14": 0.25} }
+    - { id: salcarot, name: "Salade de carottes", category: SALAD, price: 2.500, initial-stock: 20, alert-threshold: 5, batch-size: 10, production-delay-minutes: 8, batch-capacity: 5, max-batch: 30, min-stock: 3, unit: GRAM, quantity: 150, hourly-profile: {"11": 0.25, "12": 0.625, "13": 0.25, "14": 0.25} }
+    - { id: salverte, name: "Salade verte", category: SALAD, price: 2.500, initial-stock: 20, alert-threshold: 5, batch-size: 10, production-delay-minutes: 8, batch-capacity: 5, max-batch: 30, min-stock: 3, unit: GRAM, quantity: 120, hourly-profile: {"11": 0.25, "12": 0.625, "13": 0.25, "14": 0.25} }
 
   # Scénario du simulateur : HYPOTHÈSES simulées, à valider (SPEC § 12 : volume au rush à confirmer).
   simulator:
@@ -107,6 +149,38 @@ sahtek:
       escalope: 0.40
       boulgour: 0.35
       mechouia: 0.25
+      # Portions de la maquette sans popularité : 0 (pas de ventes dans le scénario ; la simulation ne les tire jamais)
+      poulet: 0
+      thon: 0
+      saute: 0
+      vapeur: 0
+      chak: 0
+      quinoa: 0
+      complet: 0
+      sans: 0
+      riz: 0
+      merguez: 0
+      donut: 0
+      kefta: 0
+      dinde: 0
+      saumon: 0
+      crevettes: 0
+      oeufs: 0
+      poisson: 0
+      tofu: 0
+      falafel: 0
+      brochpoulet: 0
+      brochagneau: 0
+      boulettes: 0
+      grecque: 0
+      houmous: 0
+      tzatziki: 0
+      lentilles: 0
+      poischiches: 0
+      harico: 0
+      saltun: 0
+      salcarot: 0
+      salverte: 0
     seed: 42
     runs: 30
     # Test de robustesse du profil horaire : on le fausse (× ces facteurs) pour voir si la politique tendance tient.

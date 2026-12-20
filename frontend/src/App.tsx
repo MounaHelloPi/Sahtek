@@ -11,6 +11,7 @@ import { EdgeArrows } from './components/EdgeArrows';
 import { Entree } from './components/Entree';
 import { Logo } from './components/Logo';
 import { Pile } from './components/Pile';
+import { Sami } from './components/Sami';
 import { UndoBar } from './components/UndoBar';
 import { Vitrine } from './components/Vitrine';
 import { ZoneBar, type Zone } from './components/ZoneBar';
@@ -142,7 +143,7 @@ export function App({ start = 'entree' }: AppProps) {
   const zoneIndex = ZONE_INDEX[zone];
   const { backToVitrine, showCaisse } = flow;
 
-  /** Le prochain changement de zone se fait sans glissement (arrivée après la marche, commande rapide). */
+  /** Le prochain changement de zone se fait sans glissement (arrivée après la marche). */
   const snapNext = useCallback(() => {
     setSnap(true);
     clearTimeout(snapTimer.current);
@@ -166,14 +167,6 @@ export function App({ start = 'entree' }: AppProps) {
     setAnnounce('Tu entres dans le resto.');
     walkTimer.current = setTimeout(arrive, WALK_MS);
   }, [walking, view, backToVitrine, snapNext]);
-
-  /** Commande rapide (FR-4) : directement à la vitrine, sans la scène ni l'avancée. */
-  const quick = useCallback(() => {
-    if (walking) return;
-    snapNext();
-    setEntered(true);
-    setAnnounce('Commande rapide : tu es à la vitrine.');
-  }, [walking, snapNext]);
 
   // La hauteur de la fenêtre de caméra suit la zone affichée : l'entrée reste courte (FR-38).
   useLayoutEffect(() => {
@@ -208,7 +201,7 @@ export function App({ start = 'entree' }: AppProps) {
     zoneLocks.entree = 'Commande envoyée : utilise « Nouvelle commande »';
     zoneLocks.vitrine = zoneLocks.entree;
   } else if (empty && view !== 'caisse') {
-    zoneLocks.caisse = 'Ajoute une portion pour continuer';
+    zoneLocks.caisse = 'Plateau vide';
   }
 
   const play = useCallback((next: Motion) => {
@@ -394,9 +387,6 @@ export function App({ start = 'entree' }: AppProps) {
               <Entree
                 walking={walking}
                 onEnter={enter}
-                onQuick={quick}
-                onCaisse={() => pickZone('caisse')}
-                caisseLock={zoneLocks.caisse}
               />
             </section>
             <div
@@ -423,6 +413,7 @@ export function App({ start = 'entree' }: AppProps) {
                   <p className="miss" role="status">
                     {missShown ? 'Raté, la portion retourne en vitrine. Vise une boîte !' : ''}
                   </p>
+                  <Sami />
                   <Belt
                     pile={<Pile onTake={take} lifting={lifting} drop={dropState({ kind: 'pile' })} />}
                     boxes={boxes}

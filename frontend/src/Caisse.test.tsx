@@ -104,7 +104,7 @@ describe('caisse', () => {
 
     await user.click(screen.getByRole('button', { name: 'Nouvelle commande' }));
     expect(screen.getByRole('group', { name: 'Boîte 1, active' })).toHaveTextContent('Clique sur une portion');
-    expect(screen.getByText('Ajoute une portion pour continuer')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Aller à la caisse →' })).toBeDisabled();
   });
 
   it('affiche « qui paie quoi » avec plusieurs boîtes', async () => {

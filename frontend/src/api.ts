@@ -18,6 +18,10 @@ export async function fetchCatalog(signal?: AbortSignal): Promise<Portion[]> {
     price: Number(entry.price),
     available: Boolean(entry.available),
     bestSellerRank: entry.bestSellerRank == null ? null : Number(entry.bestSellerRank),
+    unit: entry.unit == null ? undefined : String(entry.unit),
+    quantity: entry.quantity == null ? undefined : Number(entry.quantity),
+    proteinGrams: entry.proteinGrams == null ? null : Number(entry.proteinGrams),
+    glycemicIndex: entry.glycemicIndex == null ? null : Number(entry.glycemicIndex),
   }));
 }
 

@@ -1,5 +1,17 @@
 import { describe, expect, it } from 'vitest';
-import { ALL, BEST_SELLERS, bestSellers, formatPrice, tabs, visiblePortions, type Portion } from './catalog';
+import {
+  ALL,
+  BEST_SELLERS,
+  bestSellers,
+  formatPrice,
+  glycemicLabel,
+  glycemicLevel,
+  proteinLabel,
+  quantityLabel,
+  tabs,
+  visiblePortions,
+  type Portion,
+} from './catalog';
 
 const portions: Portion[] = [
   { id: 'mechouia', name: 'Salade méchouia', category: 'SALAD', price: 3, available: true },
@@ -64,5 +76,33 @@ describe('formatPrice', () => {
     expect(formatPrice(6.5)).toBe('6,50 DT');
     expect(formatPrice(2)).toBe('2,00 DT');
     expect(formatPrice(0.825)).toBe('0,825 DT');
+  });
+});
+
+describe('quantités, protéines et IG (FR-25 à FR-27)', () => {
+  const base = { id: 'x', name: 'X', price: 1, available: true };
+
+  it('affiche le grammage ou le nombre de pièces', () => {
+    expect(quantityLabel({ ...base, category: 'PROTEIN', unit: 'GRAM', quantity: 120 })).toBe('120 g');
+    expect(quantityLabel({ ...base, category: 'SAUCE', unit: 'PIECE', quantity: 3 })).toBe('3 pièces');
+    expect(quantityLabel({ ...base, category: 'SAUCE', unit: 'PIECE', quantity: 1 })).toBe('1 pièce');
+    expect(quantityLabel({ ...base, category: 'SAUCE' })).toBeNull();
+  });
+
+  it('n’affiche les protéines que pour la catégorie Protéines', () => {
+    expect(proteinLabel({ ...base, category: 'PROTEIN', proteinGrams: 37 })).toBe('≈ 37 g de protéines');
+    expect(proteinLabel({ ...base, category: 'SALAD', proteinGrams: 5 })).toBeNull();
+    expect(proteinLabel({ ...base, category: 'PROTEIN', proteinGrams: null })).toBeNull();
+  });
+
+  it('classe l’IG en bas, moyen, élevé, seulement pour féculents et pains', () => {
+    expect(glycemicLevel(55)).toBe('bas');
+    expect(glycemicLevel(56)).toBe('moyen');
+    expect(glycemicLevel(69)).toBe('moyen');
+    expect(glycemicLevel(70)).toBe('élevé');
+    expect(glycemicLabel({ ...base, category: 'STARCH', glycemicIndex: 53 })).toBe('IG ≈ 53 · bas');
+    expect(glycemicLabel({ ...base, category: 'BREAD', glycemicIndex: 60 })).toBe('IG ≈ 60 · moyen');
+    expect(glycemicLabel({ ...base, category: 'SALAD', glycemicIndex: 30 })).toBeNull();
+    expect(glycemicLabel({ ...base, category: 'STARCH', glycemicIndex: null })).toBeNull();
   });
 });

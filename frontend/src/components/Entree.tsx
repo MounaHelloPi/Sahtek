@@ -2,20 +2,14 @@ interface Props {
   /** Le client vient de cliquer : la caméra avance vers la porte (FR-38). */
   walking: boolean;
   onEnter: () => void;
-  /** Commande rapide (FR-4) : la vitrine tout de suite, sans la scène ni l'avancée. */
-  onQuick: () => void;
-  /** Hotspot « Caisse · paie » (FR-1b) : la caméra glisse vers la caisse. */
-  onCaisse: () => void;
-  /** Raison du verrou de la caisse (plateau vide) : le hotspot reste visible, grisé, avec la raison. */
-  caisseLock?: string;
 }
 
 /**
  * Entrée du resto (FR-1, FR-38) : décor de la maquette en SVG, hotspots placés en pourcentages de
- * l'image (FR-1b), donc fidèles à toute largeur : la porte et la flèche au sol vers la vitrine, et
- * « Caisse · paie » à droite. Ce sont de vrais boutons : Tab puis Entrée au clavier (FR-1f).
+ * l'image (FR-1b), donc fidèles à toute largeur : la porte et la flèche au sol vers la vitrine.
+ * Ce sont de vrais boutons : Tab puis Entrée au clavier (FR-1f).
  */
-export function Entree({ walking, onEnter, onQuick, onCaisse, caisseLock }: Props) {
+export function Entree({ walking, onEnter }: Props) {
   return (
     <section className="entree" aria-label="L’entrée du resto">
       <div className={walking ? 'entree__stage entree__stage--walking' : 'entree__stage'}>
@@ -143,30 +137,10 @@ export function Entree({ walking, onEnter, onQuick, onCaisse, caisseLock }: Prop
           </svg>
           <span className="hotspot__label">
             <b>Entrer</b>
-            <span>· compose ton plateau ↑</span>
-          </span>
-        </button>
-        <button
-          type="button"
-          className="hotspot hotspot--caisse"
-          aria-label={caisseLock ? `Caisse : ${caisseLock}` : 'Aller à la caisse : payer'}
-          aria-disabled={caisseLock ? 'true' : undefined}
-          title={caisseLock}
-          onClick={() => {
-            if (!caisseLock) onCaisse();
-          }}
-          disabled={walking}
-        >
-          <span className="hotspot__label">
-            <b>Caisse</b>
-            <span>{caisseLock ? `· ${caisseLock}` : '· paie'}</span>
+            <span>compose ton plateau</span>
           </span>
         </button>
       </div>
-      <button type="button" className="entree__quick" onClick={onQuick} disabled={walking}>
-        Commande rapide
-        <span>directement à la vitrine</span>
-      </button>
     </section>
   );
 }

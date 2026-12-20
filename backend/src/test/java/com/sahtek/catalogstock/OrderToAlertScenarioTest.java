@@ -151,7 +151,9 @@ class OrderToAlertScenarioTest extends PostgresTestBase {
                 .andExpect(jsonPath("$[0].available").value(false))
                 .andExpect(jsonPath("$[1].available").value(true))
                 .andReturn().getResponse().getContentAsString();
-        assertThat(body).doesNotContain("stock", "remaining", "quantity");
+        // « quantity » est le grammage de catalogue (FR-25), pas le stock : seul le stock doit rester absent.
+        assertThat(body).doesNotContain("stock", "remaining");
+        assertThat(body).contains("\"quantity\":120");
     }
 
     @Test

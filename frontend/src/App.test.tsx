@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { App } from './App';
 import { UNDO_MS } from './hooks/useTray';
+import { stubApi } from './test-api';
 
 const catalog = [
   { id: 'escalope', name: 'Escalope grillée', category: 'PROTEIN', price: 6.5, available: true },
@@ -11,10 +12,7 @@ const catalog = [
 ];
 
 function serve(body: unknown, status = 200) {
-  vi.stubGlobal(
-    'fetch',
-    vi.fn(async () => new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json' } })),
-  );
+  stubApi({ catalog: body, catalogStatus: status });
 }
 
 async function ready() {
@@ -64,6 +62,7 @@ describe('boîtes et tapis', () => {
     expect(box('Boîte 1, active')).toHaveTextContent('Clique sur une portion pour la mettre ici');
     expect(screen.getByRole('button', { name: 'Aller à la caisse →' })).toBeDisabled();
     expect(screen.getByText('Ajoute une portion pour continuer')).toBeInTheDocument();
+    expect(await screen.findByText('livraison estimée 30 min (exemple)', { exact: false })).toBeInTheDocument();
   });
 
   it('remplit la boîte active, ignore une portion épuisée et met le total à jour', async () => {
@@ -74,7 +73,9 @@ describe('boîtes et tapis', () => {
 
     expect(within(box('Boîte 1')).getByText('Escalope grillée ×2')).toBeInTheDocument();
     expect(card(/déjà 2 dans ton plateau/)).toBeInTheDocument();
-    expect(screen.getByText('13,00 DT')).toBeInTheDocument();
+    // 2 escalopes (13,00) + emballage (0,60) + livraison par défaut (4,00)
+    expect(await screen.findByText('17,60 DT')).toBeInTheDocument();
+    expect(screen.getByText('Total, emballage et livraison inclus')).toBeInTheDocument();
     expect(screen.queryByText(/Boulgour ×/)).not.toBeInTheDocument();
   });
 

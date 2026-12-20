@@ -1,0 +1,101 @@
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { OrderError, placeOrder, type OrderConfirmation } from '../api';
+import type { Portion } from '../catalog';
+import { filledBoxes, type CheckoutSettings, type Mode } from '../checkout';
+import { prefersReducedMotion } from '../effects/motion';
+import { emptyTray, portionCount, removeEmptyBoxes, type Tray } from '../tray';
+
+export type View = 'vitrine' | 'caisse' | 'done';
+
+/** Durée du départ du tapis vers la caisse (FR-36), comme dans la maquette. */
+export const BELT_MS = 1000;
+
+interface Options {
+  tray: Tray;
+  apply: (change: (tray: Tray) => Tray) => void;
+  portionsById: Map<string, Portion>;
+  settings: CheckoutSettings | null;
+  /** Appelé en quittant la vitrine : fermer le gros plan et le bandeau « Annuler ». */
+  onLeaveVitrine: () => void;
+}
+
+/**
+ * Parcours vitrine → caisse → confirmation (FR-36, FR-42) : retrait, adresse, paiement simulé.
+ * Le serveur recalcule le prix et vérifie la disponibilité ; ses réponses s'affichent telles quelles.
+ */
+export function useCheckoutFlow({ tray, apply, portionsById, settings, onLeaveVitrine }: Options) {
+  const [view, setView] = useState<View>('vitrine');
+  const [mode, setMode] = useState<Mode>('DELIVERY'); // livraison par défaut (FR-42)
+  const [address, setAddress] = useState('');
+  const [running, setRunning] = useState(false);
+  const [paying, setPaying] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [order, setOrder] = useState<{ confirmation: OrderConfirmation; portions: number } | null>(null);
+  const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+
+  useEffect(() => () => clearTimeout(timer.current), []);
+
+  /** « Aller à la caisse » : le tapis roule, les boîtes partent, puis la caisse s'affiche. */
+  const goCaisse = useCallback(() => {
+    onLeaveVitrine();
+    apply(removeEmptyBoxes);
+    setError(null);
+    if (prefersReducedMotion()) {
+      setView('caisse');
+      return;
+    }
+    setRunning(true);
+    timer.current = setTimeout(() => {
+      setView('caisse');
+      setRunning(false);
+    }, BELT_MS);
+  }, [apply, onLeaveVitrine]);
+
+  const backToVitrine = useCallback(() => {
+    setError(null);
+    setView('vitrine');
+  }, []);
+
+  const pay = useCallback(async () => {
+    if (paying || !settings) return;
+    const boxes = filledBoxes(tray);
+    if (mode === 'DELIVERY' && address.trim() === '') return;
+    setPaying(true);
+    setError(null);
+    try {
+      const confirmation = await placeOrder({
+        mode,
+        address: address.trim(),
+        boxes: boxes.map((b) => ({
+          name: b.name.trim(),
+          items: b.lines.map((l) => ({ portionId: l.portionId, quantity: l.quantity })),
+        })),
+      });
+      setOrder({ confirmation, portions: boxes.reduce((sum, b) => sum + portionCount(b), 0) });
+      setView('done');
+    } catch (failure) {
+      if (failure instanceof OrderError && failure.status === 409 && failure.portionId) {
+        const name = portionsById.get(failure.portionId)?.name ?? 'Une portion';
+        setError(`${name} est bientôt de retour. Retire-la ou baisse la quantité, puis réessaie.`);
+      } else if (failure instanceof OrderError) {
+        setError(failure.message);
+      } else {
+        setError('La commande a échoué. Réessaie dans un instant.');
+      }
+    } finally {
+      setPaying(false);
+    }
+  }, [paying, settings, tray, mode, address, portionsById]);
+
+  /** « Nouvelle commande » : une seule boîte vide, livraison par défaut, adresse effacée (FR-42). */
+  const newOrder = useCallback(() => {
+    apply(() => emptyTray());
+    setMode('DELIVERY');
+    setAddress('');
+    setError(null);
+    setOrder(null);
+    setView('vitrine');
+  }, [apply]);
+
+  return { view, mode, setMode, address, setAddress, running, paying, error, order, goCaisse, backToVitrine, pay, newOrder };
+}

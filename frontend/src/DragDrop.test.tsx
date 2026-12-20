@@ -2,6 +2,7 @@ import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { App } from './App';
+import { stubApi } from './test-api';
 
 const catalog = [
   { id: 'escalope', name: 'Escalope grillée', category: 'PROTEIN', price: 6.5, available: true },
@@ -12,10 +13,7 @@ const catalog = [
 let under: Element | null = null;
 
 beforeEach(() => {
-  vi.stubGlobal(
-    'fetch',
-    vi.fn(async () => new Response(JSON.stringify(catalog), { status: 200, headers: { 'Content-Type': 'application/json' } })),
-  );
+  stubApi({ catalog });
   under = null;
   document.elementFromPoint = () => under;
 });

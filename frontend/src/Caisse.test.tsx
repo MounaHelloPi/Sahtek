@@ -1,0 +1,186 @@
+import { render, screen, waitFor, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { App } from './App';
+import { BELT_MS } from './hooks/useCheckoutFlow';
+import { stubApi, type ApiOptions } from './test-api';
+
+const catalog = [
+  { id: 'escalope', name: 'Escalope grillée', category: 'PROTEIN', price: 6.5, available: true },
+  { id: 'boulgour', name: 'Boulgour', category: 'STARCH', price: 2.0, available: true },
+];
+
+const json = (body: unknown, status = 200) =>
+  new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json' } });
+
+const confirmation = (body: Record<string, unknown>) =>
+  json(
+    {
+      orderId: 'abcd1234-0000-0000-0000-000000000000',
+      total: 17.6,
+      mode: body.mode,
+      address: body.address,
+      estimatedMinutes: body.mode === 'DELIVERY' ? 30 : 12,
+      deliveryFee: body.mode === 'DELIVERY' ? 4 : 0,
+      boxes: (body.boxes as { name: string }[]).map((b, i) => ({ name: b.name, subtotal: 8.8 + i })),
+    },
+    201,
+  );
+
+beforeEach(() => {
+  // Animations réduites : le tapis ne roule pas, la caisse s'affiche tout de suite.
+  vi.stubGlobal('matchMedia', (query: string) => ({ matches: query.includes('reduce'), addEventListener() {}, removeEventListener() {} }));
+});
+
+afterEach(() => {
+  vi.useRealTimers();
+  vi.unstubAllGlobals();
+});
+
+async function toCaisse(order?: ApiOptions['order']) {
+  const fetchMock = stubApi({ catalog, order });
+  const user = userEvent.setup();
+  render(<App />);
+  await user.click(await screen.findByRole('button', { name: /Escalope grillée, 6,50 DT, ajouter/ }));
+  await user.click(screen.getByRole('button', { name: /Escalope grillée/ }));
+  await screen.findByText('17,60 DT');
+  await user.click(screen.getByRole('button', { name: 'Aller à la caisse →' }));
+  return { user, fetchMock };
+}
+
+describe('caisse', () => {
+  it('montre le reçu avec emballage, livraison et total, et la livraison par défaut', async () => {
+    await toCaisse();
+
+    const receipt = await screen.findByLabelText('Reçu');
+    expect(within(receipt).getByText('Escalope grillée')).toBeInTheDocument();
+    expect(within(receipt).getByText('Emballage de la boîte')).toBeInTheDocument();
+    expect(within(receipt).getByText('0,60 DT')).toBeInTheDocument();
+    expect(within(receipt).getByText('Frais de livraison')).toBeInTheDocument();
+    expect(within(receipt).getByText('4,00 DT')).toBeInTheDocument();
+    expect(within(receipt).getByText('17,60 DT')).toBeInTheDocument();
+    expect(screen.getByRole('radio', { name: /Livraison/ })).toBeChecked();
+  });
+
+  it('bloque le paiement tant que l’adresse de livraison est vide', async () => {
+    const { user } = await toCaisse();
+
+    const pay = await screen.findByRole('button', { name: 'Payer 17,60 DT (démo)' });
+    expect(pay).toBeDisabled();
+    expect(screen.getByText('Indique où livrer pour payer.')).toBeInTheDocument();
+
+    await user.type(screen.getByRole('textbox', { name: 'Où livrer ?' }), 'Bureau 3');
+    expect(pay).toBeEnabled();
+  });
+
+  it('à emporter : gratuit, plus rapide, sans adresse, le total et le délai suivent', async () => {
+    const { user } = await toCaisse();
+
+    await user.click(await screen.findByRole('radio', { name: /À emporter/ }));
+
+    expect(screen.getByRole('button', { name: 'Payer 13,60 DT (démo)' })).toBeEnabled();
+    expect(screen.queryByRole('textbox', { name: 'Où livrer ?' })).not.toBeInTheDocument();
+    expect(screen.queryByText('Frais de livraison')).not.toBeInTheDocument();
+    expect(screen.getByText('Retrait estimé 12 min (exemple)')).toBeInTheDocument();
+  });
+
+  it('paie : envoie les boîtes au serveur et affiche la confirmation, puis repart de zéro', async () => {
+    const order = vi.fn((body: Record<string, unknown>) => confirmation(body));
+    const { user, fetchMock } = await toCaisse(order);
+
+    await user.type(await screen.findByRole('textbox', { name: 'Où livrer ?' }), '  Bureau 3 ');
+    await user.click(screen.getByRole('button', { name: 'Payer 17,60 DT (démo)' }));
+
+    expect(await screen.findByRole('heading', { name: 'Merci, c’est parti en cuisine' })).toBeInTheDocument();
+    expect(order).toHaveBeenCalledWith({
+      mode: 'DELIVERY',
+      address: 'Bureau 3',
+      boxes: [{ name: '', items: [{ portionId: 'escalope', quantity: 2 }] }],
+    });
+    expect(screen.getByText(/Commande n° ABCD1234 · 2 portions · 17,60 DT/)).toBeInTheDocument();
+    expect(screen.getByText(/Livraison à : Bureau 3 · environ 30 min/)).toBeInTheDocument();
+    expect(screen.queryByText('Qui paie quoi')).not.toBeInTheDocument(); // une seule boîte
+    expect(fetchMock).toHaveBeenCalledWith('/api/orders', expect.objectContaining({ method: 'POST' }));
+
+    await user.click(screen.getByRole('button', { name: 'Nouvelle commande' }));
+    expect(screen.getByRole('group', { name: 'Boîte 1, active' })).toHaveTextContent('Clique sur une portion');
+    expect(screen.getByText('Ajoute une portion pour continuer')).toBeInTheDocument();
+  });
+
+  it('affiche « qui paie quoi » avec plusieurs boîtes', async () => {
+    const order = vi.fn((body: Record<string, unknown>) => confirmation(body));
+    const { user } = await toCaisse(order);
+    await user.click(await screen.findByRole('button', { name: '← Modifier mes boîtes' }));
+    await user.click(screen.getByRole('button', { name: 'Prendre une boîte vide sur la pile' }));
+    await user.type(screen.getByRole('textbox', { name: 'Nom de la boîte 2' }), 'Karim');
+    await user.click(screen.getByRole('button', { name: /Boulgour, 2,00 DT, ajouter/ }));
+    await user.click(screen.getByRole('button', { name: 'Aller à la caisse →' }));
+
+    const receipt = await screen.findByLabelText('Reçu');
+    // chaque boîte porte sa part : 4,00 DT en millimes, 2,00 DT chacune
+    expect(within(receipt).getAllByText('Livraison · ta part (1/2)')).toHaveLength(2);
+    expect(within(receipt).getByText('dont livraison 4,00 DT, partagée entre 2 boîtes')).toBeInTheDocument();
+
+    await user.click(screen.getByRole('radio', { name: /À emporter/ }));
+    await user.click(screen.getByRole('button', { name: /^Payer/ }));
+    expect(await screen.findByText('Qui paie quoi')).toBeInTheDocument();
+    expect(screen.getByText('Karim (boîte 2)')).toBeInTheDocument();
+  });
+
+  it('dit qu’une portion vient de s’épuiser, sans jamais donner de quantité', async () => {
+    const { user } = await toCaisse(() => json({ portionId: 'escalope', message: 'Bientôt de retour' }, 409));
+
+    await user.click(await screen.findByRole('radio', { name: /À emporter/ }));
+    await user.click(screen.getByRole('button', { name: /^Payer/ }));
+
+    const alert = await screen.findByRole('alert');
+    expect(alert).toHaveTextContent('Escalope grillée est bientôt de retour');
+    expect(alert).not.toHaveTextContent(/\d+ (portion|restant)/);
+    expect(screen.getByRole('button', { name: /^Payer/ })).toBeEnabled(); // il peut corriger et réessayer
+  });
+
+  it('retire une ligne puis la dernière boîte : retour à un plateau vide', async () => {
+    const { user } = await toCaisse();
+
+    await user.click(await screen.findByRole('button', { name: 'Retirer Escalope grillée du plateau' }));
+
+    expect(screen.getByText('Ton plateau est vide. Retourne à la vitrine pour choisir tes portions.')).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: '← Retour à la vitrine' }));
+    expect(screen.getByRole('button', { name: 'Aller à la caisse →' })).toBeDisabled();
+  });
+
+  it('supprime les boîtes vides en passant en caisse', async () => {
+    const stub = stubApi({ catalog });
+    const user = userEvent.setup();
+    render(<App />);
+    await user.click(await screen.findByRole('button', { name: /Escalope grillée, 6,50 DT, ajouter/ }));
+    await user.click(screen.getByRole('button', { name: 'Prendre une boîte vide sur la pile' }));
+    expect(screen.getByRole('group', { name: /^Boîte 2/ })).toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: 'Aller à la caisse →' }));
+    await screen.findByLabelText('Reçu');
+    expect(stub).toBeDefined();
+    expect(screen.queryByText('Livraison · ta part')).not.toBeInTheDocument(); // une seule boîte facturée
+
+    await user.click(screen.getByRole('button', { name: '← Modifier mes boîtes' }));
+    await waitFor(() => expect(screen.queryByRole('group', { name: /^Boîte 2/ })).not.toBeInTheDocument());
+  });
+});
+
+describe('départ du tapis', () => {
+  it('le tapis roule avant d’afficher la caisse, puis elle apparaît', async () => {
+    vi.stubGlobal('matchMedia', () => ({ matches: false, addEventListener() {}, removeEventListener() {} }));
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    stubApi({ catalog });
+    const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
+    render(<App />);
+    await user.click(await screen.findByRole('button', { name: /Escalope grillée, 6,50 DT, ajouter/ }));
+
+    await user.click(screen.getByRole('button', { name: 'Aller à la caisse →' }));
+    expect(screen.getByRole('button', { name: 'Aller à la caisse →' })).toBeDisabled(); // déjà parti
+    expect(screen.queryByLabelText('Reçu')).not.toBeInTheDocument();
+
+    await vi.advanceTimersByTimeAsync(BELT_MS);
+    expect(await screen.findByLabelText('Reçu')).toBeInTheDocument();
+  });
+});

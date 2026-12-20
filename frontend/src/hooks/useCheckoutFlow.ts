@@ -51,6 +51,14 @@ export function useCheckoutFlow({ tray, apply, portionsById, settings, onLeaveVi
     }, BELT_MS);
   }, [apply, onLeaveVitrine]);
 
+  /** Sélecteur de zone : la caisse tout de suite, sans le départ du tapis. */
+  const showCaisse = useCallback(() => {
+    onLeaveVitrine();
+    apply(removeEmptyBoxes);
+    setError(null);
+    setView('caisse');
+  }, [apply, onLeaveVitrine]);
+
   const backToVitrine = useCallback(() => {
     setError(null);
     setView('vitrine');
@@ -97,5 +105,5 @@ export function useCheckoutFlow({ tray, apply, portionsById, settings, onLeaveVi
     setView('vitrine');
   }, [apply]);
 
-  return { view, mode, setMode, address, setAddress, running, paying, error, order, goCaisse, backToVitrine, pay, newOrder };
+  return { view, mode, setMode, address, setAddress, running, paying, error, order, goCaisse, showCaisse, backToVitrine, pay, newOrder };
 }

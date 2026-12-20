@@ -40,7 +40,7 @@ async function dragTo(card: HTMLElement, target: Element | null, pointerType = '
 
 describe('glisser-déposer', () => {
   it('montre la portion en main et les boîtes qui l’attendent', async () => {
-    render(<App />);
+    render(<App start="vitrine" />);
     await screen.findByRole('button', { name: /Escalope grillée/ });
 
     fireEvent.pointerDown(escalope(), { button: 0, pointerType: 'mouse', clientX: 10, clientY: 10 });
@@ -56,7 +56,7 @@ describe('glisser-déposer', () => {
 
   it('pose la portion dans la boîte visée, qui devient active, sans l’ajouter deux fois', async () => {
     const user = userEvent.setup();
-    render(<App />);
+    render(<App start="vitrine" />);
     await screen.findByRole('button', { name: /Escalope grillée/ });
     await user.click(screen.getByRole('button', { name: 'Prendre une boîte vide sur la pile' }));
 
@@ -68,7 +68,7 @@ describe('glisser-déposer', () => {
   });
 
   it('crée une boîte quand la portion est lâchée sur la pile', async () => {
-    render(<App />);
+    render(<App start="vitrine" />);
     await screen.findByRole('button', { name: /Escalope grillée/ });
 
     await dragTo(escalope(), screen.getByRole('button', { name: 'Prendre une boîte vide sur la pile' }));
@@ -77,7 +77,7 @@ describe('glisser-déposer', () => {
   });
 
   it('renvoie la portion en vitrine si elle tombe à côté', async () => {
-    render(<App />);
+    render(<App start="vitrine" />);
     await screen.findByRole('button', { name: /Escalope grillée/ });
 
     await dragTo(escalope(), document.body);
@@ -87,7 +87,7 @@ describe('glisser-déposer', () => {
   });
 
   it('ne démarre rien au doigt ni sur une portion épuisée', async () => {
-    render(<App />);
+    render(<App start="vitrine" />);
     await screen.findByRole('button', { name: /Escalope grillée/ });
 
     await dragTo(escalope(), box('Boîte 1'), 'touch');

@@ -18,7 +18,7 @@ function serve(body: unknown, status = 200) {
 async function ready() {
   serve(catalog);
   const user = userEvent.setup();
-  render(<App />);
+  render(<App start="vitrine" />);
   await screen.findByRole('button', { name: /Escalope grillée, 6,50 DT, ajouter/ });
   return user;
 }
@@ -50,7 +50,7 @@ describe('vitrine', () => {
 
   it('propose de réessayer si le backend ne répond pas', async () => {
     serve({}, 503);
-    render(<App />);
+    render(<App start="vitrine" />);
     expect(await screen.findByRole('alert')).toHaveTextContent('La vitrine ne répond pas');
     expect(screen.getByRole('button', { name: 'Réessayer' })).toBeInTheDocument();
   });
@@ -138,7 +138,7 @@ describe('boîtes et tapis', () => {
     vi.useFakeTimers({ shouldAdvanceTime: true });
     serve(catalog);
     const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
-    render(<App />);
+    render(<App start="vitrine" />);
     await screen.findByRole('button', { name: /Escalope grillée, 6,50/ });
 
     await user.click(screen.getByRole('button', { name: 'Supprimer Boîte 1' }));

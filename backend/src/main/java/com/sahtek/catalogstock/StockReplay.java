@@ -1,0 +1,126 @@
+package com.sahtek.catalogstock;
+
+import com.sahtek.catalogstock.CatalogProperties.PortionConfig;
+import com.sahtek.catalogstock.StockSnapshot.Bac;
+import com.sahtek.catalogstock.StockSnapshot.OpenBatch;
+import com.sahtek.catalogstock.StockSnapshot.SalesSample;
+import com.sahtek.journal.EventTypes;
+import com.sahtek.journal.JournalEvent;
+import java.time.Instant;
+import java.util.ArrayList;
+import java.util.Iterator;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+
+/**
+ * Reconstruction pure du stock depuis le journal (ADR 0002), sans base de données : testable seul.
+ * Les commandes et les retraits consomment les bacs dans l'ordre d'arrivée (FIFO), sauf retrait d'un bac précis.
+ */
+public final class StockReplay {
+
+    public static final String INITIAL_BAC_PREFIX = "initial-";
+
+    private StockReplay() {}
+
+    /** Bac en cours de rejeu : {@code remaining} diminue à chaque vente ou retrait. */
+    private static final class MutableBac {
+        final String bacId;
+        final String portionId;
+        final Instant readyAt;
+        int remaining;
+
+        MutableBac(String bacId, String portionId, int remaining, Instant readyAt) {
+            this.bacId = bacId;
+            this.portionId = portionId;
+            this.remaining = remaining;
+            this.readyAt = readyAt;
+        }
+    }
+
+    public static StockSnapshot replay(List<PortionConfig> portions, List<JournalEvent> events) {
+        Map<String, Integer> inProgress = new LinkedHashMap<>();
+        Map<String, List<SalesSample>> sales = new LinkedHashMap<>();
+        Map<String, OpenBatch> open = new LinkedHashMap<>();
+        Map<String, MutableBac> bacs = new LinkedHashMap<>();
+        portions.forEach(p -> {
+            inProgress.put(p.id(), 0);
+            sales.put(p.id(), new ArrayList<>());
+        });
+
+        Instant first = events.isEmpty() ? null : events.get(0).occurredAt();
+        // Stock d'ouverture : un bac par portion, âge compté depuis l'ouverture du service.
+        for (PortionConfig p : portions) {
+            if (p.initialStock() > 0) {
+                bacs.put(INITIAL_BAC_PREFIX + p.id(), new MutableBac(INITIAL_BAC_PREFIX + p.id(), p.id(),
+                        p.initialStock(), first));
+            }
+        }
+
+        for (JournalEvent e : events) {
+            var payload = e.payload();
+            switch (e.type()) {
+                case EventTypes.ORDER_PLACED -> payload.get("items").forEach(item -> {
+                    String id = item.get("portionId").asText();
+                    int quantity = item.get("quantity").asInt();
+                    consumeFifo(bacs, id, quantity);
+                    sales.computeIfAbsent(id, k -> new ArrayList<>()).add(new SalesSample(e.occurredAt(), quantity));
+                });
+                case EventTypes.BATCH_STARTED -> {
+                    String id = payload.get("portionId").asText();
+                    int quantity = payload.get("quantity").asInt();
+                    inProgress.merge(id, quantity, Integer::sum);
+                    String batchId = payload.get("batchId").asText();
+                    open.put(batchId, new OpenBatch(batchId, id, quantity, e.occurredAt()));
+                }
+                case EventTypes.BATCH_READY -> {
+                    String id = payload.get("portionId").asText();
+                    int quantity = payload.get("quantity").asInt();
+                    String bacId = payload.hasNonNull("batchId") ? payload.get("batchId").asText() : "ready-" + e.id();
+                    bacs.put(bacId, new MutableBac(bacId, id, quantity, e.occurredAt()));
+                    if (payload.hasNonNull("batchId") && open.remove(bacId) != null) {
+                        inProgress.merge(id, -quantity, Integer::sum);
+                    }
+                }
+                case EventTypes.STOCK_DISCARDED -> {
+                    String id = payload.get("portionId").asText();
+                    int quantity = payload.get("quantity").asInt();
+                    if (payload.hasNonNull("bacId")) {
+                        MutableBac bac = bacs.get(payload.get("bacId").asText());
+                        if (bac != null) {
+                            bac.remaining -= Math.min(quantity, bac.remaining);
+                        }
+                    } else {
+                        consumeFifo(bacs, id, quantity);
+                    }
+                }
+                default -> { /* autres événements : sans effet sur le stock */ }
+            }
+        }
+
+        Map<String, Integer> ready = new LinkedHashMap<>();
+        portions.forEach(p -> ready.put(p.id(), 0));
+        List<Bac> visible = new ArrayList<>();
+        for (MutableBac b : bacs.values()) {
+            if (b.remaining > 0) {
+                ready.merge(b.portionId, b.remaining, Integer::sum);
+                visible.add(new Bac(b.bacId, b.portionId, b.remaining, b.readyAt));
+            }
+        }
+        return new StockSnapshot(ready, inProgress, List.copyOf(open.values()), sales, List.copyOf(visible), first);
+    }
+
+    /** Consomme {@code quantity} portions de la portion, du bac le plus ancien au plus récent. */
+    private static void consumeFifo(Map<String, MutableBac> bacs, String portionId, int quantity) {
+        int left = quantity;
+        Iterator<MutableBac> it = bacs.values().iterator();
+        while (left > 0 && it.hasNext()) {
+            MutableBac bac = it.next();
+            if (bac.portionId.equals(portionId) && bac.remaining > 0) {
+                int take = Math.min(left, bac.remaining);
+                bac.remaining -= take;
+                left -= take;
+            }
+        }
+    }
+}

@@ -14,7 +14,8 @@ public record SimulatorProperties(Instant serviceStart, int durationMinutes, dou
                                   int itemsPerOrder, int kitchenReactionMinutes, Map<String, Double> popularity,
                                   long seed, int runs, java.util.List<Double> robustnessProfileScales,
                                   java.util.List<Integer> sensitivityWindows, java.util.List<Integer> sensitivityMargins,
-                                  java.util.List<Integer> sensitivityMinWindows) {
+                                  java.util.List<Integer> sensitivityMinWindows,
+                                  java.util.List<Double> sensitivityDivergenceRatios) {
 
     /** Commandes par heure à la minute {@code minute} du service. */
     public double ordersPerHourAt(int minute) {

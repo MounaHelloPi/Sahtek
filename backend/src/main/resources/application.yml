@@ -15,6 +15,12 @@ sahtek:
   # Vitrine (FR-30) : taille de « Les plus vendus ». Le classement vient des ventes du journal, jamais saisi.
   storefront:
     best-seller-count: 12
+  # Cuisine (FR-10, FR-14, FR-43). Hypothèses SIMULÉES, à valider avec un chef.
+  kitchen:
+    escalation-minutes: 5        # alerte non confirmée (aucun lot lancé) depuis ce délai : escalade
+    max-quality-minutes: 120     # durée max de qualité d'un bac en vitrine, par défaut
+    quality-warning-percent: 75  # à partir de ce pourcentage de la durée max : « fraîcheur avancée »
+    quality-overrides: {}        # durée max propre à une portion, ex. { escalope: 90 }
   # Caisse (FR-32, FR-41, FR-42) : tarifs et délais d'EXEMPLE, à confirmer.
   checkout:
     packaging-per-box: 0.600        # emballage facturé par boîte remplie (boîte + sac individuel)
@@ -43,6 +49,29 @@ sahtek:
       batch-min: 4
       batch-max: 12
       profile-scale: 1.0               # 1 = profils tels que configurés
+  # Assistant à règles (ADR 0013). Valeur SIMULÉE, hypothèse à valider : écart relatif au-delà duquel
+  # l'assistant se fie aux ventes observées plutôt qu'au profil horaire (0.5 = 50 %).
+  recommendation:
+    assistant:
+      divergence-ratio: 0.5
+    # Chat de Sami (FR-35, docs/sami-regles-proposition.md) : plafonds validés par Mouna.
+    sami:
+      max-boxes: 10
+      max-items-per-sentence: 20
+    # Fournisseur de langage optionnel (ADR 0013-0015). NONE : aucun appel, assistant à règles.
+    # Budgets et plafond : HYPOTHÈSES à valider sur le simulateur. Clé d'API : variable d'environnement, jamais dans le dépôt.
+    provider:
+      kind: NONE
+      max-input-tokens: 800
+      max-output-tokens: 200
+      daily-call-cap: 100
+      anthropic:
+        base-url: https://api.anthropic.com
+        model: claude-haiku-5-5
+        api-key: ${ANTHROPIC_API_KEY:}
+      ollama:
+        base-url: http://localhost:11434
+        model: llama3.2
   catalog:
     - id: escalope
       name: Escalope grillée
@@ -189,3 +218,5 @@ sahtek:
     sensitivity-windows: [10, 20, 30, 45, 60]
     sensitivity-margins: [0, 5, 10]
     sensitivity-min-windows: [1, 5, 10, 30]   # 30 = pas de correction (la fenêtre entière)
+    # Sensibilité de l'assistant au seuil d'écart (hypothèses à valider ; 2.0 = règle quasi jamais déclenchée).
+    sensitivity-divergence-ratios: [0.1, 0.25, 0.5, 1.0, 2.0]

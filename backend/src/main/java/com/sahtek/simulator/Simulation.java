@@ -9,6 +9,8 @@ import com.sahtek.engine.LinearTrendDemand;
 import com.sahtek.engine.RateLaunchPolicy;
 import com.sahtek.engine.Sale;
 import com.sahtek.engine.TrendLaunchPolicy;
+import com.sahtek.recommendation.AssistantRecommender;
+import com.sahtek.recommendation.Proposal;
 import java.time.Clock;
 import java.time.Duration;
 import java.util.ArrayList;
@@ -104,6 +106,11 @@ public final class Simulation {
             case ENGINE -> new RateLaunchPolicy(scenario.engine(), PortionPlans.rate(scenario.catalog()));
             case ENGINE_TREND -> new TrendLaunchPolicy(scenario.trend(), PortionPlans.trend(scenario.catalog()),
                     new LinearTrendDemand(scenario.trend().slopeWeight()));
+            case ENGINE_ASSISTANT -> {
+                var assistant = new AssistantRecommender(scenario.assistant(), scenario.trend(),
+                        PortionPlans.trend(scenario.catalog()), new LinearTrendDemand(scenario.trend().slopeWeight()));
+                yield in -> assistant.propose(in).map(Proposal::launch);
+            }
         };
     }
 

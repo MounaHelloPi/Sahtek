@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { OrderError, placeOrder, type OrderConfirmation } from '../api';
 import type { Portion } from '../catalog';
 import { filledBoxes, type CheckoutSettings, type Mode } from '../checkout';
+import { playCashRegister } from '../effects/audio';
 import { prefersReducedMotion } from '../effects/motion';
 import { emptyTray, portionCount, removeEmptyBoxes, type Tray } from '../tray';
 
@@ -80,6 +81,7 @@ export function useCheckoutFlow({ tray, apply, portionsById, settings, onLeaveVi
         })),
       });
       setOrder({ confirmation, portions: boxes.reduce((sum, b) => sum + portionCount(b), 0) });
+      playCashRegister();
       setView('done');
     } catch (failure) {
       if (failure instanceof OrderError && failure.status === 409 && failure.portionId) {

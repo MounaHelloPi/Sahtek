@@ -1706,6 +1706,42 @@ body:has(.ghost) {
   transform: translateY(-2px);
 }
 
+/* Hotspots de zone (FR-1b) : pastilles posées dans le bandeau du décor, en pourcentage de la largeur. */
+.hotspot--zone {
+  top: 8px;
+  z-index: 2;
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  border-radius: 999px;
+}
+
+.hotspot--zone .hotspot__label {
+  background: #ffffff;
+}
+
+.hotspot--to-caisse {
+  right: 3%;
+}
+
+.hotspot--to-vitrine {
+  left: 3%;
+}
+
+.hotspot--zone:hover:not([aria-disabled='true']) .hotspot__label,
+.hotspot--zone:focus-visible .hotspot__label {
+  background: #ffffff;
+  transform: translateY(-2px);
+}
+
+.hotspot--zone[aria-disabled='true'] {
+  cursor: not-allowed;
+}
+
+.hotspot--zone[aria-disabled='true'] .hotspot__label {
+  opacity: 0.6;
+}
+
 @keyframes floorGlow {
   0%,
   100% {

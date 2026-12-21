@@ -87,3 +87,30 @@ describe('scène : caméra, flèches de bord, ambiance', () => {
     expect(screen.getByRole('button', { name: 'Ambiance sonore : activée' })).toHaveAttribute('aria-pressed', 'true');
   });
 });
+
+describe('hotspots de la scène (FR-1b)', () => {
+  it('la pastille « Caisse » est verrouillée avec sa raison tant que le plateau est vide', async () => {
+    stubApi({ catalog });
+    const user = userEvent.setup();
+    render(<App start="vitrine" />);
+    const spot = screen.getByRole('button', { name: 'Aller à la caisse : payer' });
+    expect(spot).toHaveAttribute('aria-disabled', 'true');
+    expect(spot).toHaveTextContent('Plateau vide');
+    await user.click(spot);
+    expect(screen.getByText('Tu regardes :', { exact: false })).toHaveTextContent('La vitrine');
+  });
+
+  it('mène à la caisse, puis la pastille « La vitrine » revient, au clavier aussi', async () => {
+    stubApi({ catalog });
+    const user = userEvent.setup();
+    render(<App start="vitrine" />);
+    await user.click(await screen.findByRole('button', { name: /Escalope grillée, 6,50 DT, ajouter/ }));
+    const toCaisse = screen.getByRole('button', { name: 'Aller à la caisse : payer' });
+    expect(toCaisse).not.toHaveAttribute('aria-disabled');
+    toCaisse.focus();
+    await user.keyboard('{Enter}');
+    expect(screen.getByText('Tu regardes :', { exact: false })).toHaveTextContent('La caisse');
+    await user.click(screen.getByRole('button', { name: 'Aller à la vitrine : compose ton plateau' }));
+    expect(screen.getByText('Tu regardes :', { exact: false })).toHaveTextContent('La vitrine');
+  });
+});

@@ -17,6 +17,7 @@ import { applySamiActions } from './sami';
 import { UndoBar } from './components/UndoBar';
 import { Vitrine } from './components/Vitrine';
 import { ZoneBar, type Zone } from './components/ZoneBar';
+import { ZoneHotspot } from './components/ZoneHotspot';
 import { etaLabel, priceTray, totalLabel } from './checkout';
 import { useCatalog } from './hooks/useCatalog';
 import { useCheckoutFlow } from './hooks/useCheckoutFlow';
@@ -401,6 +402,7 @@ export function App({ start = 'entree' }: AppProps) {
               inert={zoneIndex !== 1}
             >
               <Decor sway={sway} />
+              <ZoneHotspot target="caisse" disabled={zoneLocks.caisse} onPick={pickZone} />
               <Vitrine
                 load={load}
                 onRetry={retry}
@@ -448,6 +450,7 @@ export function App({ start = 'entree' }: AppProps) {
               aria-hidden={zoneIndex !== 2 || undefined}
               inert={zoneIndex !== 2}
             >
+              <ZoneHotspot target="vitrine" disabled={zoneLocks.vitrine} onPick={pickZone} />
               {entered && view === 'caisse' && settings && price && (
                 <Caisse
                   tray={tray}

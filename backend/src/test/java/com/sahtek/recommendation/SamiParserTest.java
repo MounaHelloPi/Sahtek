@@ -55,13 +55,26 @@ class SamiParserTest {
     }
 
     @Test
-    void darijaZouzEtTroisElbaCreentDeuxBoites() {
-        SamiReply r = parse("zouz 3elba escalope");
+    void darijaZouzBoitesCreeDeuxBoites() {
+        SamiReply r = parse("zouz boites escalope");
 
         assertThat(r.actions()).singleElement().satisfies(a -> {
             assertThat(a.kind()).isEqualTo(Kind.NEW_BOXES);
             assertThat(a.boxes()).hasSize(2);
         });
+    }
+
+    @Test
+    void darijaWehedEtTletaSontLusCommeNombres() {
+        assertThat(SamiText.cardinal("wehed")).isEqualTo(1);
+        assertThat(SamiText.cardinal("zouz")).isEqualTo(2);
+        assertThat(SamiText.cardinal("tleta")).isEqualTo(3);
+    }
+
+    @Test
+    void thninEstLuCommeDeux() {
+        assertThat(SamiText.cardinal("thnin")).isEqualTo(2);
+        assertThat(SamiText.cardinal("tnin")).isNull();
     }
 
     @Test

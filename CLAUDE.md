@@ -40,7 +40,7 @@ Projet portfolio : commande en ligne d'un resto healthy « paie ce que tu manges
 - Tranches verticales de bout en bout (liste dans `SPEC.md`), squelette fonctionnel d'abord.
 - Une tranche est finie quand son scénario de simulateur passe et que les tests sont verts.
 - Scène illustrée à hotspots (SVG/CSS) d'abord ; la 3D est un bonus après le 15 janvier 2027 et ne doit jamais bloquer le reste. Hotspots accessibles au clavier, avec libellé.
-- Règle de coupe : sans chiffres du simulateur au 28 décembre, rien d'autre ne commence ; gel des fonctionnalités le 11 janvier.
+- Règle de coupe : sans chiffres du simulateur au 28 décembre, rien d'autre ne commence ; gel des fonctionnalités le 11 janvier. Exception décidée par Mouna le 21 décembre 2026 : l'auto-apprentissage de Sami (ADR 0019) est prioritaire et peut démarrer avant ces chiffres ; le gel du 11 janvier reste en vigueur.
 
 ## Commandes
 

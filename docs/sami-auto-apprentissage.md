@@ -152,7 +152,7 @@ Priorité : haute (décision de Mouna, 21 déc. 2026). Les tranches 1 à 3 sont 
 ## 9. Décisions de Mouna (21 déc. 2026)
 
 1. **Relecture admin obligatoire** pour toute nouvelle entrée (`promotion.mode: REVIEW`). Le mode `AUTO_TYPOS` reste prévu, désactivé.
-2. **Sami n'apprend que les lettres latines.** Les mots en lettres arabes ne sont jamais ajoutés au lexique appris : ils sont **délégués au LLM** (§ 6), quand un fournisseur est configuré. Sans fournisseur, Sami garde ce qu'il comprend déjà de l'arabe (FR-40) et demande de reformuler ou de choisir dans la liste. Le relecteur des entrées en lettres latines reste à nommer (voir « Pour démarrer »).
+2. **Sami n'apprend que les lettres latines.** Les mots en lettres arabes ne sont jamais ajoutés au lexique appris : ils sont **délégués au LLM** (§ 6), quand un fournisseur est configuré. Sans fournisseur, Sami garde ce qu'il comprend déjà de l'arabe (FR-40) et demande de reformuler ou de choisir dans la liste. Les entrées en lettres latines sont relues par Mouna (voir « Pour démarrer »).
 3. **Seuils** en configuration (§ 3 et 5), valeurs « hyp. » comme point de départ, à régler avec le simulateur.
 4. **`sami_lexicon_candidates` est le « proposals » du lexique** (ADR 0004) ; seule la promotion écrit le lexique actif.
 5. **Vie privée** : mots isolés validés et identifiant de session haché, rétention de 30 jours des candidates, jamais de phrase entière.
@@ -161,8 +161,8 @@ Priorité : haute (décision de Mouna, 21 déc. 2026). Les tranches 1 à 3 sont 
 8. **Calendrier** : fonctionnalité prioritaire, exception à la règle de coupe du 28 décembre (§ 8) ; gel du 11 janvier maintenu.
 
 ### Pour démarrer le code
-- Nommer qui relit les entrées en lettres latines (je suppose Mouna) et où elle ou il relit : écran du backoffice (§ 5).
-- Dire si `CLAUDE.md` doit citer l'exception au calendrier.
+- Relecteur : Mouna, dans un écran du backoffice (§ 5) — confirmé le 21 déc. 2026.
+- `CLAUDE.md` cite l'exception au calendrier — fait.
 - Reste à fixer à l'implémentation, sans blocage : le classement exact des mots inconnus (§ 3) et les valeurs de départ du limiteur de débit (§ 5).
 
 ## 10. Exigences proposées pour `SPEC.md` (après validation)

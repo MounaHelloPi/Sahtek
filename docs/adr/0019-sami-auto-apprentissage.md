@@ -34,4 +34,4 @@ Mouna a décidé le 21 déc. 2026 que cette fonctionnalité est prioritaire. Ell
 - Questions de Sami : formulations darija existantes uniquement.
 
 ## Questions ouvertes
-Qui relit les entrées en lettres latines. Voir `docs/sami-auto-apprentissage.md` § 9.
+Aucune bloquante. Relecteur : Mouna, dans un écran du backoffice. Voir `docs/sami-auto-apprentissage.md` § 9.

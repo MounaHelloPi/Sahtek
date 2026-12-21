@@ -10,9 +10,9 @@ import java.util.Map;
 final class SamiText {
 
     private static final Map<String, Integer> CARDINALS = Map.ofEntries(
-            Map.entry("1", 1), Map.entry("un", 1), Map.entry("une", 1), Map.entry("wahed", 1),
-            Map.entry("2", 2), Map.entry("deux", 2), Map.entry("tnin", 2), Map.entry("zouz", 2),
-            Map.entry("3", 3), Map.entry("trois", 3), Map.entry("tletha", 3),
+            Map.entry("1", 1), Map.entry("un", 1), Map.entry("une", 1), Map.entry("wahed", 1), Map.entry("wehed", 1),
+            Map.entry("2", 2), Map.entry("deux", 2), Map.entry("zouz", 2),
+            Map.entry("3", 3), Map.entry("trois", 3), Map.entry("tletha", 3), Map.entry("tleta", 3),
             Map.entry("4", 4), Map.entry("quatre", 4), Map.entry("arb3a", 4),
             Map.entry("5", 5), Map.entry("cinq", 5), Map.entry("khamsa", 5),
             Map.entry("6", 6), Map.entry("six", 6), Map.entry("setta", 6));

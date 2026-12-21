@@ -65,6 +65,21 @@ class SamiParserTest {
     }
 
     @Test
+    void darijaWehedEtTletaSontLusCommeNombres() {
+        assertThat(SamiText.cardinal("wehed")).isEqualTo(1);
+        assertThat(SamiText.cardinal("zouz")).isEqualTo(2);
+        assertThat(SamiText.cardinal("tleta")).isEqualTo(3);
+    }
+
+    @Test
+    void motsNonTunisiensOuIncertainsNeSontPasLusCommeNombresNiBoites() {
+        assertThat(SamiText.cardinal("tnin")).isNull();
+        SamiReply r = parse("2 elba escalope");
+
+        assertThat(r.actions().stream().map(Action::kind)).doesNotContain(Kind.NEW_BOXES);
+    }
+
+    @Test
     void sansNombreDeBoitesLaPortionVaDansLaBoiteActive() {
         SamiReply r = parse("escalope");
 

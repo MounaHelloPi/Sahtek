@@ -142,6 +142,8 @@ Chaque ligne = test automatisé, sans réseau ni LLM réel.
 
 ## 8. Plan par tranches (si validé)
 
+Priorité : haute (décision de Mouna, 21 déc. 2026). Les tranches 1 à 3 sont à finir avant le gel du 11 janvier ; la tranche 4 doit livrer le scénario de simulateur avant, pour que les chiffres existent à la livraison du 15 janvier 2027. Le choix 4 (écriture côté serveur) et le choix 1 (relecture) conditionnent la tranche 2 et sont à trancher en premier.
+
 1. Classification des mots inconnus + score de confiance, sans stockage ; questions et boutons côté chat.
 2. Journal : événements de vote, table de candidates, validation de forme, politique de promotion.
 3. Lexique appris en lecture seule dans le parseur + écran de relecture.
@@ -155,7 +157,7 @@ Chaque ligne = test automatisé, sans réseau ni LLM réel.
 4. **Écriture côté serveur par Sami** : l'ADR 0004 dit que l'agent n'écrit que dans `proposals`. Je propose que `sami_lexicon_candidates` soit ce « `proposals` du lexique » et que seule la promotion (déterministe + admin) écrive le lexique actif. À confirmer, ou sinon une ligne dans `proposals` par vote.
 5. **Vie privée et durée de conservation** : OK pour ne garder que des mots isolés validés et un identifiant de session haché, avec 30 jours de rétention des candidates ?
 6. **LLM dans cette version** : interface et faux adaptateur seulement (cohérent avec l'ADR 0013, ma recommandation), ou aussi un adaptateur réel ? Dans ce cas, le choix du fournisseur suit les critères de succès, pas d'office l'API Claude.
-7. **Calendrier** : la règle de coupe de `CLAUDE.md` dit que sans chiffres du simulateur au 28 décembre rien d'autre ne commence, et gel des fonctionnalités le 11 janvier. Cette fonctionnalité est donc à lancer après les chiffres du simulateur, ou à sortir du périmètre livré en janvier 2027. À toi de trancher.
+7. ~~Calendrier~~ **Tranché par Mouna le 21 déc. 2026 : cette fonctionnalité est prioritaire.** Elle passe donc devant la règle de coupe de `CLAUDE.md` (« sans chiffres du simulateur au 28 décembre, rien d'autre ne commence ») : c'est une exception décidée, pas un oubli. Le gel des fonctionnalités du 11 janvier reste en vigueur, et la tranche 4 (scénario de simulateur) sert aussi à produire les chiffres. À toi de dire si `CLAUDE.md` doit citer cette exception.
 8. **Formulations de Sami en darija** dans les questions : je n'ai ajouté aucune expression nouvelle ; si tu en veux, donne-les ou valide mes propositions.
 
 ## 10. Exigences proposées pour `SPEC.md` (après validation)

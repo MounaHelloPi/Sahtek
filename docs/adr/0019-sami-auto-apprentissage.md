@@ -14,6 +14,9 @@ Sami (chat de commande, FR-35, FR-37, FR-40) lit les phrases avec une table d'al
 6. **Le LLM est un repli borné et optionnel.** Il n'est appelé que si les règles et le lexique appris laissent une mention non résolue, après le plafond de questions au client, et seulement si un fournisseur est configuré (ADR 0014). Il reçoit le strict nécessaire, rend une sortie structurée validée contre le catalogue, et sa réponse est présentée au client comme n'importe quelle hypothèse : elle ne devient une candidate que si le client confirme. Budget de tokens, cache et plafonds : ADR 0015 et 0005. Chaque phrase inconnue est payée une fois puis apprise.
 7. **La version livrée n'a pas besoin de LLM** (ADR 0013) : sans fournisseur (`kind: NONE`), la boucle client → vote → relecture → lexique fonctionne entièrement ; le repli devient « choisis dans la liste » ou « reformule ».
 
+## Calendrier
+Mouna a décidé le 21 déc. 2026 que cette fonctionnalité est prioritaire. Elle est donc une exception à la règle de coupe du 28 décembre de `CLAUDE.md` ; le gel du 11 janvier 2027 reste en vigueur et le scénario de simulateur fait partie du périmètre (tranche 4 du document de conception).
+
 ## Conséquences
 - Le parseur reste une fonction pure : il reçoit le lexique (base + appris, version figée) en argument. Même entrée, même sortie, tests reproductibles.
 - Un lexique corrompu ne peut pas fausser une commande : toute proposition reste soumise à « Ajouter à mes boîtes » (FR-35) et à la validation de disponibilité du moteur. Au pire, Sami pose une mauvaise question.

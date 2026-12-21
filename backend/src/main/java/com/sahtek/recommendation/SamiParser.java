@@ -25,7 +25,7 @@ public final class SamiParser {
     static final String EXCEPTION = "Pour une exception, reformule boîte par boîte, par exemple "
             + "« boîte 1 : escalope ; boîte 2 : escalope et pain complet ».";
 
-    private static final Set<String> BOX_WORDS = Set.of("boite", "boites", "3elba");
+    private static final Set<String> BOX_WORDS = Set.of("boite", "boites");
     private static final Set<String> LAST = Set.of("derniere", "dernier");
     private static final Set<String> STOP = Set.of("de", "d", "du", "des", "la", "le", "les", "a", "au", "aux",
             "portion", "portions", "un", "une");

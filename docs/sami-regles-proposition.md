@@ -64,12 +64,12 @@ Chaque portion a un identifiant (catalogue) et des alias. Les alias sont tirés 
 
 - Un nombre écrit devant une portion donne la quantité : « 2 escalope », « deux escalopes ».
 - Sans nombre, la quantité est **1**.
-- Nombres acceptés : chiffres ; français (un, deux, trois, quatre, cinq, six) ; darija (wahed ou wehed, zouz, tletha ou tleta, arb3a, khamsa, setta). Au-delà de 6, Sami demande confirmation.
+- Nombres acceptés : chiffres ; français (un, deux, trois, quatre, cinq, six) ; darija (wahed ou wehed, thnin ou zouz, tletha ou tleta, arb3a, khamsa, setta). Au-delà de 6, Sami demande confirmation.
 - « une portion de », « portion de », « de la », « du », « des » sont ignorés.
 
 ### 2.3 Boîtes
 
-- Une nouvelle boîte n'est créée **que si le client écrit un nombre de boîtes** : « 2 boîtes », « zouz 3elba », « deux boîtes ». Sinon, Sami ajoute dans la **boîte active** ou dans la boîte **nommée**. (FR-37.)
+- Une nouvelle boîte n'est créée **que si le client écrit un nombre de boîtes** : « 2 boîtes », « zouz boîtes », « deux boîtes ». Sinon, Sami ajoute dans la **boîte active** ou dans la boîte **nommée**. (FR-37.)
 - « chacune avec… » répartit la liste dans **chaque** boîte créée.
 - Exceptions (« sauf une avec du pain complet… ») : **hors périmètre des règles de base**, voir « Points à trancher ». Sami le signale et demande de reformuler par boîte.
 - Référence à une boîte : « boîte 2 », « la deuxième boîte », « la dernière », « celle de Sami » (nom donné à la boîte).

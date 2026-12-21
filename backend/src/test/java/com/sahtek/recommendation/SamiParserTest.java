@@ -55,8 +55,8 @@ class SamiParserTest {
     }
 
     @Test
-    void darijaZouzEtTroisElbaCreentDeuxBoites() {
-        SamiReply r = parse("zouz 3elba escalope");
+    void darijaZouzBoitesCreeDeuxBoites() {
+        SamiReply r = parse("zouz boites escalope");
 
         assertThat(r.actions()).singleElement().satisfies(a -> {
             assertThat(a.kind()).isEqualTo(Kind.NEW_BOXES);
@@ -72,11 +72,9 @@ class SamiParserTest {
     }
 
     @Test
-    void motsNonTunisiensOuIncertainsNeSontPasLusCommeNombresNiBoites() {
+    void thninEstLuCommeDeux() {
+        assertThat(SamiText.cardinal("thnin")).isEqualTo(2);
         assertThat(SamiText.cardinal("tnin")).isNull();
-        SamiReply r = parse("2 elba escalope");
-
-        assertThat(r.actions().stream().map(Action::kind)).doesNotContain(Kind.NEW_BOXES);
     }
 
     @Test

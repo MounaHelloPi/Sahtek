@@ -1,6 +1,6 @@
 # ADR 0019 — Auto-apprentissage de Sami : valider avec le client, corriger la base, LLM en dernier recours
 
-**Statut :** Proposée (conception à valider par Mouna avant tout code). Détail du flux, des seuils et des tests : [`docs/sami-auto-apprentissage.md`](../sami-auto-apprentissage.md).
+**Statut :** Acceptée par Mouna le 21 déc. 2026 (conception ; le code suit). Détail du flux, des seuils et des tests : [`docs/sami-auto-apprentissage.md`](../sami-auto-apprentissage.md).
 
 ## Contexte
 Sami (chat de commande, FR-35, FR-37, FR-40) lit les phrases avec une table d'alias écrite à la main (`SamiLexicon`) et un parseur pur (`SamiParser`). Tout mot qu'il ne connaît pas est ignoré en silence. Les clients écrivent de mille façons (fautes, darija en lettres latines, variantes d'écriture) : la table ne sera jamais complète. Mouna veut que Sami s'améliore avec le temps : il vérifie avec le client ce qu'il a compris, corrige sa base d'après la réponse, et n'appelle un LLM qu'en cas de besoin (règle 9 de `CLAUDE.md`, ADR 0015).
@@ -25,5 +25,13 @@ Mouna a décidé le 21 déc. 2026 que cette fonctionnalité est prioritaire. Ell
 - Les seuils sont des hypothèses en configuration (règle 4) à valider sur un corpus et sur le simulateur ; aucun chiffre n'est présenté comme mesuré tant qu'il n'a pas été produit (règle 5).
 - Coût : une file de relecture à tenir. Sans relecteur, rien n'est promu et Sami se comporte comme aujourd'hui.
 
+## Précisions (Mouna, 21 déc. 2026)
+- Relecture admin obligatoire au départ. Seuils en configuration, valeurs de départ à régler avec le simulateur.
+- Sami n'apprend que les lettres latines ; les mots en lettres arabes sont délégués au LLM quand un fournisseur est configuré, et ne rejoignent jamais le lexique appris.
+- La table de candidates tient lieu de `proposals` du lexique (ADR 0004).
+- Conservation 30 jours des candidates, jamais de phrase entière.
+- Version livrée : interface de fournisseur et faux adaptateur seulement.
+- Questions de Sami : formulations darija existantes uniquement.
+
 ## Questions ouvertes
-Voir la section « Choix qui reviennent à Mouna » de `docs/sami-auto-apprentissage.md`.
+Qui relit les entrées en lettres latines. Voir `docs/sami-auto-apprentissage.md` § 9.

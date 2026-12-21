@@ -1,6 +1,6 @@
 # Sami : conception de l'auto-apprentissage (à valider par Mouna)
 
-Statut : **proposition de conception, aucun code**. Décision : [ADR 0019](adr/0019-sami-auto-apprentissage.md). Références : FR-35, FR-37, FR-40 ; règles 1, 2, 4, 5, 8 et 9 de `CLAUDE.md` ; ADR 0002, 0004, 0005, 0013, 0014, 0015. Données simulées (règle 6).
+Statut : **conception validée par Mouna le 21 déc. 2026 (section 9), aucun code**. Décision : [ADR 0019](adr/0019-sami-auto-apprentissage.md). Références : FR-35, FR-37, FR-40 ; règles 1, 2, 4, 5, 8 et 9 de `CLAUDE.md` ; ADR 0002, 0004, 0005, 0013, 0014, 0015. Données simulées (règle 6).
 
 Les valeurs chiffrées sont des **hypothèses de départ**, en configuration, à valider (marquées « hyp. »). Tout ce qui touche au darija et qui n'existe pas déjà dans le dépôt est marqué **[à valider]** : je n'ai rien inventé.
 
@@ -68,7 +68,7 @@ Boutons d'au moins 44 px, libellés explicites, pas de couleur seule (règle 7 t
 - « J'ai compris 2 boîtes avec escalope grillée et salade méchouia. C'est bien ça ? » → [Oui, c'est ça] [Corriger] (le bouton « Corriger » existe déjà).
 - Mot incertain : « « boulgur » : tu veux dire le boulgour ? » → [Oui] [Non, une autre portion] [Aucune de ces portions].
 
-Pas de nouvelle expression en darija dans ces gabarits sans ton accord **[à valider]** ; je réutilise seulement celles déjà dans FR-40 (Ahla, Behi, Samahni, Saha, Mrigel, Ma famma hatta mochkla). Les questions ne disent jamais un stock (règle 8).
+Pas de nouvelle expression en darija dans ces gabarits (décision de Mouna) ; on réutilise seulement celles déjà dans FR-40 (Ahla, Behi, Samahni, Saha, Mrigel, Ma famma hatta mochkla). Les questions ne disent jamais un stock (règle 8).
 
 ## 4. Corriger la base : où et comment
 
@@ -77,7 +77,7 @@ Pas de nouvelle expression en darija dans ces gabarits sans ton accord **[à val
 2. **Lexique appris** : table PostgreSQL, lue au démarrage et à chaque promotion, passée au parseur comme argument (version figée par requête).
 
 ### 4.2 Tables (module `recommendation`, aucun accès par un autre module)
-- `sami_lexicon_candidates` (propositions, mutable) : mot normalisé, portion visée, écriture (latine ou arabe), votes pour, votes contre, nombre de clients distincts, premier et dernier vu, statut `CANDIDATE | READY_FOR_REVIEW | REJECTED`.
+- `sami_lexicon_candidates` (propositions, mutable) : mot normalisé, portion visée, votes pour, votes contre, nombre de clients distincts, premier et dernier vu, statut `CANDIDATE | READY_FOR_REVIEW | REJECTED`.
 - `sami_lexicon_entries` (projection du lexique actif) : mot, portion, version d'apparition, relecteur, date, statut `ACTIVE | REVOKED`.
 - La **source de vérité** est le journal `events` (ADR 0002, JSON versionné). Les deux tables se reconstruisent depuis lui.
 
@@ -92,7 +92,7 @@ Pas de nouvelle expression en darija dans ces gabarits sans ton accord **[à val
 
 Principe : **un client ne peut influencer le lexique que par un vote, et un vote seul ne change rien.**
 
-1. **Validation de forme** avant même de créer une candidate : longueur (2 à 24 caractères, hyp.), lettres latines ou arabes seulement, ni chiffre ni ponctuation, ni mot réservé (nombres, verbes, mots de boîte, mots vides), portion cible existante dans le catalogue.
+1. **Validation de forme** avant même de créer une candidate : longueur (2 à 24 caractères, hyp.), lettres latines seulement (l'arabe n'est jamais appris, voir § 9), ni chiffre ni ponctuation, ni mot réservé (nombres, verbes, mots de boîte, mots vides), portion cible existante dans le catalogue.
 2. **Un vote par client et par couple (mot, portion).** « Client » = identifiant de session anonyme, haché, sans donnée personnelle.
 3. **Seuil de répétition** pour devenir *prête à relire* : au moins `min-distinct-clients` clients distincts (hyp. 5), taux d'accord ≥ `min-agreement` (hyp. 0,8), sur une durée minimale (hyp. 2 jours) pour éviter un pic de spam d'une minute.
 4. **Conflit** : si un deuxième couple pour le même mot dépasse `conflict-share` (hyp. 0,25), la candidate est bloquée : à la relecture, l'admin choisit « une seule portion », « mot ambigu : demander lequel » ou « rejeter ».
@@ -142,23 +142,28 @@ Chaque ligne = test automatisé, sans réseau ni LLM réel.
 
 ## 8. Plan par tranches (si validé)
 
-Priorité : haute (décision de Mouna, 21 déc. 2026). Les tranches 1 à 3 sont à finir avant le gel du 11 janvier ; la tranche 4 doit livrer le scénario de simulateur avant, pour que les chiffres existent à la livraison du 15 janvier 2027. Le choix 4 (écriture côté serveur) et le choix 1 (relecture) conditionnent la tranche 2 et sont à trancher en premier.
+Priorité : haute (décision de Mouna, 21 déc. 2026). Les tranches 1 à 3 sont à finir avant le gel du 11 janvier ; la tranche 4 doit livrer le scénario de simulateur avant, pour que les chiffres existent à la livraison du 15 janvier 2027. Les décisions 1 et 4 de la section 9 (relecture, table de candidates) sont prises : la tranche 2 peut démarrer.
 
 1. Classification des mots inconnus + score de confiance, sans stockage ; questions et boutons côté chat.
 2. Journal : événements de vote, table de candidates, validation de forme, politique de promotion.
 3. Lexique appris en lecture seule dans le parseur + écran de relecture.
 4. Interface de fournisseur pour Sami + faux adaptateur + cache + plafonds ; scénario de simulateur.
 
-## 9. Choix qui reviennent à Mouna
+## 9. Décisions de Mouna (21 déc. 2026)
 
-1. **Relecture obligatoire ou promotion automatique ?** Ma recommandation : relecture obligatoire pour tout au départ, parce que le darija doit être juste. Alternative : `AUTO_TYPOS` pour les seules fautes à distance 1 d'un alias de base.
-2. **Qui relit le darija et l'arabe ?** Il faut un relecteur qui lit les deux écritures. Sami doit-il aussi apprendre l'écriture arabe (le chat la comprend déjà, FR-40) ou seulement les lettres latines **[à valider]** ?
-3. **Seuils de départ** (§ 3 et § 5) : les valeurs marquées « hyp. » te conviennent-elles comme point de départ, à ajuster sur le simulateur ?
-4. **Écriture côté serveur par Sami** : l'ADR 0004 dit que l'agent n'écrit que dans `proposals`. Je propose que `sami_lexicon_candidates` soit ce « `proposals` du lexique » et que seule la promotion (déterministe + admin) écrive le lexique actif. À confirmer, ou sinon une ligne dans `proposals` par vote.
-5. **Vie privée et durée de conservation** : OK pour ne garder que des mots isolés validés et un identifiant de session haché, avec 30 jours de rétention des candidates ?
-6. **LLM dans cette version** : interface et faux adaptateur seulement (cohérent avec l'ADR 0013, ma recommandation), ou aussi un adaptateur réel ? Dans ce cas, le choix du fournisseur suit les critères de succès, pas d'office l'API Claude.
-7. ~~Calendrier~~ **Tranché par Mouna le 21 déc. 2026 : cette fonctionnalité est prioritaire.** Elle passe donc devant la règle de coupe de `CLAUDE.md` (« sans chiffres du simulateur au 28 décembre, rien d'autre ne commence ») : c'est une exception décidée, pas un oubli. Le gel des fonctionnalités du 11 janvier reste en vigueur, et la tranche 4 (scénario de simulateur) sert aussi à produire les chiffres. À toi de dire si `CLAUDE.md` doit citer cette exception.
-8. **Formulations de Sami en darija** dans les questions : je n'ai ajouté aucune expression nouvelle ; si tu en veux, donne-les ou valide mes propositions.
+1. **Relecture admin obligatoire** pour toute nouvelle entrée (`promotion.mode: REVIEW`). Le mode `AUTO_TYPOS` reste prévu, désactivé.
+2. **Sami n'apprend que les lettres latines.** Les mots en lettres arabes ne sont jamais ajoutés au lexique appris : ils sont **délégués au LLM** (§ 6), quand un fournisseur est configuré. Sans fournisseur, Sami garde ce qu'il comprend déjà de l'arabe (FR-40) et demande de reformuler ou de choisir dans la liste. Le relecteur des entrées en lettres latines reste à nommer (voir « Pour démarrer »).
+3. **Seuils** en configuration (§ 3 et 5), valeurs « hyp. » comme point de départ, à régler avec le simulateur.
+4. **`sami_lexicon_candidates` est le « proposals » du lexique** (ADR 0004) ; seule la promotion écrit le lexique actif.
+5. **Vie privée** : mots isolés validés et identifiant de session haché, rétention de 30 jours des candidates, jamais de phrase entière.
+6. **LLM dans cette version** : interface `ProviderClient` et faux adaptateur seulement ; aucun fournisseur réel.
+7. **Formulations darija** : on garde l'existant (Ahla, Behi, Samahni, Saha, Mrigel, Ma famma hatta mochkla), aucune expression nouvelle.
+8. **Calendrier** : fonctionnalité prioritaire, exception à la règle de coupe du 28 décembre (§ 8) ; gel du 11 janvier maintenu.
+
+### Pour démarrer le code
+- Nommer qui relit les entrées en lettres latines (je suppose Mouna) et où elle ou il relit : écran du backoffice (§ 5).
+- Dire si `CLAUDE.md` doit citer l'exception au calendrier.
+- Reste à fixer à l'implémentation, sans blocage : le classement exact des mots inconnus (§ 3) et les valeurs de départ du limiteur de débit (§ 5).
 
 ## 10. Exigences proposées pour `SPEC.md` (après validation)
 - FR-47 Questions de confirmation de Sami selon la confiance (§ 3).

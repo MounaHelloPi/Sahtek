@@ -10,6 +10,8 @@ interface Props {
   dragging: boolean;
   /** Lâchée hors d'une boîte : la carte tremble quand la portion revient (FR-46c). */
   shaking: boolean;
+  /** Boîte où va l'ajout, nommée seulement quand il y en a au moins deux (mobile) : « + Ajouter à Boîte 2 ». */
+  destination?: string;
   onAdd: (portion: Portion, card: HTMLElement) => void;
   onDragStart: (event: PointerEvent<HTMLElement>, portion: Portion) => void;
 }
@@ -19,7 +21,7 @@ interface Props {
  * « Bientôt de retour » (CLAUDE.md règle 8). Une portion épuisée reste focusable (aria-disabled)
  * pour que les lecteurs d'écran l'annoncent, mais un clic ne fait rien.
  */
-export function PortionCard({ portion, showCategory, inTray, dragging, shaking, onAdd, onDragStart }: Props) {
+export function PortionCard({ portion, showCategory, inTray, dragging, shaking, destination, onAdd, onDragStart }: Props) {
   const out = !portion.available;
   const price = formatPrice(portion.price);
   const quantity = quantityLabel(portion);
@@ -27,7 +29,7 @@ export function PortionCard({ portion, showCategory, inTray, dragging, shaking, 
   const nutrition = proteinLabel(portion) ?? glycemicLabel(portion);
   const label = out
     ? `${portion.name}, ${price}, bientôt de retour`
-    : `${portion.name}, ${price}, ajouter${inTray > 0 ? ` (déjà ${inTray} dans ton plateau)` : ''}`;
+    : `${portion.name}, ${price}, ajouter${destination ? ` à ${destination}` : ''}${inTray > 0 ? ` (déjà ${inTray} dans ton plateau)` : ''}`;
   const classes = ['card', out ? 'card--out' : '', dragging ? 'card--dragging' : '', shaking ? 'card--shake' : '']
     .filter(Boolean)
     .join(' ');
@@ -58,7 +60,7 @@ export function PortionCard({ portion, showCategory, inTray, dragging, shaking, 
       </span>
       {nutrition && <span className="card__nutri">{nutrition}</span>}
       <span className="card__chip" aria-hidden="true">
-        {out ? 'Bientôt de retour' : dragging ? 'En main…' : '+ Ajouter'}
+        {out ? 'Bientôt de retour' : dragging ? 'En main…' : destination ? `+ Ajouter à ${destination}` : '+ Ajouter'}
       </span>
     </button>
   );

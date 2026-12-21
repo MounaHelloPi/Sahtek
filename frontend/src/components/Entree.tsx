@@ -47,9 +47,9 @@ export function Entree({ walking, onEnter }: Props) {
             </g>
           </defs>
 
-          <rect width="1280" height="520" fill="url(#entree-wall)" />
-          <rect y="520" width="1280" height="180" fill="url(#entree-floor)" />
-          <rect y="514" width="1280" height="8" fill="#D9CDB6" />
+          <rect x="-3000" width="7280" height="520" fill="url(#entree-wall)" />
+          <rect x="-3000" y="520" width="7280" height="180" fill="url(#entree-floor)" />
+          <rect x="-3000" y="514" width="7280" height="8" fill="#D9CDB6" />
           <path d="M360 700 L450 522 H600 L700 700Z" fill="#FFFFFF" opacity=".4" />
 
           {/* Deux fenêtres à moucharabieh */}

@@ -1605,10 +1605,13 @@ body:has(.ghost) {
 }
 
 /* Entrée (FR-1, FR-38) */
+/* La scène garde son ratio 1280 / 700 (les hotspots sont en pourcentages). Sa largeur est aussi
+   bornée par la hauteur de l'écran, moins le bandeau du haut et le bandeau d'activité, pour qu'elle
+   tienne entière sur un 14 pouces (≈ 1280 × 720) sans faire défiler la page. */
 .entree {
   position: relative;
-  width: 100%;
-  max-width: 1280px;
+  width: min(100%, 1280px, max(280px, calc((100vh - 190px) * 1280 / 700)));
+  width: min(100%, 1280px, max(280px, calc((100dvh - 190px) * 1280 / 700)));
   margin: 0 auto;
   aspect-ratio: 1280 / 700;
 }
@@ -1624,6 +1627,7 @@ body:has(.ghost) {
 }
 
 .entree__art {
+  overflow: visible; /* mur et sol débordent sur toute la largeur */
   position: absolute;
   inset: 0;
   width: 100%;
@@ -1967,4 +1971,8 @@ body:has(.ghost) {
   line-height: 1.4;
   color: #12294d;
   resize: vertical;
+}
+
+.zone-panel--entree {
+  overflow: hidden;
 }

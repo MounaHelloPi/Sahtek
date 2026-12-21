@@ -25,5 +25,6 @@ Les ADR 0001 à 0009 reprennent la liste du § 9 de `SPEC.md` ; 0010 à 0012 con
 | [0017](0017-politique-de-lancement-par-defaut.md) | Politique de lancement : « rythme » simple par défaut, « profil + tendance » en option |
 | [0018](0018-migration-boot-4-java-25.md) | Migration vers Spring Boot 4.2 et Java 25 |
 | [0019](0019-sami-auto-apprentissage.md) | Auto-apprentissage de Sami : valider avec le client, corriger la base, LLM en dernier recours |
+| [0020](0020-pgvector-pour-sami.md) | pgvector pour Sami : pas maintenant (pg_trgm autorisé pour la relecture) |
 
 Les données du projet sont **simulées** ; les ADR n'y changent rien.

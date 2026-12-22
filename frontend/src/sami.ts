@@ -1,3 +1,4 @@
+import { apiUrl } from './config';
 import { addPortion, decrement, deleteBox, emptyTray, quantityIn, takeBox, type Tray } from './tray';
 
 /**
@@ -97,7 +98,7 @@ function applyOne(tray: Tray, action: SamiAction): Tray {
 
 /** POST /api/assistant/parse : lit la phrase, renvoie une proposition (rien n'est écrit côté serveur). */
 export async function parseWithSami(text: string, tray: Tray, signal?: AbortSignal): Promise<SamiReply> {
-  const response = await fetch('/api/assistant/parse', {
+  const response = await fetch(apiUrl('/api/assistant/parse'), {
     method: 'POST',
     signal,
     headers: { 'Content-Type': 'application/json', Accept: 'application/json' },

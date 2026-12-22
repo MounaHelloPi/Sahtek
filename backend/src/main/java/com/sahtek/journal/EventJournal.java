@@ -46,6 +46,22 @@ public class EventJournal {
                         rs.getTimestamp("occurred_at").toInstant(), parse(rs.getString("payload"))));
     }
 
+    /** Événements d'un ou plusieurs types, du plus ancien au plus récent. */
+    public List<JournalEvent> readByTypes(List<String> types) {
+        String marks = String.join(",", types.stream().map(t -> "?").toList());
+        return jdbc.query("SELECT id, type, version, occurred_at, payload FROM events WHERE type IN (" + marks
+                        + ") ORDER BY id",
+                (rs, i) -> new JournalEvent(rs.getLong("id"), rs.getString("type"), rs.getInt("version"),
+                        rs.getTimestamp("occurred_at").toInstant(), parse(rs.getString("payload"))),
+                types.toArray());
+    }
+
+    /** Empreinte des événements d'un type (nombre et dernier id) : change dès qu'on en ajoute, même après un TRUNCATE. */
+    public String stamp(String type) {
+        return jdbc.queryForObject("SELECT count(*) || ':' || COALESCE(max(id), 0) FROM events WHERE type = ?",
+                String.class, type);
+    }
+
     /** Verrou de transaction : sérialise les écritures qui dépendent du stock (commande, lot). */
     public void lockForWrite() {
         jdbc.queryForObject("SELECT pg_advisory_xact_lock(7001)::text", String.class);

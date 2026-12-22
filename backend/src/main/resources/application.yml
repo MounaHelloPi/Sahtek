@@ -6,8 +6,30 @@ spring:
     username: ${SAHTEK_DB_USER:sahtek}
     password: ${SAHTEK_DB_PASSWORD:sahtek}
 
+server:
+  servlet:
+    session:
+      timeout: 30m          # inactivité au backoffice ; la durée absolue est sahtek.access.session-max-hours
+      cookie:
+        http-only: true
+        same-site: lax      # le cookie de session ne part pas dans une requête POST venue d'un autre site
+
 # Toutes les valeurs ci-dessous sont des hypothèses SIMULÉES (CLAUDE.md règle 4 et 5).
 sahtek:
+  # Accès au backoffice (ADR 0021). Comptes de démonstration SIMULÉS : les codes viennent de variables d'environnement
+  # (valeurs par défaut de démonstration seulement). Mettre demo-enabled à false avant tout déploiement réel.
+  access:
+    max-failed-attempts: 5
+    lockout-minutes: 5
+    session-max-hours: 8
+    demo-enabled: true
+    demo-accounts:
+      - { name: Karim, role: cuisine, pin: "${SAHTEK_DEMO_PIN_KARIM:1111}" }
+      - { name: Salma, role: operateur, pin: "${SAHTEK_DEMO_PIN_SALMA:2222}" }
+      - { name: Mouna, role: admin, pin: "${SAHTEK_DEMO_PIN_MOUNA:3333}" }
+  # Restaurant : téléphone FICTIF affiché au client, modifiable à chaud (ADR 0021).
+  restaurant:
+    phone: "+216 71 000 000"
   # Flux SSE de la vitrine (ADR 0007) : réglages techniques, pas des seuils métier.
   stream:
     timeout: PT30M      # durée d'une connexion ; le navigateur se reconnecte tout seul ensuite

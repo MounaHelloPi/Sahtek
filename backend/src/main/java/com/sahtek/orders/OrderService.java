@@ -5,6 +5,8 @@ import com.sahtek.catalogstock.StockService;
 import com.sahtek.journal.EventJournal;
 import com.sahtek.journal.EventTypes;
 import com.sahtek.orders.OrderConfirmation.BoxSummary;
+import com.sahtek.settings.SettingKeys;
+import com.sahtek.settings.SettingsService;
 import com.sahtek.orders.OrderRequest.Mode;
 import java.math.BigDecimal;
 import java.time.Clock;
@@ -22,25 +24,33 @@ public class OrderService {
     private final EventJournal journal;
     private final StockService stock;
     private final CatalogProperties catalog;
-    private final CheckoutProperties checkout;
+    private final CheckoutProperties checkoutFile;
+    private final SettingsService settings;
     private final Clock clock;
 
     public OrderService(EventJournal journal, StockService stock, CatalogProperties catalog,
-                        CheckoutProperties checkout, Clock clock) {
+                        CheckoutProperties checkoutFile, SettingsService settings, Clock clock) {
         this.journal = journal;
         this.stock = stock;
         this.catalog = catalog;
-        this.checkout = checkout;
+        this.checkoutFile = checkoutFile;
+        this.settings = settings;
         this.clock = clock;
+    }
+
+    /** Tarifs, délais et heure limite en vigueur : fichier, surchargé par les réglages à chaud. */
+    private CheckoutProperties checkout() {
+        return checkoutFile.live(settings);
     }
 
     /** Heure limite (FR-5) : comparée à l'heure locale du fuseau configuré, avec l'horloge injectée. */
     public boolean ordersOpen() {
+        CheckoutProperties checkout = checkout();
         return clock.instant().atZone(checkout.timeZone()).toLocalTime().isBefore(checkout.orderCutoff());
     }
 
     public CheckoutSettings settings() {
-        return CheckoutSettings.of(checkout, ordersOpen());
+        return CheckoutSettings.of(checkout(), ordersOpen(), settings.value(SettingKeys.RESTAURANT_PHONE));
     }
 
     @Transactional
@@ -48,6 +58,7 @@ public class OrderService {
         if (!ordersOpen()) {
             throw new OrdersClosedException(settings().orderCutoff());
         }
+        CheckoutProperties checkout = checkout();
         Mode mode = request.mode() == null ? Mode.PICKUP : request.mode();
         String address = request.address() == null ? "" : request.address().trim();
         if (mode == Mode.DELIVERY && address.isEmpty()) {

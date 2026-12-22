@@ -1,0 +1,73 @@
+package com.sahtek.settings;
+
+import static com.sahtek.settings.SettingKeys.*;
+
+import com.sahtek.access.Role;
+import com.sahtek.settings.SettingDescriptor.Choice;
+import java.math.BigDecimal;
+import java.util.List;
+import java.util.Map;
+import java.util.function.Function;
+import java.util.stream.Collectors;
+
+/**
+ * Liste fermée des réglages à chaud, avec bornes et rôle minimal (ADR 0021). Tout ce qui n'est pas ici reste dans
+ * {@code application.yml} : base de données, flux SSE, fournisseur de langage, structure du catalogue, fuseau,
+ * scénario du simulateur. Les bornes sont des garde-fous de saisie, pas des valeurs métier.
+ */
+public final class SettingsRegistry {
+
+    private static BigDecimal d(String v) {
+        return new BigDecimal(v);
+    }
+
+    private static SettingDescriptor num(String key, String group, String label, String unit, String hint,
+                                         SettingType type, String min, String max, String step, Role role) {
+        return new SettingDescriptor(key, group, label, unit, hint, type, d(min), d(max), d(step), List.of(), role,
+                null);
+    }
+
+    public static final List<String> GROUPS = List.of("Moteur de lancement", "Cuisine et fraîcheur",
+            "Caisse et restaurant");
+
+    public static final List<SettingDescriptor> ALL = List.of(
+            num(ENGINE_SAFETY_MARGIN, GROUPS.get(0), "Marge de sécurité", "min",
+                    "Avance demandée sur la rupture prévue.", SettingType.INT, "0", "30", "1", Role.OPERATEUR),
+            num(ENGINE_RATE_WINDOW, GROUPS.get(0), "Fenêtre de rythme", "min",
+                    "Période de ventes récentes prise en compte.", SettingType.INT, "10", "120", "5", Role.OPERATEUR),
+            num(ENGINE_BATCH_HORIZON, GROUPS.get(0), "Horizon de lot", "min",
+                    "Durée de demande que doit couvrir un lot.", SettingType.INT, "10", "120", "5", Role.OPERATEUR),
+            new SettingDescriptor(ENGINE_POLICY, GROUPS.get(0), "Politique de lancement", "",
+                    "Change les alertes pour tout le monde : réservé à l’administrateur.", SettingType.CHOICE, null,
+                    null, null, List.of(new Choice("rate", "Rythme (simple, par défaut)"),
+                    new Choice("trend", "Profil horaire + tendance")), Role.ADMIN, null),
+
+            num(KITCHEN_ESCALATION, GROUPS.get(1), "Délai avant escalade d’une alerte", "min",
+                    "Alerte non confirmée depuis ce délai : escalade.", SettingType.INT, "1", "30", "1",
+                    Role.OPERATEUR),
+            num(KITCHEN_MAX_QUALITY, GROUPS.get(1), "Durée max en vitrine (par défaut)", "min",
+                    "Au-delà, le bac est à retirer.", SettingType.INT, "30", "240", "5", Role.OPERATEUR),
+            num(KITCHEN_QUALITY_WARNING, GROUPS.get(1), "Seuil « fraîcheur avancée »", "%",
+                    "Part de la durée max à partir de laquelle on prévient.", SettingType.INT, "50", "95", "5",
+                    Role.OPERATEUR),
+
+            new SettingDescriptor(CHECKOUT_CUTOFF, GROUPS.get(2), "Heure limite de commande", "",
+                    "Fuseau Africa/Tunis. Les commandes déjà payées ne changent pas.", SettingType.TIME, null, null,
+                    null, List.of(), Role.OPERATEUR,
+                    "Appliquée tout de suite : une commande tentée après cette heure sera refusée."),
+            num(CHECKOUT_DELIVERY_FEE, GROUPS.get(2), "Frais de livraison", "DT", "Une fois par commande.",
+                    SettingType.DECIMAL, "0", "15", "0.5", Role.OPERATEUR),
+            num(CHECKOUT_PACKAGING, GROUPS.get(2), "Emballage par boîte remplie", "DT",
+                    "Facturation par boîte (FR-32).", SettingType.DECIMAL, "0", "3", "0.1", Role.OPERATEUR),
+            num(CHECKOUT_DELIVERY_ESTIMATE, GROUPS.get(2), "Délai annoncé en livraison", "min", "",
+                    SettingType.INT, "10", "90", "5", Role.OPERATEUR),
+            num(CHECKOUT_PICKUP_ESTIMATE, GROUPS.get(2), "Délai annoncé à emporter", "min", "",
+                    SettingType.INT, "5", "60", "1", Role.OPERATEUR),
+            new SettingDescriptor(RESTAURANT_PHONE, GROUPS.get(2), "Téléphone du restaurant (fictif)", "",
+                    "Servi au front par la caisse ; l’affichage lit encore sa variable d’environnement.", SettingType.PHONE, null, null, null, List.of(), Role.OPERATEUR, null));
+
+    public static final Map<String, SettingDescriptor> BY_KEY = ALL.stream()
+            .collect(Collectors.toUnmodifiableMap(SettingDescriptor::key, Function.identity()));
+
+    private SettingsRegistry() {}
+}

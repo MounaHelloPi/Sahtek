@@ -15,7 +15,8 @@ class ArchitectureTest {
     @ArchTest
     static final ArchRule engineNeDependDAucunAutreModule = noClasses().that().resideInAPackage("..engine..")
             .should().dependOnClassesThat().resideInAnyPackage(
-                    "..orders..", "..catalogstock..", "..kitchen..", "..journal..", "..config..");
+                    "..orders..", "..catalogstock..", "..kitchen..", "..journal..", "..config..", "..access..",
+                    "..settings..");
 
     @ArchTest
     static final ArchRule ordersNeDependPasDeKitchen = noClasses().that().resideInAPackage("..orders..")
@@ -28,13 +29,21 @@ class ArchitectureTest {
 
     @ArchTest
     static final ArchRule simulateurNeToucheNiAuxApisNiAuJournal = noClasses().that().resideInAPackage("..simulator..")
-            .should().dependOnClassesThat().resideInAnyPackage("..orders..", "..kitchen..", "..journal..");
+            .should().dependOnClassesThat().resideInAnyPackage("..orders..", "..kitchen..", "..journal..", "..access..", "..settings..");
 
     @ArchTest
     static final ArchRule recommendationNeDependQueDeLEngine = noClasses().that()
             .resideInAPackage("..recommendation..")
             .should().dependOnClassesThat().resideInAnyPackage(
-                    "..orders..", "..catalogstock..", "..kitchen..", "..journal..", "..config..", "..simulator..");
+                    "..orders..", "..catalogstock..", "..kitchen..", "..journal..", "..config..", "..simulator..", "..access..",
+                    "..settings..");
+
+    /** ADR 0021 : les réglages et les comptes ne connaissent aucun module métier ; seul le journal leur sert de socle. */
+    @ArchTest
+    static final ArchRule accesEtReglagesNeDependentPasDesModulesMetier = noClasses().that()
+            .resideInAnyPackage("..access..", "..settings..")
+            .should().dependOnClassesThat().resideInAnyPackage("..orders..", "..catalogstock..", "..kitchen..",
+                    "..engine..", "..recommendation..", "..simulator..", "com.sahtek.config..");
 
     @ArchTest
     static final ArchRule personneNeDependDuSimulateur = noClasses().that().resideOutsideOfPackage("..simulator..")

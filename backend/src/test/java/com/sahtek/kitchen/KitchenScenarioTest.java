@@ -44,12 +44,15 @@ class KitchenScenarioTest extends PostgresTestBase {
     private static final ObjectMapper JSON = new ObjectMapper();
 
     @Autowired MockMvc mvc;
+    @Autowired Clock clock;
+    private org.springframework.mock.web.MockHttpSession staff;
     @Autowired JdbcTemplate jdbc;
     @Autowired EventJournal journal;
     @Autowired StockService stock;
 
     @BeforeEach
     void viderLeJournal() {
+        staff = com.sahtek.access.Sessions.cuisine(clock);
         jdbc.execute("TRUNCATE events RESTART IDENTITY");
     }
 
@@ -64,18 +67,18 @@ class KitchenScenarioTest extends PostgresTestBase {
         commander("escalope", 2); // 30 - 2 : le bac d'ouverture est daté du premier événement (11 h 30)
         assertThat(stock.currentStock()).containsEntry("escalope", 28);
 
-        mvc.perform(post("/api/kitchen/stock/discard").contentType(MediaType.APPLICATION_JSON)
+        mvc.perform(post("/api/kitchen/stock/discard").session(staff).contentType(MediaType.APPLICATION_JSON)
                         .content("{\"portionId\":\"escalope\",\"quantity\":3}"))
                 .andExpect(status().isCreated());
         assertThat(stock.currentStock()).containsEntry("escalope", 25);
 
-        mvc.perform(post("/api/kitchen/stock/discard").contentType(MediaType.APPLICATION_JSON)
+        mvc.perform(post("/api/kitchen/stock/discard").session(staff).contentType(MediaType.APPLICATION_JSON)
                         .content("{\"portionId\":\"escalope\",\"quantity\":999}"))
                 .andExpect(status().isConflict());
 
-        mvc.perform(post("/api/kitchen/bacs/initial-escalope/discard")).andExpect(status().isCreated());
+        mvc.perform(post("/api/kitchen/bacs/initial-escalope/discard").session(staff)).andExpect(status().isCreated());
         assertThat(stock.currentStock()).containsEntry("escalope", 0);
-        JsonNode components = JSON.readTree(mvc.perform(get("/api/kitchen/components"))
+        JsonNode components = JSON.readTree(mvc.perform(get("/api/kitchen/components").session(staff))
                 .andReturn().getResponse().getContentAsString());
         JsonNode escalope = null;
         for (JsonNode c : components) {
@@ -86,7 +89,7 @@ class KitchenScenarioTest extends PostgresTestBase {
         assertThat(escalope).isNotNull();
         assertThat(escalope.get("reasons").get(0).asText()).isEqualTo("Épuisé");
         assertThat(escalope.get("bacs").isEmpty()).isTrue();
-        mvc.perform(post("/api/kitchen/bacs/initial-escalope/discard")).andExpect(status().isNotFound());
+        mvc.perform(post("/api/kitchen/bacs/initial-escalope/discard").session(staff)).andExpect(status().isNotFound());
     }
 
     @Test
@@ -94,14 +97,14 @@ class KitchenScenarioTest extends PostgresTestBase {
         commander("boulgour", 1);
         commander("mechouia", 1);
 
-        var orders = JSON.readTree(mvc.perform(get("/api/kitchen/orders"))
+        var orders = JSON.readTree(mvc.perform(get("/api/kitchen/orders").session(staff))
                 .andExpect(jsonPath("$.length()").value(2))
                 .andExpect(jsonPath("$[0].action").value("Prête · appeler le client"))
                 .andReturn().getResponse().getContentAsString());
         String first = orders.get(0).get("orderId").asText();
 
-        mvc.perform(post("/api/kitchen/orders/" + first + "/ready")).andExpect(status().isCreated());
-        mvc.perform(get("/api/kitchen/orders")).andExpect(jsonPath("$.length()").value(1));
-        mvc.perform(post("/api/kitchen/orders/" + first + "/ready")).andExpect(status().isNotFound());
+        mvc.perform(post("/api/kitchen/orders/" + first + "/ready").session(staff)).andExpect(status().isCreated());
+        mvc.perform(get("/api/kitchen/orders").session(staff)).andExpect(jsonPath("$.length()").value(1));
+        mvc.perform(post("/api/kitchen/orders/" + first + "/ready").session(staff)).andExpect(status().isNotFound());
     }
 }

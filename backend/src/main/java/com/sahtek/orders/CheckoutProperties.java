@@ -1,5 +1,7 @@
 package com.sahtek.orders;
 
+import com.sahtek.settings.SettingKeys;
+import com.sahtek.settings.SettingsService;
 import java.math.BigDecimal;
 import java.time.LocalTime;
 import java.time.ZoneId;
@@ -19,4 +21,13 @@ import org.springframework.boot.context.properties.ConfigurationProperties;
 @ConfigurationProperties(prefix = "sahtek.checkout")
 public record CheckoutProperties(BigDecimal packagingPerBox, BigDecimal deliveryFee,
                                  int deliveryEstimateMinutes, int pickupEstimateMinutes,
-                                 LocalTime orderCutoff, ZoneId timeZone) {}
+                                 LocalTime orderCutoff, ZoneId timeZone) {
+
+    /** Valeurs en vigueur : celles du fichier, surchargées par les réglages à chaud (ADR 0021). */
+    public CheckoutProperties live(SettingsService s) {
+        return new CheckoutProperties(s.decimalValue(SettingKeys.CHECKOUT_PACKAGING),
+                s.decimalValue(SettingKeys.CHECKOUT_DELIVERY_FEE),
+                s.intValue(SettingKeys.CHECKOUT_DELIVERY_ESTIMATE), s.intValue(SettingKeys.CHECKOUT_PICKUP_ESTIMATE),
+                s.timeValue(SettingKeys.CHECKOUT_CUTOFF), timeZone);
+    }
+}

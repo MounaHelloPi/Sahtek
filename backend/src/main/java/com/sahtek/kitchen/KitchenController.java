@@ -1,5 +1,7 @@
 package com.sahtek.kitchen;
 
+import com.sahtek.access.RequiresRole;
+import com.sahtek.access.Role;
 import com.sahtek.kitchen.KitchenViews.Alert;
 import com.sahtek.kitchen.KitchenViews.BatchView;
 import com.sahtek.kitchen.KitchenViews.ComponentView;
@@ -22,6 +24,7 @@ import org.springframework.web.bind.annotation.RestController;
 /** API cuisine : seul endroit où les quantités de stock sont visibles (CLAUDE.md règle 8). */
 @RestController
 @RequestMapping("/api/kitchen")
+@RequiresRole(Role.CUISINE)
 public class KitchenController {
 
     public record BatchRequest(@NotBlank String portionId, @Min(1) int quantity) {}

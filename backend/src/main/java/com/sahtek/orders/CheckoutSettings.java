@@ -8,12 +8,14 @@ import java.time.format.DateTimeFormatter;
  * horloge : le front n'a pas à comparer l'heure lui-même.
  */
 public record CheckoutSettings(BigDecimal packagingPerBox, BigDecimal deliveryFee, int deliveryEstimateMinutes,
-                               int pickupEstimateMinutes, String orderCutoff, boolean ordersOpen) {
+                               int pickupEstimateMinutes, String orderCutoff, boolean ordersOpen,
+                               String restaurantPhone) {
 
     private static final DateTimeFormatter HH_MM = DateTimeFormatter.ofPattern("HH:mm");
 
-    static CheckoutSettings of(CheckoutProperties p, boolean ordersOpen) {
+    static CheckoutSettings of(CheckoutProperties p, boolean ordersOpen, String restaurantPhone) {
         return new CheckoutSettings(p.packagingPerBox(), p.deliveryFee(), p.deliveryEstimateMinutes(),
-                p.pickupEstimateMinutes(), p.orderCutoff().format(HH_MM), ordersOpen);
+                p.pickupEstimateMinutes(), p.orderCutoff().format(HH_MM), ordersOpen,
+                restaurantPhone);
     }
 }

@@ -57,6 +57,38 @@ export function playHeelSteps(): void {
   });
 }
 
+let cashRegister: Promise<AudioBuffer | null> | null = null;
+
+/** Charge le son de la caisse ; null si le fichier est absent ou illisible (la commande n'en dépend pas). */
+async function loadCashRegister(ac: AudioContext): Promise<AudioBuffer | null> {
+  try {
+    const response = await fetch(`${import.meta.env.BASE_URL}sounds/cash-register.mp3`);
+    if (!response.ok) return null;
+    return await ac.decodeAudioData(await response.arrayBuffer());
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * « Cash Register Purchase », jouée une fois quand la commande est confirmée (après le paiement simulé).
+ * Source et licence : design/CREDITS.md. Sans fichier ou sans audio, rien ne se joue.
+ */
+export function playCashRegister(): void {
+  const ac = audioContext();
+  if (!ac) return;
+  cashRegister ??= loadCashRegister(ac);
+  void cashRegister.then((buffer) => {
+    if (!buffer) return;
+    const source = ac.createBufferSource();
+    const gain = ac.createGain();
+    source.buffer = buffer;
+    gain.gain.value = 0.7;
+    source.connect(gain).connect(ac.destination);
+    source.start();
+  });
+}
+
 /** Repli synthétisé : un claquement aigu de talon, un petit appui de semelle, placé à gauche ou à droite. */
 function heelHit(ac: AudioContext, t0: number, pan: number): void {
   const out = ac.createStereoPanner();

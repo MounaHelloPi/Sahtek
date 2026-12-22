@@ -13,15 +13,20 @@ interface Props {
   /** Portion en main pendant un glisser, et portion lâchée hors d'une boîte (la carte tremble). */
   draggingId: string | null;
   missedId: string | null;
+  /** Boîte où va « + Ajouter », nommée sur les cartes quand le plateau a au moins deux boîtes (mobile). */
+  destination?: string;
+  /** Mobile (< 600 px) : la recherche se replie derrière un bouton « Chercher ». */
+  compact?: boolean;
 }
 
 /**
  * Vitrine (FR-2) : onglets par catégorie, recherche, cartes. « + Ajouter » remplit la boîte active ;
  * à la souris ou au stylet, on peut aussi glisser une carte sur la boîte de son choix (FR-46c).
  */
-export function Vitrine({ load, onRetry, counts, onAdd, onDragStart, draggingId, missedId }: Props) {
+export function Vitrine({ load, onRetry, counts, onAdd, onDragStart, draggingId, missedId, destination, compact = false }: Props) {
   const [tab, setTab] = useState(BEST_SELLERS);
   const [query, setQuery] = useState('');
+  const [searchOpen, setSearchOpen] = useState(false);
 
   const portions = load.state === 'ready' ? load.portions : [];
   const tabList = useMemo(() => tabs(portions), [portions]);
@@ -38,6 +43,20 @@ export function Vitrine({ load, onRetry, counts, onAdd, onDragStart, draggingId,
       {load.state === 'ready' && (
         <div className="vitrine__bar">
           <div className="tabs" role="group" aria-label="Catégories">
+            {compact && (
+              <button
+                type="button"
+                className="tab tab--search"
+                aria-expanded={searchOpen}
+                aria-controls="vitrine-search"
+                onClick={() => {
+                  if (searchOpen) setQuery('');
+                  setSearchOpen((open) => !open);
+                }}
+              >
+                🔍 Chercher
+              </button>
+            )}
             {tabList.map((t) => {
               const on = !searching && t.key === activeTab;
               return (
@@ -63,7 +82,7 @@ export function Vitrine({ load, onRetry, counts, onAdd, onDragStart, draggingId,
           >
             <span aria-hidden="true">ⓘ</span> indicatif
           </span>
-          <div className="search">
+          <div id="vitrine-search" className={compact && !searchOpen ? 'search search--folded' : 'search'}>
             <svg
               width="16"
               height="16"
@@ -83,6 +102,7 @@ export function Vitrine({ load, onRetry, counts, onAdd, onDragStart, draggingId,
               placeholder="Chercher une portion"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
+              tabIndex={compact && !searchOpen ? -1 : undefined}
             />
           </div>
         </div>
@@ -111,6 +131,7 @@ export function Vitrine({ load, onRetry, counts, onAdd, onDragStart, draggingId,
               inTray={counts[p.id] ?? 0}
               dragging={draggingId === p.id}
               shaking={missedId === p.id}
+              destination={destination}
               onAdd={onAdd}
               onDragStart={onDragStart}
             />

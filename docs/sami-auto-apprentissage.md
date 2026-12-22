@@ -1,6 +1,6 @@
 # Sami : conception de l'auto-apprentissage (à valider par Mouna)
 
-Statut : **conception validée par Mouna le 21 déc. 2026 (section 9), aucun code**. Décision : [ADR 0019](adr/0019-sami-auto-apprentissage.md). Références : FR-35, FR-37, FR-40 ; règles 1, 2, 4, 5, 8 et 9 de `CLAUDE.md` ; ADR 0002, 0004, 0005, 0013, 0014, 0015. Données simulées (règle 6).
+Statut : **conception validée par Mouna le 21 déc. 2026 (section 9) ; tranches 1 à 3 codées le 22 déc. 2026 (voir « État du code » en fin de document) ; tranche 4 (LLM, simulateur) pas encore faite**. Décision : [ADR 0019](adr/0019-sami-auto-apprentissage.md). Références : FR-35, FR-37, FR-40 ; règles 1, 2, 4, 5, 8 et 9 de `CLAUDE.md` ; ADR 0002, 0004, 0005, 0013, 0014, 0015. Données simulées (règle 6).
 
 Les valeurs chiffrées sont des **hypothèses de départ**, en configuration, à valider (marquées « hyp. »). Tout ce qui touche au darija et qui n'existe pas déjà dans le dépôt est marqué **[à valider]** : je n'ai rien inventé.
 
@@ -165,7 +165,11 @@ Priorité : haute (décision de Mouna, 21 déc. 2026). Les tranches 1 à 3 sont 
 - `CLAUDE.md` cite l'exception au calendrier — fait.
 - Reste à fixer à l'implémentation, sans blocage : le classement exact des mots inconnus (§ 3) et les valeurs de départ du limiteur de débit (§ 5).
 
-## 10. Exigences proposées pour `SPEC.md` (après validation)
-- FR-47 Questions de confirmation de Sami selon la confiance (§ 3).
-- FR-48 Lexique appris, votes, promotion et relecture (§ 4 et 5).
-- FR-49 Repli LLM borné et optionnel pour les mots non résolus (§ 6).
+## 10. Exigences dans `SPEC.md`
+Les numéros 47 à 50 étaient déjà pris (téléphone, rôles, paramétrage, journal) : le contenu est en **FR-51** (questions, § 3), **FR-52** (lexique appris, § 4 et 5) et **FR-53** (test avec des proches). Le repli LLM (§ 6) n'a pas encore d'exigence : il viendra avec la tranche 4.
+
+## 11. État du code (22 déc. 2026)
+- Tranche 1 : classification des mots inconnus et score de confiance (`SamiParser`, `SamiLearningProperties`), questions côté chat (`SamiChat.tsx`). Le parseur reste une fonction pure ; le lexique appris lui est passé en argument. Nouveauté par rapport à avant : la tolérance de faute décrite dans `sami-regles-proposition.md` § 2.1 n'était pas codée ; elle l'est maintenant, et ne sert qu'à poser une question.
+- Tranche 2 : package `com.sahtek.learning` (persistance et relecture) à côté de `recommendation` (calcul pur : politique de promotion, validation de forme). Choix de structure : `recommendation` ne peut pas dépendre du journal (règle d'architecture existante), donc la persistance est dans un package voisin, avec deux règles ArchUnit (`recommendation` ne connaît pas `learning` ; `learning` ne dépend que du journal, des accès et du calcul pur). Migration `V3__apprentissage_sami.sql`.
+- Tranche 3 : lexique appris lu par `/api/assistant/parse`, écran « Sami : mots appris » du backoffice (rôle Admin).
+- **Écarts avec la conception** : (1) pas d'événement `SamiPhraseInterpreted` : chaque ajout au journal recalcule la vitrine, trop lourd par message ; il viendra avec le scénario de simulateur (tranche 4) ; (2) pas de `SamiLlmCalled`, pas de `ProviderClient` branché à Sami ; (3) pas de pg_trgm : la relecture n'affiche pas encore les mots voisins ; (4) seules les entrées actives se rejouent depuis le journal, pas les candidates ni les votes (ils sont leur propre source, effacés après 30 jours) ; (5) le mode `AUTO_TYPOS` n'existe pas (seul `REVIEW`).

@@ -45,6 +45,18 @@ class ArchitectureTest {
             .should().dependOnClassesThat().resideInAnyPackage("..orders..", "..catalogstock..", "..kitchen..",
                     "..engine..", "..recommendation..", "..simulator..", "com.sahtek.config..");
 
+    /** Apprentissage de Sami (ADR 0019) : le calcul pur reste dans recommendation, qui ne connaît pas la persistance. */
+    @ArchTest
+    static final ArchRule recommendationNeConnaitPasLApprentissage = noClasses().that()
+            .resideInAPackage("..recommendation..")
+            .should().dependOnClassesThat().resideInAPackage("..learning..");
+
+    @ArchTest
+    static final ArchRule apprentissageNeDependQueDuJournalDesAccesEtDuCalculPur = noClasses().that()
+            .resideInAPackage("..learning..")
+            .should().dependOnClassesThat().resideInAnyPackage("..orders..", "..catalogstock..", "..kitchen..",
+                    "..engine..", "..simulator..", "..settings..", "com.sahtek.config..");
+
     @ArchTest
     static final ArchRule personneNeDependDuSimulateur = noClasses().that().resideOutsideOfPackage("..simulator..")
             .should().dependOnClassesThat().resideInAPackage("..simulator..");

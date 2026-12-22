@@ -138,6 +138,7 @@ function showApp() {
   $('who').append(h('span', {}, h('strong', {}, bo.me.name), ' · ' + bo.me.roleLabel),
     h('button', { class: 'secondary', onclick: logout }, 'Se déconnecter'));
   $('mode').hidden = false;
+  document.body.classList.toggle('wide-tab', bo.tab !== 'cuisine');
   $('nav').replaceChildren(...tabs().map(([id, label]) =>
     h('button', { 'aria-current': bo.tab === id ? 'page' : false, onclick: () => go(id) }, label)));
   $('nav').hidden = false;
@@ -208,16 +209,26 @@ function fieldRow(s, first) {
     input = h('select', { id, disabled: !s.editable }, s.choices.map((c) => h('option', { value: c.value, selected: c.value === v }, c.label)));
   } else {
     input = h('span', { class: 'row' },
-      h('input', { id, value: v, readonly: !s.editable, size: s.type === 'PHONE' ? '16' : '7',
+      h('input', { id, value: s.type === 'DECIMAL' ? String(v).replace('.', ',') : v, readonly: !s.editable, size: s.type === 'PHONE' ? '16' : '7',
         inputmode: s.type === 'INT' || s.type === 'DECIMAL' ? 'decimal' : false, 'aria-describedby': id + '-h' }),
       s.unit ? h('span', {}, s.unit) : null);
   }
   const control = input.tagName === 'SELECT' ? input : input.querySelector('input');
+  // Dès la frappe, la barre d'enregistrement suit : un clic direct sur « Enregistrer… » ne tombe plus sur un bouton grisé.
+  control.addEventListener('input', () => {
+    const value = norm(s, control.value);
+    if (value === s.value) delete bo.draft[s.key]; else bo.draft[s.key] = value;
+    const bar = document.querySelector('.savebar');
+    if (bar) bar.replaceWith(saveBar());
+  });
+  // À la sortie du champ, seule la ligne est redessinée (pastille « Modifié », message d'erreur) : la barre
+  // d'enregistrement reste en place, donc un clic dessus n'est pas perdu, et le focus suit le clavier (Tab).
   control.addEventListener('change', () => {
     const value = norm(s, control.value);
     if (value === s.value) delete bo.draft[s.key]; else bo.draft[s.key] = value;
-    const y = window.scrollY;
-    viewParams().then(() => { window.scrollTo(0, y); const again = $(id); if (again) again.focus(); });
+    const hadFocus = document.activeElement === control;
+    row.replaceWith(fieldRow(s, first));
+    if (hadFocus) { const again = $(id); if (again) again.focus(); }
   });
   const state = [pill('ok', 'À chaud')];
   if (!s.editable) state.push(pill('neutral', 'Réservé : ' + s.minRoleLabel));
@@ -226,10 +237,11 @@ function fieldRow(s, first) {
     state.push(pill('neutral', '≠ fichier (' + s.fileValue + ')'),
       h('button', { class: 'secondary', onclick: () => { bo.draft[s.key] = s.fileValue; viewParams(); } }, 'Rétablir'));
   }
-  return h('div', { class: 'field' + (first ? ' first' : '') + (changed ? ' changed' : '') },
+  const row = h('div', { class: 'field' + (first ? ' first' : '') + (changed ? ' changed' : '') },
     h('div', {}, h('label', { for: id }, s.label), h('div', { class: 'hint', id: id + '-h' }, s.hint || '')),
     h('div', {}, input, err ? h('div', { class: 'err', role: 'alert' }, err) : null),
     h('div', { class: 'row' }, state));
+  return row;
 }
 
 function saveBar() {
@@ -281,7 +293,8 @@ function openSave() {
 }
 
 /* ---------- Journal ---------- */
-const hhmm = (iso) => new Date(iso).toLocaleString('fr-FR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
+const cap = (t) => (t ? t.charAt(0).toUpperCase() + t.slice(1) : t);
+const hhmm = (iso) => new Date(iso).toLocaleString('fr-FR', { timeZone: 'Africa/Tunis', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
 
 function logRow(e) {
   const d = e.details;
@@ -296,14 +309,14 @@ function logRow(e) {
   } else if (e.type === 'LOGIN_FAILED') {
     who = d.name || '—'; what = 'Connexion refusée'; why = d.reason;
   }
-  return h('tr', {}, h('td', {}, hhmm(e.at)), h('td', {}, who), h('td', {}, what), h('td', {}, from), h('td', {}, h('strong', {}, to)), h('td', {}, why));
+  return h('tr', {}, h('td', {}, hhmm(e.at)), h('td', {}, cap(who)), h('td', {}, what), h('td', {}, from), h('td', {}, h('strong', {}, to)), h('td', {}, why));
 }
 
 async function viewJournal() {
   let entries;
   try { entries = await api('GET', '/api/admin/journal'); if (!bo.settings.length) bo.settings = await api('GET', '/api/settings'); } catch (e) { return; }
   $('backoffice').replaceChildren(h('h1', {}, 'Journal des changements'),
-    h('p', { class: 'muted' }, 'Table PostgreSQL en ajout seul (ADR 0002) : rien ne s’efface ni ne se modifie. Réglages, comptes et connexions, les 200 plus récents.'),
+    h('p', { class: 'muted' }, 'Table PostgreSQL en ajout seul (ADR 0002) : rien ne s’efface ni ne se modifie. Réglages, comptes et connexions, les 200 plus récents. Heures de Tunis.'),
     entries.length
       ? h('div', { class: 'card', style: 'overflow:auto' }, h('table', {},
         h('thead', {}, h('tr', {}, ['Heure', 'Qui', 'Quoi', 'Avant', 'Après', 'Pourquoi'].map((t) => h('th', {}, t)))),

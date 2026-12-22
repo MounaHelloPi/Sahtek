@@ -429,7 +429,7 @@ export function App({ start = 'entree' }: AppProps) {
           <div className="banner">
             <p className="banner__text" role="status">
               <i aria-hidden="true" />
-              <span>{bannerNote || etaText || 'Cuisine ouverte'}</span>
+              <span>{bannerNote || etaText || (load.state === 'error' ? 'Restaurant injoignable pour l’instant' : 'Cuisine ouverte')}</span>
             </p>
             <button type="button" className="sound-toggle" aria-pressed={ambient} onClick={() => setAmbient((on) => !on)}>
               {ambient ? 'Son : activé' : 'Son : coupé'}
@@ -528,6 +528,7 @@ export function App({ start = 'entree' }: AppProps) {
                         setAnnounce('Sami a mis à jour tes boîtes.');
                       }}
                       onClose={() => setSamiOpen(false)}
+                      portal
                     />
                   )}
                   <Belt

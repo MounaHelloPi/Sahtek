@@ -46,6 +46,11 @@ export function samiContext(tray: Tray): SamiContext {
   };
 }
 
+function activeBoxIsEmpty(tray: Tray): boolean {
+  const active = tray.boxes.find((b) => b.id === tray.activeId);
+  return !!active && active.lines.every((l) => l.quantity <= 0);
+}
+
 function boxIdAt(tray: Tray, box: number | null): number | null {
   if (box === null) return tray.activeId;
   return tray.boxes[box - 1]?.id ?? null;
@@ -60,7 +65,8 @@ function applyOne(tray: Tray, action: SamiAction): Tray {
   switch (action.kind) {
     case 'NEW_BOXES':
       return action.boxes.reduce((t, box) => {
-        let next = takeBox(t);
+        // La boîte active encore vide (celle du départ) est réutilisée au lieu d'en laisser une vide derrière.
+        let next = activeBoxIsEmpty(t) ? t : takeBox(t);
         const id = next.activeId;
         for (const item of box.items) {
           for (let i = 0; i < item.quantity; i += 1) next = addPortion(next, item.portionId, id ?? undefined);
@@ -95,6 +101,16 @@ function applyOne(tray: Tray, action: SamiAction): Tray {
   }
 }
 
+/** Réponse HTTP d'erreur du serveur : 400 = message refusé (trop long ou vide), le reste = Sami indisponible. */
+export class SamiHttpError extends Error {
+  readonly status: number;
+
+  constructor(status: number) {
+    super(`Sami indisponible (HTTP ${status})`);
+    this.status = status;
+  }
+}
+
 /** POST /api/assistant/parse : lit la phrase, renvoie une proposition (rien n'est écrit côté serveur). */
 export async function parseWithSami(text: string, tray: Tray, signal?: AbortSignal): Promise<SamiReply> {
   const response = await fetch('/api/assistant/parse', {
@@ -104,7 +120,7 @@ export async function parseWithSami(text: string, tray: Tray, signal?: AbortSign
     body: JSON.stringify({ text, ...samiContext(tray) }),
   });
   if (!response.ok) {
-    throw new Error(`Sami indisponible (HTTP ${response.status})`);
+    throw new SamiHttpError(response.status);
   }
   const body = (await response.json()) as SamiReply;
   return { actions: body.actions ?? [], messages: body.messages ?? [] };
@@ -113,13 +129,22 @@ export async function parseWithSami(text: string, tray: Tray, signal?: AbortSign
 /** Résumé lisible d'une proposition, pour le fil de discussion (boîte par boîte, avec les noms). */
 export function describeActions(tray: Tray, actions: SamiAction[], nameOf: (id: string) => string): string[] {
   let count = tray.boxes.length;
+  // Même règle qu'à l'application : la boîte active encore vide reçoit la première boîte proposée.
+  let reuse = activeBoxIsEmpty(tray) ? tray.boxes.findIndex((b) => b.id === tray.activeId) + 1 : 0;
   return actions.map((a) => {
     switch (a.kind) {
       case 'NEW_BOXES':
         return a.boxes
           .map((box) => {
-            count += 1;
-            return `Boîte ${count} : ${box.items.map((i) => `${i.quantity} × ${nameOf(i.portionId)}`).join(', ')}`;
+            let label: number;
+            if (reuse > 0) {
+              label = reuse;
+              reuse = 0;
+            } else {
+              count += 1;
+              label = count;
+            }
+            return `Boîte ${label} : ${box.items.map((i) => `${i.quantity} × ${nameOf(i.portionId)}`).join(', ')}`;
           })
           .join('\n');
       case 'ADD_ITEM':

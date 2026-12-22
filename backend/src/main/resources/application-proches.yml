@@ -1,0 +1,24 @@
+# Profil « test proches » : `SPRING_PROFILES_ACTIVE=proches`. Données SIMULÉES, aucune commande réelle.
+# Les valeurs ci-dessous sont des HYPOTHÈSES pour un petit cercle de testeurs, jamais des mesures (règle 5).
+sahtek:
+  access:
+    # Plus de comptes de démonstration publics (1111, 2222, 3333). Un seul compte admin, au premier démarrage
+    # sur base vide ; son code vient de SAHTEK_ADMIN_PIN, sans valeur par défaut : sans lui, le démarrage échoue.
+    demo-enabled: true
+    demo-accounts:
+      - { name: Mouna, role: admin, pin: "${SAHTEK_ADMIN_PIN}" }
+  recommendation:
+    sami:
+      # Un seul visiteur ne peut pas épuiser les plafonds.
+      chat:
+        max-messages-per-minute: 6
+        max-messages-per-day: 60
+      learning:
+        max-votes-per-session-per-minute: 6
+        max-votes-per-minute: 30
+        promotion:
+          # Seuils bas pour qu'un mot arrive en relecture avec 3 testeurs ; la relecture admin reste obligatoire.
+          min-distinct-clients: 2
+          min-agreement: 0.75
+          min-age: 1h
+          candidate-ttl: 30d

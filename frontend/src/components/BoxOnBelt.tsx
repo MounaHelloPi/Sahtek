@@ -1,8 +1,8 @@
 import type { Portion } from '../catalog';
 import { portionCount, type Box } from '../tray';
 
-/** Pastilles visibles dans une boîte du tapis ; le reste est résumé, le gros plan montre tout. */
-const VISIBLE_CHIPS = 2;
+/** Compartiments visibles dans une boîte (2 × 2) ; au-delà, le dernier résume le reste, le gros plan montre tout. */
+const VISIBLE_CELLS = 4;
 
 interface Props {
   box: Box;
@@ -21,8 +21,9 @@ interface Props {
 }
 
 /**
- * Boîte kraft ouverte sur le tapis (FR-46b) : contenu en pastilles, nom modifiable, ✓ pour la
- * remplir, × pour la supprimer. Un clic sur l'intérieur ouvre le gros plan si elle est remplie.
+ * Boîte kraft ouverte sur le tapis (FR-46b), la même sur le bureau et sur mobile : ✓ pour la remplir, nom
+ * modifiable, × pour la supprimer ; l'intérieur est séparé en compartiments où les portions s'affichent,
+ * et le bouton « Modifier » ouvre le gros plan quand la boîte est remplie.
  */
 export function BoxOnBelt(props: Props) {
   const { box, label, number, active, motion, drop, portionsById, onOpen, onSelect, onRename, onDelete } = props;
@@ -31,43 +32,13 @@ export function BoxOnBelt(props: Props) {
   const classes = ['kbox', active ? 'kbox--active' : '', motion ? `kbox--${motion}` : '', drop !== 'off' ? `kbox--drop-${drop}` : '']
     .filter(Boolean)
     .join(' ');
+  const overflow = box.lines.length > VISIBLE_CELLS;
+  const cells = overflow ? box.lines.slice(0, VISIBLE_CELLS - 1) : box.lines;
+  const rest = box.lines.length - cells.length;
 
   return (
     <div className={classes} data-drop={`box:${box.id}`} role="group" aria-label={`${label}${active ? ', active' : ''}`}>
-      <button
-        type="button"
-        className="kbox__inside"
-        aria-label={filled ? `Voir et modifier le contenu de ${label}` : `Choisir ${label}`}
-        onClick={(e) => (filled ? onOpen(box, e.currentTarget) : onSelect(box))}
-      >
-        {!filled && (
-          <span className="kbox__hint">{active ? 'Clique sur une portion pour la mettre ici' : 'Choisir cette boîte'}</span>
-        )}
-        {box.lines.slice(0, VISIBLE_CHIPS).map((line) => (
-          <span key={line.portionId} className="kbox__chip">
-            {portionsById.get(line.portionId)?.name ?? line.portionId} ×{line.quantity}
-          </span>
-        ))}
-        {filled && (
-          <span className="kbox__foot">
-            <span className="kbox__more">
-              {box.lines.length > VISIBLE_CHIPS &&
-                `+${box.lines.length - VISIBLE_CHIPS} ${box.lines.length - VISIBLE_CHIPS > 1 ? 'autres' : 'autre'}`}
-            </span>
-            <span className="kbox__edit" aria-hidden="true">
-              Modifier
-            </span>
-          </span>
-        )}
-      </button>
       <div className="kbox__tag">
-        <input
-          aria-label={`Nom de la boîte ${number}`}
-          placeholder={`Boîte ${number}`}
-          value={box.name}
-          maxLength={18}
-          onChange={(e) => onRename(box, e.target.value)}
-        />
         <button
           type="button"
           className="kbox__select"
@@ -77,10 +48,47 @@ export function BoxOnBelt(props: Props) {
         >
           ✓
         </button>
+        <input
+          aria-label={`Nom de la boîte ${number}`}
+          placeholder={`Boîte ${number}`}
+          value={box.name}
+          maxLength={18}
+          onChange={(e) => onRename(box, e.target.value)}
+          onFocus={() => onSelect(box)}
+        />
         <button type="button" className="kbox__delete" aria-label={`Supprimer ${label}`} onClick={() => onDelete(box)}>
           ×
         </button>
       </div>
+      {filled ? (
+        <div className="kbox__inside">
+          {cells.map((line) => (
+            <span key={line.portionId} className="kbox__chip">
+              {portionsById.get(line.portionId)?.name ?? line.portionId} ×{line.quantity}
+            </span>
+          ))}
+          {overflow && <span className="kbox__chip kbox__chip--more">+{rest} {rest > 1 ? 'autres' : 'autre'}</span>}
+        </div>
+      ) : (
+        <button
+          type="button"
+          className="kbox__inside kbox__inside--empty kbox__open"
+          aria-label={`Choisir ${label}`}
+          onClick={() => onSelect(box)}
+        >
+          <span className="kbox__hint">{active ? 'Clique sur une portion pour la mettre ici' : 'Choisir cette boîte'}</span>
+        </button>
+      )}
+      {filled && (
+        <button
+          type="button"
+          className="kbox__edit kbox__open"
+          aria-label={`Voir et modifier le contenu de ${label}`}
+          onClick={(e) => onOpen(box, e.currentTarget)}
+        >
+          Modifier
+        </button>
+      )}
       {drop !== 'off' && (
         <div className="kbox__veil" aria-hidden="true">
           <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#8A5A00" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round">

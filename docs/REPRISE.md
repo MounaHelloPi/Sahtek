@@ -17,6 +17,10 @@ Fichier à lire en premier pour reprendre le travail. Toutes les données du pro
   - Fournisseur de langage (ADR 0014, 0015), codé mais **désactivé** (`sahtek.recommendation.provider.kind: NONE`) : interface `ProviderClient`, adaptateurs `AnthropicProviderClient` (Messages API, clé dans `ANTHROPIC_API_KEY`) et `OllamaProviderClient` (`/api/chat`, local), enveloppe `CappedProviderClient` (budget d'entrée et plafond quotidien). Budgets 800 / 200 tokens et plafond 100 appels/jour : hypothèses. Pas encore branché à Sami ; coupe-circuit Resilience4j absent (CLAUDE.md le demande dès qu'un fournisseur externe est actif ; dépendance à ajouter, à valider).
   - Sami (chat, FR-35, FR-37, FR-40), codé : parseur pur `recommendation/SamiParser` (alias, quantités, boîtes, modifications, plafonds de `sahtek.recommendation.sami`), endpoint `POST /api/assistant/parse` (`orders/SamiController`, sans écriture), panneau `frontend/src/components/SamiChat.tsx`, application après confirmation (`frontend/src/sami.ts`). Règles et gabarits : `docs/sami-regles-proposition.md`. Pas encore : fermeture du chat au changement de zone (FR-37), passage de la vitrine à 5 colonnes, mise en gris si Sami est indisponible (FR-46f) ; le message d'indisponibilité est affiché.
 
+## Backoffice : rôles et paramétrage (22 déc., ADR 0021, FR-47 à FR-49)
+
+Écran `kitchen.html` + `backoffice.js` : connexion (prénom + code), onglets Cuisine / Paramétrage / Journal / Comptes selon le rôle. Modules `access` (comptes, session, `@RequiresRole`) et `settings` (réglages à chaud, journal `SETTING_CHANGED`). Comptes de démo SIMULÉS : Karim (cuisine, 1111), Salma (opérateur, 2222), Mouna (admin, 3333), codes surchargeables par `SAHTEK_DEMO_PIN_*` ; `sahtek.access.demo-enabled: false` avant tout déploiement. Pas encore : réglages par portion, relecture de Sami.
+
 ## Décisions prises
 
 - Journal d'événements : table PostgreSQL en ajout seul, JSON versionné (ADR 0002). Pas de Kafka (ADR 0008).

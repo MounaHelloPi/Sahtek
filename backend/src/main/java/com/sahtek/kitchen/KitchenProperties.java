@@ -1,5 +1,7 @@
 package com.sahtek.kitchen;
 
+import com.sahtek.settings.SettingKeys;
+import com.sahtek.settings.SettingsService;
 import java.util.Map;
 import org.springframework.boot.context.properties.ConfigurationProperties;
 
@@ -14,6 +16,13 @@ import org.springframework.boot.context.properties.ConfigurationProperties;
 @ConfigurationProperties(prefix = "sahtek.kitchen")
 public record KitchenProperties(int escalationMinutes, int maxQualityMinutes, int qualityWarningPercent,
                                 Map<String, Integer> qualityOverrides) {
+
+    /** Valeurs en vigueur : celles du fichier, surchargées par les réglages à chaud (ADR 0021). */
+    public KitchenProperties live(SettingsService s) {
+        return new KitchenProperties(s.intValue(SettingKeys.KITCHEN_ESCALATION),
+                s.intValue(SettingKeys.KITCHEN_MAX_QUALITY), s.intValue(SettingKeys.KITCHEN_QUALITY_WARNING),
+                qualityOverrides);
+    }
 
     public int maxQualityFor(String portionId) {
         if (qualityOverrides != null && qualityOverrides.containsKey(portionId)) {

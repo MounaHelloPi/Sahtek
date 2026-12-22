@@ -12,5 +12,12 @@ public final class EventTypes {
     /** Commande préparée en cuisine (« Prête » : remise au livreur ou appel du client). Ne touche pas le stock. */
     public static final String ORDER_READY = "ORDER_READY";
 
+    /** Réglage modifié à chaud (ADR 0021) : clé, avant, après, compte, rôle, raison. La valeur en vigueur se rejoue d'ici. */
+    public static final String SETTING_CHANGED = "SETTING_CHANGED";
+    /** Compte créé, rôle changé, compte désactivé ou réactivé (ADR 0021). */
+    public static final String ACCOUNT_CHANGED = "ACCOUNT_CHANGED";
+    public static final String LOGIN_SUCCEEDED = "LOGIN_SUCCEEDED";
+    public static final String LOGIN_FAILED = "LOGIN_FAILED";
+
     private EventTypes() {}
 }

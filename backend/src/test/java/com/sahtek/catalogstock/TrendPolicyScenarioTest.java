@@ -37,22 +37,25 @@ class TrendPolicyScenarioTest extends PostgresTestBase {
     }
 
     @Autowired MockMvc mvc;
+    @Autowired Clock clock;
+    private org.springframework.mock.web.MockHttpSession staff;
     @Autowired JdbcTemplate jdbc;
 
     @BeforeEach
     void viderLeJournal() {
+        staff = com.sahtek.access.Sessions.cuisine(clock);
         jdbc.execute("TRUNCATE events RESTART IDENTITY");
     }
 
     @Test
     void lAlerteProposeUnPalierDeLotEtLeCycleResteLeMeme() throws Exception {
-        mvc.perform(get("/api/kitchen/alerts")).andExpect(jsonPath("$.length()").value(0)); // profil seul : 30 en stock suffisent
+        mvc.perform(get("/api/kitchen/alerts").session(staff)).andExpect(jsonPath("$.length()").value(0)); // profil seul : 30 en stock suffisent
 
         mvc.perform(post("/api/orders").contentType(MediaType.APPLICATION_JSON)
                         .content("{\"items\":[{\"portionId\":\"escalope\",\"quantity\":24}]}"))
                 .andExpect(status().isCreated());
 
-        mvc.perform(get("/api/kitchen/alerts"))
+        mvc.perform(get("/api/kitchen/alerts").session(staff))
                 .andExpect(jsonPath("$[0].portionId").value("escalope"))
                 .andExpect(jsonPath("$[0].suggestedBatch").value(12)); // plus grand palier, le manque est important
     }

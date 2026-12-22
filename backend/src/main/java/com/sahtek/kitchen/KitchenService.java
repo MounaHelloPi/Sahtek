@@ -5,6 +5,7 @@ import com.sahtek.catalogstock.CatalogProperties.PortionConfig;
 import com.sahtek.catalogstock.StockService;
 import com.sahtek.catalogstock.StockSnapshot;
 import com.sahtek.catalogstock.StockSnapshot.Bac;
+import com.sahtek.settings.SettingsService;
 import com.sahtek.engine.Launch;
 import com.sahtek.engine.LaunchInput;
 import com.sahtek.engine.LaunchPolicy;
@@ -48,18 +49,25 @@ public class KitchenService {
     private final CatalogProperties catalog;
     private final LaunchPolicy policy;
     private final EventJournal journal;
-    private final KitchenProperties props;
+    private final KitchenProperties propsFile;
+    private final SettingsService settings;
     private final Clock clock;
     private final UnconfirmedAlerts unconfirmed = new UnconfirmedAlerts();
 
     public KitchenService(StockService stock, CatalogProperties catalog, LaunchPolicy policy, EventJournal journal,
-                          KitchenProperties props, Clock clock) {
+                          KitchenProperties propsFile, SettingsService settings, Clock clock) {
         this.stock = stock;
         this.catalog = catalog;
         this.policy = policy;
         this.journal = journal;
-        this.props = props;
+        this.propsFile = propsFile;
+        this.settings = settings;
         this.clock = clock;
+    }
+
+    /** Réglages en vigueur : fichier, surchargé par les réglages à chaud (ADR 0021). */
+    private KitchenProperties props() {
+        return propsFile.live(settings);
     }
 
     /** Alertes actionnables, les plus urgentes d'abord, puis escalade des alertes non confirmées (FR-12, FR-14). */
@@ -77,6 +85,7 @@ public class KitchenService {
                     historyStart);
             policy.decide(input).ifPresent(l -> found.add(new Found(p, remaining, l)));
         }
+        int escalation = props().escalationMinutes();
         Set<String> alerting = found.stream().map(f -> f.portion().id()).collect(Collectors.toSet());
         Map<String, Instant> since = unconfirmed.update(alerting, now);
         return found.stream().map(f -> {
@@ -85,7 +94,7 @@ public class KitchenService {
             return new Alert(f.portion().id(), f.portion().name(), f.remaining(), l.level().name(), l.level().label(),
                     Double.isInfinite(l.minutesUntilRupture()) ? null : Math.round(l.minutesUntilRupture()),
                     l.quantity(), "Lancer " + l.quantity() + " portions", waited,
-                    waited >= props.escalationMinutes());
+                    waited >= escalation);
         }).sorted(Comparator.comparing((Alert a) -> a.level().equals("OUT") ? 0 : a.level().equals("URGENT") ? 1 : 2)
                 .thenComparing(Alert::name)).toList();
     }
@@ -97,12 +106,13 @@ public class KitchenService {
     public List<ComponentView> components() {
         StockSnapshot snap = stock.snapshot();
         Instant now = clock.instant();
+        KitchenProperties props = props();
         return catalog.catalog().stream().map(p -> {
             int ready = snap.ready().getOrDefault(p.id(), 0);
             int inProgress = snap.inProgress().getOrDefault(p.id(), 0);
             int maxQuality = props.maxQualityFor(p.id());
             List<BacView> bacs = snap.bacs().stream().filter(b -> b.portionId().equals(p.id()))
-                    .map(b -> bacView(b, now, maxQuality)).toList();
+                    .map(b -> bacView(b, now, maxQuality, props.qualityWarningPercent())).toList();
             TreeMap<Integer, String> why = new TreeMap<>();
             if (ready == 0) {
                 why.put(0, "Épuisé");
@@ -125,8 +135,8 @@ public class KitchenService {
         }).sorted(Comparator.comparingInt(ComponentView::priority).thenComparing(ComponentView::name)).toList();
     }
 
-    private BacView bacView(Bac bac, Instant now, int maxQuality) {
-        Freshness f = Freshness.of(bac.readyAt(), now, maxQuality, props.qualityWarningPercent());
+    private static BacView bacView(Bac bac, Instant now, int maxQuality, int warningPercent) {
+        Freshness f = Freshness.of(bac.readyAt(), now, maxQuality, warningPercent);
         Long age = bac.readyAt() == null ? null : Math.max(0, Duration.between(bac.readyAt(), now).toMinutes());
         return new BacView(bac.bacId(), bac.remaining(), bac.readyAt(), age, maxQuality, f.name(), f.label());
     }

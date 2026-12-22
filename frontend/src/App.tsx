@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react';
 import type { Portion } from './catalog';
 import { ActivityBanner } from './components/ActivityBanner';
 import { Belt } from './components/Belt';
@@ -9,6 +9,11 @@ import { Confirmation } from './components/Confirmation';
 import { DragGhost } from './components/DragGhost';
 import { EdgeArrows } from './components/EdgeArrows';
 import { Entree } from './components/Entree';
+import { EntreePortrait } from './components/EntreePortrait';
+import { MobileDock } from './components/MobileDock';
+import { PhoneLink } from './components/PhoneLink';
+import { TraySheet } from './components/TraySheet';
+import { ZoneTabs } from './components/ZoneTabs';
 import { Logo } from './components/Logo';
 import { Pile } from './components/Pile';
 import { Sami } from './components/Sami';
@@ -22,6 +27,7 @@ import { etaLabel, priceTray, totalLabel } from './checkout';
 import { useCatalog } from './hooks/useCatalog';
 import { useCheckoutFlow } from './hooks/useCheckoutFlow';
 import { useCheckoutSettings } from './hooks/useCheckoutSettings';
+import { useMobile } from './hooks/useMobile';
 import { usePortionDrag, type DropTarget } from './hooks/usePortionDrag';
 import { useTray } from './hooks/useTray';
 import { playHeelSteps, setAmbience } from './effects/audio';
@@ -73,6 +79,11 @@ interface AppProps {
 }
 
 export function App({ start = 'entree' }: AppProps) {
+  // Sous 600 px (portrait) : onglets en bas, plateau du bas, feuilles (SPEC FR-1a, FR-37, FR-46).
+  const mobile = useMobile();
+  const [trayOpen, setTrayOpen] = useState(false);
+  const [bannerNote, setBannerNote] = useState('');
+  const swipe = useRef<{ x: number; y: number } | null>(null);
   const [entered, setEntered] = useState(start === 'vitrine');
   const [walking, setWalking] = useState(false);
   const [arrived, setArrived] = useState(false);
@@ -95,10 +106,15 @@ export function App({ start = 'entree' }: AppProps) {
   const [samiOpen, setSamiOpen] = useState(false);
   const missTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const zoomOpener = useRef<HTMLElement | null>(null);
+  const zoomedBox = useRef<number | null>(null);
   const motionTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
 
   const portions = useMemo(() => (load.state === 'ready' ? load.portions : []), [load]);
   const portionsById = useMemo(() => new Map(portions.map((p) => [p.id, p])), [portions]);
+  const samiPortions = useMemo(
+    () => [...portionsById.values()].map((p) => ({ id: p.id, name: p.name })),
+    [portionsById],
+  );
   const nameOf = useCallback((id: string) => portionsById.get(id)?.name ?? id, [portionsById]);
   const priceOf = useCallback((id: string) => portionsById.get(id)?.price ?? 0, [portionsById]);
   const counts = useMemo(() => countsByPortion(tray), [tray]);
@@ -138,6 +154,14 @@ export function App({ start = 'entree' }: AppProps) {
     [],
   );
 
+  // Mobile : l'annonce passe aussi 2,5 s dans le bandeau du haut (« Boîte 1 créée · … »).
+  useEffect(() => {
+    if (!mobile || !announce) return;
+    setBannerNote(announce);
+    const t = setTimeout(() => setBannerNote(''), 2500);
+    return () => clearTimeout(t);
+  }, [mobile, announce]);
+
   useEffect(() => {
     setAmbience(ambient);
     return () => setAmbience(false);
@@ -146,6 +170,13 @@ export function App({ start = 'entree' }: AppProps) {
   const zone: Zone = !entered ? 'entree' : view === 'vitrine' ? 'vitrine' : 'caisse';
   const zoneIndex = ZONE_INDEX[zone];
   const { backToVitrine, showCaisse } = flow;
+
+  // Mobile : le chat et la feuille du plateau n'existent que dans la vitrine.
+  useEffect(() => {
+    if (zone === 'vitrine') return;
+    setTrayOpen(false);
+    if (mobile) setSamiOpen(false);
+  }, [zone, mobile]);
 
   /** Le prochain changement de zone se fait sans glissement (arrivée après la marche). */
   const snapNext = useCallback(() => {
@@ -175,13 +206,13 @@ export function App({ start = 'entree' }: AppProps) {
   // La hauteur de la fenêtre de caméra suit la zone affichée : l'entrée reste courte (FR-38).
   useLayoutEffect(() => {
     const panel = panels.current[zoneIndex];
-    if (!panel || typeof ResizeObserver === 'undefined') return;
+    if (mobile || !panel || typeof ResizeObserver === 'undefined') return;
     const measure = () => setViewHeight(panel.offsetHeight);
     measure();
     const observer = new ResizeObserver(measure);
     observer.observe(panel);
     return () => observer.disconnect();
-  }, [zoneIndex]);
+  }, [zoneIndex, mobile]);
 
   const pickZone = useCallback(
     (target: Zone) => {
@@ -269,8 +300,23 @@ export function App({ start = 'entree' }: AppProps) {
       const next = addPortion(tray, portion.id);
       const target = next.activeId!;
       const newBox = next.boxes.length > tray.boxes.length;
+      // Mobile : tant que rien n'est posé, il n'y a pas encore de boîte ; le premier ajout crée la Boîte 1 et l'annonce.
+      const firstBox = mobile && tray.boxes.length <= 1 && tray.boxes.every((b) => portionCount(b) === 0);
       apply(() => next);
-      setAnnounce(`Ajouté dans ${boxLabel(next, target)} : ${portion.name}.`);
+      setAnnounce(
+        firstBox
+          ? `${boxLabel(next, target)} créée : ${portion.name} dedans.`
+          : `Ajouté dans ${boxLabel(next, target)} : ${portion.name}.`,
+      );
+      if (mobile) {
+        const { icon, rect } = iconOf(card);
+        requestAnimationFrame(() => {
+          const dock = document.querySelector<HTMLElement>('.dock__tray');
+          if (!dock) return landIn(target);
+          void flyIcon(icon, rect, dock.getBoundingClientRect()).then(() => landIn(target));
+        });
+        return;
+      }
       if (newBox) {
         play({ boxId: target, kind: 'arrive' });
         playToc();
@@ -283,7 +329,7 @@ export function App({ start = 'entree' }: AppProps) {
         void flyIcon(icon, rect, box.getBoundingClientRect()).then(() => landIn(target));
       });
     },
-    [tray, apply, play, landIn, isClickAfterDrag],
+    [tray, apply, play, landIn, isClickAfterDrag, mobile],
   );
 
   const dropState = (target: DropTarget): 'off' | 'ready' | 'over' => {
@@ -306,8 +352,11 @@ export function App({ start = 'entree' }: AppProps) {
     setZoomId(null);
     const opener = zoomOpener.current;
     zoomOpener.current = null;
-    // La boîte peut avoir été vidée : son bouton existe toujours, on lui rend le focus.
-    requestAnimationFrame(() => opener?.focus());
+    // La boîte peut avoir été vidée : « Modifier » a laissé sa place à « Choisir cette boîte », qui reprend le focus.
+    requestAnimationFrame(() => {
+      if (opener?.isConnected) return opener.focus();
+      document.querySelector<HTMLElement>(`[data-drop="box:${zoomedBox.current}"] .kbox__open`)?.focus();
+    });
   }, []);
 
   const zoomBox = tray.boxes.find((b) => b.id === zoomId) ?? null;
@@ -327,6 +376,7 @@ export function App({ start = 'entree' }: AppProps) {
         portionsById={portionsById}
         onOpen={(b: Box, opener) => {
           zoomOpener.current = opener;
+          zoomedBox.current = b.id;
           apply((t) => selectBox(t, b.id));
           setZoomId(b.id);
         }}
@@ -337,8 +387,63 @@ export function App({ start = 'entree' }: AppProps) {
     );
   });
 
+  const etaText = settings ? `${etaLabel(settings, mode)[0].toUpperCase() + etaLabel(settings, mode).slice(1)} (exemple)` : null;
+  const cutoffText = settings
+    ? settings.ordersOpen
+      ? `Commande avant ${settings.orderCutoff}`
+      : `Commandes closes depuis ${settings.orderCutoff}`
+    : null;
+  const portionsInTray = tray.boxes.reduce((n, b) => n + portionCount(b), 0);
+  const activeBox = tray.boxes.find((b) => b.id === tray.activeId);
+  // Variante A : dès deux boîtes, « + Ajouter » nomme la boîte qui reçoit.
+  const destination = mobile && tray.boxes.length >= 2 && activeBox ? boxLabel(tray, activeBox.id) : undefined;
+  const sheetOpen = mobile && (trayOpen || samiOpen || zoomBox !== null);
+
+  /** Balayage horizontal au doigt : zone voisine (≥ 60 px, surtout horizontal, hors rangées défilantes et champs). */
+  const swipeStart = (e: ReactPointerEvent) => {
+    const t = e.target as HTMLElement;
+    swipe.current = e.pointerType === 'mouse' || t.closest('.tabs, .dock__pills, .sheet, input, textarea, select') ? null : { x: e.clientX, y: e.clientY };
+  };
+  const swipeEnd = (e: ReactPointerEvent) => {
+    const from = swipe.current;
+    swipe.current = null;
+    if (!from || sheetOpen) return;
+    const dx = e.clientX - from.x;
+    const dy = e.clientY - from.y;
+    if (Math.abs(dx) < 60 || Math.abs(dx) < 2 * Math.abs(dy)) return;
+    const order: Zone[] = ['entree', 'vitrine', 'caisse'];
+    const target = order[zoneIndex + (dx < 0 ? 1 : -1)];
+    if (target && !zoneLocks[target]) pickZone(target);
+  };
+
   return (
-    <div className="page">
+    <div className={mobile ? 'page page--mobile' : 'page'}>
+      {mobile ? (
+        <header className="topbar topbar--mobile">
+          <div className="topbar__row">
+            <div className="brand">
+              <Logo size={34} />
+              <div className="brand__text">
+                <h1>Sahtek</h1>
+                <span>nom provisoire</span>
+              </div>
+            </div>
+            <PhoneLink />
+          </div>
+          <div className="banner">
+            <p className="banner__text" role="status">
+              <i aria-hidden="true" />
+              <span>{bannerNote || etaText || 'Cuisine ouverte'}</span>
+            </p>
+            <button type="button" className="sound-toggle" aria-pressed={ambient} onClick={() => setAmbient((on) => !on)}>
+              {ambient ? 'Son : activé' : 'Son : coupé'}
+            </button>
+          </div>
+          <p className="simulated">
+            Démo : données simulées, aucune commande réelle{cutoffText ? ` · ${cutoffText}` : ''}
+          </p>
+        </header>
+      ) : (
       <header className="topbar">
         <div className="brand">
           <Logo />
@@ -349,18 +454,9 @@ export function App({ start = 'entree' }: AppProps) {
         </div>
         <ZoneBar zone={zone} disabled={zoneLocks} onPick={pickZone} />
         <div className="topbar__info">
-          {settings && (
-            <p className="eta">
-              {etaLabel(settings, mode)[0].toUpperCase() + etaLabel(settings, mode).slice(1)} (exemple)
-            </p>
-          )}
-          {settings && (
-            <p className="eta">
-              {settings.ordersOpen
-                ? `Commande avant ${settings.orderCutoff}`
-                : `Commandes closes depuis ${settings.orderCutoff}`}
-            </p>
-          )}
+          <PhoneLink />
+          {etaText && <p className="eta">{etaText}</p>}
+          {cutoffText && <p className="eta">{cutoffText}</p>}
           <button
             type="button"
             className="sound-toggle"
@@ -372,9 +468,15 @@ export function App({ start = 'entree' }: AppProps) {
           <p className="simulated">Démo : données simulées, aucune commande réelle</p>
         </div>
       </header>
+      )}
       <main className={arrived ? 'wall wall--arrive' : 'wall'}>
         <ActivityBanner portions={portions} />
-        <div className="camera-view" style={viewHeight === undefined ? undefined : { height: viewHeight }}>
+        <div
+          className="camera-view"
+          style={mobile || viewHeight === undefined ? undefined : { height: viewHeight }}
+          onPointerDown={mobile ? swipeStart : undefined}
+          onPointerUp={mobile ? swipeEnd : undefined}
+        >
           {/* Bande de trois zones : la caméra glisse de l'une à l'autre (FR-1a). Les zones hors écran sont inertes. */}
           <div
             className={snap ? 'camera camera--snap' : 'camera'}
@@ -388,10 +490,9 @@ export function App({ start = 'entree' }: AppProps) {
               aria-hidden={zoneIndex !== 0 || undefined}
               inert={zoneIndex !== 0}
             >
-              <Entree
-                walking={walking}
-                onEnter={enter}
-              />
+              <div className="zone-panel__scroll">
+                {mobile ? <EntreePortrait walking={walking} onEnter={enter} /> : <Entree walking={walking} onEnter={enter} />}
+              </div>
             </section>
             <div
               ref={(el) => {
@@ -401,8 +502,9 @@ export function App({ start = 'entree' }: AppProps) {
               aria-hidden={zoneIndex !== 1 || undefined}
               inert={zoneIndex !== 1}
             >
-              <Decor sway={sway} />
-              <ZoneHotspot target="caisse" disabled={zoneLocks.caisse} onPick={pickZone} />
+              <div className="zone-panel__scroll">
+              {!mobile && <Decor sway={sway} />}
+              {!mobile && <ZoneHotspot target="caisse" disabled={zoneLocks.caisse} onPick={pickZone} />}
               <Vitrine
                 load={load}
                 onRetry={retry}
@@ -411,8 +513,10 @@ export function App({ start = 'entree' }: AppProps) {
                 onDragStart={startDrag}
                 draggingId={drag?.portion.id ?? null}
                 missedId={missedId}
+                destination={destination}
+                compact={mobile}
               />
-              {load.state === 'ready' && (
+              {load.state === 'ready' && !mobile && (
                 <div className="floor-wrap">
                   {undo && <UndoBar label={undo.label} onUndo={undoLast} onDismiss={dismissUndo} />}
                   <p className="miss" role="status">
@@ -423,6 +527,7 @@ export function App({ start = 'entree' }: AppProps) {
                     <SamiChat
                       tray={tray}
                       nameOf={nameOf}
+                      portions={samiPortions}
                       onApply={(actions) => {
                         apply((current) => applySamiActions(current, actions));
                         setAnnounce('Sami a mis à jour tes boîtes.');
@@ -441,6 +546,7 @@ export function App({ start = 'entree' }: AppProps) {
                   />
                 </div>
               )}
+              </div>
             </div>
             <div
               ref={(el) => {
@@ -450,7 +556,8 @@ export function App({ start = 'entree' }: AppProps) {
               aria-hidden={zoneIndex !== 2 || undefined}
               inert={zoneIndex !== 2}
             >
-              <ZoneHotspot target="vitrine" disabled={zoneLocks.vitrine} onPick={pickZone} />
+              <div className="zone-panel__scroll">
+              {!mobile && <ZoneHotspot target="vitrine" disabled={zoneLocks.vitrine} onPick={pickZone} />}
               {entered && view === 'caisse' && settings && price && (
                 <Caisse
                   tray={tray}
@@ -475,11 +582,79 @@ export function App({ start = 'entree' }: AppProps) {
               {entered && view === 'done' && flow.order && (
                 <Confirmation order={flow.order.confirmation} portions={flow.order.portions} onNew={flow.newOrder} />
               )}
+              </div>
             </div>
           </div>
-          <EdgeArrows zone={zone} disabled={zoneLocks} onPick={pickZone} />
+          {!mobile && <EdgeArrows zone={zone} disabled={zoneLocks} onPick={pickZone} />}
         </div>
       </main>
+      {mobile && zone === 'vitrine' && load.state === 'ready' && (
+        <MobileDock
+          tray={tray}
+          total={total}
+          samiOpen={samiOpen}
+          running={flow.running}
+          onPick={(boxId) => {
+            apply((t) => selectBox(t, boxId));
+            setAnnounce(`Tu remplis maintenant : ${boxLabel(selectBox(tray, boxId), boxId)}.`);
+          }}
+          onNewBox={() => {
+            // Rien n'est encore posé : « + Nouvelle boîte » crée la Boîte 1 (la première boîte) et l'annonce.
+            if (portionsInTray === 0 && tray.boxes.length <= 1) {
+              const next = tray.boxes.length === 0 ? takeBox(tray) : selectBox(tray, tray.boxes[0].id);
+              apply(() => next);
+              setAnnounce(`${boxLabel(next, next.activeId!)} créée : tu la remplis.`);
+              return;
+            }
+            take();
+          }}
+          onOpenTray={() => setTrayOpen(true)}
+          onOpenSami={() => setSamiOpen(true)}
+          onCheckout={flow.goCaisse}
+        />
+      )}
+      {mobile && (
+        <ZoneTabs
+          zone={zone}
+          disabled={zoneLocks}
+          portions={portionsInTray}
+          onPick={pickZone}
+        />
+      )}
+      {mobile && undo && (
+        <div className={sheetOpen ? 'undo-wrap undo-wrap--sheet' : 'undo-wrap'}>
+          <UndoBar label={undo.label} onUndo={undoLast} onDismiss={dismissUndo} />
+        </div>
+      )}
+      {mobile && trayOpen && (
+        <TraySheet
+          boxes={boxes}
+          total={total}
+          totalLabel={price ? totalLabel(mode) : 'Total des portions'}
+          empty={empty}
+          onTake={take}
+          onCheckout={() => {
+            setTrayOpen(false);
+            flow.goCaisse();
+          }}
+          onClose={() => setTrayOpen(false)}
+        />
+      )}
+      {mobile && samiOpen && load.state === 'ready' && (
+        <>
+          <div className="sheet-veil" aria-hidden="true" onClick={() => setSamiOpen(false)} />
+          <SamiChat
+            tray={tray}
+            nameOf={nameOf}
+            portions={samiPortions}
+            onApply={(actions) => {
+              apply((current) => applySamiActions(current, actions));
+              setAnnounce('Sami a mis à jour tes boîtes.');
+            }}
+            onClose={() => setSamiOpen(false)}
+          />
+        </>
+      )}
       {zoomBox && (
         <BoxZoom
           box={zoomBox}

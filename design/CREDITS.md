@@ -8,6 +8,10 @@
 - Usage ici : 4 pas extraits et intégrés dans la maquette (`design/maquette/Main.dc.html`, encodés dans le code) et repris dans le front (`frontend/src/effects/heels.ts`, base64) ; le fichier d'origine n'est **pas** dans le dépôt. Ne pas ajouter le fichier brut au dépôt ni le proposer en téléchargement.
 - Limite : le texte légal complet (pixabay.com/service/terms/) n'a pas été relu dans son intégralité ; à vérifier avant tout usage commercial. Pour une licence CC0, remplacer l'extrait.
 
-## Effect sonore de la caisse « Cash Register »
-- Source : Pixabay
-https://pixabay.com/sound-effects/film-special-effects-cash-register-kaching-376867/
+## Son de la caisse (confirmation de commande)
+
+- Source : Pixabay, « Cash Register Purchase » (2 s), mis en ligne par **freesound_community**, crédité sur la page à **Zott820 (Freesound)**. Page : https://pixabay.com/sound-effects/film-special-effects-cash-register-purchase-87313/
+- Licence : Pixabay Content License (résumé : https://pixabay.com/service/license-summary/), « Free for use » selon la page. Même réserve que pour les talons : interdit de redistribuer le son seul. Texte légal complet non relu ; à vérifier avant tout usage commercial.
+- Choix : Mouna, 18 déc. 2026 (le son « Cash Register Kaching » de DRAGON-STUDIO, 1 s, n'est pas retenu).
+- Usage : `playCashRegister()` (`frontend/src/effects/audio.ts`), une fois après la confirmation de la commande ; charge `frontend/public/sounds/cash-register.mp3`. Sans ce fichier, aucun son : la commande n'en dépend pas.
+- Fichier : **à déposer par Mouna** à `frontend/public/sounds/cash-register.mp3` (téléchargement depuis le conteneur cloud impossible : Cloudflare et `cdn.pixabay.com` bloqués).

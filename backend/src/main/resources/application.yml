@@ -6,8 +6,30 @@ spring:
     username: ${SAHTEK_DB_USER:sahtek}
     password: ${SAHTEK_DB_PASSWORD:sahtek}
 
+server:
+  servlet:
+    session:
+      timeout: 30m          # inactivité au backoffice ; la durée absolue est sahtek.access.session-max-hours
+      cookie:
+        http-only: true
+        same-site: lax      # le cookie de session ne part pas dans une requête POST venue d'un autre site
+
 # Toutes les valeurs ci-dessous sont des hypothèses SIMULÉES (CLAUDE.md règle 4 et 5).
 sahtek:
+  # Accès au backoffice (ADR 0021). Comptes de démonstration SIMULÉS : les codes viennent de variables d'environnement
+  # (valeurs par défaut de démonstration seulement). Mettre demo-enabled à false avant tout déploiement réel.
+  access:
+    max-failed-attempts: 5
+    lockout-minutes: 5
+    session-max-hours: 8
+    demo-enabled: true
+    demo-accounts:
+      - { name: Karim, role: cuisine, pin: "${SAHTEK_DEMO_PIN_KARIM:1111}" }
+      - { name: Salma, role: operateur, pin: "${SAHTEK_DEMO_PIN_SALMA:2222}" }
+      - { name: Mouna, role: admin, pin: "${SAHTEK_DEMO_PIN_MOUNA:3333}" }
+  # Restaurant : téléphone FICTIF affiché au client, modifiable à chaud (ADR 0021).
+  restaurant:
+    phone: "+216 71 000 000"
   # Flux SSE de la vitrine (ADR 0007) : réglages techniques, pas des seuils métier.
   stream:
     timeout: PT30M      # durée d'une connexion ; le navigateur se reconnecte tout seul ensuite
@@ -58,6 +80,34 @@ sahtek:
     sami:
       max-boxes: 10
       max-items-per-sentence: 20
+      # Auto-apprentissage (ADR 0019, docs/sami-auto-apprentissage.md). Toutes ces valeurs sont des HYPOTHÈSES,
+      # à régler avec le simulateur : aucune n'est une mesure (règle 5).
+      # Limite de messages par visiteur (test avec des proches) : HYPOTHÈSES.
+      chat:
+        max-messages-per-minute: 10
+        max-messages-per-day: 100
+      learning:
+        accept-threshold: 0.85          # au-dessus : pas de question
+        confirm-threshold: 0.55         # entre les deux : question ; en dessous : mot non résolu
+        max-questions-per-sentence: 2
+        max-candidates-offered: 4       # portions proposées dans une question
+        learned-alias-score: 0.90       # alias appris, promu et relu
+        distance1-score: 0.80           # faute à distance 1 d'un alias
+        distance2-score: 0.60           # faute à distance 2 (mots longs seulement)
+        fuzzy-min-length: 4             # pas de tolérance en dessous
+        distance2-min-length: 7
+        min-word-length: 2              # mot appris : 2 à 24 caractères, 3 mots au plus, lettres latines seulement
+        max-word-length: 24
+        max-phrase-words: 3
+        max-votes-per-session-per-minute: 10
+        max-votes-per-minute: 60
+        promotion:
+          mode: REVIEW                  # relecture admin obligatoire (décision de Mouna, 21 déc. 2026)
+          min-distinct-clients: 5
+          min-agreement: 0.8
+          min-age: 2d                   # évite un pic de votes d'une minute
+          conflict-share: 0.25
+          candidate-ttl: 30d            # conservation d'une candidate non promue
     # Fournisseur de langage optionnel (ADR 0013-0015). NONE : aucun appel, assistant à règles.
     # Budgets et plafond : HYPOTHÈSES à valider sur le simulateur. Clé d'API : variable d'environnement, jamais dans le dépôt.
     provider:

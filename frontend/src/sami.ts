@@ -1,3 +1,4 @@
+import { apiUrl } from './config';
 import { addPortion, decrement, deleteBox, emptyTray, quantityIn, takeBox, type Tray } from './tray';
 
 /**
@@ -24,10 +25,30 @@ export interface SamiAction {
   boxes: SamiBox[];
 }
 
+/** Portion proposée dans une question. `available` est la disponibilité publique, jamais un stock (règle 8). */
+export interface SamiOption {
+  portionId: string;
+  name: string;
+  available: boolean;
+}
+
+/** Question de confirmation (FR-47) : le client répond, sa réponse est un vote sur le lexique. */
+export interface SamiQuestion {
+  word: string;
+  options: SamiOption[];
+  confidence: number;
+}
+
 export interface SamiReply {
   actions: SamiAction[];
   messages: string[];
+  questions: SamiQuestion[];
 }
+
+/** Trop de messages à Sami pour cette session : la vitrine reste utilisable (FR-40). */
+export class SamiBusyError extends Error {}
+
+export type SamiAnswer = 'YES' | 'NO' | 'OTHER' | 'NONE';
 
 export interface SamiContext {
   boxCount: number;
@@ -97,17 +118,56 @@ function applyOne(tray: Tray, action: SamiAction): Tray {
 
 /** POST /api/assistant/parse : lit la phrase, renvoie une proposition (rien n'est écrit côté serveur). */
 export async function parseWithSami(text: string, tray: Tray, signal?: AbortSignal): Promise<SamiReply> {
-  const response = await fetch('/api/assistant/parse', {
+  const response = await fetch(apiUrl('/api/assistant/parse'), {
     method: 'POST',
     signal,
     headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
     body: JSON.stringify({ text, ...samiContext(tray) }),
   });
+  if (response.status === 429) {
+    const body = (await response.json().catch(() => ({}))) as { message?: string };
+    throw new SamiBusyError(body.message ?? 'Reviens dans une minute.');
+  }
   if (!response.ok) {
     throw new Error(`Sami indisponible (HTTP ${response.status})`);
   }
-  const body = (await response.json()) as SamiReply;
-  return { actions: body.actions ?? [], messages: body.messages ?? [] };
+  const body = (await response.json()) as Partial<SamiReply>;
+  return { actions: body.actions ?? [], messages: body.messages ?? [], questions: body.questions ?? [] };
+}
+
+/**
+ * POST /api/assistant/answer : la réponse du client à une question devient un vote sur le lexique de Sami.
+ * Seul le mot isolé est envoyé, jamais la phrase. Une erreur ne bloque jamais la commande : on l'ignore.
+ */
+export async function sendAnswer(
+  tray: Tray,
+  question: SamiQuestion,
+  answer: SamiAnswer,
+  chosenPortionId?: string,
+): Promise<void> {
+  try {
+    await fetch(apiUrl('/api/assistant/answer'), {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+      body: JSON.stringify({
+        word: question.word,
+        answer,
+        portionId: question.options[0]?.portionId ?? null,
+        chosenPortionId: chosenPortionId ?? null,
+        offered: question.options.map((o) => o.portionId),
+        boxNames: tray.boxes.map((b) => b.name),
+      }),
+    });
+  } catch {
+    /* le vote est un bonus : la commande continue sans lui */
+  }
+}
+
+/** Remplace le mot incertain de la phrase par le nom de la portion choisie, pour relire la phrase entière. */
+export function rewriteWith(text: string, word: string, portionName: string): string {
+  const plain = text.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
+  const escaped = word.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  return plain.replace(new RegExp(`(^|[^a-z0-9])${escaped}(?![a-z0-9])`, 'g'), `$1${portionName}`);
 }
 
 /** Résumé lisible d'une proposition, pour le fil de discussion (boîte par boîte, avec les noms). */

@@ -1,0 +1,40 @@
+# Profil « production gratuite » : SPRING_PROFILES_ACTIVE=production (ADR 0022). Données SIMULÉES, aucune commande réelle.
+# Même logique que le profil « proches » (test avec des proches) : pas de comptes de démonstration publics.
+server:
+  port: ${PORT:8080}            # Render fournit PORT
+  shutdown: graceful
+  forward-headers-strategy: framework   # derrière le proxy HTTPS de l'hébergeur : vraie adresse et schéma https
+  servlet:
+    session:
+      cookie:
+        secure: true            # le backoffice n'est servi qu'en https
+  tomcat:
+    threads:
+      max: 20                   # 512 Mo de mémoire : peu de fils, pas de pic
+
+spring:
+  datasource:
+    hikari:
+      maximum-pool-size: 5      # petite base gratuite
+      minimum-idle: 1
+      max-lifetime: 240000      # 4 min : sous le délai de fermeture des connexions inactives du service de base
+  lifecycle:
+    timeout-per-shutdown-phase: 20s
+
+sahtek:
+  access:
+    # Un seul compte admin, créé au premier démarrage sur base vide. Son code vient de SAHTEK_ADMIN_PIN,
+    # sans valeur par défaut : sans lui, le démarrage échoue. Les comptes 1111/2222/3333 n'existent pas ici.
+    demo-enabled: true
+    demo-accounts:
+      - { name: Mouna, role: admin, pin: "${SAHTEK_ADMIN_PIN}" }
+  # Origine(s) du front, séparées par des virgules, sans barre finale : SAHTEK_ALLOWED_ORIGINS=https://sahtek.pages.dev
+  cors:
+    allowed-origins: ${SAHTEK_ALLOWED_ORIGINS:}
+  stream:
+    heartbeat: PT15S            # garde le flux SSE ouvert derrière le proxy de l'hébergeur
+  recommendation:
+    sami:
+      chat:
+        max-messages-per-minute: 6
+        max-messages-per-day: 60

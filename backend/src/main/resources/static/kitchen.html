@@ -48,16 +48,61 @@
   .empty { text-align: center; padding: 24px; background: #fff; border: 2px dashed var(--navy); border-radius: 12px; }
   .status { min-height: 24px; font-weight: 700; margin: 0; }
   ul.lines { margin: 4px 0 0; padding-left: 20px; }
+
+  /* Backoffice : connexion, navigation, paramétrage, journal, comptes (ADR 0021). Mêmes règles que la cuisine (SPEC § 6b). */
+  header { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between; }
+  nav { display: flex; flex-wrap: wrap; gap: 8px; max-width: 1000px; margin: 12px auto 0; padding: 0 24px; }
+  nav button { background: #fff; color: var(--navy); border-color: var(--navy); }
+  nav button[aria-current="page"] { background: var(--navy); color: #fff; }
+  header button { background: #fff; color: var(--navy); border-color: var(--cream); }
+  main.wide { max-width: 1000px; }
+  main[hidden], nav[hidden], .banner[hidden] { display: none; }
+  h1 { font-size: 22px; margin: 8px 0; }
+  h2 { font-size: 18px; margin: 0 0 8px; }
+  .pill.ok { color: #1E5B3A; } .pill.bad { color: var(--red); }
+  .field { display: grid; grid-template-columns: minmax(180px,1.4fr) minmax(150px,1fr) minmax(160px,1.6fr); gap: 8px 16px;
+           align-items: center; border-top: 1px solid #c9c2b0; padding: 10px 0; }
+  .field.first { border-top: 0; }
+  .field label { font-weight: 700; } .field .hint { font-size: 14px; opacity: .85; }
+  .field.changed { background: #eef3fb; margin: 0 -8px; padding: 10px 8px; border-radius: 8px; }
+  .err { color: var(--red); font-weight: 700; font-size: 14px; }
+  select { min-width: 240px; }
+  input, select { font: inherit; min-height: 44px; padding: 0 10px; border: 2px solid var(--navy); border-radius: 8px;
+                  background: #fff; color: var(--navy); max-width: 100%; }
+  input[readonly], input:disabled, select:disabled { background: #ece6d6; border-style: dashed; }
+  input:focus-visible, select:focus-visible { outline: 3px solid var(--navy); outline-offset: 2px; }
+  table { border-collapse: collapse; width: 100%; }
+  th, td { border: 1px solid #c9c2b0; padding: 8px; text-align: left; vertical-align: top; font-size: 15px; }
+  th { background: #ece6d6; }
+  .savebar { position: sticky; bottom: 0; background: #fff; border: 2px solid var(--navy); border-radius: 12px; padding: 12px 16px;
+             margin-top: 16px; display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between; }
+  dialog { border: 3px solid var(--navy); border-radius: 12px; max-width: 560px; width: calc(100% - 32px); padding: 20px; color: var(--navy); }
+  dialog::backdrop { background: rgba(18,41,77,.45); }
+  .toast { position: fixed; left: 50%; bottom: 16px; transform: translateX(-50%); background: var(--navy); color: #fff;
+           padding: 10px 16px; border-radius: 10px; display: flex; gap: 12px; align-items: center; z-index: 5; }
+  .toast button { background: #fff; color: var(--navy); border-color: #fff; }
+  .login { max-width: 480px; margin: 24px auto; }
+  .login form { display: grid; gap: 12px; }
+  code { background: #ece6d6; padding: 1px 5px; border-radius: 4px; font-size: 14px; }
+  @media (max-width: 720px) { .field { grid-template-columns: 1fr; } }
   @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
 </style>
 </head>
 <body>
-<header><strong>Cuisine</strong><small>Données simulées · mise à jour toutes les 5 s</small></header>
-<div class="banner" id="mode">Mode manuel : pas d’assistant pour l’instant. Les alertes viennent du moteur de rythme ; c’est toi qui décides.</div>
-<main>
+<header>
+  <div><strong>Cuisine · Sahtek</strong><small>Données simulées · mise à jour toutes les 5 s</small></div>
+  <div class="row" id="who"></div>
+</header>
+<div class="banner" id="mode" hidden>Mode manuel : pas d’assistant pour l’instant. Les alertes viennent du moteur de rythme ; c’est toi qui décides.</div>
+<nav id="nav" aria-label="Sections du backoffice" hidden></nav>
+<main id="login" hidden></main>
+<main id="cuisine" hidden>
   <p class="status" id="status" role="status" aria-live="polite"></p>
   <div id="content"></div>
 </main>
+<main id="backoffice" class="wide" hidden></main>
+<div id="toastHost" role="status" aria-live="polite"></div>
+<dialog id="dlg"></dialog>
 <script>
 const root = document.getElementById('content');
 const statusLine = document.getElementById('status');
@@ -76,6 +121,7 @@ function setStatus(text) { statusLine.textContent = text; }
 
 async function getJson(url) {
   const r = await fetch(url);
+  if (r.status === 401) { window.onSessionLost && window.onSessionLost(); throw new Error('session'); }
   if (!r.ok) throw new Error(url + ' ' + r.status);
   return r.json();
 }
@@ -92,6 +138,11 @@ async function send(url, body, okMessage) {
   }
   if (r.ok) {
     setStatus(okMessage);
+  } else if (r.status === 401) {
+    window.onSessionLost && window.onSessionLost();
+    return;
+  } else if (r.status === 403) {
+    setStatus('Ton rôle ne permet pas cette action.');
   } else if (r.status === 409) {
     setStatus('Pas assez de portions prêtes pour cette quantité. La liste est mise à jour.');
   } else if (r.status === 404) {
@@ -289,12 +340,10 @@ async function load(force) {
     rememberFocus();
     render();
   } catch (e) {
-    setStatus('Connexion au serveur interrompue. Nouvelle tentative…');
+    if (e.message !== 'session') setStatus('Connexion au serveur interrompue. Nouvelle tentative…');
   }
 }
-
-load(true);
-setInterval(() => load(false), 5000);
 </script>
+<script src="backoffice.js"></script>
 </body>
 </html>

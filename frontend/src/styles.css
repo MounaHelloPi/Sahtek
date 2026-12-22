@@ -2915,11 +2915,13 @@ body:has(.ghost) {
 }
 
 /* Vitrine : la grille défile seule, pour que le tapis et le total restent à l'écran (14 pouces). */
-.vitrine .grid {
-  max-height: max(240px, calc(100dvh - 540px));
-  overflow-y: auto;
-  scrollbar-gutter: stable;
-  padding: 2px 4px 6px 2px;
+@media (min-width: 600px) {
+  .vitrine .grid {
+    max-height: max(240px, calc(100dvh - 540px));
+    overflow-y: auto;
+    scrollbar-gutter: stable;
+    padding: 2px 4px 6px 2px;
+  }
 }
 
 @media (max-height: 820px) {

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { applySamiActions, describeActions, samiContext, type SamiAction } from './sami';
+import { applySamiActions, describeActions, rewriteWith, samiContext, type SamiAction } from './sami';
 import { addPortion, emptyTray, type Tray } from './tray';
 
 const name = (id: string) => ({ escalope: 'Escalope grillée', mechouia: 'Salade méchouia' })[id] ?? id;
@@ -82,5 +82,19 @@ describe('describeActions', () => {
       'Retirer 1 × Salade méchouia dans la boîte 2',
       'Supprimer la boîte 1',
     ]);
+  });
+});
+
+describe('rewriteWith', () => {
+  it('remplace le mot incertain par la portion choisie, sans toucher au reste de la phrase', () => {
+    expect(rewriteWith('2 boîtes avec Boulgur et escalope', 'boulgur', 'Boulgour')).toBe('2 boites avec Boulgour et escalope');
+  });
+
+  it("ne remplace pas un mot qui n'en est que le début ou la fin", () => {
+    expect(rewriteWith('boulgurs et sboulgur', 'boulgur', 'Boulgour')).toBe('boulgurs et sboulgur');
+  });
+
+  it('remplace chaque occurrence du mot', () => {
+    expect(rewriteWith('boulgur puis boulgur', 'boulgur', 'Riz')).toBe('Riz puis Riz');
   });
 });

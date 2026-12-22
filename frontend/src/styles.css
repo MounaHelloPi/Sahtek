@@ -1929,6 +1929,39 @@ body:has(.ghost) {
   color: #12294d;
 }
 
+.sami-chat__note {
+  margin: 0;
+  padding: 8px 10px;
+  border: 1px solid #c9d6ea;
+  border-radius: 10px;
+  background: #f4f7fc;
+  font-size: 13px;
+  line-height: 1.4;
+  color: #12294d;
+}
+
+.sami-chat__question {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.sami-chat__question select {
+  min-height: 44px;
+  padding: 8px 10px;
+  border: 1px solid #c9d6ea;
+  border-radius: 10px;
+  font: inherit;
+  font-size: 15px;
+  color: #12294d;
+  background: #ffffff;
+}
+
+.sami-chat__question label {
+  font-size: 13px;
+  color: #4a5a73;
+}
+
 .sami-chat__form {
   display: flex;
   flex-direction: column;

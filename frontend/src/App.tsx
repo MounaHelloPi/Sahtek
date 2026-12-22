@@ -111,6 +111,10 @@ export function App({ start = 'entree' }: AppProps) {
 
   const portions = useMemo(() => (load.state === 'ready' ? load.portions : []), [load]);
   const portionsById = useMemo(() => new Map(portions.map((p) => [p.id, p])), [portions]);
+  const samiPortions = useMemo(
+    () => [...portionsById.values()].map((p) => ({ id: p.id, name: p.name })),
+    [portionsById],
+  );
   const nameOf = useCallback((id: string) => portionsById.get(id)?.name ?? id, [portionsById]);
   const priceOf = useCallback((id: string) => portionsById.get(id)?.price ?? 0, [portionsById]);
   const counts = useMemo(() => countsByPortion(tray), [tray]);
@@ -523,6 +527,7 @@ export function App({ start = 'entree' }: AppProps) {
                     <SamiChat
                       tray={tray}
                       nameOf={nameOf}
+                      portions={samiPortions}
                       onApply={(actions) => {
                         apply((current) => applySamiActions(current, actions));
                         setAnnounce('Sami a mis à jour tes boîtes.');
@@ -641,6 +646,7 @@ export function App({ start = 'entree' }: AppProps) {
           <SamiChat
             tray={tray}
             nameOf={nameOf}
+            portions={samiPortions}
             onApply={(actions) => {
               apply((current) => applySamiActions(current, actions));
               setAnnounce('Sami a mis à jour tes boîtes.');

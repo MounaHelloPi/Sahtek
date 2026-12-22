@@ -1,11 +1,12 @@
 import { useCallback, useEffect, useState } from 'react';
+import { apiUrl } from '../config';
 import { fetchCatalog } from '../api';
 import type { Portion } from '../catalog';
 
 export type CatalogLoad = { state: 'loading' } | { state: 'error' } | { state: 'ready'; portions: Portion[] };
 
 /** Flux SSE de la vitrine (ADR 0007) : état complet à chaque connexion, puis chaque changement. */
-export const STREAM_URL = '/api/catalog/stream';
+export const STREAM_URL = apiUrl('/api/catalog/stream');
 
 interface AvailabilityEvent {
   portions: { id: string; available: boolean }[];

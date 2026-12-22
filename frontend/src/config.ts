@@ -25,3 +25,15 @@ export function phoneFrom(value: string | undefined): RestaurantPhone {
 }
 
 export const restaurantPhone: RestaurantPhone = phoneFrom(import.meta.env.VITE_RESTAURANT_PHONE as string | undefined);
+
+/**
+ * Adresse du backend. Vide (défaut) : le front et l'API partagent l'origine (développement via le proxy Vite,
+ * `docker compose`). En production gratuite (ADR 0022), le front est sur Cloudflare Pages et l'API ailleurs :
+ * `VITE_API_URL` = adresse https du backend, sans barre finale. Lu à la construction.
+ */
+export const apiBase: string = ((import.meta.env.VITE_API_URL as string | undefined) ?? '').trim().replace(/\/+$/, '');
+
+/** Préfixe un chemin d'API (`/api/...`) par l'adresse du backend. */
+export function apiUrl(path: string): string {
+  return `${apiBase}${path}`;
+}

@@ -167,7 +167,7 @@ Toujours rapportées avec graine, scénario et configuration.
 | 4 | Mode manuel (formulaires) | FR-20, bascule sans assistant |
 | 5 | Assistant optionnel (règles ; coupe-circuit seulement si un fournisseur externe est branché) + comparaison 3 modes | FR-16 à FR-19, FR-22 |
 | 6 | Bonus après livraison : scène 3D (React Three Fiber) | Hors échéance du 15 janvier |
-| 7 | Déploiement AWS, README, rapport, vidéo | Démo publique |
+| 7 | Déploiement gratuit sans carte (Cloudflare Pages, Render, Neon ; ADR 0022), README, rapport, vidéo | Démo publique |
 
 ## 10b. Calendrier (livraison le 15 janvier 2027)
 
@@ -180,7 +180,7 @@ Toujours rapportées avec graine, scénario et configuration.
 | 8-11 jan | 5. Assistant optionnel (coupe-circuit seulement avec un fournisseur externe) (gel des fonctionnalités le 11 jan) |
 | 12-15 jan | 7. Déploiement, README, rapport, vidéo |
 
-Règles de coupe : sans chiffres du simulateur au 28 déc, rien d'autre ne commence ; sans vitrine en direct au 4 jan, le déploiement AWS se réduit à Docker Compose local + vidéo. La tranche 6 (3D) est hors échéance.
+Règles de coupe : sans chiffres du simulateur au 28 déc, rien d'autre ne commence ; sans vitrine en direct au 4 jan, le déploiement gratuit se réduit à Docker Compose local + vidéo. La tranche 6 (3D) est hors échéance.
 
 ## 11. Risques
 

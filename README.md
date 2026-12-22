@@ -56,7 +56,7 @@ Côté cuisine, un moteur pilote le rush de midi ; un assistant à règles **opt
 |---|---|
 | Backend | Java 25, Spring Boot 4.2 (monolithe modulaire), PostgreSQL |
 | Front | React + TypeScript, SSE pour le temps réel |
-| Infra | Docker Compose, GitHub Actions, AWS en dernière étape |
+| Infra | Docker Compose, GitHub Actions ; démo en ligne gratuite sans carte (Cloudflare Pages, Render, Neon), voir `docs/deploiement-gratuit.md` |
 
 ## Maquettes
 

@@ -18,7 +18,7 @@ Projet portfolio : commande en ligne d'un resto healthy « paie ce que tu manges
 
 - Backend : Java, Spring Boot, monolithe modulaire (modules : `orders`, `catalog-stock`, `engine`, `kitchen`, `recommendation`, `simulator`), PostgreSQL.
 - Front : React + TypeScript, scène illustrée à hotspots en SVG/CSS (React Three Fiber en bonus après livraison), SSE pour le stock en direct.
-- Infra : Docker Compose en local, GitHub Actions, déploiement AWS en dernière tranche.
+- Infra : Docker Compose en local, GitHub Actions, déploiement gratuit sans carte bancaire en dernière tranche (Cloudflare Pages + Render + Neon, ADR 0022 ; AWS écarté).
 - Pas de Kafka au départ ; événements derrière une interface pour pouvoir l'ajouter plus tard.
 
 ## Architecture (dépendances autorisées)

@@ -58,26 +58,47 @@ final class SamiLexicon {
             "sauce", List.of("tzatziki", "houmous", "chak"));
 
     /** Un alias : suite de mots normalisés, portions possibles, mot de l'utilisateur (pour la question). */
-    record Alias(List<String> words, List<String> ids, String label) {}
+    record Alias(List<String> words, List<String> ids, String label, boolean learned) {}
 
     private SamiLexicon() {}
 
     static List<Alias> build(List<SamiPortion> catalog) {
+        return build(catalog, List.of());
+    }
+
+    /**
+     * Lexique de base puis lexique appris. Un alias appris ne remplace jamais un alias de base : s'il a les mêmes
+     * mots, il est ignoré. Deux entrées apprises pour le même mot donnent un mot ambigu (Sami demande « lequel »).
+     */
+    static List<Alias> build(List<SamiPortion> catalog, List<LearnedEntry> learned) {
         Set<String> known = new java.util.HashSet<>();
         catalog.forEach(p -> known.add(p.id()));
         List<Alias> out = new ArrayList<>();
         for (SamiPortion p : catalog) {
-            out.add(new Alias(SamiText.tokens(SamiText.normalize(p.name())), List.of(p.id()), p.name()));
+            out.add(new Alias(SamiText.tokens(SamiText.normalize(p.name())), List.of(p.id()), p.name(), false));
             for (String alias : SPECIFIC.getOrDefault(p.id(), List.of())) {
-                out.add(new Alias(SamiText.tokens(SamiText.normalize(alias)), List.of(p.id()), alias));
+                out.add(new Alias(SamiText.tokens(SamiText.normalize(alias)), List.of(p.id()), alias, false));
             }
         }
         GENERIC.forEach((word, ids) -> {
             List<String> present = ids.stream().filter(known::contains).toList();
             if (!present.isEmpty()) {
-                out.add(new Alias(List.of(word), present, word));
+                out.add(new Alias(List.of(word), present, word, false));
             }
         });
+        Set<List<String>> baseWords = new java.util.HashSet<>();
+        out.forEach(a -> baseWords.add(a.words()));
+        Map<List<String>, List<String>> byWord = new java.util.LinkedHashMap<>();
+        for (LearnedEntry e : learned) {
+            List<String> words = SamiText.tokens(SamiText.normalize(e.word()));
+            if (!words.isEmpty() && !baseWords.contains(words) && known.contains(e.portionId())) {
+                List<String> ids = byWord.computeIfAbsent(words, w -> new ArrayList<>());
+                if (!ids.contains(e.portionId())) {
+                    ids.add(e.portionId());
+                }
+            }
+        }
+        byWord.forEach((words, ids) -> out.add(new Alias(words, List.copyOf(ids), String.join(" ", words), true)));
         out.removeIf(a -> a.words().isEmpty());
         out.sort(Comparator.comparingInt((Alias a) -> a.words().size()).reversed());
         return out;

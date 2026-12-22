@@ -2,10 +2,14 @@ package com.sahtek.orders;
 
 import com.sahtek.catalogstock.CatalogProperties;
 import com.sahtek.catalogstock.PublicAvailability;
+import com.sahtek.learning.LexiconService;
 import com.sahtek.recommendation.SamiContext;
+import com.sahtek.recommendation.SamiLearningProperties;
+import com.sahtek.recommendation.SamiWordRules;
 import com.sahtek.recommendation.SamiParser;
 import com.sahtek.recommendation.SamiPortion;
 import com.sahtek.recommendation.SamiReply;
+import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
@@ -40,19 +44,51 @@ public class SamiController {
                               @Size(max = 100) List<@Size(max = 18) String> boxNames,
                               @Size(max = 100) List<@Size(max = 50) List<@Size(max = 40) String>> boxItems) {}
 
+    /**
+     * Réponse d'un client à une question de Sami (FR-47) : un vote sur le lexique, jamais une écriture directe.
+     *
+     * @param word      mot lu par Sami (jamais la phrase entière)
+     * @param answer    YES, NO, OTHER (non, c'est {@code chosenPortionId}) ou NONE (aucune des portions {@code offered})
+     * @param portionId portion proposée par la question
+     * @param boxNames  noms des boîtes du client : jamais appris
+     */
+    public record AnswerRequest(@NotBlank @Size(max = 60) String word,
+                                @jakarta.validation.constraints.NotNull LexiconService.Answer answer,
+                                @Size(max = 60) String portionId,
+                                @Size(max = 60) String chosenPortionId,
+                                @Size(max = 10) List<@Size(max = 60) String> offered,
+                                @Size(max = 100) List<@Size(max = 18) String> boxNames) {}
+
     private final CatalogProperties catalog;
     private final PublicAvailability availability;
     private final SamiParser parser;
+    private final LexiconService lexicon;
+    private final SamiChatLimiter limiter;
 
     public SamiController(CatalogProperties catalog, PublicAvailability availability,
-                          com.sahtek.recommendation.SamiProperties limits) {
+                          com.sahtek.recommendation.SamiProperties limits, SamiLearningProperties learning,
+                          LexiconService lexicon, SamiChatLimiter limiter) {
         this.catalog = catalog;
         this.availability = availability;
-        this.parser = new SamiParser(limits);
+        this.parser = new SamiParser(limits, learning);
+        this.lexicon = lexicon;
+        this.limiter = limiter;
+    }
+
+    @PostMapping("/answer")
+    public java.util.Map<String, Integer> answer(@Valid @RequestBody AnswerRequest request, HttpServletRequest http) {
+        Set<String> ids = catalog.catalog().stream().map(p -> p.id()).collect(Collectors.toSet());
+        Set<String> boxTokens = SamiWordRules.boxTokens(request.boxNames());
+        int counted = lexicon.answer(http.getSession(true).getId(), request.word(), request.answer(),
+                request.portionId(), request.chosenPortionId(), request.offered(), ids, boxTokens);
+        return java.util.Map.of("counted", counted);
     }
 
     @PostMapping("/parse")
-    public SamiReply parse(@Valid @RequestBody SamiRequest request) {
+    public SamiReply parse(@Valid @RequestBody SamiRequest request, HttpServletRequest http) {
+        if (!limiter.tryAcquire(http.getSession(true).getId())) {
+            throw new SamiBusyException();
+        }
         List<SamiPortion> portions = catalog.catalog().stream()
                 .map(p -> new SamiPortion(p.id(), p.name()))
                 .toList();
@@ -62,6 +98,6 @@ public class SamiController {
                 .collect(Collectors.toSet());
         SamiContext context = new SamiContext(request.boxCount(), request.activeBox(),
                 request.boxNames(), request.boxItems());
-        return parser.parse(request.text(), portions, unavailable, context);
+        return parser.parse(request.text(), portions, unavailable, context, lexicon.activeEntries());
     }
 }

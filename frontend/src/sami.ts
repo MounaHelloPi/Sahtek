@@ -146,7 +146,7 @@ export async function sendAnswer(
   chosenPortionId?: string,
 ): Promise<void> {
   try {
-    await fetch('/api/assistant/answer', {
+    await fetch(apiUrl('/api/assistant/answer'), {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
       body: JSON.stringify({

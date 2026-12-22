@@ -37,8 +37,8 @@ Fichier à lire en premier pour reprendre le travail. Toutes les données du pro
 
 ## Ce qui reste ouvert
 
-- **Tranche 3** (SPEC § 10, du 29 déc au 4 jan) : les fonctionnalités principales (scène, vitrine en direct, caisse) sont sur `main`. Scène finie côté code (FR-1a : bande de caméra à trois zones et flèches de bord ; FR-38 : quatre pas de talons, étiquette de la porte ; FR-1f : ambiance sonore coupée par défaut, à activer depuis la barre du haut), à valider visuellement par Mouna. Hotspots de zone faits (FR-1b) : pastille « Caisse · paie » dans la vitrine (verrouillée avec sa raison si le plateau est vide) et « La vitrine · compose ton plateau » à la caisse, boutons au clavier, cibles ≥ 44 px (`ZoneHotspot`). Critère de fin : FR-1 à FR-5, vérifiés par les tests du front (80 verts) ; à confirmer par Mouna dans le navigateur.
-- **Son « Cash Register Purchase »** : à déposer par Mouna (Pixabay, freesound_community, 2 s, https://pixabay.com/sound-effects/film-special-effects-cash-register-purchase-87313/). Le téléchargement depuis le conteneur cloud est bloqué ; à faire en local. Ajouter source et licence dans `design/CREDITS.md` (comme pour le bruit de talons : ne pas ajouter le fichier brut de façon redistribuable).
+- **Tranche 3** (SPEC § 10, du 29 déc au 4 jan) : les fonctionnalités principales (scène, vitrine en direct, caisse) sont sur `main`. Scène finie côté code (FR-1a : bande de caméra à trois zones et flèches de bord ; FR-38 : quatre pas de talons, étiquette de la porte ; FR-1f : ambiance sonore coupée par défaut, à activer depuis la barre du haut), à valider visuellement par Mouna. Reste : hotspots de la scène pour vitrine et caisse (FR-1b, hors de cette tranche). Critère de fin : FR-1 à FR-5, à vérifier une fois ces points faits.
+- **Son « Cash Register Purchase »** : branché (`playCashRegister`, après confirmation de commande) ; source et licence dans `design/CREDITS.md`. Reste à déposer le fichier `frontend/public/sounds/cash-register.mp3` (téléchargement impossible depuis le conteneur cloud). Sans fichier, la commande se passe sans son.
 - Valeurs opérationnelles des 31 nouvelles portions (stock 20, seuil 5, lot 10, délai 8 min, capacité 5, max 30, min 3, profil plat) : à remplacer par de vraies valeurs ou par des hypothèses validées par Mouna. Le rapport `docs/simulation/` n'a pas été regénéré après l'ajout du catalogue.
 - Tranches suivantes : 4 mode manuel, 5 assistant optionnel, 7 déploiement (6 = 3D, bonus après le 15 janvier).
 - Réserves du simulateur : profils horaires à tirer de vraies données ; limite de lots simultanés (grill) non simulée ; gaspillage et temps d'attente non mesurés ; demande simulée en escalier au début du rush.
@@ -66,7 +66,7 @@ Le rapport du simulateur est commité dans `docs/simulation/`. La CI est dans `.
 
 ## Prochaine étape recommandée
 
-1. Mouna dépose le son de la caisse (source et licence dans `design/CREDITS.md`). Valider les valeurs opérationnelles des nouvelles portions (voir « Ce qui reste ouvert »), puis regénérer le rapport du simulateur.
+1. Mouna dépose `frontend/public/sounds/cash-register.mp3` (source et licence dans `design/CREDITS.md`). Valider les valeurs opérationnelles des nouvelles portions (voir « Ce qui reste ouvert »), puis regénérer le rapport du simulateur.
 2. Tranche 3, suite : hotspots de la vitrine et de la caisse (FR-1b). Reste de la scène (FR-1a, FR-38) : glissement de caméra entre vitrine et caisse, flèches de bord, bruit de talons de l'entrée. Cibles ≥ 44 px, hotspots au clavier.
 3. Échéances : vitrine en direct au 4 janvier, gel des fonctionnalités le 11 janvier, livraison le 15 janvier 2027.
 4. Au moindre doute sur un seuil métier, un prix ou le contenu d'une ADR : demander à Mouna.

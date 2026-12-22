@@ -80,6 +80,34 @@ sahtek:
     sami:
       max-boxes: 10
       max-items-per-sentence: 20
+      # Auto-apprentissage (ADR 0019, docs/sami-auto-apprentissage.md). Toutes ces valeurs sont des HYPOTHÈSES,
+      # à régler avec le simulateur : aucune n'est une mesure (règle 5).
+      # Limite de messages par visiteur (test avec des proches) : HYPOTHÈSES.
+      chat:
+        max-messages-per-minute: 10
+        max-messages-per-day: 100
+      learning:
+        accept-threshold: 0.85          # au-dessus : pas de question
+        confirm-threshold: 0.55         # entre les deux : question ; en dessous : mot non résolu
+        max-questions-per-sentence: 2
+        max-candidates-offered: 4       # portions proposées dans une question
+        learned-alias-score: 0.90       # alias appris, promu et relu
+        distance1-score: 0.80           # faute à distance 1 d'un alias
+        distance2-score: 0.60           # faute à distance 2 (mots longs seulement)
+        fuzzy-min-length: 4             # pas de tolérance en dessous
+        distance2-min-length: 7
+        min-word-length: 2              # mot appris : 2 à 24 caractères, 3 mots au plus, lettres latines seulement
+        max-word-length: 24
+        max-phrase-words: 3
+        max-votes-per-session-per-minute: 10
+        max-votes-per-minute: 60
+        promotion:
+          mode: REVIEW                  # relecture admin obligatoire (décision de Mouna, 21 déc. 2026)
+          min-distinct-clients: 5
+          min-agreement: 0.8
+          min-age: 2d                   # évite un pic de votes d'une minute
+          conflict-share: 0.25
+          candidate-ttl: 30d            # conservation d'une candidate non promue
     # Fournisseur de langage optionnel (ADR 0013-0015). NONE : aucun appel, assistant à règles.
     # Budgets et plafond : HYPOTHÈSES à valider sur le simulateur. Clé d'API : variable d'environnement, jamais dans le dépôt.
     provider:

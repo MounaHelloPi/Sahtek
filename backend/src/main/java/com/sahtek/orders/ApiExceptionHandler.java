@@ -31,4 +31,10 @@ public class ApiExceptionHandler {
     ResponseEntity<Map<String, String>> unknown(UnknownPortionException e) {
         return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(Map.of("message", e.getMessage()));
     }
+
+    /** Trop de messages à Sami pour cette session : le front affiche la phrase, la vitrine reste utilisable (FR-40). */
+    @ExceptionHandler(SamiBusyException.class)
+    ResponseEntity<Map<String, String>> busy(SamiBusyException e) {
+        return ResponseEntity.status(HttpStatus.TOO_MANY_REQUESTS).body(Map.of("message", e.getMessage()));
+    }
 }

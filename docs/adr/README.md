@@ -27,5 +27,6 @@ Les ADR 0001 à 0009 reprennent la liste du § 9 de `SPEC.md` ; 0010 à 0012 con
 | [0019](0019-sami-auto-apprentissage.md) | Auto-apprentissage de Sami : valider avec le client, corriger la base, LLM en dernier recours |
 | [0020](0020-pgvector-pour-sami.md) | pgvector pour Sami : pas maintenant (pg_trgm autorisé pour la relecture) |
 | [0021](0021-roles-et-reglages-a-chaud.md) | Rôles du backoffice et réglages à chaud journalisés |
+| [0022](0022-hebergement-gratuit-sans-carte.md) | Hébergement gratuit sans carte bancaire, AWS écarté |
 
 Les données du projet sont **simulées** ; les ADR n'y changent rien.

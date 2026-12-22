@@ -36,6 +36,39 @@ final class SamiText {
         return Arrays.stream(normalized.split("[^a-z0-9]+")).filter(w -> !w.isEmpty()).toList();
     }
 
+    /** Distance d'édition (Levenshtein) entre deux mots ; s'arrête au-delà de {@code max} (renvoie alors max + 1). */
+    static int distance(String a, String b, int max) {
+        if (Math.abs(a.length() - b.length()) > max) {
+            return max + 1;
+        }
+        int[] prev = new int[b.length() + 1];
+        int[] cur = new int[b.length() + 1];
+        for (int j = 0; j <= b.length(); j++) {
+            prev[j] = j;
+        }
+        for (int i = 1; i <= a.length(); i++) {
+            cur[0] = i;
+            int rowMin = cur[0];
+            for (int j = 1; j <= b.length(); j++) {
+                int sub = prev[j - 1] + (a.charAt(i - 1) == b.charAt(j - 1) ? 0 : 1);
+                cur[j] = Math.min(sub, Math.min(prev[j] + 1, cur[j - 1] + 1));
+                rowMin = Math.min(rowMin, cur[j]);
+            }
+            if (rowMin > max) {
+                return max + 1;
+            }
+            int[] t = prev;
+            prev = cur;
+            cur = t;
+        }
+        return prev[b.length()];
+    }
+
+    /** Normalise un mot proposé par un client : minuscules, sans accents, mots séparés par une espace. */
+    public static String normalizeWord(String raw) {
+        return String.join(" ", tokens(normalize(raw)));
+    }
+
     /** Valeur d'un nombre écrit en chiffres, en français ou en darija ; {@code null} sinon. */
     static Integer cardinal(String word) {
         Integer known = CARDINALS.get(word);

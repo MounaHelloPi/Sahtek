@@ -25,24 +25,27 @@ public final class SamiParser {
     static final String EXCEPTION = "Pour une exception, reformule boîte par boîte, par exemple "
             + "« boîte 1 : escalope ; boîte 2 : escalope et pain complet ».";
 
-    private static final Set<String> BOX_WORDS = Set.of("boite", "boites");
-    private static final Set<String> LAST = Set.of("derniere", "dernier");
-    private static final Set<String> STOP = Set.of("de", "d", "du", "des", "la", "le", "les", "a", "au", "aux",
-            "portion", "portions", "un", "une");
-    private static final Set<String> REMOVE = Set.of("enleve", "enlever", "retire", "retirer");
-    private static final Set<String> DELETE = Set.of("supprime", "supprimer");
-    private static final Set<String> CLEAR = Set.of("vide", "vider");
-    private static final Set<String> REPLACE = Set.of("remplace", "remplacer");
-    private static final Set<String> ADD = Set.of("ajoute", "ajouter");
-    private static final Set<String> VERBS = Set.of("enleve", "enlever", "retire", "retirer", "supprime",
-            "supprimer", "vide", "vider", "remplace", "remplacer", "ajoute", "ajouter");
+    private static final Set<String> BOX_WORDS = SamiVocabulary.BOX_WORDS;
+    private static final Set<String> LAST = SamiVocabulary.LAST;
+    private static final Set<String> STOP = SamiVocabulary.STOP;
+    private static final Set<String> REMOVE = SamiVocabulary.REMOVE;
+    private static final Set<String> DELETE = SamiVocabulary.DELETE;
+    private static final Set<String> CLEAR = SamiVocabulary.CLEAR;
+    private static final Set<String> REPLACE = SamiVocabulary.REPLACE;
+    private static final Set<String> VERBS = SamiVocabulary.VERBS;
     private static final Pattern SEGMENT_SPLIT =
             Pattern.compile("\\s*(?:[.!?;]|\\bpuis\\b|\\bensuite\\b)\\s*");
 
     private final SamiProperties limits;
+    private final SamiLearningProperties learning;
 
     public SamiParser(SamiProperties limits) {
+        this(limits, SamiLearningProperties.defaults());
+    }
+
+    public SamiParser(SamiProperties limits, SamiLearningProperties learning) {
         this.limits = limits;
+        this.learning = learning;
     }
 
     /**
@@ -52,17 +55,30 @@ public final class SamiParser {
      * @param ctx         état du plateau
      */
     public SamiReply parse(String text, List<SamiPortion> catalog, Set<String> unavailable, SamiContext ctx) {
-        Run run = new Run(SamiLexicon.build(catalog), catalog, unavailable == null ? Set.of() : unavailable, ctx);
+        return parse(text, catalog, unavailable, ctx, List.of());
+    }
+
+    /**
+     * Comme {@link #parse(String, List, Set, SamiContext)}, avec le lexique appris (version figée pour la requête).
+     * Même entrée et même lexique : même sortie.
+     */
+    public SamiReply parse(String text, List<SamiPortion> catalog, Set<String> unavailable, SamiContext ctx,
+                           List<LearnedEntry> learned) {
+        Run run = new Run(SamiLexicon.build(catalog, learned == null ? List.of() : learned), catalog,
+                unavailable == null ? Set.of() : unavailable, ctx);
         for (String segment : SEGMENT_SPLIT.split(SamiText.normalize(text))) {
             List<String> tokens = SamiText.tokens(segment);
             if (!tokens.isEmpty()) {
                 run.segment(tokens);
             }
         }
-        if (run.actions.isEmpty() && run.messages.isEmpty()) {
+        List<SamiReply.Question> questions = run.questions();
+        run.unresolvedMessage();
+        if (run.actions.isEmpty() && run.messages.isEmpty() && questions.isEmpty()) {
             run.messages.add(NOT_UNDERSTOOD);
         }
-        return new SamiReply(List.copyOf(run.actions), List.copyOf(new LinkedHashSet<>(run.messages)));
+        return new SamiReply(List.copyOf(run.actions), List.copyOf(new LinkedHashSet<>(run.messages)), questions,
+                new SamiReply.Stats(run.resolved, run.uncertain.size(), run.unresolved.size(), run.learnedUsed));
     }
 
     /** Une portion repérée dans la phrase : position, alias, quantité. */
@@ -71,6 +87,9 @@ public final class SamiParser {
             return alias.ids();
         }
     }
+
+    /** Un mot incertain : portions possibles (ids) et confiance de la meilleure. */
+    private record Uncertain(String word, List<String> ids, double score) {}
 
     /** Référence à une boîte : nombre de boîtes à créer, ou numéro visé (null = boîte active). */
     private record BoxRef(boolean hasBox, Integer count, Integer index) {}
@@ -86,6 +105,12 @@ public final class SamiParser {
         private final Map<String, String> names = new HashMap<>();
         private final Set<String> unavailable;
         private final SamiContext ctx;
+        /** Mots lus avec une confiance moyenne : une question chacun, dans l'ordre de la phrase. */
+        final Map<String, Uncertain> uncertain = new java.util.LinkedHashMap<>();
+        /** Mots en position de portion que Sami ne sait rattacher à rien. */
+        final Set<String> unresolved = new LinkedHashSet<>();
+        int resolved;
+        boolean learnedUsed;
 
         Run(List<Alias> aliases, List<SamiPortion> catalog, Set<String> unavailable, SamiContext ctx) {
             this.aliases = aliases;
@@ -327,17 +352,126 @@ public final class SamiParser {
                 for (Alias a : aliases) {
                     int len = a.words().size();
                     if (i + len <= t.size() && matches(t, i, a.words())) {
-                        out.add(new Mention(i, i + len, a, qtyBefore(t, i)));
                         i += len;
                         hit = true;
+                        if (a.learned() && learning.learnedAliasScore() < learning.acceptThreshold()) {
+                            ask(String.join(" ", a.words()), a.ids(), learning.learnedAliasScore());
+                        } else {
+                            if (a.learned()) {
+                                learnedUsed = true;
+                            }
+                            resolved++;
+                            out.add(new Mention(i - len, i, a, qtyBefore(t, i - len)));
+                        }
                         break;
                     }
                 }
                 if (!hit) {
+                    Mention m = classify(t, i);
+                    if (m != null) {
+                        out.add(m);
+                    }
                     i++;
                 }
             }
             return out;
+        }
+
+        /**
+         * Mot que le lexique ne connaît pas. Seul un mot en position de portion (après « avec », « et », « par »,
+         * une quantité ou un verbe) est candidat ; il est rapproché des alias par distance d'édition, puis classé
+         * selon sa confiance : accepté, question au client, ou non résolu (docs/sami-auto-apprentissage.md § 3).
+         */
+        private Mention classify(List<String> t, int i) {
+            String w = t.get(i);
+            if (SamiVocabulary.isReserved(w) || isBoxToken(w) || !inPortionPosition(t, i)) {
+                return null;
+            }
+            Map<String, Integer> best = new java.util.LinkedHashMap<>();
+            if (w.length() >= learning.fuzzyMinLength()) {
+                int max = w.length() >= learning.distance2MinLength() ? 2 : 1;
+                for (Alias a : aliases) {
+                    if (a.words().size() != 1) {
+                        continue;
+                    }
+                    int d = SamiText.distance(w, a.words().get(0), max);
+                    if (d <= max) {
+                        for (String id : a.ids()) {
+                            best.merge(id, d, Math::min);
+                        }
+                    }
+                }
+            }
+            if (best.isEmpty()) {
+                unresolved.add(w);
+                return null;
+            }
+            List<String> ids = best.entrySet().stream()
+                    .sorted(Map.Entry.<String, Integer>comparingByValue()
+                            .thenComparing(e -> names.getOrDefault(e.getKey(), e.getKey())))
+                    .map(Map.Entry::getKey).limit(learning.maxCandidatesOffered()).toList();
+            int bestDistance = best.get(ids.get(0));
+            double score = bestDistance <= 1 ? learning.distance1Score() : learning.distance2Score();
+            if (score >= learning.acceptThreshold() && ids.size() == 1) {
+                resolved++;
+                return new Mention(i, i + 1, new Alias(List.of(w), ids, w, false), qtyBefore(t, i));
+            }
+            if (score >= learning.confirmThreshold()) {
+                ask(w, ids, score);
+            } else {
+                unresolved.add(w);
+            }
+            return null;
+        }
+
+        private void ask(String word, List<String> ids, double score) {
+            uncertain.putIfAbsent(word, new Uncertain(word, ids, score));
+        }
+
+        private boolean inPortionPosition(List<String> t, int i) {
+            int j = i - 1;
+            while (j >= 0 && STOP.contains(t.get(j))) {
+                j--;
+            }
+            if (j < 0) {
+                return false;
+            }
+            String p = t.get(j);
+            return SamiVocabulary.MARKERS.contains(p) || SamiText.cardinal(p) != null || VERBS.contains(p);
+        }
+
+        private boolean isBoxToken(String w) {
+            return ctx.boxNames().stream().anyMatch(n -> SamiText.tokens(SamiText.normalize(n)).contains(w));
+        }
+
+        /** Questions à poser : les plus incertaines d'abord si elles dépassent le plafond, rendues dans l'ordre de la phrase. */
+        List<SamiReply.Question> questions() {
+            List<Uncertain> all = new ArrayList<>(uncertain.values());
+            List<Uncertain> kept = new ArrayList<>(all);
+            kept.sort(java.util.Comparator.comparingDouble(Uncertain::score));
+            if (kept.size() > learning.maxQuestionsPerSentence()) {
+                kept = new ArrayList<>(kept.subList(0, learning.maxQuestionsPerSentence()));
+                messages.add("Il reste d'autres mots que je ne comprends pas : on les reprend après, ou reformule-les.");
+            }
+            List<SamiReply.Question> out = new ArrayList<>();
+            for (Uncertain u : all) {
+                if (kept.contains(u)) {
+                    List<SamiReply.Option> options = u.ids().stream()
+                            .map(id -> new SamiReply.Option(id, names.getOrDefault(id, id), !unavailable.contains(id)))
+                            .toList();
+                    out.add(new SamiReply.Question(u.word(), options, u.score()));
+                }
+            }
+            return out;
+        }
+
+        void unresolvedMessage() {
+            if (unresolved.isEmpty()) {
+                return;
+            }
+            String words = unresolved.stream().map(w -> "« " + w + " »").reduce((a, b) -> a + ", " + b).orElse("");
+            String list = names.values().stream().sorted().limit(5).reduce((a, b) -> a + ", " + b).orElse("");
+            messages.add("Samahni, je ne connais pas " + words + ". Reformule ou choisis dans la liste : " + list + "…");
         }
 
         private boolean matches(List<String> t, int from, List<String> words) {

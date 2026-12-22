@@ -25,6 +25,7 @@ const RIGHTS = [
   ['Changer la politique du moteur', 'Non', 'Non', 'Oui'],
   ['Journal des changements', 'Non', 'Oui', 'Oui'],
   ['Comptes et rôles', 'Non', 'Non', 'Oui'],
+  ['Relire le lexique appris de Sami', 'Non', 'Non', 'Oui'],
 ];
 
 const bo = { me: null, tab: 'cuisine', settings: [], draft: {}, timer: null };
@@ -129,7 +130,7 @@ async function logout() {
 function tabs() {
   const t = [['cuisine', 'Cuisine'], ['params', 'Paramétrage']];
   if (can('operateur')) t.push(['journal', 'Journal des changements']);
-  if (can('admin')) t.push(['comptes', 'Comptes et rôles']);
+  if (can('admin')) t.push(['comptes', 'Comptes et rôles'], ['sami', 'Sami : mots appris']);
   return t;
 }
 
@@ -149,7 +150,7 @@ function showApp() {
     bo.timer = setInterval(() => load(false), 5000);
   } else {
     $('backoffice').hidden = false;
-    ({ params: viewParams, journal: viewJournal, comptes: viewAccounts })[bo.tab]();
+    ({ params: viewParams, journal: viewJournal, comptes: viewAccounts, sami: viewSami })[bo.tab]();
   }
 }
 
@@ -385,6 +386,54 @@ function addAccount() {
     await api('POST', '/api/admin/accounts', { name: name.value, role: role.value, pin });
     toast(name.value.trim() + ' ajouté');
   });
+}
+
+/* ---------- Sami : relecture du lexique appris (ADR 0019) ---------- */
+const PCT = (x) => Math.round(x * 100) + ' %';
+const SAMI_ACTION_DONE = { accept: 'Mot accepté', ambiguous: 'Mot accepté pour plusieurs portions', reject: 'Mot refusé', revoke: 'Mot retiré du lexique' };
+
+async function viewSami() {
+  let view, names = {};
+  try {
+    view = await api('GET', '/api/admin/sami/lexicon');
+    const catalog = await api('GET', '/api/catalog');
+    for (const p of (catalog.portions || catalog)) names[p.id] = p.name;
+  } catch (e) { if (!view) return; }
+  const label = (id) => (names[id] ? names[id] + ' (' + id + ')' : id);
+  const act = async (action, c) => {
+    try {
+      await api('POST', '/api/admin/sami/lexicon/' + action, { word: c.word, portionId: c.portionId });
+      toast(SAMI_ACTION_DONE[action] + ' : « ' + c.word + ' »');
+    } catch (e) { if (e.status !== 401) toast(e.message); }
+    viewSami();
+  };
+  const ready = view.candidates.filter((c) => c.status === 'READY_FOR_REVIEW');
+  const waiting = view.candidates.filter((c) => c.status !== 'READY_FOR_REVIEW');
+  const figures = (c) => c.distinctClients + ' client(s) distinct(s) · accord ' + PCT(c.agreement) +
+    ' (' + c.votesFor + ' pour, ' + c.votesAgainst + ' contre) · premier vote ' + hhmm(c.firstSeen);
+  const card = (c) => h('section', { class: 'card', 'aria-label': 'Mot ' + c.word },
+    h('div', { class: 'row', style: 'justify-content:space-between' },
+      h('div', {}, h('h2', {}, '« ' + c.word + ' » → ' + label(c.portionId)), h('p', { class: 'muted' }, figures(c)),
+        c.conflict ? h('p', {}, pill('bad', 'Conflit'), ' Une autre portion reçoit aussi des votes pour ce mot : ' + c.rivals.map(label).join(', ') + '.') : null),
+      h('div', { class: 'row' },
+        h('button', { onclick: () => act('accept', c) }, c.conflict ? 'Accepter : une seule portion' : 'Accepter'),
+        c.conflict ? h('button', { class: 'secondary', onclick: () => act('ambiguous', c) }, 'Mot ambigu : Sami demandera lequel') : null,
+        h('button', { class: 'danger', onclick: () => act('reject', c) }, 'Refuser'))));
+  $('backoffice').replaceChildren(h('h1', {}, 'Sami : mots appris'),
+    h('p', { class: 'muted' }, 'Quand des clients confirment le même sens pour un mot, il arrive ici. Rien n’entre dans le lexique sans ton accord. Lettres latines seulement ; l’arabe n’est jamais appris. Données SIMULÉES, mots conservés 30 jours au plus tant qu’ils ne sont pas acceptés.'),
+    h('h2', {}, 'À relire (' + ready.length + ')'),
+    ready.length ? ready.map(card) : h('div', { class: 'empty' }, 'Rien à relire pour l’instant.'),
+    h('section', { class: 'card' }, h('h2', {}, 'En observation (' + waiting.length + ')'),
+      h('p', { class: 'muted' }, 'Pas encore assez de clients, d’accord ou de temps : rien à faire.'),
+      waiting.length ? h('div', { style: 'overflow:auto' }, h('table', {},
+        h('thead', {}, h('tr', {}, ['Mot', 'Portion', 'Clients', 'Accord', 'Premier vote', ''].map((t) => h('th', {}, t)))),
+        h('tbody', {}, waiting.map((c) => h('tr', {}, h('td', {}, c.word), h('td', {}, label(c.portionId)), h('td', {}, String(c.distinctClients)),
+          h('td', {}, PCT(c.agreement)), h('td', {}, hhmm(c.firstSeen)), h('td', {}, h('button', { class: 'secondary', onclick: () => act('reject', c) }, 'Refuser'))))))) : null),
+    h('section', { class: 'card' }, h('h2', {}, 'Lexique appris actif (' + view.entries.length + ')'),
+      view.entries.length ? h('div', { style: 'overflow:auto' }, h('table', {},
+        h('thead', {}, h('tr', {}, ['Mot', 'Portion', 'Relu par', 'Le', ''].map((t) => h('th', {}, t)))),
+        h('tbody', {}, view.entries.map((e) => h('tr', {}, h('td', {}, e.word), h('td', {}, label(e.portionId)), h('td', {}, e.reviewer), h('td', {}, hhmm(e.reviewedAt)),
+          h('td', {}, h('button', { class: 'danger', onclick: () => act('revoke', { word: e.word, portionId: e.portionId }) }, 'Retirer'))))))) : h('div', { class: 'empty' }, 'Aucun mot appris pour l’instant.')));
 }
 
 /* ---------- Démarrage ---------- */

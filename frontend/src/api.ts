@@ -1,9 +1,10 @@
+import { apiUrl } from './config';
 import type { Portion } from './catalog';
 import type { CheckoutSettings, Mode } from './checkout';
 
 /** GET /api/catalog : catalogue public, avec la seule disponibilité (pas de quantité). */
 export async function fetchCatalog(signal?: AbortSignal): Promise<Portion[]> {
-  const response = await fetch('/api/catalog', { signal, headers: { Accept: 'application/json' } });
+  const response = await fetch(apiUrl('/api/catalog'), { signal, headers: { Accept: 'application/json' } });
   if (!response.ok) {
     throw new Error(`Catalogue indisponible (HTTP ${response.status})`);
   }
@@ -27,7 +28,7 @@ export async function fetchCatalog(signal?: AbortSignal): Promise<Portion[]> {
 
 /** GET /api/checkout/settings : emballage par boîte, livraison et délais (valeurs de la configuration). */
 export async function fetchCheckoutSettings(signal?: AbortSignal): Promise<CheckoutSettings> {
-  const response = await fetch('/api/checkout/settings', { signal, headers: { Accept: 'application/json' } });
+  const response = await fetch(apiUrl('/api/checkout/settings'), { signal, headers: { Accept: 'application/json' } });
   if (!response.ok) {
     throw new Error(`Réglages de la caisse indisponibles (HTTP ${response.status})`);
   }
@@ -74,7 +75,7 @@ export class OrderError extends Error {
 export async function placeOrder(payload: OrderPayload): Promise<OrderConfirmation> {
   let response: Response;
   try {
-    response = await fetch('/api/orders', {
+    response = await fetch(apiUrl('/api/orders'), {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
       body: JSON.stringify(payload),

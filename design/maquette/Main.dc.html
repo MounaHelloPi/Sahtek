@@ -208,7 +208,6 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px soli
     <div style="position:absolute;left:{{beltLeft}}px;top:514px;width:{{beltW}}px;height:186px;display:flex;gap:16px;transition:left .3s ease,width .3s ease"><div aria-hidden="true" style="position:absolute;left:0;bottom:6px;width:{{bandW}}px;height:40px;transition:width .3s ease;border-radius:20px;border:3px solid #FFFFFF;box-sizing:border-box;background-color:#FBF8F1;background-image:linear-gradient(180deg,rgba(255,255,255,.6),rgba(255,255,255,0) 50%,rgba(18,41,77,.06)),radial-gradient(circle at 50% 50%,#2557AD 0 3px,rgba(37,87,173,0) 3.5px),linear-gradient(45deg,rgba(37,87,173,0) 42%,rgba(37,87,173,.22) 42% 58%,rgba(37,87,173,0) 58%),linear-gradient(90deg,#FBF8F1 0 24px,#C9D6EA 24px 26px);background-size:26px 100%;box-shadow:0 0 0 2px #1F4E9C,0 10px 18px rgba(8,20,44,.4);animation:{{beltAnim}}"></div>
       <div style="position:relative;z-index:1;flex:1;min-width:0;height:186px;display:flex;flex-direction:column;justify-content:flex-end;gap:6px">
         <sc-if value="{{ missOn }}" hint-placeholder-val="{{ false }}"><span role="status" style="position:absolute;left:0;top:0;box-sizing:border-box;padding:3px 12px;border-radius:999px;background:#FFFFFF;box-shadow:0 2px 8px rgba(8,20,44,.25);font-weight:700;font-size:13px;line-height:20px;color:#8A5A00">Raté, la portion retourne en vitrine. Vise une boîte !</span></sc-if>
-        
         <div style="display:flex;gap:28px;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;padding:16px 20px 10px 0">
           <sc-for list="{{queue}}" as="b" hint-placeholder-count="2">
             <div data-box="{{b.id}}" role="group" aria-label="{{b.aria}}" class="kbox" style="position:relative;transform-origin:50% 100%;animation:{{b.anim}};box-shadow:{{b.shadow}};flex:none;width:200px;height:128px;box-sizing:border-box;padding:7px 7px 6px;border-radius:4px 4px 14px 14px;border:2px {{b.bdStyle}} {{b.bd}};background:linear-gradient(180deg,rgba(246,233,207,.78),rgba(228,203,160,.84));backdrop-filter:blur(3px);transition:border-color .25s ease,box-shadow .25s ease;display:flex;flex-direction:column;gap:6px">
@@ -283,10 +282,6 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px soli
             <sc-for list="{{boxViews}}" as="bx" hint-placeholder-count="2"><div style="display:flex;flex-direction:column;gap:6px;padding:10px;border-radius:14px;background:#F6F1E6"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><b style="font-size:15px">{{bx.title}}</b><button aria-label="Supprimer {{bx.title}}" onClick="{{bx.del}}" style="flex:none;height:44px;padding:0 10px;border-radius:10px;border:1px solid #C9D6EA;background:#FFFFFF;font-size:13px;font-weight:700;color:#12294D">Supprimer la boîte</button></div><sc-for list="{{bx.rows}}" as="row" hint-placeholder-count="3">
               <div style="display:flex;align-items:center;gap:8px;font-size:15px;padding-bottom:8px;border-bottom:1px solid #EFE7D6"><span style="flex:1;min-width:0;line-height:1.25">{{row.name}}<br><span style="font-size:13px;color:#4A5A73">{{row.per}}</span></span><button aria-label="Une portion de moins : {{row.name}}" onClick="{{row.dec}}" style="flex:none;width:44px;height:44px;border-radius:12px;border:1px solid #C9D6EA;background:#EAF0F9;font-size:22px;font-weight:700;color:#12294D">−</button><b style="flex:none;min-width:20px;text-align:center">{{row.qty}}</b><button aria-label="Une portion de plus : {{row.name}}" onClick="{{row.inc}}" disabled="{{row.incOff}}" style="flex:none;width:44px;height:44px;border-radius:12px;border:1px solid #C9D6EA;background:#EAF0F9;font-size:22px;font-weight:700;color:#12294D">+</button><b style="flex:none;min-width:62px;text-align:right">{{row.line}}</b><button aria-label="Retirer {{row.name}} du plateau" onClick="{{row.rmAll}}" style="flex:none;height:44px;padding:0 12px;border-radius:12px;border:1px solid #C9D6EA;background:#FFFFFF;font-size:14px;font-weight:700;color:#12294D">Retirer</button></div>
             </sc-for><div style="display:flex;justify-content:space-between;gap:8px;font-size:14px;color:#4A5A73"><span>Emballage de la boîte</span><b>{{bx.pack}}</b></div><sc-if value="{{ bx.showShare }}" hint-placeholder-val="{{ false }}"><div style="display:flex;justify-content:space-between;gap:8px;font-size:14px;color:#4A5A73"><span>Livraison · ta part ({{bx.shareFrac}})</span><b>{{bx.share}}</b></div></sc-if><sc-if value="{{ showSubs }}" hint-placeholder-val="{{ false }}"><div style="display:flex;justify-content:space-between;gap:8px;font-size:14px;font-weight:700"><span>Sous-total <span style="font-weight:500;color:#4A5A73">(emballage compris)</span></span><b>{{bx.sub}}</b></div></sc-if></div></sc-for>
-            
-            
-            
-            
             <sc-if value="{{ repEnabled }}" hint-placeholder-val="{{ false }}"><button aria-expanded="{{repOn}}" onClick="{{toggleRep}}" style="min-height:44px;padding:8px 14px;border-radius:12px;border:1px solid #C9D6EA;background:#EAF0F9;color:#12294D;font-weight:700;font-size:14px">{{repLabel}}</button>
             <sc-if value="{{ showRep }}" hint-placeholder-val="{{ false }}">
               <div style="display:flex;flex-direction:column;gap:8px;padding:12px;border-radius:14px;background:#F6F1E6">
@@ -440,7 +435,7 @@ class Component extends DCLogic {
     super(...args);
     this.state = {
       zone: (this.props && this.props.startZone != null) ? this.props.startZone : 1,
-      stock: { escalope: 3, poulet: 9, thon: 7, saute: 12, vapeur: 13, chak: 8, meshouia: 10, quinoa: 7, complet: 18, sans: 0, riz: 14, boulgour: 12 },
+      stock: { escalope: 3, poulet: 9, thon: 7, saute: 12, vapeur: 13, chak: 8, meshouia: 10, complet: 18, normal: 18, sans: 0, riz: 14, patate: 14, boulgour: 12 },
       boxes: [{ id: 1, name: "", items: { poulet: 1, saute: 1 } }],
       active: 1,
       nextId: 2,
@@ -478,33 +473,28 @@ class Component extends DCLogic {
       { id: "vapeur", cat: "Légumes", name: "Légumes vapeur", price: 2, tone: "#8FB36A", tone2: "#E9EFC8" },
       { id: "chak", cat: "Sauces", name: "Chakchouka", price: 3, tone: "#D4533B", tone2: "#F2C14E" },
       { id: "meshouia", cat: "Salades", name: "Salade méchouia", price: 2.5, tone: "#C5622D", tone2: "#8FA45A" },
-      { id: "quinoa", cat: "Féculents", name: "Quinoa et herbes", price: 3, tone: "#D3C67A", tone2: "#7E9B4F" },
       { id: "complet", cat: "Pains", name: "Pain complet", price: 0.8, tone: "#A9794B", tone2: "#D2A97A" },
+      { id: "normal", cat: "Pains", name: "Pain normal", price: 0.2, tone: "#C9A877", tone2: "#E6D3AD" },
       { id: "sans", cat: "Pains", name: "Pain sans gluten", price: 1.5, tone: "#DCCDA6", tone2: "#F2E7C9" },
       { id: "riz", cat: "Féculents", name: "Riz", price: 1.5, tone: "#EFE6CF", tone2: "#FFFFFF" },
       { id: "boulgour", cat: "Féculents", name: "Boulgour", price: 2, tone: "#C69A5B", tone2: "#E3C58F" },
+      { id: "patate", cat: "Féculents", name: "Pommes de terre", price: 1.5, tone: "#E2C78A", tone2: "#F1E0B4" },
       { id: "merguez", cat: "Protéines", name: "Merguez maison", price: 5, tone: "#B5503A", tone2: "#D98B6B" },
       { id: "donut", cat: "Protéines", name: "Chicken donut maison", price: 4, tone: "#D9A25E", tone2: "#F0CE95" },
       { id: "kefta", cat: "Protéines", name: "Kefta grillée", price: 5, tone: "#A0553C", tone2: "#C98770" },
-      { id: "dinde", cat: "Protéines", name: "Dinde grillée", price: 4.5, tone: "#D8B07A", tone2: "#EDD3AE" },
-      { id: "saumon", cat: "Protéines", name: "Saumon grillé", price: 7, tone: "#E58B6F", tone2: "#F4B9A2" },
       { id: "crevettes", cat: "Protéines", name: "Crevettes sautées", price: 6, tone: "#E8825E", tone2: "#F5B79B" },
       { id: "oeufs", cat: "Protéines", name: "Œufs durs", price: 1.5, tone: "#F3E6B8", tone2: "#FFFFFF" },
       { id: "poisson", cat: "Protéines", name: "Poisson blanc au four", price: 5.5, tone: "#E7DCC5", tone2: "#F6EEDC" },
-      { id: "tofu", cat: "Protéines", name: "Tofu grillé", price: 3.5, tone: "#E4D3A4", tone2: "#F4E9C7" },
       { id: "falafel", cat: "Protéines", name: "Falafel", price: 3, tone: "#A9803F", tone2: "#C9A65F" },
       { id: "brochpoulet", cat: "Protéines", name: "Brochette de poulet", price: 5, tone: "#C98B4E", tone2: "#E8B77C" },
-      { id: "brochagneau", cat: "Protéines", name: "Brochette d'agneau", price: 6.5, tone: "#9C5A3E", tone2: "#C48C72" },
       { id: "boulettes", cat: "Protéines", name: "Boulettes de dinde", price: 4.5, tone: "#BF8A56", tone2: "#E0B98A" },
       { id: "grecque", cat: "Salades", name: "Salade grecque", price: 3.5, tone: "#86A05B", tone2: "#D4533B" },
       { id: "houmous", cat: "Sauces", name: "Houmous", price: 2, tone: "#E0C48C", tone2: "#F3E2BA" },
-      { id: "tzatziki", cat: "Sauces", name: "Sauce yaourt-concombre", price: 1.5, tone: "#E9EDE0", tone2: "#B9CF9B" },
       { id: "lentilles", cat: "Féculents", name: "Lentilles", price: 2, tone: "#8C6A3D", tone2: "#B99466" },
-      { id: "poischiches", cat: "Féculents", name: "Pois chiches", price: 2, tone: "#D9B873", tone2: "#EBD3A0" },
       { id: "harico", cat: "Légumes", name: "Haricots verts sautés", price: 2, tone: "#6F9A4A", tone2: "#A8C77C" },
       { id: "saltun", cat: "Salades", name: "Salade tunisienne", price: 2.5, tone: "#D4533B", tone2: "#86A05B" },
-      { id: "salcarot", cat: "Salades", name: "Salade de carottes", price: 2.5, tone: "#E08A3C", tone2: "#F2B877" },
-      { id: "salverte", cat: "Salades", name: "Salade verte", price: 2.5, tone: "#7FA650", tone2: "#B7D18A" }
+      { id: "salrouge", cat: "Salades", name: "Salade rouge", price: 2.5, tone: "#9B2C4F", tone2: "#C46A86" },
+      { id: "sallentilles", cat: "Salades", name: "Salade de lentilles", price: 2.5, tone: "#8C6A3D", tone2: "#B99466" },
     ];
   }
   fmt(n) { const m = Math.round(n * 1000); return (m % 10 ? (m / 1000).toFixed(3) : (m / 1000).toFixed(2)).replace(".", ",") + " DT"; }
@@ -513,19 +503,19 @@ class Component extends DCLogic {
     return { boxes: n, cost: n * 0.6 };
   }
   soldOf(id) {
-    const v = { escalope: 98, poulet: 91, saute: 84, quinoa: 77, complet: 70, grecque: 66, riz: 61, chak: 55, thon: 52, vapeur: 48, meshouia: 44, boulgour: 40, merguez: 38, donut: 36, kefta: 33, brochpoulet: 31, dinde: 29, saumon: 27, boulettes: 25, houmous: 24, oeufs: 22, crevettes: 20, poisson: 18, tofu: 16, falafel: 15, brochagneau: 14, lentilles: 12, poischiches: 11, tzatziki: 10, sans: 9, harico: 28, saltun: 26, salcarot: 13, salverte: 17 };
+    const v = { escalope: 98, poulet: 91, saute: 84, complet: 70, normal: 70, grecque: 66, riz: 61, patate: 61, chak: 55, thon: 52, vapeur: 48, meshouia: 44, boulgour: 40, merguez: 38, donut: 36, kefta: 33, brochpoulet: 31, boulettes: 25, houmous: 24, oeufs: 22, crevettes: 20, poisson: 18, falafel: 15, lentilles: 12, sans: 9, harico: 28, saltun: 26, salrouge: 26, sallentilles: 26, };
     return v[id] || 0;
   }
   // Niveaux estimés par portion, de 0 à 3 : [fibres, fer, magnésium, calcium, vitamine C, vitamine A]. Valeurs d'exemple à faire valider.
   microOf(id) {
     const m = {
       escalope: [0,1,1,0,0,0], poulet: [0,1,1,0,0,0], thon: [0,1,1,0,0,0], saute: [1,0,1,0,2,2], vapeur: [2,1,1,1,3,2],
-      chak: [1,1,0,0,2,1], meshouia: [1,0,0,0,3,1], quinoa: [2,2,2,0,0,0], complet: [2,1,1,0,0,0], sans: [1,1,0,0,0,0],
-      riz: [0,0,0,0,0,0], boulgour: [2,1,2,0,0,0], merguez: [0,2,1,0,0,0], donut: [1,1,1,0,0,0], kefta: [0,2,1,0,0,0],
-      dinde: [0,1,1,0,0,0], saumon: [0,1,1,0,0,1], crevettes: [0,1,1,1,0,0], oeufs: [0,1,0,1,0,1], poisson: [0,0,1,0,0,0],
-      tofu: [1,2,2,3,0,0], falafel: [2,2,2,1,0,0], brochpoulet: [0,1,1,0,1,0], brochagneau: [0,2,1,0,0,0], boulettes: [0,1,1,0,0,0],
-      grecque: [1,0,0,2,2,1], houmous: [2,2,2,1,0,0], tzatziki: [0,0,0,2,0,0], lentilles: [3,3,2,0,0,0], poischiches: [3,2,2,1,0,0],
-      harico: [2,1,1,1,2,1], saltun: [1,0,0,0,3,1], salcarot: [1,0,0,0,1,3], salverte: [1,0,0,0,1,1]
+      chak: [1,1,0,0,2,1], meshouia: [1,0,0,0,3,1], complet: [2,1,1,0,0,0], normal: [2,1,1,0,0,0], sans: [1,1,0,0,0,0],
+      riz: [0,0,0,0,0,0], patate: [0,0,0,0,0,0], boulgour: [2,1,2,0,0,0], merguez: [0,2,1,0,0,0], donut: [1,1,1,0,0,0], kefta: [0,2,1,0,0,0],
+      crevettes: [0,1,1,1,0,0], oeufs: [0,1,0,1,0,1], poisson: [0,0,1,0,0,0],
+      falafel: [2,2,2,1,0,0], brochpoulet: [0,1,1,0,1,0], boulettes: [0,1,1,0,0,0],
+      grecque: [1,0,0,2,2,1], houmous: [2,2,2,1,0,0], lentilles: [3,3,2,0,0,0], 
+      harico: [2,1,1,1,2,1], saltun: [1,0,0,0,3,1], salrouge: [1,0,0,0,3,1], sallentilles: [1,0,0,0,3,1], 
     };
     return m[id] || [0,0,0,0,0,0];
   }
@@ -538,47 +528,38 @@ class Component extends DCLogic {
       vapeur: "Brocoli, carotte, courgette, cuits vapeur",
       chak: "Tomate, poivron, œuf, oignon, ail, épices",
       meshouia: "Poivron et tomate grillés, ail, piment doux, huile d'olive",
-      quinoa: "Quinoa, persil, menthe, citron",
-      complet: "Farine complète, eau, levain, sel",
+      complet: "Farine complète, eau, levain, sel", normal: "Farine, eau, levure, sel",
       sans: "Farine sans gluten, eau, levure, sel",
-      riz: "Riz cuit, sel",
+      riz: "Riz cuit, sel", patate: "Pommes de terre cuites, sel",
       boulgour: "Boulgour cuit, sel",
       merguez: "Viande hachée, harissa, cumin, coriandre, ail",
       donut: "Poulet haché, flocons d'avoine, œuf, ail, herbes",
       kefta: "Viande hachée, oignon, persil, cumin",
-      dinde: "Dinde, citron, thym, huile d'olive",
-      saumon: "Saumon, citron, aneth",
       crevettes: "Crevettes, ail, persil, huile d'olive",
       oeufs: "Œufs, sel",
       poisson: "Poisson blanc, citron, tomate, herbes",
-      tofu: "Tofu, sauce soja, ail",
       falafel: "Pois chiches, persil, coriandre, ail, cumin",
       brochpoulet: "Poulet, poivron, oignon, épices",
-      brochagneau: "Agneau, oignon, cumin, coriandre",
       boulettes: "Dinde hachée, oignon, persil, œuf",
       grecque: "Concombre, tomate, olives, feta, oignon rouge, origan",
       houmous: "Pois chiches, tahini, citron, ail",
-      tzatziki: "Yaourt, concombre, ail, menthe",
       lentilles: "Lentilles, oignon, cumin",
-      poischiches: "Pois chiches, cumin, huile d'olive",
       harico: "Haricots verts, ail, huile d'olive",
-      saltun: "Tomate, concombre, poivron, oignon, piment, huile d'olive",
-      salcarot: "Carottes râpées, citron, cumin, huile d'olive",
-      salverte: "Laitue, concombre, radis, citron, huile d'olive"
+      saltun: "Tomate, concombre, poivron, oignon, piment, huile d'olive", salrouge: "Betterave, carottes, salade", sallentilles: "Lentilles, salade, huile d'olive",
     };
     return c[id] || "";
   }
   giOf(id) {
-    const g = { escalope: ["Sans glucides", 0], poulet: ["Sans glucides", 0], thon: ["Sans glucides", 0], saute: ["IG bas", 1], vapeur: ["IG bas", 1], chak: ["IG bas", 1], meshouia: ["IG bas", 1], quinoa: ["IG ≈ 53 · bas", 1], riz: ["IG ≈ 60 · moyen", 2], boulgour: ["IG ≈ 48 · bas", 1], complet: ["IG ≈ 60 · moyen", 2], sans: ["IG ≈ 75 · élevé", 3], merguez: ["Sans glucides", 0], kefta: ["Sans glucides", 0], dinde: ["Sans glucides", 0], saumon: ["Sans glucides", 0], crevettes: ["Sans glucides", 0], oeufs: ["Sans glucides", 0], poisson: ["Sans glucides", 0], brochpoulet: ["Sans glucides", 0], brochagneau: ["Sans glucides", 0], boulettes: ["Sans glucides", 0], tofu: ["IG bas", 1], donut: ["IG non évalué", 0], falafel: ["IG non évalué", 0], grecque: ["IG bas", 1], houmous: ["IG bas", 1], tzatziki: ["IG bas", 1], lentilles: ["IG ≈ 30 · bas", 1], poischiches: ["IG ≈ 30 · bas", 1], harico: ["IG bas", 1], saltun: ["IG bas", 1], salcarot: ["IG bas", 1], salverte: ["IG bas", 1] };
+    const g = { escalope: ["Sans glucides", 0], poulet: ["Sans glucides", 0], thon: ["Sans glucides", 0], saute: ["IG bas", 1], vapeur: ["IG bas", 1], chak: ["IG bas", 1], meshouia: ["IG bas", 1], riz: ["IG ≈ 60 · moyen", 2], patate: ["IG ≈ 60 · moyen", 2], boulgour: ["IG ≈ 48 · bas", 1], complet: ["IG ≈ 60 · moyen", 2], normal: ["IG ≈ 60 · moyen", 2], sans: ["IG ≈ 75 · élevé", 3], merguez: ["Sans glucides", 0], kefta: ["Sans glucides", 0], crevettes: ["Sans glucides", 0], oeufs: ["Sans glucides", 0], poisson: ["Sans glucides", 0], brochpoulet: ["Sans glucides", 0], boulettes: ["Sans glucides", 0], donut: ["IG non évalué", 0], falafel: ["IG non évalué", 0], grecque: ["IG bas", 1], houmous: ["IG bas", 1], lentilles: ["IG ≈ 30 · bas", 1], harico: ["IG bas", 1], saltun: ["IG bas", 1], salrouge: ["IG bas", 1], sallentilles: ["IG bas", 1], };
     const x = g[id] || ["", 0];
     return { t: x[0], fg: ["#4A5A73", "#2E6B3F", "#8A5A00", "#8E1F14"][x[1]] };
   }
   protOf(id) {
-    const p = { escalope: 37, poulet: 40, thon: 33, saute: 3, vapeur: 3, chak: 12, meshouia: 2, quinoa: 6, complet: 7, sans: 3, riz: 4, boulgour: 5, merguez: 18, donut: 16, kefta: 24, dinde: 36, saumon: 29, crevettes: 18, oeufs: 12, poisson: 29, tofu: 12, falafel: 11, brochpoulet: 34, brochagneau: 28, boulettes: 24, grecque: 6, houmous: 5, tzatziki: 3, lentilles: 13, poischiches: 12, harico: 2, saltun: 2, salcarot: 1, salverte: 2 };
+    const p = { escalope: 37, poulet: 40, thon: 33, saute: 3, vapeur: 3, chak: 12, meshouia: 2, complet: 7, normal: 7, sans: 3, riz: 4, patate: 4, boulgour: 5, merguez: 18, donut: 16, kefta: 24, crevettes: 18, oeufs: 12, poisson: 29, falafel: 11, brochpoulet: 34, boulettes: 24, grecque: 6, houmous: 5, lentilles: 13, harico: 2, saltun: 2, salrouge: 2, sallentilles: 2, };
     return p[id] || 0;
   }
   qtyOf(id) {
-    const q = { escalope: "120 g", poulet: "150 g", thon: "120 g", saute: "150 g", vapeur: "150 g", chak: "200 g", meshouia: "120 g", quinoa: "150 g", complet: "2 tranches", sans: "2 tranches", riz: "150 g", boulgour: "150 g", merguez: "4 pièces", donut: "3 pièces", kefta: "3 pièces", dinde: "120 g", saumon: "120 g", crevettes: "120 g", oeufs: "2 pièces", poisson: "120 g", tofu: "150 g", falafel: "4 pièces", brochpoulet: "2 pièces", brochagneau: "2 pièces", boulettes: "4 pièces", grecque: "200 g", houmous: "60 g", tzatziki: "60 g", lentilles: "150 g", poischiches: "150 g", harico: "100 g", saltun: "150 g", salcarot: "150 g", salverte: "120 g" };
+    const q = { escalope: "120 g", poulet: "150 g", thon: "120 g", saute: "150 g", vapeur: "150 g", chak: "200 g", meshouia: "120 g", complet: "2 tranches", normal: "2 tranches", sans: "2 tranches", riz: "150 g", patate: "150 g", boulgour: "150 g", merguez: "4 pièces", donut: "3 pièces", kefta: "3 pièces", crevettes: "120 g", oeufs: "2 pièces", poisson: "120 g", falafel: "4 pièces", brochpoulet: "2 pièces", boulettes: "4 pièces", grecque: "200 g", houmous: "60 g", lentilles: "150 g", harico: "100 g", saltun: "150 g", salrouge: "150 g", sallentilles: "150 g", };
     return q[id] || "";
   }
   componentDidMount() {
@@ -928,7 +909,7 @@ class Component extends DCLogic {
     return tol > 0 && Math.abs(a.length - b.length) <= tol && this.lev(a, b) <= tol;
   }
   findItems(tokens) {
-    const AL = [["pain*", "pain"], ["salade*", "salade"], ["meshouia", "salade mechouia"], ["meshouia", "slata mechouia"], ["escalope", "escalope"], ["poulet", "poulet marine"], ["poulet", "poulet"], ["thon", "thon"], ["saute", "legumes sautes"], ["saute", "legumes saute"], ["vapeur", "legumes vapeur"], ["chak", "chakchouka"], ["meshouia", "mechouia"], ["meshouia", "meshouia"], ["quinoa", "quinoa"], ["complet", "pain complet"], ["sans", "pain sans gluten"], ["sans", "sans gluten"], ["riz", "riz"], ["boulgour", "boulgour"], ["boulgour", "bourghol"], ["merguez", "merguez"], ["donut", "chicken donut"], ["donut", "donut"], ["kefta", "kefta"], ["dinde", "dinde"], ["saumon", "saumon"], ["crevettes", "crevettes"], ["oeufs", "oeufs"], ["oeufs", "oeuf"], ["poisson", "poisson"], ["tofu", "tofu"], ["falafel", "falafel"], ["brochpoulet", "brochette de poulet"], ["brochpoulet", "brochette poulet"], ["brochagneau", "brochette d agneau"], ["brochagneau", "brochette agneau"], ["boulettes", "boulettes"], ["grecque", "salade grecque"], ["grecque", "grecque"], ["houmous", "houmous"], ["tzatziki", "tzatziki"], ["tzatziki", "sauce yaourt"], ["lentilles", "lentilles"], ["poischiches", "pois chiches"], ["harico", "haricots verts"], ["harico", "haricots"], ["saltun", "salade tunisienne"], ["saltun", "tunisienne"], ["salcarot", "salade de carottes"], ["salcarot", "carottes"], ["salverte", "salade verte"]];
+    const AL = [["pain*", "pain"], ["salade*", "salade"], ["meshouia", "salade mechouia"], ["meshouia", "slata mechouia"], ["escalope", "escalope"], ["poulet", "poulet marine"], ["poulet", "poulet"], ["thon", "thon"], ["saute", "legumes sautes"], ["saute", "legumes saute"], ["vapeur", "legumes vapeur"], ["chak", "chakchouka"], ["meshouia", "mechouia"], ["meshouia", "meshouia"], ["complet", "pain complet"], ["normal", "pain normal"], ["sans", "pain sans gluten"], ["sans", "sans gluten"], ["riz", "riz"], ["boulgour", "boulgour"], ["boulgour", "bourghol"], ["boulgour", "borghoul"], ["boulgour", "borghol"], ["patate", "pommes de terre"], ["patate", "pomme de terre"], ["patate", "patates"], ["patate", "potates"], ["salrouge", "salade rouge"], ["sallentilles", "salade de lentilles"], ["merguez", "merguez"], ["donut", "chicken donut"], ["donut", "donut"], ["kefta", "kefta"], ["crevettes", "crevettes"], ["oeufs", "oeufs"], ["oeufs", "oeuf"], ["poisson", "poisson"], ["falafel", "falafel"], ["brochpoulet", "brochette de poulet"], ["brochpoulet", "brochette poulet"], ["boulettes", "boulettes"], ["grecque", "salade grecque"], ["grecque", "grecque"], ["houmous", "houmous"], ["lentilles", "lentilles"], ["harico", "haricots verts"], ["harico", "haricots"], ["saltun", "salade tunisienne"], ["saltun", "tunisienne"], ];
     const hits = [];
     AL.forEach((a) => {
       const w = a[1].split(" ");

@@ -205,30 +205,30 @@ class LexiconServiceTest extends PostgresTestBase {
     @Test
     void unConflitBloqueLaCandidateJusquAuChoixDeLAdministrateur() {
         clientsSay(5, "truc", "riz");
-        clientsSay(3, "truc", "quinoa");
+        clientsSay(3, "truc", "patate");
         dayTwo();
 
         LexiconService.Candidate riz = lexicon.review().stream().filter(c -> c.portionId().equals("riz")).findFirst().orElseThrow();
         assertThat(riz.status()).isEqualTo("READY_FOR_REVIEW");
         assertThat(riz.conflict()).isTrue();
-        assertThat(riz.rivals()).containsExactly("quinoa");
+        assertThat(riz.rivals()).containsExactly("patate");
 
         lexicon.accept("mouna", "truc", "riz"); // « une seule portion »
 
         assertThat(lexicon.activeEntries()).containsExactly(new LearnedEntry("truc", "riz"));
-        assertThat(candStatus("truc", "quinoa")).isEqualTo("REJECTED");
+        assertThat(candStatus("truc", "patate")).isEqualTo("REJECTED");
     }
 
     @Test
     void motAmbiguPromeutLesDeuxPortionsEtSamiDemanderaLequel() {
         clientsSay(5, "truc", "riz");
-        clientsSay(5, "truc", "quinoa");
+        clientsSay(5, "truc", "patate");
         dayTwo();
 
         lexicon.acceptAmbiguous("mouna", "truc", "riz");
 
         assertThat(lexicon.activeEntries()).containsExactlyInAnyOrder(
-                new LearnedEntry("truc", "riz"), new LearnedEntry("truc", "quinoa"));
+                new LearnedEntry("truc", "riz"), new LearnedEntry("truc", "patate"));
         assertThat(lexicon.replayActive()).containsExactlyInAnyOrderElementsOf(lexicon.activeEntries());
     }
 
@@ -259,7 +259,7 @@ class LexiconServiceTest extends PostgresTestBase {
 
     @Test
     void aucuneDesPortionsEstUnVoteContreChaqueOptionSansCreerDeCandidate() {
-        lexicon.answer("c1", "zorglub", Answer.NONE, null, null, List.of("riz", "quinoa"), ids, Set.of());
+        lexicon.answer("c1", "zorglub", Answer.NONE, null, null, List.of("riz", "patate"), ids, Set.of());
 
         assertThat(jdbc.queryForObject("SELECT count(*) FROM sami_votes WHERE NOT positive", Long.class)).isEqualTo(2);
         assertThat(jdbc.queryForObject("SELECT count(*) FROM sami_lexicon_candidates", Long.class)).isZero();

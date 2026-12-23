@@ -10,7 +10,6 @@ const BY_PORTION: Record<string, Tones> = {
   thon: ['#B9675B', '#E3A396'],
   boulgour: ['#C69A5B', '#E3C58F'],
   riz: ['#EFE6CF', '#FFFFFF'],
-  quinoa: ['#D3C67A', '#7E9B4F'],
   mechouia: ['#C5622D', '#8FA45A'],
   chakchouka: ['#D4533B', '#F2C14E'],
 };

@@ -26,7 +26,7 @@ import org.springframework.test.web.servlet.MockMvc;
         "sahtek.recommendation.provider.max-input-tokens=2000",
         "sahtek.recommendation.provider.max-output-tokens=200",
         "sahtek.recommendation.provider.daily-call-cap=50",
-        "sahtek.recommendation.provider.fake.answers.zorglub=quinoa",
+        "sahtek.recommendation.provider.fake.answers.zorglub=patate",
         "sahtek.recommendation.provider.fake.answers.krabouf=riz",
         "sahtek.recommendation.sami.chat.max-messages-per-minute=100"})
 @AutoConfigureMockMvc
@@ -52,7 +52,7 @@ class SamiLlmIntegrationTest extends PostgresTestBase {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.actions.length()").value(0))
                 .andExpect(jsonPath("$.questions[0].source").value("LLM"))
-                .andExpect(jsonPath("$.questions[0].options[0].portionId").value("quinoa"))
+                .andExpect(jsonPath("$.questions[0].options[0].portionId").value("patate"))
                 .andExpect(jsonPath("$.stats.llmWords").value(1));
 
         List<JournalEvent> calls = journal.readByTypes(List.of(EventTypes.SAMI_LLM_CALLED));

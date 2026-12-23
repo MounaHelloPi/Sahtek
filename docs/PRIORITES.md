@@ -23,7 +23,8 @@ Tranches 1 et 2 (squelette, moteur « rythme », simulateur). Tranche 3 côté c
 5. Remplacer le faux numéro `+216 71 000 000` (FR-47).
 6. Valider les valeurs opérationnelles des 31 portions ajoutées (stock, seuils, lots, délais : valeurs par défaut simulées).
 7. Trancher : lecture de l'arabe par le chat (FR-40 le promet, ADR 0019 délègue l'arabe à un LLM absent de la version livrée) et orthographe « Mrigel ».
-8. Confirmer le calendrier de la bêta avec des proches et du partage public (dates proposées, jamais validées).
+8. Fixer le plafond de quantité par portion à la caisse (le relevé QA a passé 61 escalopes en commande). La valeur est un seuil métier : elle vient de toi, puis elle va en configuration (règle 4 de `CLAUDE.md`), côté serveur comme côté front.
+9. Confirmer le calendrier de la bêta avec des proches et du partage public (dates proposées, jamais validées).
 
 ## À coder, dans l'ordre
 

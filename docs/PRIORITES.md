@@ -22,9 +22,9 @@ Tranches 1 et 2 (squelette, moteur « rythme », simulateur). Tranche 3 côté c
 4. Créer les comptes Neon, Render, Cloudflare Pages (`docs/deploiement-gratuit.md`) et choisir `SAHTEK_ADMIN_PIN`.
 5. Remplacer le faux numéro `+216 71 000 000` (FR-47).
 6. Valider les valeurs opérationnelles des 31 portions ajoutées (stock, seuils, lots, délais : valeurs par défaut simulées).
-7. Trancher : lecture de l'arabe par le chat (FR-40 le promet, ADR 0019 délègue l'arabe à un LLM absent de la version livrée) et orthographe « Mrigel ».
-8. Fixer le plafond de quantité par portion à la caisse (le relevé QA a passé 61 escalopes en commande). La valeur est un seuil métier : elle vient de toi, puis elle va en configuration (règle 4 de `CLAUDE.md`), côté serveur comme côté front.
-9. Confirmer le calendrier de la bêta avec des proches et du partage public (dates proposées, jamais validées).
+7. ~~Arabe et « Mrigel »~~ : tranché le 23 déc. Pas de lettres arabes avant la livraison (FR-40 mis à jour) ; « Mrigel » gardé.
+8. ~~Plafond de quantité à la caisse~~ : décidé le 23 déc., 20 boîtes par commande et 10 éléments par boîte par défaut, réglables dans le paramétrage de la cuisine (le relevé QA a passé 61 escalopes). Lecture à confirmer : 10 par boîte ou 10 par plat. Reste le code, dans un fil à part, en configuration côté serveur et côté front (règle 4).
+9. ~~Calendrier de la bêta~~ : validé le 23 déc. Proches vers le 5 janvier, partage public (LinkedIn) avant le gel du 11 janvier.
 
 ## À coder, dans l'ordre
 

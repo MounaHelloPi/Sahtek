@@ -36,8 +36,7 @@ Tranches 1 et 2 (squelette, moteur « rythme », simulateur). Tranche 3 côté c
 
 ## Petits écarts connus (à caser avant le gel, sans bloquer la suite)
 
-- Chat de Sami : fermeture au changement de zone, vitrine à 5 colonnes quand il est ouvert (FR-37), mise en gris si Sami est indisponible (FR-46f).
-- Téléphone : `restaurant.phone` existe côté backend mais le front lit encore `VITE_RESTAURANT_PHONE`.
+- Chat de Sami : vitrine à 5 colonnes quand il est ouvert (FR-37, changement de mise en page : à valider par Mouna avant code). Fait : fermeture au changement de zone, vignette grisée si Sami est indisponible (FR-46f).
 - Backoffice : réglages par portion, seuils de Sami modifiables à chaud.
 - Caisse mobile : sections repliables (pas faites).
 - Simulateur : limite de lots simultanés (grill), gaspillage et temps d'attente non mesurés ; demande en escalier au début du rush.

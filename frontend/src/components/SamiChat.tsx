@@ -47,10 +47,12 @@ interface Props {
   onApply: (actions: SamiAction[]) => void;
   onClose: () => void;
   /** Panneau latéral du web : sorti de la bande de zones (qui glisse avec un transform) pour rester collé à l'écran. */
+  /** Dit à la vitrine si Sami répond (faux : sa vignette est grisée, FR-46f). */
+  onAvailability?: (available: boolean) => void;
   portal?: boolean;
 }
 
-export function SamiChat({ tray, nameOf, portions = [], onApply, onClose, portal = false }: Props) {
+export function SamiChat({ tray, nameOf, portions = [], onApply, onClose, onAvailability, portal = false }: Props) {
   const [messages, setMessages] = useState<Message[]>([{ who: 'sami', text: WELCOME }]);
   const [draft, setDraft] = useState('');
   const [pending, setPending] = useState<SamiReply | null>(null);
@@ -81,6 +83,7 @@ export function SamiChat({ tray, nameOf, portions = [], onApply, onClose, portal
     setBusy(true);
     try {
       const reply = await parseWithSami(text, tray);
+      onAvailability?.(true);
       const notes = reply.messages.map((t): Message => ({ who: 'sami', text: t }));
       if (reply.questions.length > 0) {
         const q = reply.questions[0];
@@ -103,6 +106,7 @@ export function SamiChat({ tray, nameOf, portions = [], onApply, onClose, portal
         setMessages((m) => [...m, { who: 'sami', text: TOO_LONG }]);
       } else {
         setDown(true);
+        onAvailability?.(false);
         setMessages((m) => [...m, { who: 'sami', text: DOWN }]);
       }
     } finally {

@@ -69,7 +69,7 @@ public final class SettingsRegistry {
             num(CHECKOUT_MAX_ITEMS, GROUPS.get(2), "Éléments max par boîte", "éléments",
                     "Total des portions d’une même boîte.", SettingType.INT, "1", "30", "1", Role.OPERATEUR),
             new SettingDescriptor(RESTAURANT_PHONE, GROUPS.get(2), "Téléphone du restaurant (fictif)", "",
-                    "Servi au front par la caisse ; l’affichage lit encore sa variable d’environnement.", SettingType.PHONE, null, null, null, List.of(), Role.OPERATEUR, null));
+                    "Servi au front par la caisse ; l’affichage du front le lit ; repli sur sa variable de construction si vide.", SettingType.PHONE, null, null, null, List.of(), Role.OPERATEUR, null));
 
     public static final Map<String, SettingDescriptor> BY_KEY = ALL.stream()
             .collect(Collectors.toUnmodifiableMap(SettingDescriptor::key, Function.identity()));

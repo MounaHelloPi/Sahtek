@@ -40,6 +40,7 @@ export async function fetchCheckoutSettings(signal?: AbortSignal): Promise<Check
     pickupEstimateMinutes: Number(body.pickupEstimateMinutes),
     orderCutoff: String(body.orderCutoff ?? ""),
     ordersOpen: body.ordersOpen !== false,
+    restaurantPhone: typeof body.restaurantPhone === 'string' && body.restaurantPhone.trim() ? body.restaurantPhone : undefined,
   };
 }
 

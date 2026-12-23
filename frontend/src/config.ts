@@ -24,7 +24,13 @@ export function phoneFrom(value: string | undefined): RestaurantPhone {
   };
 }
 
+/** Repli à la construction : utilisé tant que le réglage du backend (`restaurant.phone`) n'est pas chargé ou est vide. */
 export const restaurantPhone: RestaurantPhone = phoneFrom(import.meta.env.VITE_RESTAURANT_PHONE as string | undefined);
+
+/** Le réglage du backend l'emporte ; sinon `VITE_RESTAURANT_PHONE` ; sinon le numéro fictif d'exemple. */
+export function resolvePhone(fromBackend: string | undefined): RestaurantPhone {
+  return fromBackend?.trim() ? phoneFrom(fromBackend) : restaurantPhone;
+}
 
 /**
  * Adresse du backend. Vide (défaut) : le front et l'API partagent l'origine (développement via le proxy Vite,

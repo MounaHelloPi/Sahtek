@@ -1,7 +1,7 @@
 package com.sahtek.orders;
 
 import com.sahtek.catalogstock.BestSellers;
-import com.sahtek.catalogstock.CatalogProperties;
+import com.sahtek.catalogstock.EffectiveCatalog;
 import com.sahtek.catalogstock.PublicAvailability;
 import com.sahtek.catalogstock.PublicAvailability.PortionAvailability;
 import jakarta.validation.Valid;
@@ -31,12 +31,12 @@ public class OrderController {
                                Integer glycemicIndex) {}
 
     private final OrderService orders;
-    private final CatalogProperties catalog;
+    private final EffectiveCatalog catalog;
     private final PublicAvailability availability;
     private final CatalogStream stream;
     private final BestSellers bestSellers;
 
-    public OrderController(OrderService orders, CatalogProperties catalog, PublicAvailability availability,
+    public OrderController(OrderService orders, EffectiveCatalog catalog, PublicAvailability availability,
                            CatalogStream stream, BestSellers bestSellers) {
         this.orders = orders;
         this.catalog = catalog;

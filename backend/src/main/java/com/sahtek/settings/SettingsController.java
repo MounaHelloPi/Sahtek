@@ -78,7 +78,8 @@ public class SettingsController {
                 EventTypes.ACCOUNT_CHANGED, EventTypes.LOGIN_SUCCEEDED, EventTypes.LOGIN_FAILED,
                 EventTypes.KITCHEN_MODE_CHANGED, EventTypes.DEMAND_ADJUSTED, EventTypes.PORTION_CLOSED,
                 EventTypes.PORTION_REOPENED, EventTypes.STOCK_DISCARDED, EventTypes.BATCH_STARTED,
-                EventTypes.DECISION_REASON_ADDED)));
+                EventTypes.DECISION_REASON_ADDED, EventTypes.PORTION_SETTING_CHANGED, EventTypes.STOCK_ADJUSTED,
+                EventTypes.PORTION_VALIDATED)));
         // Un lot lancé n'entre au journal des changements que s'il s'écarte de la proposition du moteur (FR-20).
         events.removeIf(e -> EventTypes.BATCH_STARTED.equals(e.type())
                 && (!e.payload().hasNonNull("suggested") || e.payload().get("suggested").asInt()

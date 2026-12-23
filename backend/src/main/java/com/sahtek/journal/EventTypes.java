@@ -30,6 +30,15 @@ public final class EventTypes {
 
     /** Réglage modifié à chaud (ADR 0021) : clé, avant, après, compte, rôle, raison. La valeur en vigueur se rejoue d'ici. */
     public static final String SETTING_CHANGED = "SETTING_CHANGED";
+    /**
+     * Réglage d'une portion modifié à chaud : {@code portionId}, {@code field} (low, lot, prep, life), avant, après
+     * ({@code to} vide pour « durée max » = réglage général), compte, rôle, raison. La valeur en vigueur se rejoue d'ici.
+     */
+    public static final String PORTION_SETTING_CHANGED = "PORTION_SETTING_CHANGED";
+    /** Stock en vitrine recompté à la main : {@code portionId}, avant, après (total), compte, rôle, raison. */
+    public static final String STOCK_ADJUSTED = "STOCK_ADJUSTED";
+    /** Valeurs d'une portion relues et acceptées telles quelles (même sans changement) : {@code portionId}, compte, rôle. */
+    public static final String PORTION_VALIDATED = "PORTION_VALIDATED";
     /** Compte créé, rôle changé, compte désactivé ou réactivé (ADR 0021). */
     public static final String ACCOUNT_CHANGED = "ACCOUNT_CHANGED";
     public static final String LOGIN_SUCCEEDED = "LOGIN_SUCCEEDED";

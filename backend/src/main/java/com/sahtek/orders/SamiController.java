@@ -1,6 +1,6 @@
 package com.sahtek.orders;
 
-import com.sahtek.catalogstock.CatalogProperties;
+import com.sahtek.catalogstock.EffectiveCatalog;
 import com.sahtek.catalogstock.PublicAvailability;
 import com.sahtek.journal.EventJournal;
 import com.sahtek.journal.EventTypes;
@@ -62,7 +62,7 @@ public class SamiController {
                                 @Size(max = 10) List<@Size(max = 60) String> offered,
                                 @Size(max = 100) List<@Size(max = 18) String> boxNames) {}
 
-    private final CatalogProperties catalog;
+    private final EffectiveCatalog catalog;
     private final PublicAvailability availability;
     private final SamiParser parser;
     private final LexiconService lexicon;
@@ -70,7 +70,7 @@ public class SamiController {
     private final SamiLlmFallback fallback;
     private final EventJournal journal;
 
-    public SamiController(CatalogProperties catalog, PublicAvailability availability,
+    public SamiController(EffectiveCatalog catalog, PublicAvailability availability,
                           com.sahtek.recommendation.SamiProperties limits, SamiLearningProperties learning,
                           LexiconService lexicon, SamiChatLimiter limiter,
                           SamiLlmFallback fallback, EventJournal journal) {

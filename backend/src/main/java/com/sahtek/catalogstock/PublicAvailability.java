@@ -22,11 +22,11 @@ public class PublicAvailability {
 
     private final StockService stock;
     private final PortionClosures closures;
-    private final CatalogProperties catalog;
+    private final EffectiveCatalog catalog;
     private final ApplicationEventPublisher events;
     private List<PortionAvailability> last;
 
-    public PublicAvailability(StockService stock, PortionClosures closures, CatalogProperties catalog,
+    public PublicAvailability(StockService stock, PortionClosures closures, EffectiveCatalog catalog,
                               ApplicationEventPublisher events) {
         this.stock = stock;
         this.closures = closures;

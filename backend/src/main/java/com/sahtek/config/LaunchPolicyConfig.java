@@ -1,6 +1,6 @@
 package com.sahtek.config;
 
-import com.sahtek.catalogstock.CatalogProperties;
+import com.sahtek.catalogstock.EffectiveCatalog;
 import com.sahtek.catalogstock.PortionPlans;
 import com.sahtek.engine.EngineParams;
 import com.sahtek.engine.Launch;
@@ -24,7 +24,7 @@ import org.springframework.context.annotation.Configuration;
 public class LaunchPolicyConfig {
 
     @Bean
-    public LaunchPolicy launchPolicy(SettingsService settings, CatalogProperties catalog, EngineParams engineFile,
+    public LaunchPolicy launchPolicy(SettingsService settings, EffectiveCatalog catalog, EngineParams engineFile,
                                      TrendParams trend) {
         return new HotLaunchPolicy(settings, catalog, engineFile, trend);
     }
@@ -32,13 +32,13 @@ public class LaunchPolicyConfig {
     /** Délègue à la politique construite pour la version courante des réglages. Le moteur reste un calcul pur. */
     static final class HotLaunchPolicy implements LaunchPolicy {
         private final SettingsService settings;
-        private final CatalogProperties catalog;
+        private final EffectiveCatalog catalog;
         private final EngineParams engineFile;
         private final TrendParams trend;
         private volatile String builtFor;
         private volatile LaunchPolicy current;
 
-        HotLaunchPolicy(SettingsService settings, CatalogProperties catalog, EngineParams engineFile,
+        HotLaunchPolicy(SettingsService settings, EffectiveCatalog catalog, EngineParams engineFile,
                         TrendParams trend) {
             this.settings = settings;
             this.catalog = catalog;
@@ -52,7 +52,7 @@ public class LaunchPolicyConfig {
         }
 
         private LaunchPolicy policy() {
-            String version = settings.version();
+            String version = settings.version() + "/" + catalog.version();
             if (!version.equals(builtFor)) {
                 synchronized (this) {
                     if (!version.equals(builtFor)) {
@@ -70,8 +70,8 @@ public class LaunchPolicyConfig {
                 case "rate" -> new RateLaunchPolicy(new EngineParams(
                         settings.intValue(SettingKeys.ENGINE_RATE_WINDOW), engineFile.rateMinWindowMinutes(),
                         settings.intValue(SettingKeys.ENGINE_SAFETY_MARGIN),
-                        settings.intValue(SettingKeys.ENGINE_BATCH_HORIZON)), PortionPlans.rate(catalog));
-                case "trend" -> new TrendLaunchPolicy(trend, PortionPlans.trend(catalog),
+                        settings.intValue(SettingKeys.ENGINE_BATCH_HORIZON)), PortionPlans.rate(catalog.catalog()));
+                case "trend" -> new TrendLaunchPolicy(trend, PortionPlans.trend(catalog.catalog()),
                         new LinearTrendDemand(trend.slopeWeight()));
                 default -> throw new IllegalArgumentException(
                         "sahtek.engine.policy inconnue : " + policy + " (rate ou trend)");

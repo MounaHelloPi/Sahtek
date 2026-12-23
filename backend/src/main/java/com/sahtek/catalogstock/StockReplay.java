@@ -113,6 +113,8 @@ public final class StockReplay {
                         open.put(batchId, new OpenBatch(batchId, bac.portionId, bac.remaining, e.occurredAt()));
                     }
                 }
+                case EventTypes.STOCK_ADJUSTED -> adjust(bacs, payload.get("portionId").asText(),
+                        payload.get("to").asInt(), e);
                 case EventTypes.STOCK_RESTORED -> restore(bacs, payload.get("portionId").asText(),
                         payload.get("quantity").asInt(), payload.hasNonNull("bacId") ? payload.get("bacId").asText() : null);
                 default -> { /* autres événements : sans effet sur le stock */ }
@@ -129,6 +131,20 @@ public final class StockReplay {
             }
         }
         return new StockSnapshot(ready, inProgress, List.copyOf(open.values()), sales, List.copyOf(visible), first);
+    }
+
+    /**
+     * Recomptage : le total de la portion devient {@code target}. En plus, un bac frais ; en moins, on retire du bac le
+     * plus ancien (comme une vente). Ce n'est ni une vente ni un retrait : rien à annuler, rien dans « Les plus vendus ».
+     */
+    private static void adjust(Map<String, MutableBac> bacs, String portionId, int target, JournalEvent e) {
+        int current = bacs.values().stream().filter(b -> b.portionId.equals(portionId)).mapToInt(b -> b.remaining).sum();
+        if (target > current) {
+            String bacId = "adjust-" + e.id();
+            bacs.put(bacId, new MutableBac(bacId, portionId, target - current, e.occurredAt()));
+        } else if (target < current) {
+            consumeFifo(bacs, portionId, current - target);
+        }
     }
 
     /** Retrait par quantité : comme une vente (FIFO), mais on retient ce qui a été retiré pour pouvoir l'annuler. */

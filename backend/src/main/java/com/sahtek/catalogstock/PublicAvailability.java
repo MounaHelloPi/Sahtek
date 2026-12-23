@@ -44,6 +44,9 @@ public class PublicAvailability {
      */
     @TransactionalEventListener(fallbackExecution = true)
     public synchronized void onJournalAppended(JournalAppended appended) {
+        if (appended.type().startsWith("SAMI_") || appended.type().startsWith("LEXICON_")) {
+            return; // le chat de Sami n'écrit jamais dans le stock : inutile de le rejouer à chaque message
+        }
         List<PortionAvailability> now = current();
         if (!Objects.equals(now, last)) {
             last = now;

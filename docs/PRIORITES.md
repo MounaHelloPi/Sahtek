@@ -23,12 +23,12 @@ Tranches 1 et 2 (squelette, moteur « rythme », simulateur). Tranche 3 côté c
 5. Remplacer le faux numéro `+216 71 000 000` (FR-47).
 6. Valider les valeurs opérationnelles des 31 portions ajoutées (stock, seuils, lots, délais : valeurs par défaut simulées).
 7. ~~Arabe et « Mrigel »~~ : tranché le 23 déc. Pas de lettres arabes avant la livraison (FR-40 mis à jour) ; « Mrigel » gardé.
-8. ~~Plafond de quantité à la caisse~~ : décidé le 23 déc., 20 boîtes par commande et 10 éléments par boîte par défaut, réglables dans le paramétrage de la cuisine (le relevé QA a passé 61 escalopes). Lecture à confirmer : 10 par boîte ou 10 par plat. Reste le code, dans un fil à part, en configuration côté serveur et côté front (règle 4).
+8. ~~Plafond de quantité à la caisse~~ : décidé le 23 déc., 20 boîtes par commande et 10 éléments par boîte par défaut, réglables dans le paramétrage de la cuisine (le relevé QA a passé 61 escalopes). Lecture à confirmer : 10 par boîte ou 10 par plat. **Fait** (PR 35, 23 déc.) : plafonds en configuration et dans le paramétrage de la cuisine, vérifiés par le serveur. Reste à vérifier à l'écran : le front affiche-t-il la limite ?
 9. ~~Calendrier de la bêta~~ : validé le 23 déc. Proches vers le 5 janvier, partage public (LinkedIn) avant le gel du 11 janvier.
 
 ## À coder, dans l'ordre
 
-1. **Sami, étape 4** (priorité décidée par Mouna le 21 déc.) : interface `ProviderClient` branchée à Sami avec faux adaptateur, cache, plafonds, événement `SamiPhraseInterpreted`, scénario de simulateur. Techniques de l'ADR 0023 si acceptée. Aucun chiffre d'apprentissage n'existe encore.
+1. ~~**Sami, étape 4**~~ : fait le 23 déc. (PR de l'étape 4) : `ProviderClient` branché à Sami avec faux fournisseur (`kind: FAKE`), cache exact, plafonds, événements `SAMI_PHRASE_INTERPRETED` et `SAMI_LLM_CALLED`, simulateur de Sami (`docs/simulation/rapport-sami.md`). Reste, après le 15 janvier : cache sémantique et distillation (ADR 0023).
 2. **Rapport du simulateur à regénérer** après validation des valeurs du point 6 ci-dessus (rapport actuel : catalogue d'origine, seules 3 portions tirées). Règle 5 : pas de chiffre sans graine et configuration.
 3. **Tranche 4, mode manuel** (FR-20) : formulaires, bascule sans assistant, bandeau « Mode manuel ».
 4. **Tranche 5, assistant du moteur** (FR-16 à FR-19, FR-22) : `AgentRecommender` à règles avancées, comparaison baseline / moteur / moteur + assistant. Le module `recommendation` existe déjà (parseur de Sami) mais pas le `Recommender` du moteur. Coupe-circuit Resilience4j : seulement si un fournisseur externe est branché.
@@ -41,7 +41,7 @@ Tranches 1 et 2 (squelette, moteur « rythme », simulateur). Tranche 3 côté c
 - Backoffice : réglages par portion, seuils de Sami modifiables à chaud.
 - Caisse mobile : sections repliables (pas faites).
 - Simulateur : limite de lots simultanés (grill), gaspillage et temps d'attente non mesurés ; demande en escalier au début du rush.
-- Règle 1 de `CLAUDE.md` (« aucun module hors `recommendation` n'importe le client LLM ») : le package `learning` est à côté de `recommendation` ; à vérifier à l'étape 4 de Sami.
+- Règle 1 de `CLAUDE.md` (« aucun module hors `recommendation` n'importe le client LLM ») : vérifié à l'étape 4 : le package `learning` n'importe pas le client LLM, et une règle ArchUnit l'impose à tout module hors `recommendation`.
 
 ## Après le 15 janvier 2027 (hors échéance)
 

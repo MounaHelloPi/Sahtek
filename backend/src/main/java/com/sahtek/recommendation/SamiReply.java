@@ -9,7 +9,7 @@ import java.util.List;
 public record SamiReply(List<Action> actions, List<String> messages, List<Question> questions, Stats stats) {
 
     public SamiReply(List<Action> actions, List<String> messages) {
-        this(actions, messages, List.of(), new Stats(0, 0, 0, false));
+        this(actions, messages, List.of(), new Stats(0, 0, 0, false, 0));
     }
 
     /** Portion proposée dans une question. {@code available} est la disponibilité publique : jamais un stock (règle 8). */
@@ -22,11 +22,12 @@ public record SamiReply(List<Action> actions, List<String> messages, List<Questi
      * @param word       mot tel que Sami l'a lu (minuscules, sans accents)
      * @param options    portions possibles, de la plus proche à la plus lointaine
      * @param confidence confiance de la meilleure option (0 à 1)
+     * @param source     RULES (faute proche d'un alias, alias appris) ou LLM (repli, ADR 0019 § 6)
      */
-    public record Question(String word, List<Option> options, double confidence) {}
+    public record Question(String word, List<Option> options, double confidence, String source) {}
 
     /** Comptes de la phrase, sans texte : alimentent le journal (docs/sami-auto-apprentissage.md § 4.3). */
-    public record Stats(int resolved, int toConfirm, int unresolved, boolean learnedUsed) {}
+    public record Stats(int resolved, int toConfirm, int unresolved, boolean learnedUsed, int llmWords) {}
 
     /** NEW_BOXES : ajoute des boîtes ; ADD_ITEM / REMOVE_ITEM : une portion ; DELETE_BOX ; CLEAR : tout le plateau. */
     public enum Kind { NEW_BOXES, ADD_ITEM, REMOVE_ITEM, DELETE_BOX, CLEAR }

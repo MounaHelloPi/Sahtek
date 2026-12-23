@@ -18,7 +18,8 @@ import org.springframework.boot.context.properties.ConfigurationProperties;
 public record ProviderProperties(Kind kind, int maxInputTokens, int maxOutputTokens, int dailyCallCap,
                                  Anthropic anthropic, Ollama ollama) {
 
-    public enum Kind { NONE, ANTHROPIC, OLLAMA }
+    /** FAKE : faux fournisseur déterministe, sans réseau, pour les essais et le simulateur. */
+    public enum Kind { NONE, ANTHROPIC, OLLAMA, FAKE }
 
     /** La clé est masquée dans {@code toString()} : elle ne doit jamais finir dans un journal. */
     public record Anthropic(String baseUrl, String model, String apiKey) {

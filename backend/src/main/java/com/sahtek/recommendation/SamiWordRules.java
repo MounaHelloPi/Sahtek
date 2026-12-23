@@ -55,6 +55,11 @@ public final class SamiWordRules {
         return new Check(word, null);
     }
 
+    /** Mots d'un nom du catalogue, normalisés (minuscules, sans accents). */
+    public static List<String> normalizedTokens(String text) {
+        return SamiText.tokens(SamiText.normalize(text));
+    }
+
     /** Mots des noms de boîtes du client, normalisés. */
     public static Set<String> boxTokens(List<String> boxNames) {
         Set<String> out = new java.util.HashSet<>();

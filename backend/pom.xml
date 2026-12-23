@@ -95,6 +95,15 @@
         <configuration>
           <mainClass>com.sahtek.simulator.SimulatorMain</mainClass>
         </configuration>
+        <executions>
+          <!-- Simulateur de Sami (ADR 0019, 0023) : exec:java@sami, arguments seed, runs et out -->
+          <execution>
+            <id>sami</id>
+            <configuration>
+              <mainClass>com.sahtek.simulator.SamiSimulatorMain</mainClass>
+            </configuration>
+          </execution>
+        </executions>
       </plugin>
     </plugins>
   </build>

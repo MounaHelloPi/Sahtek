@@ -2,9 +2,12 @@ package com.sahtek.orders;
 
 import com.sahtek.catalogstock.CatalogProperties;
 import com.sahtek.catalogstock.PublicAvailability;
+import com.sahtek.journal.EventJournal;
+import com.sahtek.journal.EventTypes;
 import com.sahtek.learning.LexiconService;
 import com.sahtek.recommendation.SamiContext;
 import com.sahtek.recommendation.SamiLearningProperties;
+import com.sahtek.recommendation.SamiLlmFallback;
 import com.sahtek.recommendation.SamiWordRules;
 import com.sahtek.recommendation.SamiParser;
 import com.sahtek.recommendation.SamiPortion;
@@ -64,15 +67,23 @@ public class SamiController {
     private final SamiParser parser;
     private final LexiconService lexicon;
     private final SamiChatLimiter limiter;
+    private final SamiLlmFallback fallback;
+    private final EventJournal journal;
 
     public SamiController(CatalogProperties catalog, PublicAvailability availability,
                           com.sahtek.recommendation.SamiProperties limits, SamiLearningProperties learning,
-                          LexiconService lexicon, SamiChatLimiter limiter) {
+                          LexiconService lexicon, SamiChatLimiter limiter,
+                          SamiLlmFallback fallback, EventJournal journal) {
         this.catalog = catalog;
         this.availability = availability;
         this.parser = new SamiParser(limits, learning);
         this.lexicon = lexicon;
         this.limiter = limiter;
+        this.fallback = fallback;
+        this.journal = journal;
+        fallback.onCall(call -> journal.append(EventTypes.SAMI_LLM_CALLED, 1, java.util.Map.of(
+                "words", call.words(), "cacheHits", call.cacheHits(), "provider", call.provider(),
+                "inputTokens", call.inputTokens(), "outputTokens", call.outputTokens(), "outcome", call.outcome())));
     }
 
     @PostMapping("/answer")
@@ -98,6 +109,14 @@ public class SamiController {
                 .collect(Collectors.toSet());
         SamiContext context = new SamiContext(request.boxCount(), request.activeBox(),
                 request.boxNames(), request.boxItems());
-        return parser.parse(request.text(), portions, unavailable, context, lexicon.activeEntries());
+        String session = http.getSession(true).getId();
+        SamiReply reply = parser.parse(request.text(), portions, unavailable, context, lexicon.activeEntries(),
+                fallback.forSession(session, portions));
+        SamiReply.Stats stats = reply.stats();
+        journal.append(EventTypes.SAMI_PHRASE_INTERPRETED, 1, java.util.Map.of(
+                "resolved", stats.resolved(), "toConfirm", stats.toConfirm(), "unresolved", stats.unresolved(),
+                "llmWords", stats.llmWords(), "source", stats.llmWords() > 0 ? "LLM" : stats.learnedUsed() ? "LEARNED" : "RULES",
+                "lexiconVersion", lexicon.version()));
+        return reply;
     }
 }

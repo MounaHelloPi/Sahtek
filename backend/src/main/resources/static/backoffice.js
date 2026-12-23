@@ -28,7 +28,8 @@ const RIGHTS = [
   ['Relire le lexique appris de Sami', 'Non', 'Non', 'Oui'],
 ];
 
-const bo = { me: null, tab: 'cuisine', settings: [], draft: {}, timer: null };
+const MODE_LABEL = { MANUAL: 'Mode manuel', ASSISTANT: 'Assistant' };
+const bo = { me: null, tab: 'cuisine', settings: [], draft: {}, timer: null, names: {} };
 
 const $ = (id) => document.getElementById(id);
 function h(tag, attrs, ...children) {
@@ -81,7 +82,7 @@ function sessionLost() {
 window.onSessionLost = sessionLost;
 
 function hideAll() {
-  for (const id of ['login', 'cuisine', 'backoffice', 'nav', 'mode']) $(id).hidden = true;
+  for (const id of ['login', 'cuisine', 'backoffice', 'nav']) $(id).hidden = true;
   $('who').replaceChildren();
 }
 
@@ -128,7 +129,7 @@ async function logout() {
 
 /* ---------- Cadre ---------- */
 function tabs() {
-  const t = [['cuisine', 'Cuisine'], ['params', 'Paramétrage']];
+  const t = [['cuisine', 'Cuisine'], ['commandes', 'Commandes'], ['params', 'Paramétrage']];
   if (can('operateur')) t.push(['journal', 'Journal des changements']);
   if (can('admin')) t.push(['comptes', 'Comptes et rôles'], ['sami', 'Sami : mots appris']);
   return t;
@@ -138,13 +139,11 @@ function showApp() {
   hideAll();
   $('who').append(h('span', {}, h('strong', {}, bo.me.name), ' · ' + bo.me.roleLabel),
     h('button', { class: 'secondary', onclick: logout }, 'Se déconnecter'));
-  $('mode').hidden = false;
-  document.body.classList.toggle('wide-tab', bo.tab !== 'cuisine');
   $('nav').replaceChildren(...tabs().map(([id, label]) =>
-    h('button', { 'aria-current': bo.tab === id ? 'page' : false, onclick: () => go(id) }, label)));
+    h('button', { 'aria-current': bo.tab === id ? 'page' : false, 'data-tab': id, onclick: () => go(id) }, label)));
   $('nav').hidden = false;
   clearInterval(bo.timer);
-  if (bo.tab === 'cuisine') {
+  if (bo.tab === 'cuisine' || bo.tab === 'commandes') {
     $('cuisine').hidden = false;
     load(true);
     bo.timer = setInterval(() => load(false), 5000);
@@ -308,15 +307,40 @@ function logRow(e) {
     what = 'Connexion réussie';
   } else if (e.type === 'LOGIN_FAILED') {
     who = d.name || '—'; what = 'Connexion refusée'; why = d.reason;
+  } else {
+    // Décisions de cuisine (FR-20) : qui a fait quoi, avec la raison facultative ajoutée après coup.
+    const portion = bo.names[d.portionId] || d.portionId;
+    who = d.account + ' (' + (ROLE_LABEL[d.role] || d.role) + ')';
+    if (e.type === 'KITCHEN_MODE_CHANGED') {
+      what = 'Mode de la cuisine'; from = MODE_LABEL[d.previous] || d.previous; to = MODE_LABEL[d.mode] || d.mode;
+    } else if (e.type === 'DEMAND_ADJUSTED') {
+      what = 'Rythme attendu'; from = '×' + String(Number(d.previousMultiplier)).replace('.', ',');
+      to = Number(d.multiplier) === 1 ? '×1' : '×' + String(Number(d.multiplier)).replace('.', ',') + ' jusqu’à ' + hhmm(d.until);
+    } else if (e.type === 'PORTION_CLOSED') {
+      what = 'Portion fermée : ' + portion; to = d.substituteId ? 'remplacée par ' + (bo.names[d.substituteId] || d.substituteId) : 'fermée';
+    } else if (e.type === 'PORTION_REOPENED') {
+      what = 'Portion rouverte : ' + portion; to = 'rouverte';
+    } else if (e.type === 'STOCK_DISCARDED') {
+      what = 'Retrait : ' + portion; to = d.quantity + ' portion(s)' + (d.bacId ? ' (bac entier)' : '');
+    } else if (e.type === 'BATCH_STARTED') {
+      what = 'Lot lancé : ' + portion; from = 'proposé : ' + d.suggested; to = d.quantity;
+    } else if (e.type === 'DECISION_REASON_ADDED') {
+      what = 'Raison ajoutée au geste n° ' + d.eventId; why = d.reason;
+    }
   }
   return h('tr', {}, h('td', {}, hhmm(e.at)), h('td', {}, cap(who)), h('td', {}, what), h('td', {}, from), h('td', {}, h('strong', {}, to)), h('td', {}, why));
 }
 
 async function viewJournal() {
   let entries;
-  try { entries = await api('GET', '/api/admin/journal'); if (!bo.settings.length) bo.settings = await api('GET', '/api/settings'); } catch (e) { return; }
+  try {
+    entries = await api('GET', '/api/admin/journal');
+    if (!bo.settings.length) bo.settings = await api('GET', '/api/settings');
+    const catalog = await api('GET', '/api/catalog');
+    for (const p of (catalog.portions || catalog)) bo.names[p.id] = p.name;
+  } catch (e) { return; }
   $('backoffice').replaceChildren(h('h1', {}, 'Journal des changements'),
-    h('p', { class: 'muted' }, 'Table PostgreSQL en ajout seul (ADR 0002) : rien ne s’efface ni ne se modifie. Réglages, comptes et connexions, les 200 plus récents. Heures de Tunis.'),
+    h('p', { class: 'muted' }, 'Table PostgreSQL en ajout seul (ADR 0002) : rien ne s’efface ni ne se modifie. Réglages, comptes, connexions et décisions de cuisine, les 200 plus récents. Heures de Tunis.'),
     entries.length
       ? h('div', { class: 'card', style: 'overflow:auto' }, h('table', {},
         h('thead', {}, h('tr', {}, ['Heure', 'Qui', 'Quoi', 'Avant', 'Après', 'Pourquoi'].map((t) => h('th', {}, t)))),

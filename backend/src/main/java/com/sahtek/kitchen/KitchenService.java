@@ -9,7 +9,11 @@ import com.sahtek.catalogstock.StockSnapshot.Bac;
 import com.sahtek.settings.SettingsService;
 import com.sahtek.engine.Launch;
 import com.sahtek.engine.LaunchInput;
-import com.sahtek.engine.LaunchPolicy;
+import com.sahtek.engine.LaunchGuard;
+import com.sahtek.recommendation.AssistantRecommender;
+import com.sahtek.recommendation.Proposal;
+import com.sahtek.recommendation.Recommender;
+import com.sahtek.recommendation.RulesRecommender;
 import com.sahtek.engine.Sale;
 import com.sahtek.journal.EventJournal;
 import com.sahtek.journal.EventTypes;
@@ -46,10 +50,13 @@ import org.springframework.web.server.ResponseStatusException;
 public class KitchenService {
 
     private static final int PRIORITY_NONE = 9;
+    private static final String ASSISTANT_MODE = KitchenControl.ASSISTANT;
 
     private final StockService stock;
     private final CatalogProperties catalog;
-    private final LaunchPolicy policy;
+    private final Recommender rules;
+    private final Recommender assistant;
+    private final boolean assistantEnabled;
     private final EventJournal journal;
     private final KitchenProperties propsFile;
     private final SettingsService settings;
@@ -57,12 +64,17 @@ public class KitchenService {
     private final KitchenControl control;
     private final UnconfirmedAlerts unconfirmed = new UnconfirmedAlerts();
 
-    public KitchenService(StockService stock, CatalogProperties catalog, LaunchPolicy policy, EventJournal journal,
-                          KitchenProperties propsFile, SettingsService settings, KitchenControl control, Clock clock) {
+    public KitchenService(StockService stock, CatalogProperties catalog, RulesRecommender rules,
+                          AssistantRecommender assistant, EventJournal journal,
+                          KitchenProperties propsFile, SettingsService settings, KitchenControl control, Clock clock,
+                          @org.springframework.beans.factory.annotation.Value("${sahtek.recommendation.assistant.enabled:false}")
+                          boolean assistantEnabled) {
+        this.assistantEnabled = assistantEnabled;
         this.control = control;
         this.stock = stock;
         this.catalog = catalog;
-        this.policy = policy;
+        this.rules = rules;
+        this.assistant = assistant;
         this.journal = journal;
         this.propsFile = propsFile;
         this.settings = settings;
@@ -79,7 +91,8 @@ public class KitchenService {
         StockSnapshot snap = stock.snapshot();
         Instant now = clock.instant();
         Instant historyStart = snap.firstEventAt() == null ? now : snap.firstEventAt();
-        record Found(PortionConfig portion, int remaining, Launch launch) {}
+        record Found(PortionConfig portion, int remaining, Proposal proposal) {}
+        Recommender recommender = activeRecommender();
         List<Found> found = new ArrayList<>();
         double factor = control.demand().multiplier();
         var closed = control.closed();
@@ -87,31 +100,43 @@ public class KitchenService {
             if (closed.containsKey(p.id())) {
                 continue; // fermée en vitrine : pas d'alerte « à lancer » tant que la cuisine ne l'a pas rouverte
             }
-            proposal(p, snap, now, historyStart, factor).ifPresent(l -> found.add(
-                    new Found(p, snap.ready().getOrDefault(p.id(), 0), l)));
+            proposal(recommender, p, snap, now, historyStart, factor).ifPresent(pr -> found.add(
+                    new Found(p, snap.ready().getOrDefault(p.id(), 0), pr)));
         }
         int escalation = props().escalationMinutes();
         Set<String> alerting = found.stream().map(f -> f.portion().id()).collect(Collectors.toSet());
         Map<String, Instant> since = unconfirmed.update(alerting, now);
         return found.stream().map(f -> {
             long waited = UnconfirmedAlerts.minutesSince(since.get(f.portion().id()), now);
-            Launch l = f.launch();
+            Launch l = f.proposal().launch();
             return new Alert(f.portion().id(), f.portion().name(), f.remaining(), l.level().name(), l.level().label(),
                     Double.isInfinite(l.minutesUntilRupture()) ? null : Math.round(l.minutesUntilRupture()),
                     l.quantity(), "Lancer " + l.quantity() + " portions", waited,
-                    waited >= escalation);
+                    waited >= escalation, f.proposal().explanation());
         }).sorted(Comparator.comparing((Alert a) -> a.level().equals("OUT") ? 0 : a.level().equals("URGENT") ? 1 : 2)
                 .thenComparing(Alert::name)).toList();
     }
 
-    /** Proposition du moteur pour une portion, avec la correction de rythme en vigueur (FR-20). */
-    private Optional<Launch> proposal(PortionConfig p, StockSnapshot snap, Instant now, Instant historyStart,
+    /**
+     * Les règles du moteur proposent par défaut (décision de Mouna, 23 déc. : l'assistant fait moins bien en
+     * simulation). L'assistant à règles ne propose qu'en mode Assistant ET si `sahtek.recommendation.assistant.enabled`.
+     */
+    private Recommender activeRecommender() {
+        return assistantEnabled && ASSISTANT_MODE.equals(control.mode()) ? assistant : rules;
+    }
+
+    /**
+     * Proposition du recommandeur du mode en vigueur pour une portion, avec la correction de rythme en vigueur
+     * (FR-20). Le moteur valide : le lot est ramené au plafond de la portion (FR-18).
+     */
+    private Optional<Proposal> proposal(Recommender recommender, PortionConfig p, StockSnapshot snap, Instant now, Instant historyStart,
                                       double factor) {
         List<Sale> sales = snap.sales().getOrDefault(p.id(), List.of()).stream()
                 .map(s -> new Sale(s.at(), s.quantity())).toList();
         var input = new LaunchInput(p.id(), snap.ready().getOrDefault(p.id(), 0),
                 snap.inProgress().getOrDefault(p.id(), 0), sales, now, historyStart, factor);
-        return policy.decide(input);
+        return recommender.propose(input).flatMap(pr -> LaunchGuard.validate(pr.launch(), p.maxBatch())
+                .map(l -> new Proposal(l, pr.explanation())));
     }
 
     /**
@@ -269,7 +294,8 @@ public class KitchenService {
         StockSnapshot snap = stock.snapshot();
         Instant now = clock.instant();
         Instant historyStart = snap.firstEventAt() == null ? now : snap.firstEventAt();
-        Optional<Launch> suggested = proposal(p, snap, now, historyStart, control.demand().multiplier());
+        Optional<Launch> suggested = proposal(activeRecommender(), p, snap, now, historyStart,
+                control.demand().multiplier()).map(Proposal::launch);
         String batchId = UUID.randomUUID().toString();
         Map<String, Object> payload = new java.util.LinkedHashMap<>();
         payload.put("batchId", batchId);

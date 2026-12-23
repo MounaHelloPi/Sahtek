@@ -87,7 +87,7 @@ public final class SettingsRegistry {
                     "Part des votes qui confirment (0,8 = 80 %).", SettingType.DECIMAL, "0.5", "1", "0.05",
                     Role.ADMIN),
             new SettingDescriptor(RESTAURANT_PHONE, GROUPS.get(2), "Téléphone du restaurant (fictif)", "",
-                    "Servi au front par la caisse ; l’affichage lit encore sa variable d’environnement.", SettingType.PHONE, null, null, null, List.of(), Role.OPERATEUR, null));
+                    "Servi au front par la caisse ; l’affichage du front le lit ; repli sur sa variable de construction si vide.", SettingType.PHONE, null, null, null, List.of(), Role.OPERATEUR, null));
 
     public static final Map<String, SettingDescriptor> BY_KEY = ALL.stream()
             .collect(Collectors.toUnmodifiableMap(SettingDescriptor::key, Function.identity()));

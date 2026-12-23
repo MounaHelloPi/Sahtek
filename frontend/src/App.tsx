@@ -12,6 +12,7 @@ import { Entree } from './components/Entree';
 import { EntreePortrait } from './components/EntreePortrait';
 import { MobileDock } from './components/MobileDock';
 import { PhoneLink } from './components/PhoneLink';
+import { resolvePhone } from './config';
 import { TraySheet } from './components/TraySheet';
 import { ZoneTabs } from './components/ZoneTabs';
 import { Logo } from './components/Logo';
@@ -104,6 +105,8 @@ export function App({ start = 'entree' }: AppProps) {
   const [missedId, setMissedId] = useState<string | null>(null);
   const [missShown, setMissShown] = useState(false);
   const [samiOpen, setSamiOpen] = useState(false);
+  /** Vrai quand le dernier appel à Sami a échoué : sa vignette est grisée (FR-46f). */
+  const [samiDown, setSamiDown] = useState(false);
   const missTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const zoomOpener = useRef<HTMLElement | null>(null);
   const zoomedBox = useRef<number | null>(null);
@@ -119,6 +122,7 @@ export function App({ start = 'entree' }: AppProps) {
   const priceOf = useCallback((id: string) => portionsById.get(id)?.price ?? 0, [portionsById]);
   const counts = useMemo(() => countsByPortion(tray), [tray]);
   const settings = useCheckoutSettings();
+  const phone = useMemo(() => resolvePhone(settings?.restaurantPhone), [settings?.restaurantPhone]);
   const empty = tray.boxes.every((b) => portionCount(b) === 0);
 
   const closeZoomNow = useCallback(() => setZoomId(null), []);
@@ -171,12 +175,12 @@ export function App({ start = 'entree' }: AppProps) {
   const zoneIndex = ZONE_INDEX[zone];
   const { backToVitrine, showCaisse } = flow;
 
-  // Mobile : le chat et la feuille du plateau n'existent que dans la vitrine.
+  // Le chat (FR-37) et la feuille du plateau n'existent que dans la vitrine : changer de zone les ferme.
   useEffect(() => {
     if (zone === 'vitrine') return;
     setTrayOpen(false);
-    if (mobile) setSamiOpen(false);
-  }, [zone, mobile]);
+    setSamiOpen(false);
+  }, [zone]);
 
   /** Le prochain changement de zone se fait sans glissement (arrivée après la marche). */
   const snapNext = useCallback(() => {
@@ -428,7 +432,7 @@ export function App({ start = 'entree' }: AppProps) {
                 <span>nom provisoire</span>
               </div>
             </div>
-            <PhoneLink />
+            <PhoneLink phone={phone} />
           </div>
           <div className="banner">
             <p className="banner__text" role="status">
@@ -454,7 +458,7 @@ export function App({ start = 'entree' }: AppProps) {
         </div>
         <ZoneBar zone={zone} disabled={zoneLocks} onPick={pickZone} />
         <div className="topbar__info">
-          <PhoneLink />
+          <PhoneLink phone={phone} />
           {etaText && <p className="eta">{etaText}</p>}
           {cutoffText && <p className="eta">{cutoffText}</p>}
           <button
@@ -522,7 +526,7 @@ export function App({ start = 'entree' }: AppProps) {
                   <p className="miss" role="status">
                     {missShown ? 'Raté, la portion retourne en vitrine. Vise une boîte !' : ''}
                   </p>
-                  <Sami open={samiOpen} onToggle={() => setSamiOpen((open) => !open)} />
+                  <Sami open={samiOpen} unavailable={samiDown} onToggle={() => setSamiOpen((open) => !open)} />
                   {samiOpen && (
                     <SamiChat
                       tray={tray}
@@ -533,6 +537,7 @@ export function App({ start = 'entree' }: AppProps) {
                         setAnnounce('Sami a mis à jour tes boîtes.');
                       }}
                       onClose={() => setSamiOpen(false)}
+                      onAvailability={(up) => setSamiDown(!up)}
                       portal
                     />
                   )}
@@ -594,6 +599,7 @@ export function App({ start = 'entree' }: AppProps) {
           tray={tray}
           total={total}
           samiOpen={samiOpen}
+          samiDown={samiDown}
           running={flow.running}
           onPick={(boxId) => {
             apply((t) => selectBox(t, boxId));
@@ -653,6 +659,7 @@ export function App({ start = 'entree' }: AppProps) {
               setAnnounce('Sami a mis à jour tes boîtes.');
             }}
             onClose={() => setSamiOpen(false)}
+            onAvailability={(up) => setSamiDown(!up)}
           />
         </>
       )}

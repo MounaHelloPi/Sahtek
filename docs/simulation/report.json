@@ -8,7 +8,7 @@
         "id" : "escalope",
         "name" : "Escalope grillée",
         "category" : "PROTEIN",
-        "price" : 6.5,
+        "price" : 4.5,
         "initialStock" : 30,
         "alertThreshold" : 8,
         "batchSize" : 12,
@@ -21,7 +21,11 @@
           "12" : 1.0,
           "13" : 0.4,
           "14" : 0.4
-        }
+        },
+        "unit" : "GRAM",
+        "quantity" : 120,
+        "proteinGrams" : 37,
+        "glycemicIndex" : null
       }, {
         "id" : "boulgour",
         "name" : "Boulgour",
@@ -39,12 +43,16 @@
           "12" : 0.875,
           "13" : 0.35,
           "14" : 0.35
-        }
+        },
+        "unit" : "GRAM",
+        "quantity" : 150,
+        "proteinGrams" : null,
+        "glycemicIndex" : 48
       }, {
         "id" : "mechouia",
         "name" : "Salade méchouia",
         "category" : "SALAD",
-        "price" : 3.0,
+        "price" : 2.5,
         "initialStock" : 25,
         "alertThreshold" : 6,
         "batchSize" : 10,
@@ -57,7 +65,693 @@
           "12" : 0.625,
           "13" : 0.25,
           "14" : 0.25
-        }
+        },
+        "unit" : "GRAM",
+        "quantity" : 120,
+        "proteinGrams" : null,
+        "glycemicIndex" : null
+      }, {
+        "id" : "poulet",
+        "name" : "Poulet mariné",
+        "category" : "PROTEIN",
+        "price" : 4.0,
+        "initialStock" : 20,
+        "alertThreshold" : 5,
+        "batchSize" : 10,
+        "productionDelayMinutes" : 8,
+        "batchCapacity" : 5,
+        "maxBatch" : 30,
+        "minStock" : 3,
+        "hourlyProfile" : {
+          "11" : 0.25,
+          "12" : 0.625,
+          "13" : 0.25,
+          "14" : 0.25
+        },
+        "unit" : "GRAM",
+        "quantity" : 150,
+        "proteinGrams" : 40,
+        "glycemicIndex" : null
+      }, {
+        "id" : "thon",
+        "name" : "Thon grillé",
+        "category" : "PROTEIN",
+        "price" : 5.0,
+        "initialStock" : 20,
+        "alertThreshold" : 5,
+        "batchSize" : 10,
+        "productionDelayMinutes" : 8,
+        "batchCapacity" : 5,
+        "maxBatch" : 30,
+        "minStock" : 3,
+        "hourlyProfile" : {
+          "11" : 0.25,
+          "12" : 0.625,
+          "13" : 0.25,
+          "14" : 0.25
+        },
+        "unit" : "GRAM",
+        "quantity" : 120,
+        "proteinGrams" : 33,
+        "glycemicIndex" : null
+      }, {
+        "id" : "saute",
+        "name" : "Légumes sautés",
+        "category" : "VEGETABLE",
+        "price" : 2.0,
+        "initialStock" : 20,
+        "alertThreshold" : 5,
+        "batchSize" : 10,
+        "productionDelayMinutes" : 8,
+        "batchCapacity" : 5,
+        "maxBatch" : 30,
+        "minStock" : 3,
+        "hourlyProfile" : {
+          "11" : 0.25,
+          "12" : 0.625,
+          "13" : 0.25,
+          "14" : 0.25
+        },
+        "unit" : "GRAM",
+        "quantity" : 150,
+        "proteinGrams" : null,
+        "glycemicIndex" : null
+      }, {
+        "id" : "vapeur",
+        "name" : "Légumes vapeur",
+        "category" : "VEGETABLE",
+        "price" : 2.0,
+        "initialStock" : 20,
+        "alertThreshold" : 5,
+        "batchSize" : 10,
+        "productionDelayMinutes" : 8,
+        "batchCapacity" : 5,
+        "maxBatch" : 30,
+        "minStock" : 3,
+        "hourlyProfile" : {
+          "11" : 0.25,
+          "12" : 0.625,
+          "13" : 0.25,
+          "14" : 0.25
+        },
+        "unit" : "GRAM",
+        "quantity" : 150,
+        "proteinGrams" : null,
+        "glycemicIndex" : null
+      }, {
+        "id" : "chak",
+        "name" : "Chakchouka",
+        "category" : "SAUCE",
+        "price" : 3.0,
+        "initialStock" : 20,
+        "alertThreshold" : 5,
+        "batchSize" : 10,
+        "productionDelayMinutes" : 8,
+        "batchCapacity" : 5,
+        "maxBatch" : 30,
+        "minStock" : 3,
+        "hourlyProfile" : {
+          "11" : 0.25,
+          "12" : 0.625,
+          "13" : 0.25,
+          "14" : 0.25
+        },
+        "unit" : "GRAM",
+        "quantity" : 200,
+        "proteinGrams" : null,
+        "glycemicIndex" : null
+      }, {
+        "id" : "quinoa",
+        "name" : "Quinoa et herbes",
+        "category" : "STARCH",
+        "price" : 3.0,
+        "initialStock" : 20,
+        "alertThreshold" : 5,
+        "batchSize" : 10,
+        "productionDelayMinutes" : 8,
+        "batchCapacity" : 5,
+        "maxBatch" : 30,
+        "minStock" : 3,
+        "hourlyProfile" : {
+          "11" : 0.25,
+          "12" : 0.625,
+          "13" : 0.25,
+          "14" : 0.25
+        },
+        "unit" : "GRAM",
+        "quantity" : 150,
+        "proteinGrams" : null,
+        "glycemicIndex" : 53
+      }, {
+        "id" : "complet",
+        "name" : "Pain complet",
+        "category" : "BREAD",
+        "price" : 0.8,
+        "initialStock" : 20,
+        "alertThreshold" : 5,
+        "batchSize" : 10,
+        "productionDelayMinutes" : 8,
+        "batchCapacity" : 5,
+        "maxBatch" : 30,
+        "minStock" : 3,
+        "hourlyProfile" : {
+          "11" : 0.25,
+          "12" : 0.625,
+          "13" : 0.25,
+          "14" : 0.25
+        },
+        "unit" : "PIECE",
+        "quantity" : 2,
+        "proteinGrams" : null,
+        "glycemicIndex" : 60
+      }, {
+        "id" : "sans",
+        "name" : "Pain sans gluten",
+        "category" : "BREAD",
+        "price" : 1.5,
+        "initialStock" : 20,
+        "alertThreshold" : 5,
+        "batchSize" : 10,
+        "productionDelayMinutes" : 8,
+        "batchCapacity" : 5,
+        "maxBatch" : 30,
+        "minStock" : 3,
+        "hourlyProfile" : {
+          "11" : 0.25,
+          "12" : 0.625,
+          "13" : 0.25,
+          "14" : 0.25
+        },
+        "unit" : "PIECE",
+        "quantity" : 2,
+        "proteinGrams" : null,
+        "glycemicIndex" : 75
+      }, {
+        "id" : "riz",
+        "name" : "Riz",
+        "category" : "STARCH",
+        "price" : 1.5,
+        "initialStock" : 20,
+        "alertThreshold" : 5,
+        "batchSize" : 10,
+        "productionDelayMinutes" : 8,
+        "batchCapacity" : 5,
+        "maxBatch" : 30,
+        "minStock" : 3,
+        "hourlyProfile" : {
+          "11" : 0.25,
+          "12" : 0.625,
+          "13" : 0.25,
+          "14" : 0.25
+        },
+        "unit" : "GRAM",
+        "quantity" : 150,
+        "proteinGrams" : null,
+        "glycemicIndex" : 60
+      }, {
+        "id" : "merguez",
+        "name" : "Merguez maison",
+        "category" : "PROTEIN",
+        "price" : 5.0,
+        "initialStock" : 20,
+        "alertThreshold" : 5,
+        "batchSize" : 10,
+        "productionDelayMinutes" : 8,
+        "batchCapacity" : 5,
+        "maxBatch" : 30,
+        "minStock" : 3,
+        "hourlyProfile" : {
+          "11" : 0.25,
+          "12" : 0.625,
+          "13" : 0.25,
+          "14" : 0.25
+        },
+        "unit" : "PIECE",
+        "quantity" : 4,
+        "proteinGrams" : 18,
+        "glycemicIndex" : null
+      }, {
+        "id" : "donut",
+        "name" : "Chicken donut maison",
+        "category" : "PROTEIN",
+        "price" : 4.0,
+        "initialStock" : 20,
+        "alertThreshold" : 5,
+        "batchSize" : 10,
+        "productionDelayMinutes" : 8,
+        "batchCapacity" : 5,
+        "maxBatch" : 30,
+        "minStock" : 3,
+        "hourlyProfile" : {
+          "11" : 0.25,
+          "12" : 0.625,
+          "13" : 0.25,
+          "14" : 0.25
+        },
+        "unit" : "PIECE",
+        "quantity" : 3,
+        "proteinGrams" : 16,
+        "glycemicIndex" : null
+      }, {
+        "id" : "kefta",
+        "name" : "Kefta grillée",
+        "category" : "PROTEIN",
+        "price" : 5.0,
+        "initialStock" : 20,
+        "alertThreshold" : 5,
+        "batchSize" : 10,
+        "productionDelayMinutes" : 8,
+        "batchCapacity" : 5,
+        "maxBatch" : 30,
+        "minStock" : 3,
+        "hourlyProfile" : {
+          "11" : 0.25,
+          "12" : 0.625,
+          "13" : 0.25,
+          "14" : 0.25
+        },
+        "unit" : "PIECE",
+        "quantity" : 3,
+        "proteinGrams" : 24,
+        "glycemicIndex" : null
+      }, {
+        "id" : "dinde",
+        "name" : "Dinde grillée",
+        "category" : "PROTEIN",
+        "price" : 4.5,
+        "initialStock" : 20,
+        "alertThreshold" : 5,
+        "batchSize" : 10,
+        "productionDelayMinutes" : 8,
+        "batchCapacity" : 5,
+        "maxBatch" : 30,
+        "minStock" : 3,
+        "hourlyProfile" : {
+          "11" : 0.25,
+          "12" : 0.625,
+          "13" : 0.25,
+          "14" : 0.25
+        },
+        "unit" : "GRAM",
+        "quantity" : 120,
+        "proteinGrams" : 36,
+        "glycemicIndex" : null
+      }, {
+        "id" : "saumon",
+        "name" : "Saumon grillé",
+        "category" : "PROTEIN",
+        "price" : 7.0,
+        "initialStock" : 20,
+        "alertThreshold" : 5,
+        "batchSize" : 10,
+        "productionDelayMinutes" : 8,
+        "batchCapacity" : 5,
+        "maxBatch" : 30,
+        "minStock" : 3,
+        "hourlyProfile" : {
+          "11" : 0.25,
+          "12" : 0.625,
+          "13" : 0.25,
+          "14" : 0.25
+        },
+        "unit" : "GRAM",
+        "quantity" : 120,
+        "proteinGrams" : 29,
+        "glycemicIndex" : null
+      }, {
+        "id" : "crevettes",
+        "name" : "Crevettes sautées",
+        "category" : "PROTEIN",
+        "price" : 6.0,
+        "initialStock" : 20,
+        "alertThreshold" : 5,
+        "batchSize" : 10,
+        "productionDelayMinutes" : 8,
+        "batchCapacity" : 5,
+        "maxBatch" : 30,
+        "minStock" : 3,
+        "hourlyProfile" : {
+          "11" : 0.25,
+          "12" : 0.625,
+          "13" : 0.25,
+          "14" : 0.25
+        },
+        "unit" : "GRAM",
+        "quantity" : 120,
+        "proteinGrams" : 18,
+        "glycemicIndex" : null
+      }, {
+        "id" : "oeufs",
+        "name" : "Œufs durs",
+        "category" : "PROTEIN",
+        "price" : 1.5,
+        "initialStock" : 20,
+        "alertThreshold" : 5,
+        "batchSize" : 10,
+        "productionDelayMinutes" : 8,
+        "batchCapacity" : 5,
+        "maxBatch" : 30,
+        "minStock" : 3,
+        "hourlyProfile" : {
+          "11" : 0.25,
+          "12" : 0.625,
+          "13" : 0.25,
+          "14" : 0.25
+        },
+        "unit" : "PIECE",
+        "quantity" : 2,
+        "proteinGrams" : 12,
+        "glycemicIndex" : null
+      }, {
+        "id" : "poisson",
+        "name" : "Poisson blanc au four",
+        "category" : "PROTEIN",
+        "price" : 5.5,
+        "initialStock" : 20,
+        "alertThreshold" : 5,
+        "batchSize" : 10,
+        "productionDelayMinutes" : 8,
+        "batchCapacity" : 5,
+        "maxBatch" : 30,
+        "minStock" : 3,
+        "hourlyProfile" : {
+          "11" : 0.25,
+          "12" : 0.625,
+          "13" : 0.25,
+          "14" : 0.25
+        },
+        "unit" : "GRAM",
+        "quantity" : 120,
+        "proteinGrams" : 29,
+        "glycemicIndex" : null
+      }, {
+        "id" : "tofu",
+        "name" : "Tofu grillé",
+        "category" : "PROTEIN",
+        "price" : 3.5,
+        "initialStock" : 20,
+        "alertThreshold" : 5,
+        "batchSize" : 10,
+        "productionDelayMinutes" : 8,
+        "batchCapacity" : 5,
+        "maxBatch" : 30,
+        "minStock" : 3,
+        "hourlyProfile" : {
+          "11" : 0.25,
+          "12" : 0.625,
+          "13" : 0.25,
+          "14" : 0.25
+        },
+        "unit" : "GRAM",
+        "quantity" : 150,
+        "proteinGrams" : 12,
+        "glycemicIndex" : null
+      }, {
+        "id" : "falafel",
+        "name" : "Falafel",
+        "category" : "PROTEIN",
+        "price" : 3.0,
+        "initialStock" : 20,
+        "alertThreshold" : 5,
+        "batchSize" : 10,
+        "productionDelayMinutes" : 8,
+        "batchCapacity" : 5,
+        "maxBatch" : 30,
+        "minStock" : 3,
+        "hourlyProfile" : {
+          "11" : 0.25,
+          "12" : 0.625,
+          "13" : 0.25,
+          "14" : 0.25
+        },
+        "unit" : "PIECE",
+        "quantity" : 4,
+        "proteinGrams" : 11,
+        "glycemicIndex" : null
+      }, {
+        "id" : "brochpoulet",
+        "name" : "Brochette de poulet",
+        "category" : "PROTEIN",
+        "price" : 5.0,
+        "initialStock" : 20,
+        "alertThreshold" : 5,
+        "batchSize" : 10,
+        "productionDelayMinutes" : 8,
+        "batchCapacity" : 5,
+        "maxBatch" : 30,
+        "minStock" : 3,
+        "hourlyProfile" : {
+          "11" : 0.25,
+          "12" : 0.625,
+          "13" : 0.25,
+          "14" : 0.25
+        },
+        "unit" : "PIECE",
+        "quantity" : 2,
+        "proteinGrams" : 34,
+        "glycemicIndex" : null
+      }, {
+        "id" : "brochagneau",
+        "name" : "Brochette d'agneau",
+        "category" : "PROTEIN",
+        "price" : 6.5,
+        "initialStock" : 20,
+        "alertThreshold" : 5,
+        "batchSize" : 10,
+        "productionDelayMinutes" : 8,
+        "batchCapacity" : 5,
+        "maxBatch" : 30,
+        "minStock" : 3,
+        "hourlyProfile" : {
+          "11" : 0.25,
+          "12" : 0.625,
+          "13" : 0.25,
+          "14" : 0.25
+        },
+        "unit" : "PIECE",
+        "quantity" : 2,
+        "proteinGrams" : 28,
+        "glycemicIndex" : null
+      }, {
+        "id" : "boulettes",
+        "name" : "Boulettes de dinde",
+        "category" : "PROTEIN",
+        "price" : 4.5,
+        "initialStock" : 20,
+        "alertThreshold" : 5,
+        "batchSize" : 10,
+        "productionDelayMinutes" : 8,
+        "batchCapacity" : 5,
+        "maxBatch" : 30,
+        "minStock" : 3,
+        "hourlyProfile" : {
+          "11" : 0.25,
+          "12" : 0.625,
+          "13" : 0.25,
+          "14" : 0.25
+        },
+        "unit" : "PIECE",
+        "quantity" : 4,
+        "proteinGrams" : 24,
+        "glycemicIndex" : null
+      }, {
+        "id" : "grecque",
+        "name" : "Salade grecque",
+        "category" : "SALAD",
+        "price" : 3.5,
+        "initialStock" : 20,
+        "alertThreshold" : 5,
+        "batchSize" : 10,
+        "productionDelayMinutes" : 8,
+        "batchCapacity" : 5,
+        "maxBatch" : 30,
+        "minStock" : 3,
+        "hourlyProfile" : {
+          "11" : 0.25,
+          "12" : 0.625,
+          "13" : 0.25,
+          "14" : 0.25
+        },
+        "unit" : "GRAM",
+        "quantity" : 200,
+        "proteinGrams" : null,
+        "glycemicIndex" : null
+      }, {
+        "id" : "houmous",
+        "name" : "Houmous",
+        "category" : "SAUCE",
+        "price" : 2.0,
+        "initialStock" : 20,
+        "alertThreshold" : 5,
+        "batchSize" : 10,
+        "productionDelayMinutes" : 8,
+        "batchCapacity" : 5,
+        "maxBatch" : 30,
+        "minStock" : 3,
+        "hourlyProfile" : {
+          "11" : 0.25,
+          "12" : 0.625,
+          "13" : 0.25,
+          "14" : 0.25
+        },
+        "unit" : "GRAM",
+        "quantity" : 60,
+        "proteinGrams" : null,
+        "glycemicIndex" : null
+      }, {
+        "id" : "tzatziki",
+        "name" : "Sauce yaourt-concombre",
+        "category" : "SAUCE",
+        "price" : 1.5,
+        "initialStock" : 20,
+        "alertThreshold" : 5,
+        "batchSize" : 10,
+        "productionDelayMinutes" : 8,
+        "batchCapacity" : 5,
+        "maxBatch" : 30,
+        "minStock" : 3,
+        "hourlyProfile" : {
+          "11" : 0.25,
+          "12" : 0.625,
+          "13" : 0.25,
+          "14" : 0.25
+        },
+        "unit" : "GRAM",
+        "quantity" : 60,
+        "proteinGrams" : null,
+        "glycemicIndex" : null
+      }, {
+        "id" : "lentilles",
+        "name" : "Lentilles",
+        "category" : "STARCH",
+        "price" : 2.0,
+        "initialStock" : 20,
+        "alertThreshold" : 5,
+        "batchSize" : 10,
+        "productionDelayMinutes" : 8,
+        "batchCapacity" : 5,
+        "maxBatch" : 30,
+        "minStock" : 3,
+        "hourlyProfile" : {
+          "11" : 0.25,
+          "12" : 0.625,
+          "13" : 0.25,
+          "14" : 0.25
+        },
+        "unit" : "GRAM",
+        "quantity" : 150,
+        "proteinGrams" : null,
+        "glycemicIndex" : 30
+      }, {
+        "id" : "poischiches",
+        "name" : "Pois chiches",
+        "category" : "STARCH",
+        "price" : 2.0,
+        "initialStock" : 20,
+        "alertThreshold" : 5,
+        "batchSize" : 10,
+        "productionDelayMinutes" : 8,
+        "batchCapacity" : 5,
+        "maxBatch" : 30,
+        "minStock" : 3,
+        "hourlyProfile" : {
+          "11" : 0.25,
+          "12" : 0.625,
+          "13" : 0.25,
+          "14" : 0.25
+        },
+        "unit" : "GRAM",
+        "quantity" : 150,
+        "proteinGrams" : null,
+        "glycemicIndex" : 30
+      }, {
+        "id" : "harico",
+        "name" : "Haricots verts sautés",
+        "category" : "VEGETABLE",
+        "price" : 2.0,
+        "initialStock" : 20,
+        "alertThreshold" : 5,
+        "batchSize" : 10,
+        "productionDelayMinutes" : 8,
+        "batchCapacity" : 5,
+        "maxBatch" : 30,
+        "minStock" : 3,
+        "hourlyProfile" : {
+          "11" : 0.25,
+          "12" : 0.625,
+          "13" : 0.25,
+          "14" : 0.25
+        },
+        "unit" : "GRAM",
+        "quantity" : 100,
+        "proteinGrams" : null,
+        "glycemicIndex" : null
+      }, {
+        "id" : "saltun",
+        "name" : "Salade tunisienne",
+        "category" : "SALAD",
+        "price" : 2.5,
+        "initialStock" : 20,
+        "alertThreshold" : 5,
+        "batchSize" : 10,
+        "productionDelayMinutes" : 8,
+        "batchCapacity" : 5,
+        "maxBatch" : 30,
+        "minStock" : 3,
+        "hourlyProfile" : {
+          "11" : 0.25,
+          "12" : 0.625,
+          "13" : 0.25,
+          "14" : 0.25
+        },
+        "unit" : "GRAM",
+        "quantity" : 150,
+        "proteinGrams" : null,
+        "glycemicIndex" : null
+      }, {
+        "id" : "salcarot",
+        "name" : "Salade de carottes",
+        "category" : "SALAD",
+        "price" : 2.5,
+        "initialStock" : 20,
+        "alertThreshold" : 5,
+        "batchSize" : 10,
+        "productionDelayMinutes" : 8,
+        "batchCapacity" : 5,
+        "maxBatch" : 30,
+        "minStock" : 3,
+        "hourlyProfile" : {
+          "11" : 0.25,
+          "12" : 0.625,
+          "13" : 0.25,
+          "14" : 0.25
+        },
+        "unit" : "GRAM",
+        "quantity" : 150,
+        "proteinGrams" : null,
+        "glycemicIndex" : null
+      }, {
+        "id" : "salverte",
+        "name" : "Salade verte",
+        "category" : "SALAD",
+        "price" : 2.5,
+        "initialStock" : 20,
+        "alertThreshold" : 5,
+        "batchSize" : 10,
+        "productionDelayMinutes" : 8,
+        "batchCapacity" : 5,
+        "maxBatch" : 30,
+        "minStock" : 3,
+        "hourlyProfile" : {
+          "11" : 0.25,
+          "12" : 0.625,
+          "13" : 0.25,
+          "14" : 0.25
+        },
+        "unit" : "GRAM",
+        "quantity" : 120,
+        "proteinGrams" : null,
+        "glycemicIndex" : null
       } ]
     },
     "engine" : {
@@ -78,6 +772,9 @@
       "batchMax" : 12,
       "profileScale" : 1.0
     },
+    "assistant" : {
+      "divergenceRatio" : 0.5
+    },
     "simulator" : {
       "serviceStart" : "2027-01-04T10:00:00Z",
       "durationMinutes" : 180,
@@ -90,14 +787,46 @@
       "popularity" : {
         "escalope" : 0.4,
         "boulgour" : 0.35,
-        "mechouia" : 0.25
+        "mechouia" : 0.25,
+        "poulet" : 0.0,
+        "thon" : 0.0,
+        "saute" : 0.0,
+        "vapeur" : 0.0,
+        "chak" : 0.0,
+        "quinoa" : 0.0,
+        "complet" : 0.0,
+        "sans" : 0.0,
+        "riz" : 0.0,
+        "merguez" : 0.0,
+        "donut" : 0.0,
+        "kefta" : 0.0,
+        "dinde" : 0.0,
+        "saumon" : 0.0,
+        "crevettes" : 0.0,
+        "oeufs" : 0.0,
+        "poisson" : 0.0,
+        "tofu" : 0.0,
+        "falafel" : 0.0,
+        "brochpoulet" : 0.0,
+        "brochagneau" : 0.0,
+        "boulettes" : 0.0,
+        "grecque" : 0.0,
+        "houmous" : 0.0,
+        "tzatziki" : 0.0,
+        "lentilles" : 0.0,
+        "poischiches" : 0.0,
+        "harico" : 0.0,
+        "saltun" : 0.0,
+        "salcarot" : 0.0,
+        "salverte" : 0.0
       },
       "seed" : 42,
       "runs" : 30,
       "robustnessProfileScales" : [ 0.5, 1.5 ],
       "sensitivityWindows" : [ 10, 20, 30, 45, 60 ],
       "sensitivityMargins" : [ 0, 5, 10 ],
-      "sensitivityMinWindows" : [ 1, 5, 10, 30 ]
+      "sensitivityMinWindows" : [ 1, 5, 10, 30 ],
+      "sensitivityDivergenceRatios" : [ 0.1, 0.25, 0.5, 1.0, 2.0 ]
     }
   },
   "variants" : [ {
@@ -111,8 +840,8 @@
     "ruptureMinutes" : 23.266666666666666,
     "batches" : 15.766666666666667,
     "produced" : 208.93333333333334,
-    "surplusAtEnd" : 36.733333333333334,
-    "averageStock" : 40.72592592592593
+    "surplusAtEnd" : 656.7333333333333,
+    "averageStock" : 660.7259259259259
   }, {
     "label" : "Moteur actuel : rythme récent",
     "mode" : "ENGINE",
@@ -124,8 +853,8 @@
     "ruptureMinutes" : 7.0,
     "batches" : 10.9,
     "produced" : 260.96666666666664,
-    "surplusAtEnd" : 79.06666666666666,
-    "averageStock" : 75.7612962962963
+    "surplusAtEnd" : 699.0666666666667,
+    "averageStock" : 695.7612962962962
   }, {
     "label" : "Moteur profil horaire + tendance",
     "mode" : "ENGINE_TREND",
@@ -137,8 +866,21 @@
     "ruptureMinutes" : 9.8,
     "batches" : 44.4,
     "produced" : 206.53333333333333,
-    "surplusAtEnd" : 21.533333333333335,
-    "averageStock" : 38.001296296296296
+    "surplusAtEnd" : 641.5333333333333,
+    "averageStock" : 658.0012962962962
+  }, {
+    "label" : "Moteur + assistant à règles",
+    "mode" : "ENGINE_ASSISTANT",
+    "demanded" : 277.0,
+    "sold" : 269.3666666666667,
+    "unmet" : 7.633333333333334,
+    "unmetRate" : 0.027557160048134778,
+    "ruptureEvents" : 3.433333333333333,
+    "ruptureMinutes" : 8.8,
+    "batches" : 43.166666666666664,
+    "produced" : 207.06666666666666,
+    "surplusAtEnd" : 642.9666666666667,
+    "averageStock" : 660.3083333333333
   }, {
     "label" : "Profil + tendance, profil faussé × 0.5",
     "mode" : "ENGINE_TREND",
@@ -150,8 +892,21 @@
     "ruptureMinutes" : 21.6,
     "batches" : 42.53333333333333,
     "produced" : 193.46666666666667,
-    "surplusAtEnd" : 18.7,
-    "averageStock" : 34.056666666666665
+    "surplusAtEnd" : 638.7,
+    "averageStock" : 654.0566666666667
+  }, {
+    "label" : "Assistant à règles, profil faussé × 0.5",
+    "mode" : "ENGINE_ASSISTANT",
+    "demanded" : 277.0,
+    "sold" : 265.9,
+    "unmet" : 11.1,
+    "unmetRate" : 0.04007220216606498,
+    "ruptureEvents" : 4.433333333333334,
+    "ruptureMinutes" : 12.0,
+    "batches" : 42.666666666666664,
+    "produced" : 203.86666666666667,
+    "surplusAtEnd" : 643.1666666666666,
+    "averageStock" : 659.3981481481482
   }, {
     "label" : "Profil + tendance, profil faussé × 1.5",
     "mode" : "ENGINE_TREND",
@@ -163,8 +918,21 @@
     "ruptureMinutes" : 4.3,
     "batches" : 45.233333333333334,
     "produced" : 215.0,
-    "surplusAtEnd" : 26.466666666666665,
-    "averageStock" : 42.62185185185185
+    "surplusAtEnd" : 646.4666666666667,
+    "averageStock" : 662.6218518518519
+  }, {
+    "label" : "Assistant à règles, profil faussé × 1.5",
+    "mode" : "ENGINE_ASSISTANT",
+    "demanded" : 277.0,
+    "sold" : 270.1333333333333,
+    "unmet" : 6.866666666666666,
+    "unmetRate" : 0.024789410348977133,
+    "ruptureEvents" : 2.8,
+    "ruptureMinutes" : 8.1,
+    "batches" : 42.86666666666667,
+    "produced" : 211.2,
+    "surplusAtEnd" : 645.7333333333333,
+    "averageStock" : 662.6309259259259
   } ],
   "comparisons" : [ {
     "label" : "Moteur actuel : rythme récent",
@@ -184,6 +952,24 @@
     "seedsBetter" : 9,
     "seedsEqual" : 4,
     "seedsWorse" : 17
+  }, {
+    "label" : "Moteur + assistant à règles",
+    "versus" : "Moteur profil horaire + tendance",
+    "seedsBetter" : 9,
+    "seedsEqual" : 13,
+    "seedsWorse" : 8
+  }, {
+    "label" : "Assistant à règles, profil faussé × 0.5",
+    "versus" : "Profil + tendance, profil faussé × 0.5",
+    "seedsBetter" : 28,
+    "seedsEqual" : 2,
+    "seedsWorse" : 0
+  }, {
+    "label" : "Assistant à règles, profil faussé × 1.5",
+    "versus" : "Profil + tendance, profil faussé × 1.5",
+    "seedsBetter" : 1,
+    "seedsEqual" : 9,
+    "seedsWorse" : 20
   } ],
   "windowMarginGrid" : [ {
     "windowMinutes" : 10,
@@ -193,8 +979,8 @@
     "unmetRate" : 0.04753309265944645,
     "ruptureMinutes" : 17.466666666666665,
     "batches" : 8.466666666666667,
-    "averageStock" : 78.64333333333335,
-    "surplusAtEnd" : 83.66666666666667
+    "averageStock" : 698.6433333333333,
+    "surplusAtEnd" : 703.6666666666666
   }, {
     "windowMinutes" : 10,
     "minWindowMinutes" : 10,
@@ -203,8 +989,8 @@
     "unmetRate" : 0.01901323706377858,
     "ruptureMinutes" : 6.133333333333334,
     "batches" : 9.133333333333333,
-    "averageStock" : 94.21981481481481,
-    "surplusAtEnd" : 106.5
+    "averageStock" : 714.2198148148148,
+    "surplusAtEnd" : 726.5
   }, {
     "windowMinutes" : 10,
     "minWindowMinutes" : 10,
@@ -213,8 +999,8 @@
     "unmetRate" : 0.010469314079422382,
     "ruptureMinutes" : 2.966666666666667,
     "batches" : 9.533333333333333,
-    "averageStock" : 106.4175925925926,
-    "surplusAtEnd" : 118.0
+    "averageStock" : 726.4175925925925,
+    "surplusAtEnd" : 738.0
   }, {
     "windowMinutes" : 20,
     "minWindowMinutes" : 10,
@@ -223,8 +1009,8 @@
     "unmetRate" : 0.07075812274368232,
     "ruptureMinutes" : 23.766666666666666,
     "batches" : 8.966666666666667,
-    "averageStock" : 65.08203703703704,
-    "surplusAtEnd" : 64.66666666666667
+    "averageStock" : 685.082037037037,
+    "surplusAtEnd" : 684.6666666666666
   }, {
     "windowMinutes" : 20,
     "minWindowMinutes" : 10,
@@ -233,8 +1019,8 @@
     "unmetRate" : 0.029843561973525876,
     "ruptureMinutes" : 10.4,
     "batches" : 9.733333333333333,
-    "averageStock" : 77.28685185185185,
-    "surplusAtEnd" : 83.43333333333334
+    "averageStock" : 697.2868518518518,
+    "surplusAtEnd" : 703.4333333333333
   }, {
     "windowMinutes" : 20,
     "minWindowMinutes" : 10,
@@ -243,8 +1029,8 @@
     "unmetRate" : 0.016486161251504212,
     "ruptureMinutes" : 5.5,
     "batches" : 10.466666666666667,
-    "averageStock" : 88.48222222222222,
-    "surplusAtEnd" : 96.4
+    "averageStock" : 708.4822222222223,
+    "surplusAtEnd" : 716.4
   }, {
     "windowMinutes" : 30,
     "minWindowMinutes" : 10,
@@ -253,8 +1039,8 @@
     "unmetRate" : 0.08832731648616124,
     "ruptureMinutes" : 32.03333333333333,
     "batches" : 9.2,
-    "averageStock" : 54.455555555555556,
-    "surplusAtEnd" : 47.03333333333333
+    "averageStock" : 674.4555555555556,
+    "surplusAtEnd" : 667.0333333333333
   }, {
     "windowMinutes" : 30,
     "minWindowMinutes" : 10,
@@ -263,8 +1049,8 @@
     "unmetRate" : 0.03682310469314079,
     "ruptureMinutes" : 14.3,
     "batches" : 10.6,
-    "averageStock" : 66.0125925925926,
-    "surplusAtEnd" : 70.96666666666667
+    "averageStock" : 686.0125925925927,
+    "surplusAtEnd" : 690.9666666666667
   }, {
     "windowMinutes" : 30,
     "minWindowMinutes" : 10,
@@ -273,8 +1059,8 @@
     "unmetRate" : 0.018892900120336942,
     "ruptureMinutes" : 7.0,
     "batches" : 10.9,
-    "averageStock" : 75.7612962962963,
-    "surplusAtEnd" : 79.06666666666666
+    "averageStock" : 695.7612962962962,
+    "surplusAtEnd" : 699.0666666666667
   }, {
     "windowMinutes" : 45,
     "minWindowMinutes" : 10,
@@ -283,8 +1069,8 @@
     "unmetRate" : 0.1032490974729242,
     "ruptureMinutes" : 37.46666666666667,
     "batches" : 9.466666666666667,
-    "averageStock" : 49.21092592592593,
-    "surplusAtEnd" : 40.5
+    "averageStock" : 669.2109259259258,
+    "surplusAtEnd" : 660.5
   }, {
     "windowMinutes" : 45,
     "minWindowMinutes" : 10,
@@ -293,8 +1079,8 @@
     "unmetRate" : 0.05318892900120337,
     "ruptureMinutes" : 19.133333333333333,
     "batches" : 10.5,
-    "averageStock" : 58.04055555555556,
-    "surplusAtEnd" : 56.93333333333333
+    "averageStock" : 678.0405555555556,
+    "surplusAtEnd" : 676.9333333333333
   }, {
     "windowMinutes" : 45,
     "minWindowMinutes" : 10,
@@ -303,8 +1089,8 @@
     "unmetRate" : 0.02707581227436823,
     "ruptureMinutes" : 9.433333333333334,
     "batches" : 11.3,
-    "averageStock" : 67.66574074074074,
-    "surplusAtEnd" : 68.16666666666667
+    "averageStock" : 687.6657407407407,
+    "surplusAtEnd" : 688.1666666666666
   }, {
     "windowMinutes" : 60,
     "minWindowMinutes" : 10,
@@ -313,8 +1099,8 @@
     "unmetRate" : 0.11636582430806258,
     "ruptureMinutes" : 41.233333333333334,
     "batches" : 10.066666666666666,
-    "averageStock" : 46.27425925925926,
-    "surplusAtEnd" : 40.96666666666667
+    "averageStock" : 666.2742592592592,
+    "surplusAtEnd" : 660.9666666666667
   }, {
     "windowMinutes" : 60,
     "minWindowMinutes" : 10,
@@ -323,8 +1109,8 @@
     "unmetRate" : 0.0614921780986763,
     "ruptureMinutes" : 21.566666666666666,
     "batches" : 10.7,
-    "averageStock" : 52.81981481481481,
-    "surplusAtEnd" : 48.6
+    "averageStock" : 672.8198148148148,
+    "surplusAtEnd" : 668.6
   }, {
     "windowMinutes" : 60,
     "minWindowMinutes" : 10,
@@ -333,8 +1119,8 @@
     "unmetRate" : 0.02948255114320096,
     "ruptureMinutes" : 10.066666666666666,
     "batches" : 11.466666666666667,
-    "averageStock" : 62.68537037037037,
-    "surplusAtEnd" : 63.06666666666667
+    "averageStock" : 682.6853703703704,
+    "surplusAtEnd" : 683.0666666666667
   } ],
   "warmupFloor" : [ {
     "windowMinutes" : 30,
@@ -344,8 +1130,8 @@
     "unmetRate" : 0.013959085439229843,
     "ruptureMinutes" : 4.333333333333333,
     "batches" : 9.566666666666666,
-    "averageStock" : 94.38611111111112,
-    "surplusAtEnd" : 76.2
+    "averageStock" : 714.3861111111111,
+    "surplusAtEnd" : 696.2
   }, {
     "windowMinutes" : 30,
     "minWindowMinutes" : 5,
@@ -354,8 +1140,8 @@
     "unmetRate" : 0.016486161251504212,
     "ruptureMinutes" : 6.066666666666666,
     "batches" : 10.733333333333333,
-    "averageStock" : 78.13611111111112,
-    "surplusAtEnd" : 78.66666666666667
+    "averageStock" : 698.1361111111111,
+    "surplusAtEnd" : 698.6666666666666
   }, {
     "windowMinutes" : 30,
     "minWindowMinutes" : 10,
@@ -364,8 +1150,8 @@
     "unmetRate" : 0.018892900120336942,
     "ruptureMinutes" : 7.0,
     "batches" : 10.9,
-    "averageStock" : 75.7612962962963,
-    "surplusAtEnd" : 79.06666666666666
+    "averageStock" : 695.7612962962962,
+    "surplusAtEnd" : 699.0666666666667
   }, {
     "windowMinutes" : 30,
     "minWindowMinutes" : 30,
@@ -374,7 +1160,27 @@
     "unmetRate" : 0.019855595667870037,
     "ruptureMinutes" : 7.133333333333334,
     "batches" : 11.033333333333333,
-    "averageStock" : 74.42981481481482,
-    "surplusAtEnd" : 77.93333333333334
-  } ]
+    "averageStock" : 694.4298148148149,
+    "surplusAtEnd" : 697.9333333333333
+  } ],
+  "divergence" : {
+    "profileScales" : [ 1.0, 0.5, 1.5 ],
+    "trendUnmet" : [ 7.533333333333333, 17.366666666666667, 3.6 ],
+    "rows" : [ {
+      "divergenceRatio" : 0.1,
+      "unmet" : [ 10.433333333333334, 10.633333333333333, 10.7 ]
+    }, {
+      "divergenceRatio" : 0.25,
+      "unmet" : [ 9.7, 10.533333333333333, 10.466666666666667 ]
+    }, {
+      "divergenceRatio" : 0.5,
+      "unmet" : [ 7.633333333333334, 11.1, 6.866666666666666 ]
+    }, {
+      "divergenceRatio" : 1.0,
+      "unmet" : [ 7.133333333333334, 14.033333333333333, 3.6333333333333333 ]
+    }, {
+      "divergenceRatio" : 2.0,
+      "unmet" : [ 7.366666666666666, 15.9, 3.6333333333333333 ]
+    } ]
+  }
 }

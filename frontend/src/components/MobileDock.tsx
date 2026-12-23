@@ -7,6 +7,7 @@ interface Props {
   /** Total à payer (emballage et livraison inclus, comme sur le tapis). */
   total: number;
   samiOpen: boolean;
+  samiDown?: boolean;
   running: boolean;
   onPick: (boxId: number) => void;
   onNewBox: () => void;
@@ -30,7 +31,7 @@ function shortName(tray: Tray, boxId: number): string {
  * pas encore de boîte : le premier « + Ajouter » crée la Boîte 1 et l'annonce.
  */
 export function MobileDock(props: Props) {
-  const { tray, total, samiOpen, running, onPick, onNewBox, onOpenTray, onOpenSami, onCheckout } = props;
+  const { tray, total, samiOpen, samiDown = false, running, onPick, onNewBox, onOpenTray, onOpenSami, onCheckout } = props;
   const portions = tray.boxes.reduce((n, b) => n + portionCount(b), 0);
   const fresh = portions === 0 && tray.boxes.length <= 1;
   const activeName = tray.activeId === null ? null : shortName(tray, tray.activeId);
@@ -67,13 +68,13 @@ export function MobileDock(props: Props) {
       <div className="dock__row">
         <button
           type="button"
-          className="dock__sami"
+          className={samiDown ? 'dock__sami dock__sami--down' : 'dock__sami'}
           aria-expanded={samiOpen}
-          aria-label="Sami, assistant de commande : ouvrir la discussion"
+          aria-label={`Sami, assistant de commande : ouvrir la discussion${samiDown ? ' (indisponible pour le moment)' : ''}`}
           onClick={onOpenSami}
         >
           <Logo size={38} />
-          Sami
+          {samiDown ? 'Sami (indisponible)' : 'Sami'}
         </button>
         <button type="button" className="dock__tray" aria-label="Ouvrir mon plateau" onClick={onOpenTray}>
           {fresh ? (

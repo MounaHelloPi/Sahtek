@@ -61,6 +61,12 @@ public class LexiconService {
                 (rs, i) -> new LearnedEntry(rs.getString("word"), rs.getString("portion_id")));
     }
 
+    /** Version du lexique appris : id du dernier événement de promotion encore actif, 0 s'il est vide. */
+    public long version() {
+        Long v = jdbc.queryForObject("SELECT COALESCE(max(version), 0) FROM sami_lexicon_entries WHERE status = 'ACTIVE'", Long.class);
+        return v == null ? 0 : v;
+    }
+
     public List<Entry> activeEntryDetails() {
         return jdbc.query("SELECT word, portion_id, version, reviewer, reviewed_at FROM sami_lexicon_entries "
                         + "WHERE status = 'ACTIVE' ORDER BY word, portion_id",

@@ -15,7 +15,7 @@ public final class ReportWriter {
 
     private ReportWriter() {}
 
-    public static String toJson(Report report) {
+    public static String toJson(Object report) {
         try {
             return JSON.writeValueAsString(report);
         } catch (tools.jackson.core.JacksonException e) {

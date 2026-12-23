@@ -64,6 +64,16 @@ public final class SamiParser {
      */
     public SamiReply parse(String text, List<SamiPortion> catalog, Set<String> unavailable, SamiContext ctx,
                            List<LearnedEntry> learned) {
+        return parse(text, catalog, unavailable, ctx, learned, null);
+    }
+
+    /**
+     * Avec un repli LLM (dernier maillon, ADR 0019 § 6) : les mots que ni les règles ni le lexique appris ne
+     * résolvent lui sont soumis ; ses propositions deviennent des questions au client, jamais des ajouts.
+     * {@code llm} peut être {@code null} : aucun appel.
+     */
+    public SamiReply parse(String text, List<SamiPortion> catalog, Set<String> unavailable, SamiContext ctx,
+                           List<LearnedEntry> learned, SamiLlmResolver llm) {
         Run run = new Run(SamiLexicon.build(catalog, learned == null ? List.of() : learned), catalog,
                 unavailable == null ? Set.of() : unavailable, ctx);
         for (String segment : SEGMENT_SPLIT.split(SamiText.normalize(text))) {
@@ -72,13 +82,15 @@ public final class SamiParser {
                 run.segment(tokens);
             }
         }
+        run.askLlm(llm, catalog);
         List<SamiReply.Question> questions = run.questions();
         run.unresolvedMessage();
         if (run.actions.isEmpty() && run.messages.isEmpty() && questions.isEmpty()) {
             run.messages.add(NOT_UNDERSTOOD);
         }
         return new SamiReply(List.copyOf(run.actions), List.copyOf(new LinkedHashSet<>(run.messages)), questions,
-                new SamiReply.Stats(run.resolved, run.uncertain.size(), run.unresolved.size(), run.learnedUsed));
+                new SamiReply.Stats(run.resolved, run.uncertain.size(), run.unresolved.size(), run.learnedUsed,
+                        run.llmWords));
     }
 
     /** Une portion repérée dans la phrase : position, alias, quantité. */
@@ -89,7 +101,7 @@ public final class SamiParser {
     }
 
     /** Un mot incertain : portions possibles (ids) et confiance de la meilleure. */
-    private record Uncertain(String word, List<String> ids, double score) {}
+    private record Uncertain(String word, List<String> ids, double score, String source) {}
 
     /** Référence à une boîte : nombre de boîtes à créer, ou numéro visé (null = boîte active). */
     private record BoxRef(boolean hasBox, Integer count, Integer index) {}
@@ -110,6 +122,7 @@ public final class SamiParser {
         /** Mots en position de portion que Sami ne sait rattacher à rien. */
         final Set<String> unresolved = new LinkedHashSet<>();
         int resolved;
+        int llmWords;
         boolean learnedUsed;
 
         Run(List<Alias> aliases, List<SamiPortion> catalog, Set<String> unavailable, SamiContext ctx) {
@@ -425,7 +438,7 @@ public final class SamiParser {
         }
 
         private void ask(String word, List<String> ids, double score) {
-            uncertain.putIfAbsent(word, new Uncertain(word, ids, score));
+            uncertain.putIfAbsent(word, new Uncertain(word, ids, score, "RULES"));
         }
 
         private boolean inPortionPosition(List<String> t, int i) {
@@ -459,10 +472,26 @@ public final class SamiParser {
                     List<SamiReply.Option> options = u.ids().stream()
                             .map(id -> new SamiReply.Option(id, names.getOrDefault(id, id), !unavailable.contains(id)))
                             .toList();
-                    out.add(new SamiReply.Question(u.word(), options, u.score()));
+                    out.add(new SamiReply.Question(u.word(), options, u.score(), u.source()));
                 }
             }
             return out;
+        }
+
+        /** Soumet au repli les mots non résolus ; chaque proposition valide devient une question (jamais un ajout). */
+        void askLlm(SamiLlmResolver llm, List<SamiPortion> catalog) {
+            if (llm == null || unresolved.isEmpty()) {
+                return;
+            }
+            Set<String> ids = catalog.stream().map(SamiPortion::id).collect(java.util.stream.Collectors.toSet());
+            Map<String, String> suggestions = llm.resolve(List.copyOf(unresolved));
+            suggestions.forEach((word, id) -> {
+                if (unresolved.contains(word) && ids.contains(id)) {
+                    unresolved.remove(word);
+                    uncertain.putIfAbsent(word, new Uncertain(word, List.of(id), llm.confidence(), "LLM"));
+                    llmWords++;
+                }
+            });
         }
 
         void unresolvedMessage() {

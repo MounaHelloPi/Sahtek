@@ -86,6 +86,14 @@ sahtek:
       chat:
         max-messages-per-minute: 10
         max-messages-per-day: 100
+      # Repli LLM de Sami (ADR 0019 § 6, ADR 0023) : sans effet tant que provider.kind vaut NONE. HYPOTHÈSES.
+      llm:
+        max-calls-per-session: 2        # par session et par 24 h
+        max-words-per-call: 3
+        cache-size: 500                 # cache exact : mot normalisé + version du catalogue + version du prompt
+        cache-ttl: 24h
+        prompt-version: 1
+        confidence: 0.60                # une suggestion du LLM reste une question au client
       learning:
         accept-threshold: 0.85          # au-dessus : pas de question
         confirm-threshold: 0.55         # entre les deux : question ; en dessous : mot non résolu
@@ -216,6 +224,20 @@ sahtek:
 
   # Scénario du simulateur : HYPOTHÈSES simulées, à valider (SPEC § 12 : volume au rush à confirmer).
   simulator:
+    # Scénario de Sami (ADR 0019, 0023) : clients et mots FICTIFS, faux fournisseur. Tout est HYPOTHÈSE simulée.
+    sami:
+      phrases-per-run: 600
+      phrases-per-day: 100
+      clients: 80
+      exact-rate: 0.60
+      typo-rate: 0.25
+      far-rate: 0.15
+      typo-pool-size: 40
+      client-error-rate: 0.05
+      llm-accuracy: 0.80
+      review-interval-hours: 24
+      runs: 30
+      seed: 42
     service-start: 2027-01-04T10:00:00Z   # 11 h à Tunis (Africa/Tunis, UTC+1)
     duration-minutes: 180
     base-orders-per-hour: 20

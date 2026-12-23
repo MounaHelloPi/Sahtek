@@ -57,6 +57,12 @@ class ArchitectureTest {
             .should().dependOnClassesThat().resideInAnyPackage("..orders..", "..catalogstock..", "..kitchen..",
                     "..engine..", "..simulator..", "..settings..", "com.sahtek.config..");
 
+    /** Règle 1 de CLAUDE.md : le client LLM reste dans recommendation. Les autres modules passent par SamiLlmFallback. */
+    @ArchTest
+    static final ArchRule seulRecommendationImporteLeClientLlm = noClasses().that()
+            .resideOutsideOfPackage("..recommendation..")
+            .should().dependOnClassesThat().resideInAPackage("..recommendation.provider..");
+
     @ArchTest
     static final ArchRule personneNeDependDuSimulateur = noClasses().that().resideOutsideOfPackage("..simulator..")
             .should().dependOnClassesThat().resideInAPackage("..simulator..");

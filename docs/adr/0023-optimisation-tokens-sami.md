@@ -10,7 +10,7 @@ Trois familles, de la moins chère à la plus chère. On n'en passe à la suivan
 
 ### 1. Éviter l'appel
 1. **Cascade.** Règles et lexique appris d'abord, puis question au client (ADR 0019), et seulement ensuite LLM. Le LLM n'est jamais le premier maillon.
-2. **Cache exact.** Clé = mot ou segment normalisé (minuscules, accents, ponctuation) + version du catalogue + version du lexique + version du prompt. Même clé, aucune requête. Sert aussi au rejeu reproductible du simulateur (ADR 0015). Durée de vie et taille : configuration.
+2. **Cache exact.** Clé = mot ou segment normalisé (minuscules, accents, ponctuation) + version du catalogue + version du prompt. La version du lexique n'en fait pas partie (choix de l'étape 4, 23 déc. 2026) : la réponse du LLM n'en dépend pas, et l'inclure viderait le cache à chaque mot promu. Elle reste dans `SAMI_PHRASE_INTERPRETED`. Même clé, aucune requête. Sert aussi au rejeu reproductible du simulateur (ADR 0015). Durée de vie et taille : configuration.
 3. **Cache sémantique, en dernier dans cette famille.** Réponse réutilisée si une entrée voisine (distance sous un seuil) a déjà été résolue. Risque de fausse correspondance : réponse présentée au client comme une hypothèse, jamais appliquée seule. pgvector reste écarté (ADR 0020) ; une première version peut s'appuyer sur pg_trgm. À n'activer que si la mesure montre un gain net sur le cache exact.
 
 ### 2. Réduire les tokens par appel

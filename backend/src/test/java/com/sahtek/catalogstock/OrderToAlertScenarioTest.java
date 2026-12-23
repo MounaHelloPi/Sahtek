@@ -54,7 +54,7 @@ class OrderToAlertScenarioTest extends PostgresTestBase {
 
     private void commander(String portionId, int quantity) throws Exception {
         mvc.perform(post("/api/orders").contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"items\":[{\"portionId\":\"%s\",\"quantity\":%d}]}".formatted(portionId, quantity)))
+                        .content(com.sahtek.orders.OrderJson.of(portionId, quantity)))
                 .andExpect(status().isCreated());
     }
 

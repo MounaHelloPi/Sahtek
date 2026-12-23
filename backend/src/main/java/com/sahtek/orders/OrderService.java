@@ -69,6 +69,17 @@ public class OrderService {
             throw new InvalidOrderException("La commande ne contient aucune portion");
         }
 
+        if (boxes.size() > checkout.maxBoxesPerOrder()) {
+            throw new InvalidOrderException("Une commande est limitée à " + checkout.maxBoxesPerOrder()
+                    + " boîtes. Pour plus, appelle le restaurant.");
+        }
+        for (var box : boxes) {
+            if (box.lines().stream().mapToInt(Pricing.Line::quantity).sum() > checkout.maxItemsPerBox()) {
+                throw new InvalidOrderException("Une boîte est limitée à " + checkout.maxItemsPerBox()
+                        + " éléments.");
+            }
+        }
+
         journal.lockForWrite();
 
         // Le stock se joue sur le total par portion, toutes boîtes confondues.

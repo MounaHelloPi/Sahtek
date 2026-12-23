@@ -20,42 +20,37 @@ final class SamiLexicon {
             Map.entry("vapeur", List.of("legumes vapeur", "vapeur")),
             Map.entry("chak", List.of("chakchouka", "chak")),
             Map.entry("mechouia", List.of("mechouia", "salade mechouia", "meshouia")),
-            Map.entry("quinoa", List.of("quinoa", "quinoa et herbes")),
             Map.entry("complet", List.of("pain complet", "complet", "khobz complet")),
+            Map.entry("normal", List.of("pain normal")),
             Map.entry("sans", List.of("pain sans gluten", "sans gluten")),
             Map.entry("riz", List.of("riz")),
-            Map.entry("boulgour", List.of("boulgour")),
+            Map.entry("boulgour", List.of("boulgour", "borghoul", "borghol")),
+            Map.entry("patate", List.of("pommes de terre", "pomme de terre", "patate", "patates", "potates")),
             Map.entry("merguez", List.of("merguez")),
             Map.entry("donut", List.of("chicken donut", "donut")),
             Map.entry("kefta", List.of("kefta")),
-            Map.entry("dinde", List.of("dinde", "dinde grillee")),
-            Map.entry("saumon", List.of("saumon")),
             Map.entry("crevettes", List.of("crevettes")),
             Map.entry("oeufs", List.of("oeufs", "oeuf", "oeufs durs")),
             Map.entry("poisson", List.of("poisson", "poisson blanc")),
-            Map.entry("tofu", List.of("tofu")),
             Map.entry("falafel", List.of("falafel")),
             Map.entry("brochpoulet", List.of("brochette de poulet", "brochette poulet")),
-            Map.entry("brochagneau", List.of("brochette d'agneau", "brochette agneau")),
             Map.entry("boulettes", List.of("boulettes", "boulettes de dinde")),
             Map.entry("grecque", List.of("salade grecque", "grecque")),
             Map.entry("houmous", List.of("houmous", "houmos")),
-            Map.entry("tzatziki", List.of("tzatziki", "sauce yaourt")),
             Map.entry("lentilles", List.of("lentilles")),
-            Map.entry("poischiches", List.of("pois chiches", "pois chiche")),
             Map.entry("harico", List.of("haricots verts", "harico")),
             Map.entry("saltun", List.of("salade tunisienne", "tunisienne")),
-            Map.entry("salcarot", List.of("salade de carottes", "carottes")),
-            Map.entry("salverte", List.of("salade verte", "verte")));
+            Map.entry("salrouge", List.of("salade rouge", "rouge")),
+            Map.entry("sallentilles", List.of("salade de lentilles", "salade lentilles")));
 
     /** Mots génériques : ids candidats, dans l'ordre de la maquette. */
     private static final Map<String, List<String>> GENERIC = Map.of(
-            "salade", List.of("mechouia", "grecque", "saltun", "salcarot", "salverte"),
+            "salade", List.of("mechouia", "grecque", "saltun", "salrouge", "sallentilles"),
             "poulet", List.of("poulet", "brochpoulet"),
-            "pain", List.of("complet", "sans"),
-            "brochette", List.of("brochpoulet", "brochagneau"),
+            "pain", List.of("complet", "normal", "sans"),
+            "brochette", List.of("brochpoulet"),
             "legumes", List.of("saute", "vapeur"),
-            "sauce", List.of("tzatziki", "houmous", "chak"));
+            "sauce", List.of("houmous", "chak"));
 
     /** Un alias : suite de mots normalisés, portions possibles, mot de l'utilisateur (pour la question). */
     record Alias(List<String> words, List<String> ids, String label, boolean learned) {}

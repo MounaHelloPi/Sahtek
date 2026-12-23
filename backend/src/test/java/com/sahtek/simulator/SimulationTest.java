@@ -13,7 +13,7 @@ class SimulationTest {
     @Test
     void laConfigurationEstLueSansBaseDeDonnees() {
         assertThat(scenario.catalog().catalog()).extracting(CatalogProperties.PortionConfig::id)
-                .hasSize(34).contains("escalope", "boulgour", "mechouia");
+                .hasSize(29).contains("escalope", "boulgour", "mechouia");
         assertThat(scenario.engine().rateWindowMinutes()).isEqualTo(30);
         assertThat(scenario.simulator().popularity()).containsKeys("escalope", "boulgour", "mechouia");
     }

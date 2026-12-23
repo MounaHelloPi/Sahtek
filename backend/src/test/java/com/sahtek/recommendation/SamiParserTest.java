@@ -22,8 +22,8 @@ class SamiParserTest {
             new SamiPortion("sans", "Pain sans gluten"),
             new SamiPortion("grecque", "Salade grecque"),
             new SamiPortion("saltun", "Salade tunisienne"),
-            new SamiPortion("salcarot", "Salade de carottes"),
-            new SamiPortion("salverte", "Salade verte"));
+            new SamiPortion("salrouge", "Salade rouge"),
+            new SamiPortion("sallentilles", "Salade de lentilles"));
 
     private static final SamiContext EMPTY = new SamiContext(0, 0, List.of(), List.of());
     private static final SamiProperties LIMITS = new SamiProperties(10, 20);
@@ -124,7 +124,7 @@ class SamiParserTest {
 
         assertThat(r.actions()).isEmpty();
         assertThat(r.messages()).singleElement().satisfies(m -> {
-            assertThat(m).contains("lequel").contains("Salade grecque").contains("Salade verte");
+            assertThat(m).contains("lequel").contains("Salade grecque").contains("Salade rouge");
         });
     }
 

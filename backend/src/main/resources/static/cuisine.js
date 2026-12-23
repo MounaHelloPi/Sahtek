@@ -132,7 +132,7 @@ function lotControl(a, comp) {
 
 const otherButton = (c) => h('button', { class: 'secondary', 'data-k': 'x-' + c.portionId, 'aria-label': 'Imprévu sur ' + c.name, onclick: () => openException(c) }, 'Autre…');
 const expiredBac = (c) => c.bacs.find((b) => b.freshness === 'EXPIRED');
-const freshnessLine = (c) => (expiredBac(c) ? h('p', { class: 'expired-note' }, '▲ Un bac a dépassé sa durée max : à retirer (« Autre… »).') : null);
+const freshnessLine = (c) => (expiredBac(c) ? h('p', { class: 'expired-note' }, '▲ Un bac a dépassé sa durée max : voir « En vitrine ».') : null);
 
 function needCard(a, comp) {
   const lv = a.level.toLowerCase();
@@ -294,7 +294,8 @@ function render() {
     const cols = {
       lancer: ['À lancer', d.alerts.filter((a) => alerting.has(a.portionId)).map((a) => needCard(a, comp[a.portionId])), 'Rien à lancer pour l’instant.'],
       cuisson: ['En cuisson', d.batches.map((b) => cookCard(b, comp[b.portionId])), 'Aucun lot en cuisson.'],
-      vitrine: ['En vitrine', d.components.filter((c) => !alerting.has(c.portionId) && !cooking.has(c.portionId))
+      // Un bac périmé reste visible ici (ligne bordée, « Retirer le bac ») même si la portion est aussi à lancer ou en cuisson.
+      vitrine: ['En vitrine', d.components.filter((c) => expiredBac(c) || (!alerting.has(c.portionId) && !cooking.has(c.portionId)))
         .sort((a, b) => (b.closed ? 0 : 1) - (a.closed ? 0 : 1) || a.priority - b.priority || a.name.localeCompare(b.name, 'fr'))
         .map(vitrineRow), 'Aucune portion ici.'],
     };

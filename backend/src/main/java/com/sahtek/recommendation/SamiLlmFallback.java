@@ -52,6 +52,7 @@ public class SamiLlmFallback {
 
     private final ProviderClient client;
     private final boolean enabled;
+    private final ProviderInfo info;
     private final SamiLlmProperties props;
     private final Clock clock;
     private final Map<String, Deque<Instant>> sessionCalls = new ConcurrentHashMap<>();
@@ -62,10 +63,22 @@ public class SamiLlmFallback {
 
     @org.springframework.beans.factory.annotation.Autowired
     public SamiLlmFallback(ProviderClient client, ProviderProperties provider, SamiLlmProperties props, Clock clock) {
-        this(client, provider.kind() != ProviderProperties.Kind.NONE, props, clock);
+        this(client, provider.kind() != ProviderProperties.Kind.NONE, props, clock,
+                new ProviderInfo(provider.kind().name(), provider.kind() != ProviderProperties.Kind.NONE,
+                        provider.maxInputTokens(), provider.maxOutputTokens(), provider.dailyCallCap()));
     }
 
-    private SamiLlmFallback(ProviderClient client, boolean enabled, SamiLlmProperties props, Clock clock) {
+    /** Fournisseur actif et ses plafonds, pour l'écran d'administration (sans clé ni adresse). */
+    public record ProviderInfo(String kind, boolean configured, int maxInputTokens, int maxOutputTokens,
+                               int dailyCallCap) {}
+
+    public ProviderInfo providerInfo() {
+        return info;
+    }
+
+    private SamiLlmFallback(ProviderClient client, boolean enabled, SamiLlmProperties props, Clock clock,
+                            ProviderInfo info) {
+        this.info = info;
         this.client = client;
         this.enabled = enabled;
         this.props = props;
@@ -87,7 +100,8 @@ public class SamiLlmFallback {
                                            int dailyCallCap, Clock clock) {
         ProviderClient capped = new com.sahtek.recommendation.provider.CappedProviderClient(
                 new FakeProviderClient(answers), maxInputTokens, dailyCallCap, clock);
-        return new SamiLlmFallback(capped, true, props, clock);
+        return new SamiLlmFallback(capped, true, props, clock,
+                new ProviderInfo("FAKE", true, maxInputTokens, 0, dailyCallCap));
     }
 
     public void onCall(Listener listener) {
@@ -201,6 +215,25 @@ public class SamiLlmFallback {
             out.put(word, catalogIds.contains(answer) ? answer : null);
         }
         return out;
+    }
+
+    /** Contexte tel qu'il serait envoyé, découpé en parties, pour l'écran d'administration. Estimation : 4 caractères par token. */
+    public record ContextPreview(String instructions, String catalog, String words, int instructionTokens,
+                                 int catalogTokens, int wordsTokens, int promptVersion, boolean providerConfigured) {}
+
+    public ContextPreview preview(List<SamiPortion> catalog, List<String> words) {
+        String names = catalog.stream().map(p -> p.id() + "=" + p.name()).collect(Collectors.joining(" ; "));
+        String w = String.join(", ", words.stream().limit(props.maxWordsPerCall()).toList());
+        return new ContextPreview(INSTRUCTIONS, "Catalogue : " + names, "Mots : " + w, estimate(INSTRUCTIONS),
+                estimate("Catalogue : " + names), estimate("Mots : " + w), props.promptVersion(), enabled);
+    }
+
+    private static int estimate(String text) {
+        return (text.length() + 3) / 4;
+    }
+
+    public SamiLlmProperties limits() {
+        return props;
     }
 
     private void notify(Call call) {

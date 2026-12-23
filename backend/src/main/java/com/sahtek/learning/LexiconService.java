@@ -44,13 +44,27 @@ public class LexiconService {
     private final JdbcTemplate jdbc;
     private final EventJournal journal;
     private final Clock clock;
-    private final SamiLearningProperties props;
+    private final java.util.function.Supplier<SamiLearningProperties> propsSource;
+
+    @org.springframework.beans.factory.annotation.Autowired
+    public LexiconService(JdbcTemplate jdbc, EventJournal journal, Clock clock, com.sahtek.recommendation.SamiLearningView settings) {
+        this(jdbc, journal, clock, (java.util.function.Supplier<SamiLearningProperties>) settings::current);
+    }
 
     public LexiconService(JdbcTemplate jdbc, EventJournal journal, Clock clock, SamiLearningProperties props) {
+        this(jdbc, journal, clock, (java.util.function.Supplier<SamiLearningProperties>) () -> props);
+    }
+
+    private LexiconService(JdbcTemplate jdbc, EventJournal journal, Clock clock,
+                           java.util.function.Supplier<SamiLearningProperties> props) {
         this.jdbc = jdbc;
         this.journal = journal;
         this.clock = clock;
-        this.props = props;
+        this.propsSource = props;
+    }
+
+    private SamiLearningProperties props() {
+        return propsSource.get();
     }
 
     // ---------------------------------------------------------------- lecture par le parseur
@@ -89,7 +103,7 @@ public class LexiconService {
     @Transactional
     public int answer(String session, String rawWord, Answer answer, String portionId, String chosenId,
                       List<String> offeredIds, Set<String> catalogIds, Set<String> boxTokens) {
-        SamiWordRules.Check check = SamiWordRules.check(rawWord, props, boxTokens);
+        SamiWordRules.Check check = SamiWordRules.check(rawWord, props(), boxTokens);
         if (!check.ok()) {
             throw new InvalidVoteException(check.reason(), false);
         }
@@ -106,7 +120,7 @@ public class LexiconService {
                 if (offeredIds == null || offeredIds.isEmpty()) {
                     throw new InvalidVoteException("Aucune portion proposée.", false);
                 }
-                offeredIds.stream().limit(props.maxCandidatesOffered()).forEach(id -> votes.put(known(id, catalogIds), false));
+                offeredIds.stream().limit(props().maxCandidatesOffered()).forEach(id -> votes.put(known(id, catalogIds), false));
             }
         }
         Instant now = clock.instant();
@@ -145,7 +159,7 @@ public class LexiconService {
         Integer mine = jdbc.queryForObject("SELECT count(*) FROM sami_votes WHERE voter = ? AND voted_at > ?",
                 Integer.class, voter, since);
         Integer all = jdbc.queryForObject("SELECT count(*) FROM sami_votes WHERE voted_at > ?", Integer.class, since);
-        if (mine + incoming > props.maxVotesPerSessionPerMinute() || all + incoming > props.maxVotesPerMinute()) {
+        if (mine + incoming > props().maxVotesPerSessionPerMinute() || all + incoming > props().maxVotesPerMinute()) {
             throw new InvalidVoteException("Trop de réponses d'un coup. Réessaie dans une minute.", true);
         }
     }
@@ -214,7 +228,7 @@ public class LexiconService {
         }
         Verdict verdict = LexiconPromotionPolicy.evaluate(
                 new LexiconPromotionPolicy.Votes(c.votesFor(), c.votesAgainst(), c.distinctClients(), c.firstSeen()),
-                clock.instant(), props.promotion());
+                clock.instant(), props().promotion());
         String next = verdict == Verdict.READY ? "READY_FOR_REVIEW" : "CANDIDATE";
         if (!next.equals(c.status())) {
             jdbc.update("UPDATE sami_lexicon_candidates SET status = ? WHERE word = ? AND portion_id = ?",
@@ -224,7 +238,7 @@ public class LexiconService {
 
     /** Rétention (ADR 0019) : candidates non promues et votes de plus de {@code candidate-ttl} sont effacés. Les refus restent. */
     private void purge() {
-        Timestamp cutoff = Timestamp.from(clock.instant().minus(props.promotion().candidateTtl()));
+        Timestamp cutoff = Timestamp.from(clock.instant().minus(props().promotion().candidateTtl()));
         jdbc.update("DELETE FROM sami_lexicon_candidates WHERE status IN ('CANDIDATE', 'READY_FOR_REVIEW') AND last_seen < ?", cutoff);
         jdbc.update("DELETE FROM sami_votes WHERE voted_at < ?", cutoff);
     }
@@ -251,7 +265,7 @@ public class LexiconService {
             List<String> rivals = portionsByWord.getOrDefault(c.word(), List.of()).stream()
                     .filter(p -> !p.equals(c.portionId())).toList();
             boolean conflict = LexiconPromotionPolicy.inConflict(c.votesFor(), forByWord.getOrDefault(c.word(), 0),
-                    props.promotion().conflictShare());
+                    props().promotion().conflictShare());
             int total = c.votesFor() + c.votesAgainst();
             out.add(new Candidate(c.word(), c.portionId(), c.status(), c.votesFor(), c.votesAgainst(),
                     c.distinctClients(), total == 0 ? 0 : (double) c.votesFor() / total, c.firstSeen(), c.lastSeen(),
@@ -324,6 +338,22 @@ public class LexiconService {
         }
         jdbc.update("UPDATE sami_lexicon_candidates SET status = 'REJECTED' WHERE word = ? AND portion_id = ?", word, portionId);
         journal.append(EventTypes.LEXICON_ENTRY_REVOKED, 1, Map.of("word", word, "portionId", portionId, "reviewer", reviewer));
+    }
+
+    /**
+     * Corrige un mot appris : retire l'ancien sens et en pose un nouveau choisi par l'administrateur (deux événements du
+     * journal). Le mot reste en lettres latines et la portion doit exister ; pas de seuil de votes, c'est une décision admin.
+     */
+    @Transactional
+    public void correct(String reviewer, String word, String oldPortionId, String newPortionId, Set<String> catalogIds) {
+        if (!catalogIds.contains(newPortionId)) {
+            throw new LexiconStateException("Portion inconnue.");
+        }
+        if (oldPortionId.equals(newPortionId)) {
+            throw new LexiconStateException("Choisis une autre portion.");
+        }
+        revoke(reviewer, word, oldPortionId);
+        promote(reviewer, word, newPortionId, "ADMIN_CORRECTION");
     }
 
     private Candidate ready(String word, String portionId) {

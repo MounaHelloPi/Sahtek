@@ -16,6 +16,12 @@ public final class SettingKeys {
     public static final String CHECKOUT_PICKUP_ESTIMATE = "sahtek.checkout.pickup-estimate-minutes";
     public static final String CHECKOUT_MAX_BOXES = "sahtek.checkout.max-boxes-per-order";
     public static final String CHECKOUT_MAX_ITEMS = "sahtek.checkout.max-items-per-box";
+    public static final String SAMI_ACCEPT = "sahtek.recommendation.sami.learning.accept-threshold";
+    public static final String SAMI_CONFIRM = "sahtek.recommendation.sami.learning.confirm-threshold";
+    public static final String SAMI_MAX_QUESTIONS = "sahtek.recommendation.sami.learning.max-questions-per-sentence";
+    public static final String SAMI_MAX_CANDIDATES = "sahtek.recommendation.sami.learning.max-candidates-offered";
+    public static final String SAMI_MIN_CLIENTS = "sahtek.recommendation.sami.learning.promotion.min-distinct-clients";
+    public static final String SAMI_MIN_AGREEMENT = "sahtek.recommendation.sami.learning.promotion.min-agreement";
     public static final String RESTAURANT_PHONE = "sahtek.restaurant.phone";
 
     private SettingKeys() {}

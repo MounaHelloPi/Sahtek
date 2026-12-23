@@ -28,7 +28,7 @@ public final class SettingsRegistry {
     }
 
     public static final List<String> GROUPS = List.of("Moteur de lancement", "Cuisine et fraîcheur",
-            "Caisse et restaurant");
+            "Caisse et restaurant", "Sami : compréhension et apprentissage");
 
     public static final List<SettingDescriptor> ALL = List.of(
             num(ENGINE_SAFETY_MARGIN, GROUPS.get(0), "Marge de sécurité", "min",
@@ -68,6 +68,24 @@ public final class SettingsRegistry {
                     "1", Role.OPERATEUR),
             num(CHECKOUT_MAX_ITEMS, GROUPS.get(2), "Éléments max par boîte", "éléments",
                     "Total des portions d’une même boîte.", SettingType.INT, "1", "30", "1", Role.OPERATEUR),
+            num(SAMI_ACCEPT, GROUPS.get(3), "Confiance sans question", "",
+                    "Au-dessus, Sami ajoute sans demander. Doit rester au-dessus du seuil « question ».",
+                    SettingType.DECIMAL, "0.5", "1", "0.05", Role.ADMIN),
+            num(SAMI_CONFIRM, GROUPS.get(3), "Confiance minimale pour poser une question", "",
+                    "En dessous, le mot n’est pas résolu. Doit rester sous le seuil « sans question ».",
+                    SettingType.DECIMAL, "0.1", "0.95", "0.05", Role.ADMIN),
+            num(SAMI_MAX_QUESTIONS, GROUPS.get(3), "Questions par phrase", "questions",
+                    "Au-delà, Sami garde les plus incertaines et demande de reformuler.", SettingType.INT, "0", "5",
+                    "1", Role.ADMIN),
+            num(SAMI_MAX_CANDIDATES, GROUPS.get(3), "Portions proposées par question", "portions",
+                    "Choix montrés au client quand un mot est incertain.", SettingType.INT, "1", "8", "1",
+                    Role.ADMIN),
+            num(SAMI_MIN_CLIENTS, GROUPS.get(3), "Clients distincts avant relecture", "clients",
+                    "Un mot arrive en relecture après ce nombre de clients qui confirment le même sens.",
+                    SettingType.INT, "1", "50", "1", Role.ADMIN),
+            num(SAMI_MIN_AGREEMENT, GROUPS.get(3), "Taux d’accord avant relecture", "",
+                    "Part des votes qui confirment (0,8 = 80 %).", SettingType.DECIMAL, "0.5", "1", "0.05",
+                    Role.ADMIN),
             new SettingDescriptor(RESTAURANT_PHONE, GROUPS.get(2), "Téléphone du restaurant (fictif)", "",
                     "Servi au front par la caisse ; l’affichage du front le lit ; repli sur sa variable de construction si vide.", SettingType.PHONE, null, null, null, List.of(), Role.OPERATEUR, null));
 

@@ -38,7 +38,7 @@ Tranches 1 et 2 (squelette, moteur « rythme », simulateur). Tranche 3 côté c
 
 - Chat de Sami : fermeture au changement de zone, vitrine à 5 colonnes quand il est ouvert (FR-37), mise en gris si Sami est indisponible (FR-46f).
 - Téléphone : `restaurant.phone` existe côté backend mais le front lit encore `VITE_RESTAURANT_PHONE`.
-- Backoffice : réglages par portion, seuils de Sami modifiables à chaud.
+- Backoffice : réglages par portion. ~~Seuils de Sami modifiables à chaud~~ : fait le 23 déc. (groupe « Sami : compréhension et apprentissage » du Paramétrage, admin seulement ; limites de messages du chat restent dans le fichier).
 - Caisse mobile : sections repliables (pas faites).
 - Simulateur : limite de lots simultanés (grill), gaspillage et temps d'attente non mesurés ; demande en escalier au début du rush.
 - Règle 1 de `CLAUDE.md` (« aucun module hors `recommendation` n'importe le client LLM ») : vérifié à l'étape 4 : le package `learning` n'importe pas le client LLM, et une règle ArchUnit l'impose à tout module hors `recommendation`.

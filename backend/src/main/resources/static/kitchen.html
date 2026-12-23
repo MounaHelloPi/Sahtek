@@ -94,6 +94,14 @@
   /* Cuisine « le passe » (FR-20, ADR 0024) : trois colonnes ; sous 720 px, une colonne à la fois avec compteurs. */
   .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
   .stack { display: grid; gap: 6px; }
+  .card.none { border-style: dashed; border-color: var(--orange); }
+  #backoffice .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; margin: 12px 0; }
+  #backoffice .kpi { border: 2px solid var(--navy); border-radius: 10px; padding: 10px 12px; background: #fff; display: grid; gap: 2px; }
+  #backoffice .kpi b { font-size: 26px; }
+  #backoffice .steps { display: grid; gap: 8px; padding: 0; list-style: none; margin: 0; }
+  #backoffice .steps li { border: 2px solid var(--navy); border-radius: 10px; padding: 8px 12px; background: #fff; }
+  #backoffice .steps li.off { border-style: dashed; }
+  #train-body { gap: 16px; }
   .hint { font-size: 14px; opacity: .85; }
   .modebar { background: #fff; border: 2px solid var(--navy); border-radius: 12px; padding: 10px 14px; display: grid; gap: 10px; margin-bottom: 14px; }
   .modebar.manual { box-shadow: inset 8px 0 0 var(--navy); padding-left: 22px; }
@@ -146,6 +154,7 @@
 <div id="toastHost" role="status" aria-live="polite"></div>
 <dialog id="dlg"></dialog>
 <script src="cuisine.js"></script>
+<script src="sami-training.js"></script>
 <script src="backoffice.js"></script>
 </body>
 </html>

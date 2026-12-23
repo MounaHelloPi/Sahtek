@@ -66,6 +66,16 @@ public record SamiLearningProperties(
         }
     }
 
+    /** Copie avec les réglages à chaud (seuils, questions, promotion) ; le reste vient du fichier. */
+    public SamiLearningProperties withHot(double accept, double confirm, int questions, int candidates,
+                                          int minClients, double minAgreement) {
+        Promotion p = new Promotion(promotion.mode(), minClients, minAgreement, promotion.minAge(),
+                promotion.conflictShare(), promotion.candidateTtl());
+        return new SamiLearningProperties(accept, confirm, questions, candidates, learnedAliasScore, distance1Score,
+                distance2Score, fuzzyMinLength, distance2MinLength, minWordLength, maxWordLength, maxPhraseWords,
+                maxVotesPerSessionPerMinute, maxVotesPerMinute, p);
+    }
+
     /** Valeurs d'hypothèse du document de conception ; sert aux tests unitaires du parseur seul. */
     public static SamiLearningProperties defaults() {
         return new SamiLearningProperties(0.85, 0.55, 2, 4, 0.90, 0.80, 0.60, 4, 7, 2, 24, 3, 10, 60,

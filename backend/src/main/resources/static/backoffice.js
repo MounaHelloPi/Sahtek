@@ -185,7 +185,7 @@ async function viewParams() {
   const out = [h('h1', {}, 'Paramétrage de l’application'),
     h('p', { class: 'muted' }, readOnly
       ? 'Lecture seule pour ton rôle. Un opérateur ou l’administrateur peut modifier.'
-      : 'Tu modifies à chaud ce que ton rôle permet ; chaque changement est enregistré dans le journal, avec sa raison.'),
+      : 'Tu modifies à chaud ce que ton rôle permet ; chaque changement est enregistré dans le journal, avec sa raison si tu en donnes une.'),
     h('div', { class: 'row' }, pill('ok', 'À chaud'), h('span', { class: 'muted' }, 'appliqué dès l’enregistrement, borné, journalisé, rétablissable'),
       pill('neutral', 'Fichier'), h('span', { class: 'muted' }, 'reste dans application.yml'))];
   const groups = [...new Set(bo.settings.map((s) => s.group))];
@@ -258,10 +258,9 @@ function openSave() {
   const keys = Object.keys(bo.draft);
   const items = keys.map((k) => bo.settings.find((s) => s.key === k));
   const dlg = $('dlg');
-  const why = h('input', { id: 'why', style: 'width:100%', placeholder: 'Ex. : rush plus long ce midi', maxlength: '200' });
+  const why = h('input', { id: 'why', style: 'width:100%', placeholder: 'Une phrase si tu veux, sinon laisse vide', maxlength: '200' });
   const errLine = h('p', { class: 'err', role: 'alert' });
-  const ok = h('button', { type: 'button', disabled: true }, 'Enregistrer');
-  why.addEventListener('input', () => { ok.disabled = why.value.trim().length < 3; });
+  const ok = h('button', { type: 'button' }, 'Enregistrer');
   ok.onclick = async () => {
     const before = Object.fromEntries(items.map((s) => [s.key, s.value]));
     try {
@@ -275,7 +274,7 @@ function openSave() {
     await viewParams();
     toast(items.length + ' changement(s) enregistré(s) et journalisé(s)', async () => {
       try {
-        await api('PUT', '/api/settings', { changes: before, reason: 'Annulation immédiate' });
+        await api('PUT', '/api/settings', { changes: before, reason: 'Annulation' });
       } catch (e) { toast('Annulation impossible : ' + e.message); return; }
       viewParams();
     });
@@ -285,7 +284,7 @@ function openSave() {
     h('table', {}, h('tbody', {}, items.map((s) => h('tr', {}, h('td', {}, s.label),
       h('td', {}, s.value + ' → ', h('strong', {}, bo.draft[s.key]), ' ' + (s.unit || '')))))),
     ...warns,
-    h('p', {}, h('label', { for: 'why' }, h('strong', {}, 'Pourquoi ?'), ' (obligatoire, gardé dans le journal)'), h('br'), why),
+    h('p', {}, h('label', { for: 'why' }, h('strong', {}, 'Raison'), ' (facultatif, gardée dans le journal)'), h('br'), why),
     h('p', { class: 'muted' }, 'Effet immédiat sur les prochains calculs et alertes. Les simulations et leurs chiffres n’utilisent jamais ces valeurs : ils lisent le fichier.'),
     errLine,
     h('div', { class: 'row', style: 'justify-content:flex-end' }, h('button', { class: 'secondary', type: 'button', onclick: () => dlg.close() }, 'Retour'), ok));
@@ -302,7 +301,7 @@ function logRow(e) {
   let who = d.account || d.actor || '—', what = '', from = '—', to = '—', why = '—';
   if (e.type === 'SETTING_CHANGED') {
     const s = bo.settings.find((x) => x.key === d.key);
-    what = s ? s.label : d.key; from = d.from; to = d.to; why = d.reason; who = d.account + ' (' + (ROLE_LABEL[d.role] || d.role) + ')';
+    what = s ? s.label : d.key; from = d.from; to = d.to; why = d.reason || '—'; who = d.account + ' (' + (ROLE_LABEL[d.role] || d.role) + ')';
   } else if (e.type === 'ACCOUNT_CHANGED') {
     who = d.actor; what = 'Compte ' + d.account + ' : ' + d.change; from = d.from; to = d.to;
   } else if (e.type === 'LOGIN_SUCCEEDED') {

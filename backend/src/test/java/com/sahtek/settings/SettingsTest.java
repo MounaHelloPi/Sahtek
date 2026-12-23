@@ -25,7 +25,7 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.mock.web.MockHttpSession;
 import org.springframework.test.web.servlet.MockMvc;
 
-/** Réglages à chaud : bornes, rôles, raison obligatoire, journal, effet immédiat sur la caisse et le moteur. */
+/** Réglages à chaud : bornes, rôles, raison facultative, journal, effet immédiat sur la caisse et le moteur. */
 @SpringBootTest
 @AutoConfigureMockMvc
 class SettingsTest extends PostgresTestBase {
@@ -71,13 +71,21 @@ class SettingsTest extends PostgresTestBase {
     }
 
     @Test
-    void laRaisonEstObligatoireEtRienNEstEnregistreSansElle() throws Exception {
+    void laRaisonEstFacultativeEtRienNEstPerduSansElle() throws Exception {
         mvc.perform(put("/api/settings").session(operateur).contentType(MediaType.APPLICATION_JSON)
                 .content(body(SettingKeys.ENGINE_SAFETY_MARGIN, "12", "  ")))
+                .andExpect(status().isOk());
+        assertThat(settings.intValue(SettingKeys.ENGINE_SAFETY_MARGIN)).isEqualTo(12);
+        assertThat(jdbc.queryForObject("SELECT count(*) FROM events WHERE type = 'SETTING_CHANGED'", Integer.class))
+                .isEqualTo(1);
+    }
+
+    @Test
+    void uneRaisonDePlusDe200CaracteresEstRefusee() throws Exception {
+        mvc.perform(put("/api/settings").session(operateur).contentType(MediaType.APPLICATION_JSON)
+                .content(body(SettingKeys.ENGINE_SAFETY_MARGIN, "12", "x".repeat(201))))
                 .andExpect(status().isBadRequest()).andExpect(jsonPath("$.errors.reason").exists());
         assertThat(settings.intValue(SettingKeys.ENGINE_SAFETY_MARGIN)).isEqualTo(10);
-        assertThat(jdbc.queryForObject("SELECT count(*) FROM events WHERE type = 'SETTING_CHANGED'", Integer.class))
-                .isZero();
     }
 
     @Test

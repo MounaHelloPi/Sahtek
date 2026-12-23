@@ -30,7 +30,7 @@ Tranches 1 et 2 (squelette, moteur « rythme », simulateur). Tranche 3 côté c
 
 1. ~~**Sami, étape 4**~~ : fait le 23 déc. (PR de l'étape 4) : `ProviderClient` branché à Sami avec faux fournisseur (`kind: FAKE`), cache exact, plafonds, événements `SAMI_PHRASE_INTERPRETED` et `SAMI_LLM_CALLED`, simulateur de Sami (`docs/simulation/rapport-sami.md`). Reste, après le 15 janvier : cache sémantique et distillation (ADR 0023).
 2. **Rapport du simulateur à regénérer** après validation des valeurs du point 6 ci-dessus (rapport actuel : catalogue d'origine, seules 3 portions tirées). Règle 5 : pas de chiffre sans graine et configuration.
-3. **Tranche 4, mode manuel** (FR-20) : formulaires, bascule sans assistant, bandeau « Mode manuel ».
+3. **Tranche 4, mode manuel et écran cuisine « le passe »** (FR-20) : maquette B validée par Mouna le 23 déc. (trois colonnes, bascule manuel/assistant, rythme attendu, taille de lot, imprévus à tout moment, annulation 8 s, raison facultative). En cours : PR « raison facultative », puis backend (mode, rythme, fermeture, annulation), puis front.
 4. **Tranche 5, assistant du moteur** (FR-16 à FR-19, FR-22) : `AgentRecommender` à règles avancées, comparaison baseline / moteur / moteur + assistant. Le module `recommendation` existe déjà (parseur de Sami) mais pas le `Recommender` du moteur. Coupe-circuit Resilience4j : seulement si un fournisseur externe est branché.
 5. **Tranche 7, livraison** : déploiement gratuit (`docs/deploiement-gratuit.md`), README, rapport final, vidéo. Avant la mise en ligne : profil `production` (pas de comptes de démo), HTTPS, vrai numéro.
 

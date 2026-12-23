@@ -35,6 +35,7 @@ public final class SamiExplainer {
         return SamiLexicon.build(catalog).stream()
                 .map(a -> new Entry(String.join(" ", a.words()), a.ids(),
                         a.ids().stream().map(id -> names.getOrDefault(id, id)).toList(), false))
+                .distinct()
                 .sorted(java.util.Comparator.comparing(Entry::word))
                 .toList();
     }

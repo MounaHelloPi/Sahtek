@@ -175,7 +175,7 @@ async function trainWords(body) {
 }
 
 function trainTry(body) {
-  const ta = h('textarea', { id: 'train-phrase', rows: '2', maxlength: '300' });
+  const ta = h('textarea', { id: 'train-phrase', rows: '2', maxlength: '300', style: 'display:block;width:100%;margin:6px 0' });
   ta.value = 'ahla, 2 boites avec escalope et boulgor, behi';
   const out = h('div', {});
   const run = async () => {
@@ -192,7 +192,7 @@ function trainTry(body) {
   const ex = (t) => h('button', { class: 'secondary', onclick: () => { ta.value = t; run(); } }, t);
   body.replaceChildren(h('section', { class: 'card' }, h('h2', {}, 'Essayer une phrase'),
     h('p', { class: 'muted' }, 'Sami analyse à blanc : rien n’est enregistré, aucun vote, aucun appel au fournisseur, aucun plateau modifié. La phrase tapée ici n’est pas conservée.'),
-    h('label', { for: 'train-phrase' }, 'Phrase du client'), ta,
+    h("label", { for: "train-phrase" }, "Phrase du client"), ta,
     h('div', { class: 'row' }, h('button', { onclick: run }, 'Expliquer'), h('span', { class: 'muted' }, 'Exemples :'),
       ex('ahla, 2 boites avec escalope et boulgor, behi'), ex('1 boite avec kosksi et mechouia'))), out);
   run();

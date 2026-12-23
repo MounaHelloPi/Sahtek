@@ -1,4 +1,4 @@
-# Point de reprise (mis à jour le 22 décembre 2026)
+# Point de reprise (mis à jour le 23 décembre 2026)
 
 Fichier à lire en premier pour reprendre le travail. Toutes les données du projet sont **simulées**. Règles non négociables : `CLAUDE.md`. Détail fonctionnel : `SPEC.md`. Si ce fichier et le dépôt divergent, le dépôt a raison : corriger ce fichier.
 
@@ -6,8 +6,8 @@ Fichier à lire en premier pour reprendre le travail. Toutes les données du pro
 
 - **Tranche 1** (squelette commande → stock → alerte écran cuisine, CI, Docker Compose) : fusionnée sur `main` (PR 7).
 - **Tranche 2** (moteur « rythme », simulateur avec graine, baseline) : fusionnée sur `main` (PR 8). Rapport : `docs/simulation/rapport.md` (graines 42 à 71).
-- Maquettes front validées : fusionnées (PR 3 à 6), dans `design/maquette/` ; la caisse n'existe encore qu'en maquette.
-- Modules backend présents (`backend/src/main/java/com/sahtek/`) : `journal`, `orders`, `catalogstock`, `engine`, `kitchen`, `simulator`, `config`. Le module `recommendation` n'existe pas encore (tranche 5).
+- Maquettes front validées : fusionnées (PR 3 à 6), dans `design/maquette/`.
+- Modules backend présents (`backend/src/main/java/com/sahtek/`) : `journal`, `orders`, `catalogstock`, `engine`, `kitchen`, `simulator`, `config`. Le module `recommendation` contient le parseur de Sami ; le `Recommender` du moteur (tranche 5) n'existe pas encore. Ajoutés depuis : `access`, `settings`, `learning`.
 - **Front React + TypeScript (Vite)** dans `frontend/` : fusionné sur `main` (PR 12, 13, 14, 16, 17 ; PR 15 pour la scène d'entrée). Les branches `tranche3-catalogue`, `tranche3-boites` et `tranche3-caisse` sont fusionnées et n'ont plus de PR ouverte.
   - Vitrine : catalogue, onglets, recherche, « + Ajouter » / « Bientôt de retour ». Vitrine en direct (SSE, FR-3) : `GET /api/catalog/stream` pousse la disponibilité (booléens seulement), le front s'y abonne.
   - Plateau : pile, tapis, boîtes, gros plan et « Annuler » (FR-46a, b, d, e), glisser-déposer, vol des portions et « toc » (FR-36, FR-46c), vérifiés par Mouna dans le navigateur.
@@ -45,11 +45,9 @@ Tranches 1 à 3 de `docs/sami-auto-apprentissage.md` codées (voir son § 11, av
 
 ## Ce qui reste ouvert
 
-- **Tranche 3** (SPEC § 10, du 29 déc au 4 jan) : les fonctionnalités principales (scène, vitrine en direct, caisse) sont sur `main`. Scène finie côté code (FR-1a : bande de caméra à trois zones et flèches de bord ; FR-38 : quatre pas de talons, étiquette de la porte ; FR-1f : ambiance sonore coupée par défaut, à activer depuis la barre du haut), à valider visuellement par Mouna. Reste : hotspots de la scène pour vitrine et caisse (FR-1b, hors de cette tranche). Critère de fin : FR-1 à FR-5, à vérifier une fois ces points faits.
-- **Son « Cash Register Purchase »** : branché (`playCashRegister`, après confirmation de commande) ; source et licence dans `design/CREDITS.md`. Reste à déposer le fichier `frontend/public/sounds/cash-register.mp3` (téléchargement impossible depuis le conteneur cloud). Sans fichier, la commande se passe sans son.
-- Valeurs opérationnelles des 31 nouvelles portions (stock 20, seuil 5, lot 10, délai 8 min, capacité 5, max 30, min 3, profil plat) : à remplacer par de vraies valeurs ou par des hypothèses validées par Mouna. Le rapport `docs/simulation/` n'a pas été regénéré après l'ajout du catalogue.
-- Tranches suivantes : 4 mode manuel, 5 assistant optionnel, 7 déploiement (6 = 3D, bonus après le 15 janvier).
-- Réserves du simulateur : profils horaires à tirer de vraies données ; limite de lots simultanés (grill) non simulée ; gaspillage et temps d'attente non mesurés ; demande simulée en escalier au début du rush.
+Voir **`docs/PRIORITES.md`** : liste unique et ordonnée (à faire par Mouna, à coder dans l'ordre, petits écarts, après le 15 janvier). Elle remplace les anciennes sections « Ce qui reste ouvert » et « Prochaine étape recommandée » de ce fichier.
+
+Rappels qui restent utiles ici : le son « Cash Register Purchase » est branché mais le fichier `frontend/public/sounds/cash-register.mp3` manque (sans lui, la commande se passe sans son ; source et licence dans `design/CREDITS.md`). Les 31 portions ajoutées à la maquette ont des valeurs opérationnelles par défaut SIMULÉES (stock 20, seuil 5, lot 10, délai 8 min, capacité 5, max 30, min 3, profil plat), à valider ; le rapport `docs/simulation/` n'a pas été regénéré depuis. Le simulateur ne tire que les 3 portions d'origine.
 
 ## Commandes
 
@@ -72,9 +70,6 @@ cd backend && mvn -q compile exec:java -Dexec.args="--seed=42 --runs=30 --out=ta
 
 Le rapport du simulateur est commité dans `docs/simulation/`. La CI est dans `.github/workflows/ci.yml`.
 
-## Prochaine étape recommandée
+## Prochaine étape
 
-1. Mouna dépose `frontend/public/sounds/cash-register.mp3` (source et licence dans `design/CREDITS.md`). Valider les valeurs opérationnelles des nouvelles portions (voir « Ce qui reste ouvert »), puis regénérer le rapport du simulateur.
-2. Tranche 3, suite : hotspots de la vitrine et de la caisse (FR-1b). Reste de la scène (FR-1a, FR-38) : glissement de caméra entre vitrine et caisse, flèches de bord, bruit de talons de l'entrée. Cibles ≥ 44 px, hotspots au clavier.
-3. Échéances : vitrine en direct au 4 janvier, gel des fonctionnalités le 11 janvier, livraison le 15 janvier 2027.
-4. Au moindre doute sur un seuil métier, un prix ou le contenu d'une ADR : demander à Mouna.
+Voir `docs/PRIORITES.md`. Échéances : gel des fonctionnalités le 11 janvier, livraison le 15 janvier 2027. Au moindre doute sur un seuil métier, un prix ou le contenu d'une ADR : demander à Mouna.

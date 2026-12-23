@@ -1,6 +1,6 @@
 # CLAUDE.md — resto-healthy
 
-Projet portfolio : commande en ligne d'un resto healthy « paie ce que tu manges », avec un moteur de pilotage du rush et un assistant à règles **optionnel**. Toutes les données sont **simulées**. Voir `SPEC.md` pour le détail fonctionnel. **Pour reprendre le travail, lis d'abord `docs/REPRISE.md`** (état, décisions, prochaine étape). Échéance de livraison : 15 janvier 2027.
+Projet portfolio : commande en ligne d'un resto healthy « paie ce que tu manges », avec un moteur de pilotage du rush et un assistant à règles **optionnel**. Toutes les données sont **simulées**. Voir `SPEC.md` pour le détail fonctionnel. **Pour reprendre le travail, lis d'abord `docs/REPRISE.md`** (état, décisions) puis `docs/PRIORITES.md` (liste unique et ordonnée de ce qui reste). Échéance de livraison : 15 janvier 2027.
 
 ## Règles non négociables
 
@@ -16,7 +16,7 @@ Projet portfolio : commande en ligne d'un resto healthy « paie ce que tu manges
 
 ## Stack
 
-- Backend : Java, Spring Boot, monolithe modulaire (modules : `orders`, `catalog-stock`, `engine`, `kitchen`, `recommendation`, `simulator`), PostgreSQL.
+- Backend : Java, Spring Boot, monolithe modulaire (modules : `orders`, `catalog-stock`, `engine`, `kitchen`, `recommendation`, `learning`, `access`, `settings`, `journal`, `simulator`), PostgreSQL.
 - Front : React + TypeScript, scène illustrée à hotspots en SVG/CSS (React Three Fiber en bonus après livraison), SSE pour le stock en direct.
 - Infra : Docker Compose en local, GitHub Actions, déploiement gratuit sans carte bancaire en dernière tranche (Cloudflare Pages + Render + Neon, ADR 0022 ; AWS écarté).
 - Pas de Kafka au départ ; événements derrière une interface pour pouvoir l'ajouter plus tard.

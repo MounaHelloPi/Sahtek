@@ -76,7 +76,7 @@ public class OrderService {
         for (var box : boxes) {
             if (box.lines().stream().mapToInt(Pricing.Line::quantity).sum() > checkout.maxItemsPerBox()) {
                 throw new InvalidOrderException("Une boîte est limitée à " + checkout.maxItemsPerBox()
-                        + " éléments. Ajoute une autre boîte.");
+                        + " éléments.");
             }
         }
 

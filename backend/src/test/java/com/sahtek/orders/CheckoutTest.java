@@ -130,7 +130,7 @@ class CheckoutTest extends PostgresTestBase {
     void lePlafondDElementsParBoiteCompteLesQuantitesDeToutesLesLignes() throws Exception {
         commander(boites(1, 61))
                 .andExpect(status().isBadRequest())
-                .andExpect(jsonPath("$.message").value("Une boîte est limitée à 10 éléments. Ajoute une autre boîte."));
+                .andExpect(jsonPath("$.message").value("Une boîte est limitée à 10 éléments."));
         commander("{\"boxes\":[{\"items\":[{\"portionId\":\"boulgour\",\"quantity\":6},"
                 + "{\"portionId\":\"escalope\",\"quantity\":5}]}]}").andExpect(status().isBadRequest());
         commander(boites(1, 10)).andExpect(status().isCreated());

@@ -270,7 +270,7 @@
         "glycemicIndex" : 60
       }, {
         "id" : "patate",
-        "name" : "Pommes de terre",
+        "name" : "Potatoes au paprika fumé",
         "category" : "STARCH",
         "price" : 1.5,
         "initialStock" : 20,
@@ -642,6 +642,28 @@
         "quantity" : 150,
         "proteinGrams" : null,
         "glycemicIndex" : null
+      }, {
+        "id" : "omek",
+        "name" : "Omek houria",
+        "category" : "SALAD",
+        "price" : 2.5,
+        "initialStock" : 20,
+        "alertThreshold" : 5,
+        "batchSize" : 10,
+        "productionDelayMinutes" : 8,
+        "batchCapacity" : 5,
+        "maxBatch" : 30,
+        "minStock" : 3,
+        "hourlyProfile" : {
+          "11" : 0.25,
+          "12" : 0.625,
+          "13" : 0.25,
+          "14" : 0.25
+        },
+        "unit" : "GRAM",
+        "quantity" : 150,
+        "proteinGrams" : null,
+        "glycemicIndex" : null
       } ]
     },
     "engine" : {
@@ -703,7 +725,8 @@
         "harico" : 0.0,
         "saltun" : 0.0,
         "salrouge" : 0.0,
-        "sallentilles" : 0.0
+        "sallentilles" : 0.0,
+        "omek" : 0.0
       },
       "seed" : 42,
       "runs" : 30,
@@ -732,8 +755,8 @@
     "ruptureMinutes" : 23.266666666666666,
     "batches" : 15.766666666666667,
     "produced" : 208.93333333333334,
-    "surplusAtEnd" : 556.7333333333333,
-    "averageStock" : 560.7259259259259,
+    "surplusAtEnd" : 576.7333333333333,
+    "averageStock" : 580.7259259259259,
     "wasteExpired" : 0.0,
     "leftoverAtEnd" : 36.733333333333334,
     "grillWaitPerBatch" : 0.0,
@@ -750,8 +773,8 @@
     "ruptureMinutes" : 7.233333333333333,
     "batches" : 10.966666666666667,
     "produced" : 261.6333333333333,
-    "surplusAtEnd" : 598.3333333333334,
-    "averageStock" : 595.5596296296296,
+    "surplusAtEnd" : 618.3333333333334,
+    "averageStock" : 615.5596296296296,
     "wasteExpired" : 1.1,
     "leftoverAtEnd" : 78.33333333333333,
     "grillWaitPerBatch" : 0.0,
@@ -768,8 +791,8 @@
     "ruptureMinutes" : 9.8,
     "batches" : 44.4,
     "produced" : 206.53333333333333,
-    "surplusAtEnd" : 541.5333333333333,
-    "averageStock" : 558.0012962962962,
+    "surplusAtEnd" : 561.5333333333333,
+    "averageStock" : 578.0012962962962,
     "wasteExpired" : 0.0,
     "leftoverAtEnd" : 21.533333333333335,
     "grillWaitPerBatch" : 0.0,
@@ -786,8 +809,8 @@
     "ruptureMinutes" : 8.8,
     "batches" : 43.166666666666664,
     "produced" : 207.06666666666666,
-    "surplusAtEnd" : 542.9666666666667,
-    "averageStock" : 560.3083333333333,
+    "surplusAtEnd" : 562.9666666666667,
+    "averageStock" : 580.3083333333333,
     "wasteExpired" : 0.0,
     "leftoverAtEnd" : 22.966666666666665,
     "grillWaitPerBatch" : 0.0,
@@ -804,8 +827,8 @@
     "ruptureMinutes" : 21.6,
     "batches" : 42.53333333333333,
     "produced" : 193.46666666666667,
-    "surplusAtEnd" : 538.7,
-    "averageStock" : 554.0566666666667,
+    "surplusAtEnd" : 558.7,
+    "averageStock" : 574.0566666666667,
     "wasteExpired" : 0.0,
     "leftoverAtEnd" : 18.7,
     "grillWaitPerBatch" : 0.0,
@@ -822,8 +845,8 @@
     "ruptureMinutes" : 12.0,
     "batches" : 42.666666666666664,
     "produced" : 203.86666666666667,
-    "surplusAtEnd" : 543.1666666666666,
-    "averageStock" : 559.3981481481482,
+    "surplusAtEnd" : 563.1666666666666,
+    "averageStock" : 579.3981481481482,
     "wasteExpired" : 0.0,
     "leftoverAtEnd" : 23.166666666666668,
     "grillWaitPerBatch" : 0.0,
@@ -840,8 +863,8 @@
     "ruptureMinutes" : 4.3,
     "batches" : 45.233333333333334,
     "produced" : 215.0,
-    "surplusAtEnd" : 546.4666666666667,
-    "averageStock" : 562.6218518518519,
+    "surplusAtEnd" : 566.4666666666667,
+    "averageStock" : 582.6218518518519,
     "wasteExpired" : 0.0,
     "leftoverAtEnd" : 26.466666666666665,
     "grillWaitPerBatch" : 0.0,
@@ -858,8 +881,8 @@
     "ruptureMinutes" : 8.1,
     "batches" : 42.86666666666667,
     "produced" : 211.2,
-    "surplusAtEnd" : 545.7333333333333,
-    "averageStock" : 562.6309259259259,
+    "surplusAtEnd" : 565.7333333333333,
+    "averageStock" : 582.6309259259259,
     "wasteExpired" : 0.0,
     "leftoverAtEnd" : 25.733333333333334,
     "grillWaitPerBatch" : 0.0,
@@ -911,8 +934,8 @@
     "unmetRate" : 0.047653429602888084,
     "ruptureMinutes" : 17.5,
     "batches" : 8.433333333333334,
-    "averageStock" : 598.6431481481482,
-    "surplusAtEnd" : 603.6666666666666
+    "averageStock" : 618.6431481481482,
+    "surplusAtEnd" : 623.6666666666666
   }, {
     "windowMinutes" : 10,
     "minWindowMinutes" : 10,
@@ -921,8 +944,8 @@
     "unmetRate" : 0.01901323706377858,
     "ruptureMinutes" : 6.166666666666667,
     "batches" : 9.166666666666666,
-    "averageStock" : 614.2177777777778,
-    "surplusAtEnd" : 626.2666666666667
+    "averageStock" : 634.2177777777778,
+    "surplusAtEnd" : 646.2666666666667
   }, {
     "windowMinutes" : 10,
     "minWindowMinutes" : 10,
@@ -931,8 +954,8 @@
     "unmetRate" : 0.010589651022864018,
     "ruptureMinutes" : 3.2,
     "batches" : 9.633333333333333,
-    "averageStock" : 626.2196296296296,
-    "surplusAtEnd" : 637.4
+    "averageStock" : 646.2196296296296,
+    "surplusAtEnd" : 657.4
   }, {
     "windowMinutes" : 20,
     "minWindowMinutes" : 10,
@@ -941,8 +964,8 @@
     "unmetRate" : 0.07075812274368232,
     "ruptureMinutes" : 23.766666666666666,
     "batches" : 8.966666666666667,
-    "averageStock" : 585.082037037037,
-    "surplusAtEnd" : 584.6666666666666
+    "averageStock" : 605.082037037037,
+    "surplusAtEnd" : 604.6666666666666
   }, {
     "windowMinutes" : 20,
     "minWindowMinutes" : 10,
@@ -951,8 +974,8 @@
     "unmetRate" : 0.029843561973525876,
     "ruptureMinutes" : 10.4,
     "batches" : 9.733333333333333,
-    "averageStock" : 597.2868518518518,
-    "surplusAtEnd" : 603.4333333333333
+    "averageStock" : 617.2868518518518,
+    "surplusAtEnd" : 623.4333333333333
   }, {
     "windowMinutes" : 20,
     "minWindowMinutes" : 10,
@@ -961,8 +984,8 @@
     "unmetRate" : 0.01660649819494585,
     "ruptureMinutes" : 5.733333333333333,
     "batches" : 10.566666666666666,
-    "averageStock" : 608.262962962963,
-    "surplusAtEnd" : 615.6666666666666
+    "averageStock" : 628.262962962963,
+    "surplusAtEnd" : 635.6666666666666
   }, {
     "windowMinutes" : 30,
     "minWindowMinutes" : 10,
@@ -971,8 +994,8 @@
     "unmetRate" : 0.08832731648616124,
     "ruptureMinutes" : 32.03333333333333,
     "batches" : 9.2,
-    "averageStock" : 574.4555555555556,
-    "surplusAtEnd" : 567.0333333333333
+    "averageStock" : 594.4555555555556,
+    "surplusAtEnd" : 587.0333333333333
   }, {
     "windowMinutes" : 30,
     "minWindowMinutes" : 10,
@@ -981,8 +1004,8 @@
     "unmetRate" : 0.03682310469314079,
     "ruptureMinutes" : 14.3,
     "batches" : 10.6,
-    "averageStock" : 586.0125925925927,
-    "surplusAtEnd" : 590.9666666666667
+    "averageStock" : 606.0125925925927,
+    "surplusAtEnd" : 610.9666666666667
   }, {
     "windowMinutes" : 30,
     "minWindowMinutes" : 10,
@@ -991,8 +1014,8 @@
     "unmetRate" : 0.01901323706377858,
     "ruptureMinutes" : 7.233333333333333,
     "batches" : 10.966666666666667,
-    "averageStock" : 595.5596296296296,
-    "surplusAtEnd" : 598.3333333333334
+    "averageStock" : 615.5596296296296,
+    "surplusAtEnd" : 618.3333333333334
   }, {
     "windowMinutes" : 45,
     "minWindowMinutes" : 10,
@@ -1001,8 +1024,8 @@
     "unmetRate" : 0.1032490974729242,
     "ruptureMinutes" : 37.46666666666667,
     "batches" : 9.466666666666667,
-    "averageStock" : 569.2109259259258,
-    "surplusAtEnd" : 560.5
+    "averageStock" : 589.2109259259258,
+    "surplusAtEnd" : 580.5
   }, {
     "windowMinutes" : 45,
     "minWindowMinutes" : 10,
@@ -1011,8 +1034,8 @@
     "unmetRate" : 0.05318892900120337,
     "ruptureMinutes" : 19.133333333333333,
     "batches" : 10.5,
-    "averageStock" : 578.0405555555556,
-    "surplusAtEnd" : 576.9333333333333
+    "averageStock" : 598.0405555555556,
+    "surplusAtEnd" : 596.9333333333333
   }, {
     "windowMinutes" : 45,
     "minWindowMinutes" : 10,
@@ -1021,8 +1044,8 @@
     "unmetRate" : 0.027196149217809867,
     "ruptureMinutes" : 9.666666666666666,
     "batches" : 11.366666666666667,
-    "averageStock" : 587.4640740740741,
-    "surplusAtEnd" : 587.4333333333333
+    "averageStock" : 607.4640740740741,
+    "surplusAtEnd" : 607.4333333333333
   }, {
     "windowMinutes" : 60,
     "minWindowMinutes" : 10,
@@ -1031,8 +1054,8 @@
     "unmetRate" : 0.11636582430806258,
     "ruptureMinutes" : 41.233333333333334,
     "batches" : 10.066666666666666,
-    "averageStock" : 566.2742592592592,
-    "surplusAtEnd" : 560.9666666666667
+    "averageStock" : 586.2742592592592,
+    "surplusAtEnd" : 580.9666666666667
   }, {
     "windowMinutes" : 60,
     "minWindowMinutes" : 10,
@@ -1041,8 +1064,8 @@
     "unmetRate" : 0.0614921780986763,
     "ruptureMinutes" : 21.566666666666666,
     "batches" : 10.7,
-    "averageStock" : 572.8198148148148,
-    "surplusAtEnd" : 568.6
+    "averageStock" : 592.8198148148148,
+    "surplusAtEnd" : 588.6
   }, {
     "windowMinutes" : 60,
     "minWindowMinutes" : 10,
@@ -1051,8 +1074,8 @@
     "unmetRate" : 0.029602888086642597,
     "ruptureMinutes" : 10.3,
     "batches" : 11.5,
-    "averageStock" : 582.5198148148148,
-    "surplusAtEnd" : 582.5
+    "averageStock" : 602.5198148148148,
+    "surplusAtEnd" : 602.5
   } ],
   "warmupFloor" : [ {
     "windowMinutes" : 30,
@@ -1062,8 +1085,8 @@
     "unmetRate" : 0.01925391095066185,
     "ruptureMinutes" : 8.3,
     "batches" : 10.033333333333333,
-    "averageStock" : 612.74,
-    "surplusAtEnd" : 592.3666666666667
+    "averageStock" : 632.74,
+    "surplusAtEnd" : 612.3666666666667
   }, {
     "windowMinutes" : 30,
     "minWindowMinutes" : 5,
@@ -1072,8 +1095,8 @@
     "unmetRate" : 0.016726835138387488,
     "ruptureMinutes" : 6.7,
     "batches" : 10.9,
-    "averageStock" : 597.717037037037,
-    "surplusAtEnd" : 597.3
+    "averageStock" : 617.717037037037,
+    "surplusAtEnd" : 617.3
   }, {
     "windowMinutes" : 30,
     "minWindowMinutes" : 10,
@@ -1082,8 +1105,8 @@
     "unmetRate" : 0.01901323706377858,
     "ruptureMinutes" : 7.233333333333333,
     "batches" : 10.966666666666667,
-    "averageStock" : 595.5596296296296,
-    "surplusAtEnd" : 598.3333333333334
+    "averageStock" : 615.5596296296296,
+    "surplusAtEnd" : 618.3333333333334
   }, {
     "windowMinutes" : 30,
     "minWindowMinutes" : 30,
@@ -1092,8 +1115,8 @@
     "unmetRate" : 0.019855595667870037,
     "ruptureMinutes" : 7.133333333333334,
     "batches" : 11.033333333333333,
-    "averageStock" : 594.4298148148149,
-    "surplusAtEnd" : 597.9333333333333
+    "averageStock" : 614.4298148148149,
+    "surplusAtEnd" : 617.9333333333333
   } ],
   "divergence" : {
     "profileScales" : [ 1.0, 0.5, 1.5 ],

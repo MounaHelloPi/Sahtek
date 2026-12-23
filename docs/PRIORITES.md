@@ -21,7 +21,7 @@ Tranches 1 et 2 (squelette, moteur « rythme », simulateur). Tranche 3 côté c
 3. Valider une à une les 9 corrections de la relecture UI (`ux-mobile/relecture-non-appliquee.md`) et les suggestions du rapport QA (`qa-ux/`). Rien n'est appliqué sans sa validation.
 4. Créer les comptes Neon, Render, Cloudflare Pages (`docs/deploiement-gratuit.md`) et choisir `SAHTEK_ADMIN_PIN`.
 5. Remplacer le faux numéro `+216 71 000 000` (FR-47).
-6. Valider les valeurs opérationnelles des 26 portions ajoutées (stock, seuils, lots, délais : valeurs par défaut simulées). **Saisie codée** (Paramétrage > Portions, FR-55, ADR 0025) : il reste à les relire et les valider à l'écran.
+6. Valider les valeurs opérationnelles des 27 portions ajoutées (stock, seuils, lots, délais : valeurs par défaut simulées). **Saisie codée** (Paramétrage > Portions, FR-55, ADR 0025) : il reste à les relire et les valider à l'écran.
 7. ~~Arabe et « Mrigel »~~ : tranché le 23 déc. Pas de lettres arabes avant la livraison (FR-40 mis à jour) ; « Mrigel » gardé.
 8. ~~Plafond de quantité à la caisse~~ : décidé le 23 déc., 20 boîtes par commande et 10 éléments par boîte par défaut, réglables dans le paramétrage de la cuisine (le relevé QA a passé 61 escalopes). Lecture à confirmer : 10 par boîte ou 10 par plat. **Fait** (PR 35, 23 déc.) : plafonds en configuration et dans le paramétrage de la cuisine, vérifiés par le serveur. Reste à vérifier à l'écran : le front affiche-t-il la limite ?
 9. ~~Calendrier de la bêta~~ : validé le 23 déc. Proches vers le 5 janvier, partage public (LinkedIn) avant le gel du 11 janvier.

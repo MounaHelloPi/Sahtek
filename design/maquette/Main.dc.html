@@ -478,7 +478,7 @@ class Component extends DCLogic {
       { id: "sans", cat: "Pains", name: "Pain sans gluten", price: 1.5, tone: "#DCCDA6", tone2: "#F2E7C9" },
       { id: "riz", cat: "Féculents", name: "Riz", price: 1.5, tone: "#EFE6CF", tone2: "#FFFFFF" },
       { id: "boulgour", cat: "Féculents", name: "Boulgour", price: 2, tone: "#C69A5B", tone2: "#E3C58F" },
-      { id: "patate", cat: "Féculents", name: "Pommes de terre", price: 1.5, tone: "#E2C78A", tone2: "#F1E0B4" },
+      { id: "patate", cat: "Féculents", name: "Potatoes au paprika fumé", price: 1.5, tone: "#D9894A", tone2: "#F0C48A" },
       { id: "merguez", cat: "Protéines", name: "Merguez maison", price: 5, tone: "#B5503A", tone2: "#D98B6B" },
       { id: "donut", cat: "Protéines", name: "Chicken donut maison", price: 4, tone: "#D9A25E", tone2: "#F0CE95" },
       { id: "kefta", cat: "Protéines", name: "Kefta grillée", price: 5, tone: "#A0553C", tone2: "#C98770" },
@@ -495,6 +495,7 @@ class Component extends DCLogic {
       { id: "saltun", cat: "Salades", name: "Salade tunisienne", price: 2.5, tone: "#D4533B", tone2: "#86A05B" },
       { id: "salrouge", cat: "Salades", name: "Salade rouge", price: 2.5, tone: "#9B2C4F", tone2: "#C46A86" },
       { id: "sallentilles", cat: "Salades", name: "Salade de lentilles", price: 2.5, tone: "#8C6A3D", tone2: "#B99466" },
+      { id: "omek", cat: "Salades", name: "Omek houria", price: 2.5, tone: "#E08A3C", tone2: "#F2B877" },
     ];
   }
   fmt(n) { const m = Math.round(n * 1000); return (m % 10 ? (m / 1000).toFixed(3) : (m / 1000).toFixed(2)).replace(".", ",") + " DT"; }
@@ -503,7 +504,7 @@ class Component extends DCLogic {
     return { boxes: n, cost: n * 0.6 };
   }
   soldOf(id) {
-    const v = { escalope: 98, poulet: 91, saute: 84, complet: 70, normal: 70, grecque: 66, riz: 61, patate: 61, chak: 55, thon: 52, vapeur: 48, meshouia: 44, boulgour: 40, merguez: 38, donut: 36, kefta: 33, brochpoulet: 31, boulettes: 25, houmous: 24, oeufs: 22, crevettes: 20, poisson: 18, falafel: 15, lentilles: 12, sans: 9, harico: 28, saltun: 26, salrouge: 26, sallentilles: 26, };
+    const v = { escalope: 98, poulet: 91, saute: 84, complet: 70, normal: 70, grecque: 66, riz: 61, patate: 61, chak: 55, thon: 52, vapeur: 48, meshouia: 44, boulgour: 40, merguez: 38, donut: 36, kefta: 33, brochpoulet: 31, boulettes: 25, houmous: 24, oeufs: 22, crevettes: 20, poisson: 18, falafel: 15, lentilles: 12, sans: 9, harico: 28, saltun: 26, salrouge: 26, sallentilles: 26, omek: 26, };
     return v[id] || 0;
   }
   // Niveaux estimés par portion, de 0 à 3 : [fibres, fer, magnésium, calcium, vitamine C, vitamine A]. Valeurs d'exemple à faire valider.
@@ -515,7 +516,7 @@ class Component extends DCLogic {
       crevettes: [0,1,1,1,0,0], oeufs: [0,1,0,1,0,1], poisson: [0,0,1,0,0,0],
       falafel: [2,2,2,1,0,0], brochpoulet: [0,1,1,0,1,0], boulettes: [0,1,1,0,0,0],
       grecque: [1,0,0,2,2,1], houmous: [2,2,2,1,0,0], lentilles: [3,3,2,0,0,0], 
-      harico: [2,1,1,1,2,1], saltun: [1,0,0,0,3,1], salrouge: [1,0,0,0,3,1], sallentilles: [1,0,0,0,3,1], 
+      harico: [2,1,1,1,2,1], saltun: [1,0,0,0,3,1], salrouge: [1,0,0,0,3,1], sallentilles: [1,0,0,0,3,1], omek: [1,0,0,0,3,1], 
     };
     return m[id] || [0,0,0,0,0,0];
   }
@@ -530,7 +531,7 @@ class Component extends DCLogic {
       meshouia: "Poivron et tomate grillés, ail, piment doux, huile d'olive",
       complet: "Farine complète, eau, levain, sel", normal: "Farine, eau, levure, sel",
       sans: "Farine sans gluten, eau, levure, sel",
-      riz: "Riz cuit, sel", patate: "Pommes de terre cuites, sel",
+      riz: "Riz cuit, sel", patate: "Pommes de terre, paprika fumé, huile d'olive, sel",
       boulgour: "Boulgour cuit, sel",
       merguez: "Viande hachée, harissa, cumin, coriandre, ail",
       donut: "Poulet haché, flocons d'avoine, œuf, ail, herbes",
@@ -545,21 +546,21 @@ class Component extends DCLogic {
       houmous: "Pois chiches, tahini, citron, ail",
       lentilles: "Lentilles, oignon, cumin",
       harico: "Haricots verts, ail, huile d'olive",
-      saltun: "Tomate, concombre, poivron, oignon, piment, huile d'olive", salrouge: "Betterave, carottes, salade", sallentilles: "Lentilles, salade, huile d'olive",
+      saltun: "Tomate, concombre, poivron, oignon, piment, huile d'olive", salrouge: "Betterave, carottes, salade", sallentilles: "Lentilles, salade, huile d'olive", omek: "Carottes cuites, ail, huile d'olive, épices",
     };
     return c[id] || "";
   }
   giOf(id) {
-    const g = { escalope: ["Sans glucides", 0], poulet: ["Sans glucides", 0], thon: ["Sans glucides", 0], saute: ["IG bas", 1], vapeur: ["IG bas", 1], chak: ["IG bas", 1], meshouia: ["IG bas", 1], riz: ["IG ≈ 60 · moyen", 2], patate: ["IG ≈ 60 · moyen", 2], boulgour: ["IG ≈ 48 · bas", 1], complet: ["IG ≈ 60 · moyen", 2], normal: ["IG ≈ 60 · moyen", 2], sans: ["IG ≈ 75 · élevé", 3], merguez: ["Sans glucides", 0], kefta: ["Sans glucides", 0], crevettes: ["Sans glucides", 0], oeufs: ["Sans glucides", 0], poisson: ["Sans glucides", 0], brochpoulet: ["Sans glucides", 0], boulettes: ["Sans glucides", 0], donut: ["IG non évalué", 0], falafel: ["IG non évalué", 0], grecque: ["IG bas", 1], houmous: ["IG bas", 1], lentilles: ["IG ≈ 30 · bas", 1], harico: ["IG bas", 1], saltun: ["IG bas", 1], salrouge: ["IG bas", 1], sallentilles: ["IG bas", 1], };
+    const g = { escalope: ["Sans glucides", 0], poulet: ["Sans glucides", 0], thon: ["Sans glucides", 0], saute: ["IG bas", 1], vapeur: ["IG bas", 1], chak: ["IG bas", 1], meshouia: ["IG bas", 1], riz: ["IG ≈ 60 · moyen", 2], patate: ["IG ≈ 60 · moyen", 2], boulgour: ["IG ≈ 48 · bas", 1], complet: ["IG ≈ 60 · moyen", 2], normal: ["IG ≈ 60 · moyen", 2], sans: ["IG ≈ 75 · élevé", 3], merguez: ["Sans glucides", 0], kefta: ["Sans glucides", 0], crevettes: ["Sans glucides", 0], oeufs: ["Sans glucides", 0], poisson: ["Sans glucides", 0], brochpoulet: ["Sans glucides", 0], boulettes: ["Sans glucides", 0], donut: ["IG non évalué", 0], falafel: ["IG non évalué", 0], grecque: ["IG bas", 1], houmous: ["IG bas", 1], lentilles: ["IG ≈ 30 · bas", 1], harico: ["IG bas", 1], saltun: ["IG bas", 1], salrouge: ["IG bas", 1], sallentilles: ["IG bas", 1], omek: ["IG bas", 1], };
     const x = g[id] || ["", 0];
     return { t: x[0], fg: ["#4A5A73", "#2E6B3F", "#8A5A00", "#8E1F14"][x[1]] };
   }
   protOf(id) {
-    const p = { escalope: 37, poulet: 40, thon: 33, saute: 3, vapeur: 3, chak: 12, meshouia: 2, complet: 7, normal: 7, sans: 3, riz: 4, patate: 4, boulgour: 5, merguez: 18, donut: 16, kefta: 24, crevettes: 18, oeufs: 12, poisson: 29, falafel: 11, brochpoulet: 34, boulettes: 24, grecque: 6, houmous: 5, lentilles: 13, harico: 2, saltun: 2, salrouge: 2, sallentilles: 2, };
+    const p = { escalope: 37, poulet: 40, thon: 33, saute: 3, vapeur: 3, chak: 12, meshouia: 2, complet: 7, normal: 7, sans: 3, riz: 4, patate: 4, boulgour: 5, merguez: 18, donut: 16, kefta: 24, crevettes: 18, oeufs: 12, poisson: 29, falafel: 11, brochpoulet: 34, boulettes: 24, grecque: 6, houmous: 5, lentilles: 13, harico: 2, saltun: 2, salrouge: 2, sallentilles: 2, omek: 2, };
     return p[id] || 0;
   }
   qtyOf(id) {
-    const q = { escalope: "120 g", poulet: "150 g", thon: "120 g", saute: "150 g", vapeur: "150 g", chak: "200 g", meshouia: "120 g", complet: "2 tranches", normal: "2 tranches", sans: "2 tranches", riz: "150 g", patate: "150 g", boulgour: "150 g", merguez: "4 pièces", donut: "3 pièces", kefta: "3 pièces", crevettes: "120 g", oeufs: "2 pièces", poisson: "120 g", falafel: "4 pièces", brochpoulet: "2 pièces", boulettes: "4 pièces", grecque: "200 g", houmous: "60 g", lentilles: "150 g", harico: "100 g", saltun: "150 g", salrouge: "150 g", sallentilles: "150 g", };
+    const q = { escalope: "120 g", poulet: "150 g", thon: "120 g", saute: "150 g", vapeur: "150 g", chak: "200 g", meshouia: "120 g", complet: "2 tranches", normal: "2 tranches", sans: "2 tranches", riz: "150 g", patate: "150 g", boulgour: "150 g", merguez: "4 pièces", donut: "3 pièces", kefta: "3 pièces", crevettes: "120 g", oeufs: "2 pièces", poisson: "120 g", falafel: "4 pièces", brochpoulet: "2 pièces", boulettes: "4 pièces", grecque: "200 g", houmous: "60 g", lentilles: "150 g", harico: "100 g", saltun: "150 g", salrouge: "150 g", sallentilles: "150 g", omek: "150 g", };
     return q[id] || "";
   }
   componentDidMount() {
@@ -909,7 +910,7 @@ class Component extends DCLogic {
     return tol > 0 && Math.abs(a.length - b.length) <= tol && this.lev(a, b) <= tol;
   }
   findItems(tokens) {
-    const AL = [["pain*", "pain"], ["salade*", "salade"], ["meshouia", "salade mechouia"], ["meshouia", "slata mechouia"], ["escalope", "escalope"], ["poulet", "poulet marine"], ["poulet", "poulet"], ["thon", "thon"], ["saute", "legumes sautes"], ["saute", "legumes saute"], ["vapeur", "legumes vapeur"], ["chak", "chakchouka"], ["meshouia", "mechouia"], ["meshouia", "meshouia"], ["complet", "pain complet"], ["normal", "pain normal"], ["sans", "pain sans gluten"], ["sans", "sans gluten"], ["riz", "riz"], ["boulgour", "boulgour"], ["boulgour", "bourghol"], ["boulgour", "borghoul"], ["boulgour", "borghol"], ["patate", "pommes de terre"], ["patate", "pomme de terre"], ["patate", "patates"], ["patate", "potates"], ["salrouge", "salade rouge"], ["sallentilles", "salade de lentilles"], ["merguez", "merguez"], ["donut", "chicken donut"], ["donut", "donut"], ["kefta", "kefta"], ["crevettes", "crevettes"], ["oeufs", "oeufs"], ["oeufs", "oeuf"], ["poisson", "poisson"], ["falafel", "falafel"], ["brochpoulet", "brochette de poulet"], ["brochpoulet", "brochette poulet"], ["boulettes", "boulettes"], ["grecque", "salade grecque"], ["grecque", "grecque"], ["houmous", "houmous"], ["lentilles", "lentilles"], ["harico", "haricots verts"], ["harico", "haricots"], ["saltun", "salade tunisienne"], ["saltun", "tunisienne"], ];
+    const AL = [["pain*", "pain"], ["salade*", "salade"], ["meshouia", "salade mechouia"], ["meshouia", "slata mechouia"], ["escalope", "escalope"], ["poulet", "poulet marine"], ["poulet", "poulet"], ["thon", "thon"], ["saute", "legumes sautes"], ["saute", "legumes saute"], ["vapeur", "legumes vapeur"], ["chak", "chakchouka"], ["meshouia", "mechouia"], ["meshouia", "meshouia"], ["complet", "pain complet"], ["normal", "pain normal"], ["sans", "pain sans gluten"], ["sans", "sans gluten"], ["riz", "riz"], ["boulgour", "boulgour"], ["boulgour", "bourghol"], ["boulgour", "borghoul"], ["boulgour", "borghol"], ["patate", "pommes de terre"], ["patate", "pomme de terre"], ["patate", "patates"], ["patate", "potates"], ["salrouge", "salade rouge"], ["sallentilles", "salade de lentilles"], ["omek", "omek houria"], ["omek", "torchi"], ["patate", "potatoes"], ["merguez", "merguez"], ["donut", "chicken donut"], ["donut", "donut"], ["kefta", "kefta"], ["crevettes", "crevettes"], ["oeufs", "oeufs"], ["oeufs", "oeuf"], ["poisson", "poisson"], ["falafel", "falafel"], ["brochpoulet", "brochette de poulet"], ["brochpoulet", "brochette poulet"], ["boulettes", "boulettes"], ["grecque", "salade grecque"], ["grecque", "grecque"], ["houmous", "houmous"], ["lentilles", "lentilles"], ["harico", "haricots verts"], ["harico", "haricots"], ["saltun", "salade tunisienne"], ["saltun", "tunisienne"], ];
     const hits = [];
     AL.forEach((a) => {
       const w = a[1].split(" ");

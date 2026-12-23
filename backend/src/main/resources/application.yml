@@ -210,7 +210,7 @@ sahtek:
     - { id: normal, name: "Pain normal", category: BREAD, price: 0.200, initial-stock: 20, alert-threshold: 5, batch-size: 10, production-delay-minutes: 8, batch-capacity: 5, max-batch: 30, min-stock: 3, unit: PIECE, quantity: 2, glycemic-index: 60, hourly-profile: {"11": 0.25, "12": 0.625, "13": 0.25, "14": 0.25} }
     - { id: sans, name: "Pain sans gluten", category: BREAD, price: 1.500, initial-stock: 20, alert-threshold: 5, batch-size: 10, production-delay-minutes: 8, batch-capacity: 5, max-batch: 30, min-stock: 3, unit: PIECE, quantity: 2, glycemic-index: 75, hourly-profile: {"11": 0.25, "12": 0.625, "13": 0.25, "14": 0.25} }
     - { id: riz, name: "Riz", category: STARCH, price: 1.500, initial-stock: 20, alert-threshold: 5, batch-size: 10, production-delay-minutes: 8, batch-capacity: 5, max-batch: 30, min-stock: 3, unit: GRAM, quantity: 150, glycemic-index: 60, hourly-profile: {"11": 0.25, "12": 0.625, "13": 0.25, "14": 0.25} }
-    - { id: patate, name: "Pommes de terre", category: STARCH, price: 1.500, initial-stock: 20, alert-threshold: 5, batch-size: 10, production-delay-minutes: 8, batch-capacity: 5, max-batch: 30, min-stock: 3, unit: GRAM, quantity: 150, glycemic-index: 60, hourly-profile: {"11": 0.25, "12": 0.625, "13": 0.25, "14": 0.25} }
+    - { id: patate, name: "Potatoes au paprika fumé", category: STARCH, price: 1.500, initial-stock: 20, alert-threshold: 5, batch-size: 10, production-delay-minutes: 8, batch-capacity: 5, max-batch: 30, min-stock: 3, unit: GRAM, quantity: 150, glycemic-index: 60, hourly-profile: {"11": 0.25, "12": 0.625, "13": 0.25, "14": 0.25} }
     - { id: merguez, name: "Merguez maison", category: PROTEIN, price: 5.000, initial-stock: 20, alert-threshold: 5, batch-size: 10, production-delay-minutes: 8, batch-capacity: 5, max-batch: 30, min-stock: 3, unit: PIECE, quantity: 4, protein-grams: 18, hourly-profile: {"11": 0.25, "12": 0.625, "13": 0.25, "14": 0.25} }
     - { id: donut, name: "Chicken donut maison", category: PROTEIN, price: 4.000, initial-stock: 20, alert-threshold: 5, batch-size: 10, production-delay-minutes: 8, batch-capacity: 5, max-batch: 30, min-stock: 3, unit: PIECE, quantity: 3, protein-grams: 16, hourly-profile: {"11": 0.25, "12": 0.625, "13": 0.25, "14": 0.25} }
     - { id: kefta, name: "Kefta grillée", category: PROTEIN, price: 5.000, initial-stock: 20, alert-threshold: 5, batch-size: 10, production-delay-minutes: 8, batch-capacity: 5, max-batch: 30, min-stock: 3, unit: PIECE, quantity: 3, protein-grams: 24, hourly-profile: {"11": 0.25, "12": 0.625, "13": 0.25, "14": 0.25} }
@@ -227,6 +227,7 @@ sahtek:
     - { id: saltun, name: "Salade tunisienne", category: SALAD, price: 2.500, initial-stock: 20, alert-threshold: 5, batch-size: 10, production-delay-minutes: 8, batch-capacity: 5, max-batch: 30, min-stock: 3, unit: GRAM, quantity: 150, hourly-profile: {"11": 0.25, "12": 0.625, "13": 0.25, "14": 0.25} }
     - { id: salrouge, name: "Salade rouge", category: SALAD, price: 2.500, initial-stock: 20, alert-threshold: 5, batch-size: 10, production-delay-minutes: 8, batch-capacity: 5, max-batch: 30, min-stock: 3, unit: GRAM, quantity: 150, hourly-profile: {"11": 0.25, "12": 0.625, "13": 0.25, "14": 0.25} }
     - { id: sallentilles, name: "Salade de lentilles", category: SALAD, price: 2.500, initial-stock: 20, alert-threshold: 5, batch-size: 10, production-delay-minutes: 8, batch-capacity: 5, max-batch: 30, min-stock: 3, unit: GRAM, quantity: 150, hourly-profile: {"11": 0.25, "12": 0.625, "13": 0.25, "14": 0.25} }
+    - { id: omek, name: "Omek houria", category: SALAD, price: 2.500, initial-stock: 20, alert-threshold: 5, batch-size: 10, production-delay-minutes: 8, batch-capacity: 5, max-batch: 30, min-stock: 3, unit: GRAM, quantity: 150, hourly-profile: {"11": 0.25, "12": 0.625, "13": 0.25, "14": 0.25} }
 
   # Scénario du simulateur : HYPOTHÈSES simulées, à valider (SPEC § 12 : volume au rush à confirmer).
   simulator:
@@ -287,6 +288,7 @@ sahtek:
       saltun: 0
       salrouge: 0
       sallentilles: 0
+      omek: 0
     seed: 42
     runs: 30
     # Test de robustesse du profil horaire : on le fausse (× ces facteurs) pour voir si la politique tendance tient.

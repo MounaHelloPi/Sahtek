@@ -67,9 +67,9 @@ class PortionSettingsTest extends PostgresTestBase {
     }
 
     @Test
-    void laListeMontreLes29PortionsAvecLeursValeursEnVigueur() throws Exception {
+    void laListeMontreLes30PortionsAvecLeursValeursEnVigueur() throws Exception {
         mvc.perform(get("/api/portion-settings").session(cuisine)).andExpect(status().isOk())
-                .andExpect(jsonPath("$.portions.length()").value(29))
+                .andExpect(jsonPath("$.portions.length()").value(30))
                 .andExpect(jsonPath("$.portions[?(@.id=='escalope')].stock").value(30))
                 .andExpect(jsonPath("$.portions[?(@.id=='escalope')].low").value(8))
                 .andExpect(jsonPath("$.portions[?(@.id=='escalope')].lot").value(48))

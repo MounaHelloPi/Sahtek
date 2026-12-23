@@ -31,7 +31,7 @@ Chaque portion a un identifiant (catalogue) et des alias. Les alias sont tirés 
 | sans | « pain sans gluten », « sans gluten », « pain sans » |
 | riz | « riz » |
 | boulgour | « boulgour », « borghoul », « borghol » |
-| patate | « pommes de terre », « pomme de terre », « patate(s) », « potates » |
+| patate | « potatoes (au paprika fumé) », « pommes de terre », « pomme de terre », « patate(s) », « potates » |
 | merguez | « merguez » |
 | donut | « chicken donut », « donut » |
 | kefta | « kefta » |
@@ -47,11 +47,12 @@ Chaque portion a un identifiant (catalogue) et des alias. Les alias sont tirés 
 | harico | « haricots verts », « harico » |
 | saltun | « salade tunisienne », « tunisienne » |
 | salrouge | « salade rouge », « rouge » |
+| omek | « omek houria », « torchi » |
 | sallentilles | « salade de lentilles », « salade lentilles » |
 
 **Correspondance floue** : tolérance d'une faute (distance de Levenshtein ≤ 1 pour un mot de 4 à 6 lettres, ≤ 2 au-delà). Pas de correspondance floue sur les mots de 3 lettres ou moins.
 
-**Ambiguïté** : si un mot correspond à plusieurs portions (« salade », « poulet », « pain »), Sami **demande** lesquelles (« Tu veux la salade méchouia, grecque, tunisienne, rouge ou de lentilles ? »). Il ne choisit pas.
+**Ambiguïté** : si un mot correspond à plusieurs portions (« salade », « poulet », « pain »), Sami **demande** lesquelles (« Tu veux la salade méchouia, grecque, tunisienne, rouge, de lentilles ou l'omek houria ? »). Il ne choisit pas.
 
 **Hors catalogue** : une portion inconnue n'est jamais ajoutée. Sami répond : « Samahni, je n'ai pas cette portion. Tu peux choisir parmi : … » (liste courte, 3 à 5 noms).
 
@@ -100,7 +101,7 @@ Ton : humain et chaleureux, français simple, quelques mots de darija (« Ahla �
 | Proposition | « Je te propose : Boîte 1 : 1 escalope grillée, 1 salade méchouia. Boîte 2 : … Ajouter à mes boîtes ? » |
 | Portion épuisée | « Le riz est bientôt de retour. Je ne l'ajoute pas. » |
 | Portion partielle | **À trancher** (voir point 2 ci-dessous). Proposition : « Je n'en ai pas assez pour tout. J'en mets 2 sur 3. » |
-| Ambiguïté | « Tu veux quelle salade ? La méchouia, la grecque, la tunisienne, la rouge ou celle de lentilles ? » |
+| Ambiguïté | « Tu veux quelle salade ? La méchouia, la grecque, la tunisienne, la rouge, celle de lentilles ou l'omek houria ? » |
 | Portion inconnue | « Samahni, je n'ai pas cette portion. Tu peux choisir parmi : escalope, poulet mariné, thon grillé… » |
 | Pas compris | « Samahni, je n'ai pas bien compris. Dis-moi les portions par leur nom, par exemple « 2 boîtes avec escalope et méchouia ». » |
 | Confirmation | « Ajouté à tes boîtes. Tu peux encore changer : « enlève le pain de la boîte 2 ». » |

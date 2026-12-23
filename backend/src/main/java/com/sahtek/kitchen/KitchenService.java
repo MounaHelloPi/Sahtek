@@ -2,6 +2,7 @@ package com.sahtek.kitchen;
 
 import com.sahtek.catalogstock.CatalogProperties;
 import com.sahtek.catalogstock.CatalogProperties.PortionConfig;
+import com.sahtek.access.SessionUser;
 import com.sahtek.catalogstock.StockService;
 import com.sahtek.catalogstock.StockSnapshot;
 import com.sahtek.catalogstock.StockSnapshot.Bac;
@@ -29,6 +30,7 @@ import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 import java.util.TreeMap;
 import java.util.UUID;
@@ -52,10 +54,12 @@ public class KitchenService {
     private final KitchenProperties propsFile;
     private final SettingsService settings;
     private final Clock clock;
+    private final KitchenControl control;
     private final UnconfirmedAlerts unconfirmed = new UnconfirmedAlerts();
 
     public KitchenService(StockService stock, CatalogProperties catalog, LaunchPolicy policy, EventJournal journal,
-                          KitchenProperties propsFile, SettingsService settings, Clock clock) {
+                          KitchenProperties propsFile, SettingsService settings, KitchenControl control, Clock clock) {
+        this.control = control;
         this.stock = stock;
         this.catalog = catalog;
         this.policy = policy;
@@ -77,13 +81,14 @@ public class KitchenService {
         Instant historyStart = snap.firstEventAt() == null ? now : snap.firstEventAt();
         record Found(PortionConfig portion, int remaining, Launch launch) {}
         List<Found> found = new ArrayList<>();
+        double factor = control.demand().multiplier();
+        var closed = control.closed();
         for (PortionConfig p : catalog.catalog()) {
-            int remaining = snap.ready().getOrDefault(p.id(), 0);
-            List<Sale> sales = snap.sales().getOrDefault(p.id(), List.of()).stream()
-                    .map(s -> new Sale(s.at(), s.quantity())).toList();
-            var input = new LaunchInput(p.id(), remaining, snap.inProgress().getOrDefault(p.id(), 0), sales, now,
-                    historyStart);
-            policy.decide(input).ifPresent(l -> found.add(new Found(p, remaining, l)));
+            if (closed.containsKey(p.id())) {
+                continue; // fermée en vitrine : pas d'alerte « à lancer » tant que la cuisine ne l'a pas rouverte
+            }
+            proposal(p, snap, now, historyStart, factor).ifPresent(l -> found.add(
+                    new Found(p, snap.ready().getOrDefault(p.id(), 0), l)));
         }
         int escalation = props().escalationMinutes();
         Set<String> alerting = found.stream().map(f -> f.portion().id()).collect(Collectors.toSet());
@@ -99,6 +104,16 @@ public class KitchenService {
                 .thenComparing(Alert::name)).toList();
     }
 
+    /** Proposition du moteur pour une portion, avec la correction de rythme en vigueur (FR-20). */
+    private Optional<Launch> proposal(PortionConfig p, StockSnapshot snap, Instant now, Instant historyStart,
+                                      double factor) {
+        List<Sale> sales = snap.sales().getOrDefault(p.id(), List.of()).stream()
+                .map(s -> new Sale(s.at(), s.quantity())).toList();
+        var input = new LaunchInput(p.id(), snap.ready().getOrDefault(p.id(), 0),
+                snap.inProgress().getOrDefault(p.id(), 0), sales, now, historyStart, factor);
+        return policy.decide(input);
+    }
+
     /**
      * Vitrine vue par la cuisine : bacs, âge, fraîcheur et ce qui demande l'attention. Triée par priorité (FR-43).
      * Les quantités restent ici : jamais exposées au client (ADR 0010).
@@ -107,6 +122,7 @@ public class KitchenService {
         StockSnapshot snap = stock.snapshot();
         Instant now = clock.instant();
         KitchenProperties props = props();
+        var closed = control.closed();
         return catalog.catalog().stream().map(p -> {
             int ready = snap.ready().getOrDefault(p.id(), 0);
             int inProgress = snap.inProgress().getOrDefault(p.id(), 0);
@@ -130,8 +146,11 @@ public class KitchenService {
                 why.put(4, "En cuisson");
             }
             int priority = why.isEmpty() ? PRIORITY_NONE : why.firstKey();
+            var closure = closed.get(p.id());
+            String substitute = closure == null || closure.substituteId() == null ? null
+                    : catalog.require(closure.substituteId()).name();
             return new ComponentView(p.id(), p.name(), ready, inProgress, p.alertThreshold(), bacs,
-                    List.copyOf(why.values()), priority);
+                    List.copyOf(why.values()), priority, closure != null, substitute, p.maxBatch());
         }).sorted(Comparator.comparingInt(ComponentView::priority).thenComparing(ComponentView::name)).toList();
     }
 
@@ -202,7 +221,7 @@ public class KitchenService {
 
     /** Retrait ou casse d'une quantité de portions prêtes (FR-15). Consomme les bacs les plus anciens d'abord. */
     @Transactional
-    public void discard(String portionId, int quantity) {
+    public long discard(SessionUser user, String portionId, int quantity) {
         catalog.require(portionId);
         journal.lockForWrite();
         int ready = stock.currentStock().getOrDefault(portionId, 0);
@@ -210,17 +229,18 @@ public class KitchenService {
             throw new ResponseStatusException(HttpStatus.CONFLICT,
                     "Il n'y a que " + ready + " portion(s) prêtes à retirer");
         }
-        journal.append(EventTypes.STOCK_DISCARDED, 1, Map.of("portionId", portionId, "quantity", quantity));
+        return journal.append(EventTypes.STOCK_DISCARDED, 1, KitchenControl.actor(user,
+                Map.of("portionId", portionId, "quantity", quantity)));
     }
 
     /** « Retirer le bac » : le bac entier, restant compris, sort de la vitrine (FR-10, FR-43). */
     @Transactional
-    public void discardBac(String bacId) {
+    public long discardBac(SessionUser user, String bacId) {
         journal.lockForWrite();
         Bac bac = stock.snapshot().bacs().stream().filter(b -> b.bacId().equals(bacId)).findFirst()
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Bac inconnu ou déjà vide"));
-        journal.append(EventTypes.STOCK_DISCARDED, 1, Map.of("portionId", bac.portionId(),
-                "quantity", bac.remaining(), "bacId", bac.bacId()));
+        return journal.append(EventTypes.STOCK_DISCARDED, 1, KitchenControl.actor(user, Map.of("portionId",
+                bac.portionId(), "quantity", bac.remaining(), "bacId", bac.bacId())));
     }
 
     public List<BatchView> openBatches() {
@@ -231,24 +251,42 @@ public class KitchenService {
         }).toList();
     }
 
-    /** « Lancé » (FR-13) : portions en cuisson, pas encore vendables ; plus de 2e alerte pour ce lot. */
+    /** Lot lancé : son identifiant, et l'événement du journal (pour « Annuler » et la raison facultative). */
+    public record StartedBatch(String batchId, long eventId) {}
+
+    /**
+     * « Lancé » (FR-13) : portions en cuisson, pas encore vendables ; plus de 2e alerte pour ce lot. La taille est
+     * libre de 1 au lot maximal de la portion ; un écart avec la proposition du moteur est noté (FR-20).
+     */
     @Transactional
-    public String startBatch(String portionId, int quantity) {
-        catalog.require(portionId);
+    public StartedBatch startBatch(SessionUser user, String portionId, int quantity) {
+        PortionConfig p = catalog.require(portionId);
+        if (quantity > p.maxBatch()) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
+                    "Un lot de " + p.name() + " est limité à " + p.maxBatch() + " portions.");
+        }
         journal.lockForWrite();
+        StockSnapshot snap = stock.snapshot();
+        Instant now = clock.instant();
+        Instant historyStart = snap.firstEventAt() == null ? now : snap.firstEventAt();
+        Optional<Launch> suggested = proposal(p, snap, now, historyStart, control.demand().multiplier());
         String batchId = UUID.randomUUID().toString();
-        journal.append(EventTypes.BATCH_STARTED, 1,
-                Map.of("batchId", batchId, "portionId", portionId, "quantity", quantity));
-        return batchId;
+        Map<String, Object> payload = new java.util.LinkedHashMap<>();
+        payload.put("batchId", batchId);
+        payload.put("portionId", portionId);
+        payload.put("quantity", quantity);
+        suggested.ifPresent(l -> payload.put("suggested", l.quantity()));
+        long eventId = journal.append(EventTypes.BATCH_STARTED, 1, KitchenControl.actor(user, payload));
+        return new StartedBatch(batchId, eventId);
     }
 
     /** « Prêt » (FR-13) : le stock vendable augmente de la quantité du lot. */
     @Transactional
-    public void batchReady(String batchId) {
+    public long batchReady(SessionUser user, String batchId) {
         journal.lockForWrite();
         var batch = stock.snapshot().openBatches().stream().filter(b -> b.batchId().equals(batchId)).findFirst()
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Lot inconnu ou déjà prêt"));
-        journal.append(EventTypes.BATCH_READY, 1,
-                Map.of("batchId", batchId, "portionId", batch.portionId(), "quantity", batch.quantity()));
+        return journal.append(EventTypes.BATCH_READY, 1, KitchenControl.actor(user,
+                Map.of("batchId", batchId, "portionId", batch.portionId(), "quantity", batch.quantity())));
     }
 }

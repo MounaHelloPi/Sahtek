@@ -43,6 +43,12 @@ sahtek:
     max-quality-minutes: 120     # durée max de qualité d'un bac en vitrine, par défaut
     quality-warning-percent: 75  # à partir de ce pourcentage de la durée max : « fraîcheur avancée »
     quality-overrides: {}        # durée max propre à une portion, ex. { escalope: 90 }
+  # Mode manuel (FR-20) : bornes du rythme attendu et délai d'annulation. Hypothèses SIMULÉES.
+  kitchen-control:
+    demand-min: 0.5
+    demand-max: 2.0
+    demand-max-minutes: 120
+    undo-seconds: 10
   # Caisse (FR-32, FR-41, FR-42) : tarifs et délais d'EXEMPLE, à confirmer.
   checkout:
     packaging-per-box: 0.600        # emballage facturé par boîte remplie (boîte + sac individuel)

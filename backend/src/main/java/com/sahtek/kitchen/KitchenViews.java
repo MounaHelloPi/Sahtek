@@ -27,9 +27,12 @@ public final class KitchenViews {
     /**
      * Une portion dans l'écran « vitrine » cuisine. {@code reasons} : libellés de ce qui demande l'attention,
      * dans l'ordre de priorité ; vide si rien à surveiller. {@code priority} : 0 = le plus urgent, 9 = rien.
+     * {@code closed} : fermée au client (« Bientôt de retour »), {@code substituteName} : portion recommandée à la place
+     * ({@code null} si aucune), {@code maxBatch} : taille maximale d'un lot (FR-20).
      */
     public record ComponentView(String portionId, String name, int ready, int inProgress, int alertThreshold,
-                                List<BacView> bacs, List<String> reasons, int priority) {}
+                                List<BacView> bacs, List<String> reasons, int priority, boolean closed,
+                                String substituteName, int maxBatch) {}
 
     public record ItemView(String portionId, String name, int quantity) {}
 

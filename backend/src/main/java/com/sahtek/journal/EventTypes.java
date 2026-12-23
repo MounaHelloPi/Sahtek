@@ -12,6 +12,22 @@ public final class EventTypes {
     /** Commande préparée en cuisine (« Prête » : remise au livreur ou appel du client). Ne touche pas le stock. */
     public static final String ORDER_READY = "ORDER_READY";
 
+    /** Lot lancé annulé dans les secondes qui suivent (événement compensatoire ; {@code undoes} = id de l'événement annulé). */
+    public static final String BATCH_CANCELLED = "BATCH_CANCELLED";
+    /** « Prête » annulé : le lot redevient en cuisson, seulement si ses portions n'ont pas déjà été vendues ou retirées. */
+    public static final String BATCH_REOPENED = "BATCH_REOPENED";
+    /** Retrait annulé : les portions retirées reviennent en vitrine (compensatoire, {@code undoes}). */
+    public static final String STOCK_RESTORED = "STOCK_RESTORED";
+    /** Mode de la cuisine : MANUAL ou ASSISTANT (FR-20). Le dernier événement fait foi ; défaut MANUAL. */
+    public static final String KITCHEN_MODE_CHANGED = "KITCHEN_MODE_CHANGED";
+    /** Rythme attendu corrigé (×0,5 à ×2,0) jusqu'à une heure de fin, puis retour automatique à ×1 (FR-20). */
+    public static final String DEMAND_ADJUSTED = "DEMAND_ADJUSTED";
+    /** Portion fermée en vitrine, avec ou sans portion de remplacement : le client voit « Bientôt de retour » (FR-20). */
+    public static final String PORTION_CLOSED = "PORTION_CLOSED";
+    public static final String PORTION_REOPENED = "PORTION_REOPENED";
+    /** Raison facultative ajoutée après un geste de cuisine : {@code eventId}, {@code reason}, compte. */
+    public static final String DECISION_REASON_ADDED = "DECISION_REASON_ADDED";
+
     /** Réglage modifié à chaud (ADR 0021) : clé, avant, après, compte, rôle, raison. La valeur en vigueur se rejoue d'ici. */
     public static final String SETTING_CHANGED = "SETTING_CHANGED";
     /** Compte créé, rôle changé, compte désactivé ou réactivé (ADR 0021). */

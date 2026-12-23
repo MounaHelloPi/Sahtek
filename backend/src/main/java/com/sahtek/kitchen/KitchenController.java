@@ -1,7 +1,10 @@
 package com.sahtek.kitchen;
 
+import com.sahtek.access.AccessInterceptor;
 import com.sahtek.access.RequiresRole;
 import com.sahtek.access.Role;
+import com.sahtek.access.SessionUser;
+import com.sahtek.catalogstock.PortionClosures.Closure;
 import com.sahtek.kitchen.KitchenViews.Alert;
 import com.sahtek.kitchen.KitchenViews.BatchView;
 import com.sahtek.kitchen.KitchenViews.ComponentView;
@@ -16,6 +19,8 @@ import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.RequestAttribute;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ResponseStatus;
@@ -31,12 +36,93 @@ public class KitchenController {
 
     public record DiscardRequest(@NotBlank String portionId, @Min(1) int quantity) {}
 
+    public record ModeRequest(@NotBlank String mode) {}
+
+    /** {@code multiplier} 1 rétablit le rythme normal ; sinon {@code minutes} est la durée de la correction. */
+    public record DemandRequest(double multiplier, int minutes) {}
+
+    public record CloseRequest(String substituteId) {}
+
+    public record ReasonRequest(String reason) {}
+
+    public record UndoRequest(long eventId) {}
+
+    public record DemandView(double multiplier, java.time.Instant until) {}
+
+    public record BoundsView(double demandMin, double demandMax, int demandMaxMinutes, int undoSeconds) {}
+
+    public record ClosedView(String portionId, String substituteId) {}
+
+    /** État du mode manuel : mode, rythme attendu, bornes, portions fermées (FR-20). */
+    public record StateView(String mode, DemandView demand, BoundsView bounds, List<ClosedView> closed) {}
+
     private final KitchenService kitchen;
+    private final KitchenControl control;
     private final StockService stock;
 
-    public KitchenController(KitchenService kitchen, StockService stock) {
+    public KitchenController(KitchenService kitchen, KitchenControl control, StockService stock) {
         this.kitchen = kitchen;
+        this.control = control;
         this.stock = stock;
+    }
+
+    @GetMapping("/state")
+    public StateView state() {
+        var d = control.demand();
+        var b = control.props();
+        return new StateView(control.mode(), new DemandView(d.multiplier(), d.until()),
+                new BoundsView(b.demandMin(), b.demandMax(), b.demandMaxMinutes(), b.undoSeconds()),
+                control.closed().values().stream().map((Closure c) -> new ClosedView(c.portionId(), c.substituteId()))
+                        .toList());
+    }
+
+    /** Bascule manuel / assistant (Opérateur, Administrateur). */
+    @PutMapping("/mode")
+    @RequiresRole(Role.OPERATEUR)
+    public Map<String, Object> mode(@Valid @RequestBody ModeRequest request,
+                                    @RequestAttribute(AccessInterceptor.REQUEST_KEY) SessionUser user) {
+        return Map.of("eventId", control.setMode(user, request.mode()));
+    }
+
+    /** Rythme attendu (Opérateur, Administrateur) : ×0,5 à ×2 pour une durée bornée, puis retour à ×1. */
+    @PutMapping("/demand")
+    @RequiresRole(Role.OPERATEUR)
+    public Map<String, Object> demand(@RequestBody DemandRequest request,
+                                      @RequestAttribute(AccessInterceptor.REQUEST_KEY) SessionUser user) {
+        return Map.of("eventId", control.setDemand(user, request.multiplier(), request.minutes()));
+    }
+
+    /** Ferme une portion en vitrine, éventuellement remplacée par une autre (Opérateur, Administrateur). */
+    @PostMapping("/portions/{portionId}/close")
+    @RequiresRole(Role.OPERATEUR)
+    @ResponseStatus(HttpStatus.CREATED)
+    public Map<String, Object> close(@PathVariable String portionId, @RequestBody(required = false) CloseRequest request,
+                                     @RequestAttribute(AccessInterceptor.REQUEST_KEY) SessionUser user) {
+        return Map.of("eventId", control.close(user, portionId, request == null ? null : request.substituteId()));
+    }
+
+    @PostMapping("/portions/{portionId}/reopen")
+    @RequiresRole(Role.OPERATEUR)
+    @ResponseStatus(HttpStatus.CREATED)
+    public Map<String, Object> reopen(@PathVariable String portionId,
+                                      @RequestAttribute(AccessInterceptor.REQUEST_KEY) SessionUser user) {
+        return Map.of("eventId", control.reopen(user, portionId));
+    }
+
+    /** Raison facultative d'un geste, en une touche après coup. */
+    @PostMapping("/events/{eventId}/reason")
+    @ResponseStatus(HttpStatus.CREATED)
+    public void reason(@PathVariable long eventId, @RequestBody ReasonRequest request,
+                       @RequestAttribute(AccessInterceptor.REQUEST_KEY) SessionUser user) {
+        control.addReason(user, eventId, request.reason());
+    }
+
+    /** « Annuler » un geste pendant quelques secondes (événement compensatoire, le journal reste en ajout seul). */
+    @PostMapping("/undo")
+    @ResponseStatus(HttpStatus.CREATED)
+    public void undo(@RequestBody UndoRequest request,
+                     @RequestAttribute(AccessInterceptor.REQUEST_KEY) SessionUser user) {
+        control.undo(user, request.eventId());
     }
 
     /** Alertes actionnables (FR-12), avec suivi d'attente et escalade (FR-14). */
@@ -65,29 +151,34 @@ public class KitchenController {
     /** « Lancé » (FR-13). */
     @PostMapping("/batches")
     @ResponseStatus(HttpStatus.CREATED)
-    public Map<String, String> startBatch(@Valid @RequestBody BatchRequest request) {
-        return Map.of("batchId", kitchen.startBatch(request.portionId(), request.quantity()));
+    public Map<String, Object> startBatch(@Valid @RequestBody BatchRequest request,
+                                          @RequestAttribute(AccessInterceptor.REQUEST_KEY) SessionUser user) {
+        var started = kitchen.startBatch(user, request.portionId(), request.quantity());
+        return Map.of("batchId", started.batchId(), "eventId", started.eventId());
     }
 
     /** « Prêt » (FR-13). */
     @PostMapping("/batches/{batchId}/ready")
     @ResponseStatus(HttpStatus.CREATED)
-    public void batchReady(@PathVariable String batchId) {
-        kitchen.batchReady(batchId);
+    public Map<String, Object> batchReady(@PathVariable String batchId,
+                                          @RequestAttribute(AccessInterceptor.REQUEST_KEY) SessionUser user) {
+        return Map.of("eventId", kitchen.batchReady(user, batchId));
     }
 
     /** « Retiré / jeté » (FR-15) : corrige le stock d'une quantité de portions. */
     @PostMapping("/stock/discard")
     @ResponseStatus(HttpStatus.CREATED)
-    public void discard(@Valid @RequestBody DiscardRequest request) {
-        kitchen.discard(request.portionId(), request.quantity());
+    public Map<String, Object> discard(@Valid @RequestBody DiscardRequest request,
+                                       @RequestAttribute(AccessInterceptor.REQUEST_KEY) SessionUser user) {
+        return Map.of("eventId", kitchen.discard(user, request.portionId(), request.quantity()));
     }
 
     /** « Retirer le bac » (FR-10, FR-43) : le bac entier sort de la vitrine. */
     @PostMapping("/bacs/{bacId}/discard")
     @ResponseStatus(HttpStatus.CREATED)
-    public void discardBac(@PathVariable String bacId) {
-        kitchen.discardBac(bacId);
+    public Map<String, Object> discardBac(@PathVariable String bacId,
+                                          @RequestAttribute(AccessInterceptor.REQUEST_KEY) SessionUser user) {
+        return Map.of("eventId", kitchen.discardBac(user, bacId));
     }
 
     /** Commandes à préparer, de la plus ancienne à la plus récente (FR-43). */

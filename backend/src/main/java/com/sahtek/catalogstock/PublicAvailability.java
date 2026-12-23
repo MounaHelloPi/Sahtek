@@ -21,20 +21,24 @@ public class PublicAvailability {
     public record AvailabilityChanged(List<PortionAvailability> portions) {}
 
     private final StockService stock;
+    private final PortionClosures closures;
     private final CatalogProperties catalog;
     private final ApplicationEventPublisher events;
     private List<PortionAvailability> last;
 
-    public PublicAvailability(StockService stock, CatalogProperties catalog, ApplicationEventPublisher events) {
+    public PublicAvailability(StockService stock, PortionClosures closures, CatalogProperties catalog,
+                              ApplicationEventPublisher events) {
         this.stock = stock;
+        this.closures = closures;
         this.catalog = catalog;
         this.events = events;
     }
 
     public List<PortionAvailability> current() {
         var ready = stock.currentStock();
+        var closed = closures.current();
         return catalog.catalog().stream()
-                .map(p -> new PortionAvailability(p.id(), ready.getOrDefault(p.id(), 0) > 0))
+                .map(p -> new PortionAvailability(p.id(), ready.getOrDefault(p.id(), 0) > 0 && !closed.containsKey(p.id())))
                 .toList();
     }
 

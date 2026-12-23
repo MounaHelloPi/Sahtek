@@ -1,6 +1,7 @@
 package com.sahtek.orders;
 
 import com.sahtek.catalogstock.CatalogProperties;
+import com.sahtek.catalogstock.PortionClosures;
 import com.sahtek.catalogstock.StockService;
 import com.sahtek.journal.EventJournal;
 import com.sahtek.journal.EventTypes;
@@ -23,15 +24,17 @@ public class OrderService {
 
     private final EventJournal journal;
     private final StockService stock;
+    private final PortionClosures closures;
     private final CatalogProperties catalog;
     private final CheckoutProperties checkoutFile;
     private final SettingsService settings;
     private final Clock clock;
 
-    public OrderService(EventJournal journal, StockService stock, CatalogProperties catalog,
+    public OrderService(EventJournal journal, StockService stock, PortionClosures closures, CatalogProperties catalog,
                         CheckoutProperties checkoutFile, SettingsService settings, Clock clock) {
         this.journal = journal;
         this.stock = stock;
+        this.closures = closures;
         this.catalog = catalog;
         this.checkoutFile = checkoutFile;
         this.settings = settings;
@@ -86,9 +89,10 @@ public class OrderService {
         Map<String, Integer> wanted = new LinkedHashMap<>();
         boxes.forEach(b -> b.lines().forEach(l -> wanted.merge(l.portionId(), l.quantity(), Integer::sum)));
         Map<String, Integer> available = stock.currentStock();
+        var closed = closures.current();
         for (var entry : wanted.entrySet()) {
             var portion = catalog.require(entry.getKey());
-            if (available.getOrDefault(portion.id(), 0) < entry.getValue()) {
+            if (closed.containsKey(portion.id()) || available.getOrDefault(portion.id(), 0) < entry.getValue()) {
                 throw new PortionUnavailableException(portion.id());
             }
         }

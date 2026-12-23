@@ -70,12 +70,19 @@ public class SettingsController {
         return Map.of("applied", applied);
     }
 
-    /** Journal des changements : réglages, comptes et connexions, du plus récent au plus ancien. */
+    /** Journal des changements : réglages, comptes, connexions et décisions de cuisine, du plus récent au plus ancien. */
     @GetMapping("/admin/journal")
     @RequiresRole(Role.OPERATEUR)
     public List<LogEntry> log() {
         List<JournalEvent> events = new ArrayList<>(journal.readByTypes(List.of(EventTypes.SETTING_CHANGED,
-                EventTypes.ACCOUNT_CHANGED, EventTypes.LOGIN_SUCCEEDED, EventTypes.LOGIN_FAILED)));
+                EventTypes.ACCOUNT_CHANGED, EventTypes.LOGIN_SUCCEEDED, EventTypes.LOGIN_FAILED,
+                EventTypes.KITCHEN_MODE_CHANGED, EventTypes.DEMAND_ADJUSTED, EventTypes.PORTION_CLOSED,
+                EventTypes.PORTION_REOPENED, EventTypes.STOCK_DISCARDED, EventTypes.BATCH_STARTED,
+                EventTypes.DECISION_REASON_ADDED)));
+        // Un lot lancé n'entre au journal des changements que s'il s'écarte de la proposition du moteur (FR-20).
+        events.removeIf(e -> EventTypes.BATCH_STARTED.equals(e.type())
+                && (!e.payload().hasNonNull("suggested") || e.payload().get("suggested").asInt()
+                == e.payload().get("quantity").asInt()));
         events.sort(Comparator.comparingLong(JournalEvent::id).reversed());
         return events.stream().limit(LOG_LIMIT).map(e -> {
             Map<String, Object> details = new java.util.LinkedHashMap<>();

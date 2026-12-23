@@ -29,6 +29,8 @@ public final class StockReplay {
         final String portionId;
         final Instant readyAt;
         int remaining;
+        /** Portions retirées par la cuisine (pas vendues) : ce que « Annuler » peut rendre. */
+        int discarded;
 
         MutableBac(String bacId, String portionId, int remaining, Instant readyAt) {
             this.bacId = bacId;
@@ -88,12 +90,31 @@ public final class StockReplay {
                     if (payload.hasNonNull("bacId")) {
                         MutableBac bac = bacs.get(payload.get("bacId").asText());
                         if (bac != null) {
-                            bac.remaining -= Math.min(quantity, bac.remaining);
+                            int taken = Math.min(quantity, bac.remaining);
+                            bac.remaining -= taken;
+                            bac.discarded += taken;
                         }
                     } else {
-                        consumeFifo(bacs, id, quantity);
+                        discardFifo(bacs, id, quantity);
                     }
                 }
+                case EventTypes.BATCH_CANCELLED -> {
+                    String batchId = payload.get("batchId").asText();
+                    OpenBatch cancelled = open.remove(batchId);
+                    if (cancelled != null) {
+                        inProgress.merge(cancelled.portionId(), -cancelled.quantity(), Integer::sum);
+                    }
+                }
+                case EventTypes.BATCH_REOPENED -> {
+                    String batchId = payload.get("batchId").asText();
+                    MutableBac bac = bacs.remove(batchId);
+                    if (bac != null) {
+                        inProgress.merge(bac.portionId, bac.remaining, Integer::sum);
+                        open.put(batchId, new OpenBatch(batchId, bac.portionId, bac.remaining, e.occurredAt()));
+                    }
+                }
+                case EventTypes.STOCK_RESTORED -> restore(bacs, payload.get("portionId").asText(),
+                        payload.get("quantity").asInt(), payload.hasNonNull("bacId") ? payload.get("bacId").asText() : null);
                 default -> { /* autres événements : sans effet sur le stock */ }
             }
         }
@@ -108,6 +129,33 @@ public final class StockReplay {
             }
         }
         return new StockSnapshot(ready, inProgress, List.copyOf(open.values()), sales, List.copyOf(visible), first);
+    }
+
+    /** Retrait par quantité : comme une vente (FIFO), mais on retient ce qui a été retiré pour pouvoir l'annuler. */
+    private static void discardFifo(Map<String, MutableBac> bacs, String portionId, int quantity) {
+        int left = quantity;
+        for (MutableBac bac : bacs.values()) {
+            if (left > 0 && bac.portionId.equals(portionId) && bac.remaining > 0) {
+                int take = Math.min(left, bac.remaining);
+                bac.remaining -= take;
+                bac.discarded += take;
+                left -= take;
+            }
+        }
+    }
+
+    /** Annule un retrait : rend les portions au bac précisé, sinon aux bacs retirés, dans l'ordre FIFO. */
+    private static void restore(Map<String, MutableBac> bacs, String portionId, int quantity, String bacId) {
+        int left = quantity;
+        for (MutableBac bac : bacs.values()) {
+            boolean target = bacId != null ? bac.bacId.equals(bacId) : bac.portionId.equals(portionId);
+            if (left > 0 && target && bac.discarded > 0) {
+                int give = Math.min(left, bac.discarded);
+                bac.remaining += give;
+                bac.discarded -= give;
+                left -= give;
+            }
+        }
     }
 
     /** Consomme {@code quantity} portions de la portion, du bac le plus ancien au plus récent. */

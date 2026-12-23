@@ -28,9 +28,9 @@ public final class TrendLaunchPolicy implements LaunchPolicy {
             throw new IllegalArgumentException("Portion inconnue de la politique : " + in.portionId());
         }
         var trend = SalesTrend.estimate(in.sales(), in.now(), in.historyStart(), params.rateWindowMinutes());
-        double speed = Math.max(0, blend(portion, in, trend.speed()));
+        double speed = Math.max(0, blend(portion, in, trend.speed())) * in.demandFactor();
         int horizon = portion.productionDelayMinutes() + params.marginMinutes();
-        double demand = forecast.expectedDemand(speed, trend.slope(), horizon);
+        double demand = forecast.expectedDemand(speed, trend.slope() * in.demandFactor(), horizon);
         double projected = in.ready() + in.inProgress() - demand;
 
         if (projected >= portion.minStock()) {

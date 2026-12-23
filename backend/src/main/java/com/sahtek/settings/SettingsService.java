@@ -27,7 +27,8 @@ public class SettingsService {
 
     private static final Pattern PHONE = Pattern.compile("^\\+216 \\d{2} \\d{3} \\d{3}$");
     private static final Pattern TIME = Pattern.compile("^([01]\\d|2[0-3]):[0-5]\\d$");
-    public static final int MIN_REASON_LENGTH = 3;
+    /** La raison est facultative (Mouna, 23 déc. 2026) ; une phrase courte au plus. */
+    public static final int MAX_REASON_LENGTH = 200;
 
     private final EventJournal journal;
     private final Environment env;
@@ -99,8 +100,8 @@ public class SettingsService {
     public List<String> change(SessionUser actor, Map<String, String> changes, String reason) {
         String why = reason == null ? "" : reason.trim();
         Map<String, String> errors = new LinkedHashMap<>();
-        if (why.length() < MIN_REASON_LENGTH) {
-            throw new InvalidSettingException("La raison est obligatoire.", Map.of("reason", "Dis pourquoi (3 lettres au minimum)."));
+        if (why.length() > MAX_REASON_LENGTH) {
+            throw new InvalidSettingException("Raison trop longue.", Map.of("reason", "200 caractères au plus."));
         }
         if (changes == null || changes.isEmpty()) {
             throw new InvalidSettingException("Aucun changement.", Map.of());

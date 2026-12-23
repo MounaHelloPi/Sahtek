@@ -61,7 +61,7 @@ public class SettingsController {
         }).toList();
     }
 
-    /** Enregistre un ou plusieurs changements d'un coup, avec la raison obligatoire. */
+    /** Enregistre un ou plusieurs changements d'un coup, avec une raison facultative. */
     @PutMapping("/settings")
     @RequiresRole(Role.OPERATEUR)
     public Map<String, Object> change(@RequestBody ChangeRequest body,

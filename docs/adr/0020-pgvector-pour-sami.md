@@ -1,6 +1,6 @@
 # ADR 0020 — pgvector pour l'auto-apprentissage de Sami : pas maintenant
 
-**Statut :** Proposée (note de décision demandée par Mouna le 21 déc. 2026, à valider).
+**Statut :** Acceptée (décision : pas de pgvector pour l'instant ; pg_trgm autorisé pour la relecture ; note demandée par Mouna le 21 déc. 2026, fusionnée par la PR 23).
 
 ## Contexte
 L'auto-apprentissage de Sami (ADR 0019) doit rapprocher un mot inconnu d'une portion du catalogue et regrouper des variantes d'écriture dans la file de relecture. pgvector (type `vector`, recherche par similarité sur des embeddings) est une piste. Contraintes : déterministe d'abord, LLM seulement si pertinent, coût en tokens comme critère (règle 9, ADR 0015), même distance avec tous les fournisseurs (ADR 0014), tests PostgreSQL sans Docker (`mvn -B verify`).
@@ -20,7 +20,7 @@ L'auto-apprentissage de Sami (ADR 0019) doit rapprocher un mot inconnu d'une por
 | Reproductibilité des tests et du simulateur (NFR-5) | Totale | Totale | Dépend du modèle : version figée, ou faux adaptateur |
 | Neutralité fournisseur (ADR 0014) | Sans objet | Sans objet | Impose un choix de modèle d'embeddings, donc de fournisseur ou de modèle local |
 | Tests sans Docker | Oui | Oui (extension livrée avec zonky) | **Non** : `CREATE EXTENSION vector` échoue sur le Postgres embarqué |
-| Infrastructure | Aucune | `CREATE EXTENSION pg_trgm` | Image `pgvector/pgvector` en local, extension disponible côté AWS à vérifier au déploiement |
+| Infrastructure | Aucune | `CREATE EXTENSION pg_trgm` | Image `pgvector/pgvector` en local, extension à vérifier chez Neon au déploiement (AWS écarté, ADR 0022) |
 | Échelle | Largement suffisante | Largement suffisante | Pensé pour des millions de vecteurs, inutile ici (un parcours exact suffirait) |
 
 ## Décision

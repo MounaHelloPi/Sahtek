@@ -1,0 +1,48 @@
+# Priorités (état au 23 décembre 2026)
+
+Liste unique et ordonnée de ce qui reste à faire. Elle remplace les listes dispersées dans `docs/REPRISE.md` (« Ce qui reste ouvert », « Prochaine étape ») et dans les notes de tranche. Ordre de Mouna (21 déc.), mis à jour avec ce qui est fusionné. Toutes les données du projet sont **simulées**. Échéances : gel des fonctionnalités le **11 janvier 2027**, livraison le **15 janvier 2027**.
+
+Vocabulaire : « tranche N » = les tranches de `SPEC.md` § 10. L'auto-apprentissage de Sami a ses propres étapes (`docs/sami-auto-apprentissage.md`), appelées ici **Sami, étape 1 à 4**, pour ne pas les confondre avec la tranche 4 (mode manuel).
+
+## Déjà fait (sur `main`)
+
+Tranches 1 et 2 (squelette, moteur « rythme », simulateur). Tranche 3 côté code (scène, hotspots FR-1b, vitrine en direct, caisse, mobile, son de la caisse branché). Chat de Sami par règles. Rôles du backoffice et paramétrage à chaud (ADR 0021). Sami, étapes 1 à 3 (ADR 0019). Préparation du déploiement gratuit (ADR 0022). Migration Java 25 / Boot 4.2 (ADR 0018).
+
+## En cours (PR ouvertes le 23 déc.)
+
+- PR 31 : anomalies de la relecture QA du front.
+- PR 32 : défilement de la grille de la vitrine.
+- PR 33 : ADR 0023, optimisation des tokens de Sami (proposée, à relire ; complète 0015 sans le remplacer).
+
+## À faire par Mouna (bloquant ou à décider)
+
+1. Déposer `frontend/public/sounds/cash-register.mp3` (le dossier n'existe pas encore ; source et licence : `design/CREDITS.md`).
+2. Valider FR-1 à FR-5 à l'écran (scène, hotspots, caisse), et la version mobile sur téléphone (PR 26).
+3. Valider une à une les 9 corrections de la relecture UI (`ux-mobile/relecture-non-appliquee.md`) et les suggestions du rapport QA (`qa-ux/`). Rien n'est appliqué sans sa validation.
+4. Créer les comptes Neon, Render, Cloudflare Pages (`docs/deploiement-gratuit.md`) et choisir `SAHTEK_ADMIN_PIN`.
+5. Remplacer le faux numéro `+216 71 000 000` (FR-47).
+6. Valider les valeurs opérationnelles des 31 portions ajoutées (stock, seuils, lots, délais : valeurs par défaut simulées).
+7. ~~Arabe et « Mrigel »~~ : tranché le 23 déc. Pas de lettres arabes avant la livraison (FR-40 mis à jour) ; « Mrigel » gardé.
+8. ~~Plafond de quantité à la caisse~~ : décidé le 23 déc., 20 boîtes par commande et 10 éléments par boîte par défaut, réglables dans le paramétrage de la cuisine (le relevé QA a passé 61 escalopes). Lecture à confirmer : 10 par boîte ou 10 par plat. Reste le code, dans un fil à part, en configuration côté serveur et côté front (règle 4).
+9. ~~Calendrier de la bêta~~ : validé le 23 déc. Proches vers le 5 janvier, partage public (LinkedIn) avant le gel du 11 janvier.
+
+## À coder, dans l'ordre
+
+1. **Sami, étape 4** (priorité décidée par Mouna le 21 déc.) : interface `ProviderClient` branchée à Sami avec faux adaptateur, cache, plafonds, événement `SamiPhraseInterpreted`, scénario de simulateur. Techniques de l'ADR 0023 si acceptée. Aucun chiffre d'apprentissage n'existe encore.
+2. **Rapport du simulateur à regénérer** après validation des valeurs du point 6 ci-dessus (rapport actuel : catalogue d'origine, seules 3 portions tirées). Règle 5 : pas de chiffre sans graine et configuration.
+3. **Tranche 4, mode manuel** (FR-20) : formulaires, bascule sans assistant, bandeau « Mode manuel ».
+4. **Tranche 5, assistant du moteur** (FR-16 à FR-19, FR-22) : `AgentRecommender` à règles avancées, comparaison baseline / moteur / moteur + assistant. Le module `recommendation` existe déjà (parseur de Sami) mais pas le `Recommender` du moteur. Coupe-circuit Resilience4j : seulement si un fournisseur externe est branché.
+5. **Tranche 7, livraison** : déploiement gratuit (`docs/deploiement-gratuit.md`), README, rapport final, vidéo. Avant la mise en ligne : profil `production` (pas de comptes de démo), HTTPS, vrai numéro.
+
+## Petits écarts connus (à caser avant le gel, sans bloquer la suite)
+
+- Chat de Sami : fermeture au changement de zone, vitrine à 5 colonnes quand il est ouvert (FR-37), mise en gris si Sami est indisponible (FR-46f).
+- Téléphone : `restaurant.phone` existe côté backend mais le front lit encore `VITE_RESTAURANT_PHONE`.
+- Backoffice : réglages par portion, seuils de Sami modifiables à chaud.
+- Caisse mobile : sections repliables (pas faites).
+- Simulateur : limite de lots simultanés (grill), gaspillage et temps d'attente non mesurés ; demande en escalier au début du rush.
+- Règle 1 de `CLAUDE.md` (« aucun module hors `recommendation` n'importe le client LLM ») : le package `learning` est à côté de `recommendation` ; à vérifier à l'étape 4 de Sami.
+
+## Après le 15 janvier 2027 (hors échéance)
+
+Scène 3D (tranche 6). Cache sémantique et distillation (ADR 0023). pgvector, écarté pour l'instant (ADR 0020).

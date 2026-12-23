@@ -16,6 +16,8 @@ export interface CheckoutSettings {
   orderCutoff: string;
   /** Calculé par le serveur avec son horloge au chargement des réglages. */
   ordersOpen: boolean;
+  /** Téléphone fictif du resto, réglage `restaurant.phone` du backend (FR-47) ; absent : valeur de la construction. */
+  restaurantPhone?: string;
 }
 
 export interface BoxPrice {

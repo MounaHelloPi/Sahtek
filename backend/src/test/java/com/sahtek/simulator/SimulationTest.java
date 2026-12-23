@@ -58,8 +58,8 @@ class SimulationTest {
     @Test
     void sansDemandeAucunLotAucuneRupture() {
         var quiet = new SimulatorProperties(scenario.simulator().serviceStart(), 120, 0, 0, 30, 60, 3, 2,
-                scenario.simulator().popularity(), 1, 1, java.util.List.of(), java.util.List.of(), java.util.List.of(), java.util.List.of(), java.util.List.of());
-        var s = new Scenario(scenario.catalog(), scenario.engine(), scenario.trend(), scenario.assistant(), quiet);
+                scenario.simulator().popularity(), 1, 1, java.util.List.of(), java.util.List.of(), java.util.List.of(), java.util.List.of(), java.util.List.of(), java.util.List.of(), 0, java.util.List.of());
+        var s = new Scenario(scenario.catalog(), scenario.engine(), scenario.trend(), scenario.assistant(), quiet, scenario.quality());
         for (Mode mode : Mode.values()) {
             Metrics m = Simulation.run(s, mode, 1);
             assertThat(m.demanded()).isZero();
@@ -73,7 +73,7 @@ class SimulationTest {
     void sansEcartAcceptableLAssistantEstLeMoteurTendance() {
         // Seuil infini : la règle ne bascule jamais, donc l'assistant décide comme le moteur « profil + tendance ».
         var never = new Scenario(scenario.catalog(), scenario.engine(), scenario.trend(),
-                new AssistantParams(Double.MAX_VALUE), scenario.simulator());
+                new AssistantParams(Double.MAX_VALUE), scenario.simulator(), scenario.quality());
         for (long seed = 1; seed <= 5; seed++) {
             assertThat(Simulation.run(never, Mode.ENGINE_ASSISTANT, seed))
                     .usingRecursiveComparison().ignoringFields("mode")
@@ -96,5 +96,50 @@ class SimulationTest {
         Report report = Report.build(scenario, 42, 3);
         assertThat(ReportWriter.toMarkdown(report)).contains("Données simulées").contains("42").contains("application.yml");
         assertThat(ReportWriter.toJson(report)).contains("Données simulées").contains("\"firstSeed\"");
+    }
+
+    private Scenario withGrill(int limit, int quality) {
+        var sim = scenario.simulator();
+        var props = new SimulatorProperties(sim.serviceStart(), sim.durationMinutes(), sim.baseOrdersPerHour(),
+                sim.rushOrdersPerHour(), sim.rushStartMinute(), sim.rushEndMinute(), sim.itemsPerOrder(),
+                sim.kitchenReactionMinutes(), sim.popularity(), sim.seed(), sim.runs(), sim.robustnessProfileScales(),
+                sim.sensitivityWindows(), sim.sensitivityMargins(), sim.sensitivityMinWindows(),
+                sim.sensitivityDivergenceRatios(), sim.grillPortions(), limit, sim.sensitivityGrillLimits());
+        return new Scenario(scenario.catalog(), scenario.engine(), scenario.trend(), scenario.assistant(), props,
+                new ShowcaseQuality(quality, java.util.Map.of()));
+    }
+
+    @Test
+    void sansLimiteLeGrillNAttendPersonne() {
+        for (Mode mode : Mode.values()) {
+            Metrics m = Simulation.run(withGrill(0, 120), mode, 3);
+            assertThat(m.grillWaitMinutes()).isZero();
+            assertThat(m.delayedBatches()).isZero();
+        }
+    }
+
+    @Test
+    void uneLimiteFaitAttendreDesLotsEtNeGuerisPasLesRuptures() {
+        int waited = 0;
+        for (long seed = 1; seed <= 10; seed++) {
+            Metrics free = Simulation.run(withGrill(0, 120), Mode.ENGINE, seed);
+            Metrics tight = Simulation.run(withGrill(1, 120), Mode.ENGINE, seed);
+            assertThat(tight.demanded()).isEqualTo(free.demanded());
+            assertThat(tight.delayedBatches()).isLessThanOrEqualTo(tight.batches());
+            assertThat(tight.maxGrillWait()).isLessThanOrEqualTo(tight.grillWaitMinutes());
+            waited += tight.grillWaitMinutes();
+        }
+        assertThat(waited).isPositive();
+    }
+
+    @Test
+    void lesPortionsJeteesNeSeVendentPlus() {
+        // Durée de qualité très longue : rien n'est jeté en cours de service. Très courte : on jette, on vend moins.
+        Metrics longue = Simulation.run(withGrill(0, 100_000), Mode.ENGINE, 5);
+        Metrics courte = Simulation.run(withGrill(0, 20), Mode.ENGINE, 5);
+        assertThat(longue.wasteExpired()).isZero();
+        assertThat(courte.wasteExpired()).isPositive();
+        assertThat(longue.wasted()).isEqualTo(longue.leftoverAtEnd());
+        assertThat(courte.sold() + courte.unmet()).isEqualTo(courte.demanded());
     }
 }

@@ -78,7 +78,7 @@ Limites : le faux fournisseur répond juste sur 80 % des formes éloignées, c'e
 
 ## 5. Ce qui manque ou reste à valider
 
-- **Valeurs des 31 portions** (stock, seuils, lots, délais) : non validées. Le rapport actuel les inclut avec des valeurs par défaut ; à régénérer après validation.
+- **Valeurs des 26 portions ajoutées** (stock, seuils, lots, délais) : non validées. Le rapport actuel les inclut avec des valeurs par défaut ; à régénérer après validation.
 - **Non déployé** : comptes Neon, Render, Cloudflare Pages à créer, `SAHTEK_ADMIN_PIN` à choisir, profil `production`, HTTPS.
 - Numéro de téléphone fictif à remplacer avant mise en ligne ; fichier du son de la caisse à déposer.
 - Validation à l'écran de la cuisine, du mobile et des points de la relecture QA.

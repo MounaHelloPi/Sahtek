@@ -64,19 +64,21 @@ public class SamiController {
 
     private final EffectiveCatalog catalog;
     private final PublicAvailability availability;
-    private final SamiParser parser;
+    private final com.sahtek.recommendation.SamiProperties limits;
+    private final SamiLearningSettings learning;
     private final LexiconService lexicon;
     private final SamiChatLimiter limiter;
     private final SamiLlmFallback fallback;
     private final EventJournal journal;
 
     public SamiController(EffectiveCatalog catalog, PublicAvailability availability,
-                          com.sahtek.recommendation.SamiProperties limits, SamiLearningProperties learning,
+                          com.sahtek.recommendation.SamiProperties limits, SamiLearningSettings learning,
                           LexiconService lexicon, SamiChatLimiter limiter,
                           SamiLlmFallback fallback, EventJournal journal) {
         this.catalog = catalog;
         this.availability = availability;
-        this.parser = new SamiParser(limits, learning);
+        this.limits = limits;
+        this.learning = learning;
         this.lexicon = lexicon;
         this.limiter = limiter;
         this.fallback = fallback;
@@ -110,7 +112,7 @@ public class SamiController {
         SamiContext context = new SamiContext(request.boxCount(), request.activeBox(),
                 request.boxNames(), request.boxItems());
         String session = http.getSession(true).getId();
-        SamiReply reply = parser.parse(request.text(), portions, unavailable, context, lexicon.activeEntries(),
+        SamiReply reply = new SamiParser(limits, learning.current()).parse(request.text(), portions, unavailable, context, lexicon.activeEntries(),
                 fallback.forSession(session, portions));
         SamiReply.Stats stats = reply.stats();
         journal.append(EventTypes.SAMI_PHRASE_INTERPRETED, 1, java.util.Map.of(

@@ -123,6 +123,9 @@ public class SettingsService {
                 clean.put(d.key(), normalize(d, entry.getValue().trim()));
             }
         }
+        if (errors.isEmpty()) {
+            checkSamiThresholds(clean, errors);
+        }
         if (!errors.isEmpty()) {
             throw new InvalidSettingException("Valeurs refusées.", errors);
         }
@@ -138,6 +141,19 @@ public class SettingsService {
             applied.add(entry.getKey());
         }
         return applied;
+    }
+
+    /** Le seuil « question » reste strictement sous le seuil « sans question » (sinon Sami ne démarrerait plus). */
+    private void checkSamiThresholds(Map<String, String> clean, Map<String, String> errors) {
+        if (!clean.containsKey(SettingKeys.SAMI_ACCEPT) && !clean.containsKey(SettingKeys.SAMI_CONFIRM)) {
+            return;
+        }
+        BigDecimal accept = new BigDecimal(clean.getOrDefault(SettingKeys.SAMI_ACCEPT, value(SettingKeys.SAMI_ACCEPT)));
+        BigDecimal confirm = new BigDecimal(clean.getOrDefault(SettingKeys.SAMI_CONFIRM, value(SettingKeys.SAMI_CONFIRM)));
+        if (confirm.compareTo(accept) >= 0) {
+            errors.put(clean.containsKey(SettingKeys.SAMI_CONFIRM) ? SettingKeys.SAMI_CONFIRM : SettingKeys.SAMI_ACCEPT,
+                    "Le seuil « question » doit rester sous le seuil « sans question ».");
+        }
     }
 
     /** Rôle du compte pour lire : tout compte connecté peut consulter. */

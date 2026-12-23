@@ -26,6 +26,7 @@ const RIGHTS = [
   ['Journal des changements', 'Non', 'Oui', 'Oui'],
   ['Comptes et rôles', 'Non', 'Non', 'Oui'],
   ['Relire le lexique appris de Sami', 'Non', 'Non', 'Oui'],
+  ['Entraînement de Sami (contexte, consommation, mots, essai)', 'Non', 'Non', 'Oui'],
 ];
 
 const MODE_LABEL = { MANUAL: 'Mode manuel', ASSISTANT: 'Assistant' };
@@ -131,7 +132,7 @@ async function logout() {
 function tabs() {
   const t = [['cuisine', 'Cuisine'], ['commandes', 'Commandes'], ['params', 'Paramétrage']];
   if (can('operateur')) t.push(['journal', 'Journal des changements']);
-  if (can('admin')) t.push(['comptes', 'Comptes et rôles'], ['sami', 'Sami : mots appris']);
+  if (can('admin')) t.push(['comptes', 'Comptes et rôles'], ['sami', 'Sami : mots appris'], ['entrainement', 'Sami : entraînement']);
   return t;
 }
 
@@ -149,7 +150,7 @@ function showApp() {
     bo.timer = setInterval(() => load(false), 5000);
   } else {
     $('backoffice').hidden = false;
-    ({ params: viewParams, journal: viewJournal, comptes: viewAccounts, sami: viewSami })[bo.tab]();
+    ({ params: viewParams, journal: viewJournal, comptes: viewAccounts, sami: viewSami, entrainement: viewTraining })[bo.tab]();
   }
 }
 

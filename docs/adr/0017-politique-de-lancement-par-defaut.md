@@ -30,5 +30,5 @@ Marge de sécurité de la politique « rythme » : **10 min** (`sahtek.engine.sa
 - Limite : la demande simulée monte en marche d'escalier au début du rush, ce qui favorise les fenêtres courtes ; une montée progressive les favoriserait moins.
 
 ## Questions ouvertes
-- Réserves de la variante, à lever avant tout changement de défaut : origine des profils horaires (historique du journal ou saisie du chef), limite de lots simultanés par plat dans le simulateur, valeurs des poids, de la zone neutre et des paliers.
+- Réserves de la variante, à lever avant tout changement de défaut : origine des profils horaires (historique du journal ou saisie du chef), limite de lots simultanés par plat (mesurée le 23 déc. dans le simulateur, valeurs à valider ; voir `docs/simulation/rapport.md`), valeurs des poids, de la zone neutre et des paliers.
 - Fenêtre (30 min) et marge (10 min) : hypothèses validées par Mouna sur le simulateur, à revoir avec de vraies ventes.

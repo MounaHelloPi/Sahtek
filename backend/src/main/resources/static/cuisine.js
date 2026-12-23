@@ -76,7 +76,7 @@ async function kcAct(method, url, body, message, withReason) {
 function modeBar() {
   const st = kc.state, manual = st.mode === 'MANUAL', op = can('operateur');
   const first = h('div', { class: 'row' },
-    pill(manual ? 'neutral' : 'ok', manual ? 'Mode manuel' : 'Assistant à règles actif'),
+    pill(manual ? 'neutral' : 'ok', manual ? 'Mode manuel' : 'Propositions du moteur'),
     h('span', { class: 'muted' }, manual ? 'Les alertes viennent du moteur de rythme ; tu décides des lots.' : 'Il propose, le moteur contrôle.'));
   if (op) {
     first.append(h('button', { class: 'secondary', 'data-k': 'mode', onclick: () => kcAct('PUT', '/api/kitchen/mode',

@@ -24,9 +24,10 @@ Marge de sécurité de la politique « rythme » : **10 min** (`sahtek.engine.sa
 - Changer de politique ne touche ni la cuisine, ni le journal, ni les écrans.
 
 ## Sensibilité mesurée (graines 42 à 71, `docs/simulation/rapport.md`)
+- Lecture des stocks moyens : le rapport additionne aussi les 31 portions du catalogue que le simulateur ne tire pas (stock par défaut simulé, jamais vendu), soit environ 620 portions constantes. Les stocks cités dans cet ADR sont ceux du rapport moins ce décalage (par exemple 695,6 − 620 ≈ 76 pour « rythme » et 658,0 − 620 ≈ 38 pour « profil + tendance »). Seuls les écarts entre variantes ont un sens ; le décalage dépend du catalogue et sera à recalculer quand les valeurs des 31 portions seront validées.
 - Marge : la plus efficace. À fenêtre 30 min, marge 0 / 5 / 10 min donnent 24,5 / 10,2 / 5,3 portions manquées par service, pour un stock moyen de 54 / 66 / 76.
 - Fenêtre : la raccourcir réduit les manques mais coûte plus de stock (marge 5 min : fenêtre 10 min → 5,3 manquées et 94 en stock moyen, contre 10,2 et 66 à 30 min). À manques égaux, augmenter la marge coûte moins de stock que raccourcir la fenêtre, et garde un rythme moins sensible au bruit.
-- Correction de début de service (division par le temps écoulé, plancher `rate-min-window-minutes`) : sans effet dans ce scénario, car le rush commence après la première demi-heure. Un plancher de 1 min réduit les manques (7,9) mais gonfle le stock (81) : trop réactif. Plancher de 10 min conservé.
+- Correction de début de service (division par le temps écoulé, plancher `rate-min-window-minutes`) : effet faible dans ce scénario, car le rush commence après la première demi-heure : 5,3 / 4,6 / 5,3 / 5,5 portions manquées pour un plancher de 1 / 5 / 10 / 30 min. Un plancher de 1 min ne réduit pas les manques et gonfle le stock (93 contre 76 à 10 min) : trop réactif. Plancher de 10 min conservé.
 - Limite : la demande simulée monte en marche d'escalier au début du rush, ce qui favorise les fenêtres courtes ; une montée progressive les favoriserait moins.
 
 ## Questions ouvertes

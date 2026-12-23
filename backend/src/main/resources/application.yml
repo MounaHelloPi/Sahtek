@@ -83,6 +83,9 @@ sahtek:
   # l'assistant se fie aux ventes observées plutôt qu'au profil horaire (0.5 = 50 %).
   recommendation:
     assistant:
+      # Désactivé par défaut (Mouna, 23 déc.) : en simulation il manque plus de portions que le moteur « rythme »
+      # (voir docs/simulation/rapport.md). true = le mode Assistant de la cuisine utilise l'assistant à règles.
+      enabled: false
       divergence-ratio: 0.5
     # Chat de Sami (FR-35, docs/sami-regles-proposition.md) : plafonds validés par Mouna.
     sami:

@@ -56,6 +56,7 @@ public class KitchenService {
     private final CatalogProperties catalog;
     private final Recommender rules;
     private final Recommender assistant;
+    private final boolean assistantEnabled;
     private final EventJournal journal;
     private final KitchenProperties propsFile;
     private final SettingsService settings;
@@ -65,7 +66,10 @@ public class KitchenService {
 
     public KitchenService(StockService stock, CatalogProperties catalog, RulesRecommender rules,
                           AssistantRecommender assistant, EventJournal journal,
-                          KitchenProperties propsFile, SettingsService settings, KitchenControl control, Clock clock) {
+                          KitchenProperties propsFile, SettingsService settings, KitchenControl control, Clock clock,
+                          @org.springframework.beans.factory.annotation.Value("${sahtek.recommendation.assistant.enabled:false}")
+                          boolean assistantEnabled) {
+        this.assistantEnabled = assistantEnabled;
         this.control = control;
         this.stock = stock;
         this.catalog = catalog;
@@ -113,9 +117,12 @@ public class KitchenService {
                 .thenComparing(Alert::name)).toList();
     }
 
-    /** Mode Assistant : l'assistant à règles ; sinon les règles du moteur (défaut et repli, ADR 0003). */
+    /**
+     * Les règles du moteur proposent par défaut (décision de Mouna, 23 déc. : l'assistant fait moins bien en
+     * simulation). L'assistant à règles ne propose qu'en mode Assistant ET si `sahtek.recommendation.assistant.enabled`.
+     */
     private Recommender activeRecommender() {
-        return ASSISTANT_MODE.equals(control.mode()) ? assistant : rules;
+        return assistantEnabled && ASSISTANT_MODE.equals(control.mode()) ? assistant : rules;
     }
 
     /**

@@ -11,10 +11,8 @@
   header { padding: 16px 24px; background: var(--navy); color: var(--cream); }
   header h1 { font: inherit; font-weight: 700; margin: 0; }
   header small { display: block; opacity: .85; font-size: 14px; }
-  /* Bandeau, onglets et contenu partagent le même bord gauche (largeur utile de <main> : 760 - 2 x 24). */
-  .banner { max-width: 712px; margin: 16px auto 0; padding: 12px 16px; background: #fff;
-            border: 2px solid var(--navy); border-radius: 10px; font-size: 15px; }
-  main { max-width: 760px; margin: 0 auto; padding: 16px 24px 48px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 28px; }
+  /* Onglets et contenu partagent le même bord gauche (largeur utile de <main> : 1000 - 2 x 24). */
+  main { max-width: 1000px; margin: 0 auto; padding: 16px 24px 48px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 28px; }
   h2.section { font-size: 18px; margin: 0 0 10px; text-transform: uppercase; letter-spacing: .04em; }
   h3 { font-size: 18px; margin: 4px 0; }
   p { margin: 6px 0; }
@@ -53,15 +51,14 @@
 
   /* Backoffice : connexion, navigation, paramétrage, journal, comptes (ADR 0021). Mêmes règles que la cuisine (SPEC § 6b). */
   header { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between; }
-  nav { display: flex; flex-wrap: wrap; gap: 8px; max-width: 712px; margin: 12px auto 0; }
-  body.wide-tab nav, body.wide-tab .banner { max-width: 952px; }
+  nav { display: flex; flex-wrap: wrap; gap: 8px; max-width: 1000px; margin: 12px auto 0; padding: 0 24px; }
   #content { display: grid; gap: 28px; }
   ul.lines { margin: 4px 0 14px; }
   nav button { background: #fff; color: var(--navy); border-color: var(--navy); }
   nav button[aria-current="page"] { background: var(--navy); color: #fff; }
   header button { background: #fff; color: var(--navy); border-color: var(--cream); }
   main.wide { max-width: 1000px; }
-  main[hidden], nav[hidden], .banner[hidden] { display: none; }
+  main[hidden], nav[hidden] { display: none; }
   h1 { font-size: 22px; margin: 8px 0; }
   h2 { font-size: 18px; margin: 0 0 8px; }
   .pill.ok { color: #1E5B3A; } .pill.bad { color: var(--red); }
@@ -93,6 +90,44 @@
   .login form { display: grid; gap: 12px; }
   code { background: #ece6d6; padding: 1px 5px; border-radius: 4px; font-size: 14px; }
   @media (max-width: 720px) { .field { grid-template-columns: 1fr; } }
+
+  /* Cuisine « le passe » (FR-20, ADR 0024) : trois colonnes ; sous 720 px, une colonne à la fois avec compteurs. */
+  .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .stack { display: grid; gap: 6px; }
+  .hint { font-size: 14px; opacity: .85; }
+  .modebar { background: #fff; border: 2px solid var(--navy); border-radius: 12px; padding: 10px 14px; display: grid; gap: 10px; margin-bottom: 14px; }
+  .modebar.manual { box-shadow: inset 8px 0 0 var(--navy); padding-left: 22px; }
+  .cols { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; align-items: start; }
+  .col { background: #ece6d6; border-radius: 12px; padding: 10px; display: grid; gap: 10px; align-content: start; min-height: 120px; }
+  .col h2 { font-size: 15px; text-transform: uppercase; letter-spacing: .04em; margin: 0; }
+  .col .card { display: grid; gap: 8px; padding: 12px; }
+  .col .card .secondary { justify-self: start; }
+  .col .empty { padding: 16px; font-size: 15px; }
+  .vrow { background: #fff; border: 2px solid var(--navy); border-radius: 10px; padding: 8px 10px; display: grid; gap: 6px; }
+  /* Une portion sans souci tient sur une ligne : 34 portions ne font plus 11 000 px de défilement. */
+  .vrow.plain { grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 4px 10px; }
+  .vrow.plain .gauge { display: none; }
+  .vrow.closed { border: 3px dotted var(--navy); background: #f1ede2; }
+  .vrow.expired { border: 4px dashed var(--orange); }
+  .gauge { height: 10px; border: 2px solid var(--navy); border-radius: 6px; background: #fff; overflow: hidden; flex: 1 1 80px; min-width: 60px; }
+  .gauge i { display: block; height: 100%; background: var(--navy); }
+  .tag.closed { color: var(--navy); }
+  button.big { min-height: 52px; font-size: 17px; }
+  .seg { display: none; gap: 6px; margin-bottom: 10px; }
+  .seg button { flex: 1; padding: 0 8px; font-size: 14px; }
+  .stepper output { min-width: 44px; font-size: 20px; }
+  .toast { flex-wrap: wrap; max-width: calc(100% - 24px); }
+  .toast .chip { background: transparent; color: #fff; border-color: #fff; padding: 0 12px; }
+  .toast .chip[aria-pressed="true"] { background: #fff; color: var(--navy); }
+  .choice { display: flex; gap: 10px; align-items: flex-start; padding: 8px 0; min-height: 44px; }
+  .choice input { min-height: 0; width: 24px; height: 24px; margin-top: 2px; accent-color: var(--navy); }
+  fieldset { border: 2px solid var(--navy); border-radius: 10px; margin: 10px 0; padding: 8px 12px; }
+  legend { font-weight: 700; padding: 0 6px; }
+  .card.out, .card.urgent, .card.soon { display: grid; }
+  @media (max-width: 720px) {
+    .cols { grid-template-columns: 1fr; } .seg { display: flex; } .col[data-hidden="true"] { display: none; }
+    main, nav { padding-left: 12px; padding-right: 12px; }
+  }
   @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
 </style>
 </head>
@@ -101,275 +136,16 @@
   <div><h1>Cuisine · Sahtek</h1><small>Données simulées · mise à jour toutes les 5 s</small></div>
   <div class="row" id="who"></div>
 </header>
-<div class="banner" id="mode" role="region" aria-label="Mode de fonctionnement" hidden>Mode manuel : pas d’assistant pour l’instant. Les alertes viennent du moteur de rythme ; c’est toi qui décides.</div>
 <nav id="nav" aria-label="Sections du backoffice" hidden></nav>
 <main id="login" hidden></main>
-<main id="cuisine" hidden>
+<main id="cuisine" class="wide" hidden>
   <p class="status" id="status" role="status" aria-live="polite"></p>
   <div id="content"></div>
 </main>
 <main id="backoffice" class="wide" hidden></main>
 <div id="toastHost" role="status" aria-live="polite"></div>
 <dialog id="dlg"></dialog>
-<script>
-const root = document.getElementById('content');
-const statusLine = document.getElementById('status');
-const state = { data: null, lastKey: '', filter: 'attention', qty: {}, armed: null };
-
-function el(tag, cls, text) {
-  const e = document.createElement(tag);
-  if (cls) e.className = cls;
-  if (text !== undefined) e.textContent = text;
-  return e;
-}
-function clock(iso) {
-  return new Date(iso).toLocaleTimeString('fr-FR', { timeZone: 'Africa/Tunis', hour: '2-digit', minute: '2-digit' });
-}
-function setStatus(text) { statusLine.textContent = text; }
-
-// Action destructive en deux temps : un premier appui arme le bouton (libellé « Confirmer… », annoncé), un second
-// appui dans les 6 secondes exécute. Sans second appui, le bouton revient seul à son libellé.
-function guarded(btn, key, label, confirmLabel, action) {
-  const armed = state.armed === key;
-  btn.textContent = armed ? confirmLabel : label;
-  if (armed) btn.classList.add('emphasis');
-  btn.onclick = () => {
-    if (state.armed === key) { state.armed = null; action(); return; }
-    state.armed = key;
-    setStatus('Appuie encore une fois pour confirmer : ' + confirmLabel + '.');
-    rerender();
-    setTimeout(() => { if (state.armed === key) { state.armed = null; setStatus(''); rerender(); } }, 6000);
-  };
-}
-
-async function getJson(url) {
-  const r = await fetch(url);
-  if (r.status === 401) { window.onSessionLost && window.onSessionLost(); throw new Error('session'); }
-  if (!r.ok) throw new Error(url + ' ' + r.status);
-  return r.json();
-}
-
-async function send(url, body, okMessage) {
-  setStatus('');
-  let r;
-  try {
-    r = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: body ? JSON.stringify(body) : undefined });
-  } catch (e) {
-    setStatus('Pas de connexion au serveur. Réessaie.');
-    return;
-  }
-  if (r.ok) {
-    setStatus(okMessage);
-  } else if (r.status === 401) {
-    window.onSessionLost && window.onSessionLost();
-    return;
-  } else if (r.status === 403) {
-    setStatus('Ton rôle ne permet pas cette action.');
-  } else if (r.status === 409) {
-    setStatus('Pas assez de portions prêtes pour cette quantité. La liste est mise à jour.');
-  } else if (r.status === 404) {
-    setStatus('Déjà traité par la cuisine. La liste est mise à jour.');
-  } else {
-    setStatus('Action refusée. Réessaie.');
-  }
-  await load(true);
-}
-
-function sectionOf(title, children) {
-  const s = el('section');
-  s.append(el('h2', 'section', title), ...children);
-  return s;
-}
-function emptyBox(text) { return el('div', 'empty', text); }
-function list(children) { const d = el('div', 'list'); d.append(...children); return d; }
-
-function alertCard(a) {
-  const levelClass = a.level.toLowerCase();
-  const c = el('article', 'card ' + levelClass + (a.escalated ? ' escalated' : ''));
-  const tags = el('div', 'row');
-  tags.append(el('span', 'tag ' + levelClass, a.levelLabel));
-  if (a.escalated) tags.append(el('span', 'tag out', 'Escalade'));
-  let rupture;
-  if (a.level === 'OUT') rupture = 'Plus rien à vendre.';
-  else if (a.minutesUntilRupture === null) rupture = 'Pas de rupture prévue au rythme actuel.';
-  else rupture = 'Rupture dans ~' + a.minutesUntilRupture + ' min au rythme actuel.';
-  c.append(tags, el('h3', '', a.name), el('p', '', 'Il reste ' + a.remaining + ' portions. ' + rupture));
-  if (a.unconfirmedMinutes > 0) {
-    c.append(el('p', 'muted', 'Aucun lot lancé depuis ' + a.unconfirmedMinutes + ' min.'));
-  }
-  if (a.escalated) {
-    c.append(el('p', 'expired-note', 'Pas de réponse depuis ' + a.unconfirmedMinutes + ' min : à signaler à l’opérateur.'));
-  }
-  const btn = el('button', '', a.action);
-  btn.dataset.focusKey = 'alert-' + a.portionId;
-  btn.onclick = () => send('/api/kitchen/batches', { portionId: a.portionId, quantity: a.suggestedBatch },
-    'Lot lancé : ' + a.suggestedBatch + ' portions.');
-  c.append(btn);
-  return c;
-}
-
-function batchCard(b) {
-  const c = el('article', 'card');
-  c.append(el('h3', '', b.name), el('p', '', b.quantity + ' portions, prêtes vers ' + clock(b.expectedReadyAt) + '.'));
-  const btn = el('button', '', 'Prête · ' + b.quantity + ' portions');
-  btn.dataset.focusKey = 'batch-' + b.batchId;
-  btn.onclick = () => send('/api/kitchen/batches/' + b.batchId + '/ready', null,
-    'Lot prêt : ' + b.quantity + ' portions remises en vitrine.');
-  c.append(btn);
-  return c;
-}
-
-function orderCard(o) {
-  const c = el('article', 'card');
-  const head = el('div', 'row');
-  head.append(el('span', 'strong', clock(o.placedAt)), el('span', 'pill neutral', o.modeLabel),
-    el('span', 'muted', 'n° ' + o.orderId.slice(0, 8).toUpperCase()));
-  c.append(head);
-  c.append(el('p', 'muted', o.boxCount + (o.boxCount > 1 ? ' boîtes' : ' boîte') + ' · ' + o.portionCount + ' portions à emballer'));
-  if (o.mode === 'DELIVERY' && o.address) c.append(el('p', '', 'Lieu : ' + o.address));
-  for (const box of o.boxes) {
-    c.append(el('p', 'strong', box.name));
-    const ul = el('ul', 'lines');
-    for (const it of box.items) ul.append(el('li', '', it.quantity + ' × ' + it.name));
-    c.append(ul);
-  }
-  const btn = el('button', '', o.action);
-  btn.dataset.focusKey = 'order-' + o.orderId;
-  btn.onclick = () => send('/api/kitchen/orders/' + o.orderId + '/ready', null,
-    'Commande prête : ' + o.action.replace('Prête · ', '') + '.');
-  c.append(btn);
-  return c;
-}
-
-const FRESHNESS_CLASS = { EXPIRED: 'expired', ADVANCED: 'advanced' };
-
-function bacRow(component, b) {
-  const wrap = el('div', 'bac' + (FRESHNESS_CLASS[b.freshness] ? ' ' + FRESHNESS_CLASS[b.freshness] : ''));
-  wrap.append(el('p', '', 'Bac de ' + b.remaining + ' · ' + b.freshnessLabel));
-  const age = b.ageMinutes === null ? 'Âge inconnu' : 'Âge : ' + b.ageMinutes + ' min, durée max ' + b.maxQualityMinutes + ' min';
-  wrap.append(el('p', 'muted', age));
-  if (b.freshness === 'EXPIRED') {
-    wrap.append(el('p', 'expired-note', 'Durée max dépassée : à retirer de la vitrine.'));
-  }
-  const btn = el('button', b.freshness === 'EXPIRED' ? 'emphasis' : 'danger', 'Retirer le bac');
-  btn.dataset.focusKey = 'bac-' + b.bacId;
-  guarded(btn, 'bac-' + b.bacId, 'Retirer le bac', 'Confirmer : retirer le bac de ' + b.remaining,
-    () => send('/api/kitchen/bacs/' + b.bacId + '/discard', null, 'Bac retiré de la vitrine (' + b.remaining + ' portions).'));
-  wrap.append(btn);
-  return wrap;
-}
-
-function discardRow(c) {
-  const row = el('div', 'row');
-  if (c.ready === 0) return row;
-  const key = c.portionId;
-  const current = Math.min(Math.max(state.qty[key] || 1, 1), c.ready);
-  state.qty[key] = current;
-  const minus = el('button', 'secondary', '−');
-  minus.setAttribute('aria-label', 'Une portion de moins à retirer');
-  minus.dataset.focusKey = 'qty-minus-' + key;
-  minus.disabled = current <= 1;
-  minus.onclick = () => { state.armed = null; state.qty[key] = current - 1; rerender(); };
-  const plus = el('button', 'secondary', '+');
-  plus.setAttribute('aria-label', 'Une portion de plus à retirer');
-  plus.dataset.focusKey = 'qty-plus-' + key;
-  plus.disabled = current >= c.ready;
-  plus.onclick = () => { state.armed = null; state.qty[key] = current + 1; rerender(); };
-  const out = el('output', '', String(current));
-  out.setAttribute('aria-label', 'Quantité à retirer');
-  const stepper = el('span', 'stepper');
-  stepper.append(minus, out, plus);
-  const go = el('button', 'danger', 'Retirer / jeter ' + current + ' portion' + (current > 1 ? 's' : ''));
-  go.dataset.focusKey = 'discard-' + key;
-  const goLabel = 'Retirer / jeter ' + current + ' portion' + (current > 1 ? 's' : '');
-  guarded(go, 'discard-' + key, goLabel, 'Confirmer : jeter ' + current,
-    () => send('/api/kitchen/stock/discard', { portionId: key, quantity: current },
-      current + ' portion(s) retirée(s) de la vitrine.'));
-  row.append(stepper, go);
-  return row;
-}
-
-function componentCard(c) {
-  const card = el('article', 'card');
-  card.append(el('h3', '', c.name));
-  card.append(el('p', 'muted', c.ready + ' prêtes · ' + c.inProgress + ' en cuisson'));
-  if (c.reasons.length) {
-    const r = el('div', 'row');
-    c.reasons.forEach((label, i) => r.append(el('span', 'pill ' + (i === 0 && c.priority <= 1 ? 'out' : 'neutral'), label)));
-    card.append(r);
-  }
-  if (c.ready === 0 && c.bacs.length === 0) card.append(el('p', 'muted', 'Aucun bac en vitrine.'));
-  for (const b of c.bacs) card.append(bacRow(c, b));
-  const foot = el('div', 'bac');
-  foot.append(discardRow(c));
-  card.append(foot);
-  return card;
-}
-
-function render() {
-  const d = state.data;
-  if (!d) return;
-  root.replaceChildren();
-  const sections = [];
-
-  sections.push(sectionOf('À lancer', [
-    d.alerts.length ? list(d.alerts.map(alertCard)) : emptyBox('Rien à lancer pour l’instant')]));
-
-  sections.push(sectionOf('En cuisson', [
-    d.batches.length ? list(d.batches.map(batchCard)) : emptyBox('Aucun lot en cuisson')]));
-
-  sections.push(sectionOf('Commandes à préparer', [
-    d.orders.length ? list(d.orders.map(orderCard)) : emptyBox('Rien à préparer pour l’instant')]));
-
-  const shown = state.filter === 'all' ? d.components : d.components.filter(c => c.priority < 9);
-  const filters = el('div', 'filters');
-  for (const [key, label] of [['attention', 'À surveiller'], ['all', 'Tout']]) {
-    const b = el('button', 'secondary', label);
-    b.setAttribute('aria-pressed', String(state.filter === key));
-    b.dataset.focusKey = 'filter-' + key;
-    b.onclick = () => { state.filter = key; rerender(); };
-    filters.append(b);
-  }
-  sections.push(sectionOf('Vitrine', [
-    filters,
-    shown.length ? list(shown.map(componentCard)) : emptyBox('Rien à surveiller pour l’instant')]));
-
-  root.append(...sections);
-  restoreFocus();
-}
-
-let pendingFocus = null;
-function rememberFocus() {
-  const a = document.activeElement;
-  pendingFocus = a && a.dataset && a.dataset.focusKey ? a.dataset.focusKey : null;
-}
-// Redessin déclenché par l'utilisateur (pas, filtre) : on garde le focus clavier sur le même bouton.
-function rerender() { rememberFocus(); render(); }
-function restoreFocus() {
-  if (!pendingFocus) return;
-  const target = root.querySelector('[data-focus-key="' + pendingFocus + '"]');
-  if (target) target.focus();
-  pendingFocus = null;
-}
-
-async function load(force) {
-  try {
-    const [alerts, batches, components, orders] = await Promise.all([
-      getJson('/api/kitchen/alerts'), getJson('/api/kitchen/batches'),
-      getJson('/api/kitchen/components'), getJson('/api/kitchen/orders')]);
-    const data = { alerts, batches, components, orders };
-    const key = JSON.stringify(data);
-    if (!force && key === state.lastKey) return;   // rien n’a changé : pas de redessin, le focus reste
-    state.lastKey = key;
-    state.data = data;
-    rememberFocus();
-    render();
-  } catch (e) {
-    if (e.message !== 'session') setStatus('Connexion au serveur interrompue. Nouvelle tentative…');
-  }
-}
-</script>
+<script src="cuisine.js"></script>
 <script src="backoffice.js"></script>
 </body>
 </html>

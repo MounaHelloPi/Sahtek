@@ -168,7 +168,7 @@ Toujours rapportées avec graine, scénario et configuration.
 | 1 | Squelette : commande → stock → alerte écran cuisine, CI, Docker | Scénario minimal de bout en bout | Fait |
 | 2 | Moteur déterministe + simulateur + baseline | Premiers chiffres comparés | Fait (rapport à regénérer avec le catalogue complet) |
 | 3 | Scène illustrée à hotspots, vitrine en direct, caisse | FR-1 à FR-3, FR-5 | Code fait ; validation visuelle par Mouna en attente |
-| 4 | Mode manuel et écran cuisine « le passe » | FR-20, bascule sans assistant, imprévus | Backend fait (ADR 0024) ; front à faire (maquette B validée le 23 déc.) |
+| 4 | Mode manuel et écran cuisine « le passe » | FR-20, bascule sans assistant, imprévus | Fait (backend ADR 0024, écran « le passe » ; reste à valider à l'écran par Mouna) |
 | 5 | Assistant optionnel (règles ; coupe-circuit seulement si un fournisseur externe est branché) + comparaison 3 modes | FR-16 à FR-19, FR-22 | À faire (chat de Sami par règles déjà livré) |
 | 6 | Bonus après livraison : scène 3D (React Three Fiber) | Hors échéance du 15 janvier | Bonus |
 | 7 | Déploiement gratuit sans carte (Cloudflare Pages, Render, Neon ; ADR 0022), README, rapport, vidéo | Démo publique | Préparée (ADR 0022, `docs/deploiement-gratuit.md`) ; comptes à créer |

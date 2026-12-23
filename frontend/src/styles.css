@@ -25,7 +25,8 @@ button {
 }
 
 button:focus-visible,
-input:focus-visible {
+input:focus-visible,
+a:focus-visible {
   outline: 3px solid var(--focus);
   outline-offset: 2px;
 }
@@ -643,6 +644,21 @@ input:focus-visible {
 .kbox__chip--more {
   font-weight: 700;
   background: #f6f1e6;
+}
+
+/* Zone de toucher de 44 px sans changer le dessin : la boîte visible garde ses 36 px. */
+.kbox__select,
+.kbox__delete,
+.kbox__edit {
+  position: relative;
+}
+
+.kbox__select::after,
+.kbox__delete::after,
+.kbox__edit::after {
+  content: '';
+  position: absolute;
+  inset: -4px;
 }
 
 .kbox__edit {

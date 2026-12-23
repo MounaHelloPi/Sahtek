@@ -72,6 +72,23 @@ class SamiParserTest {
     }
 
     @Test
+    void lesNombresAuDelaDeSixSontLus() {
+        assertThat(SamiText.cardinal("10")).isEqualTo(10);
+        assertThat(SamiText.cardinal("dix")).isEqualTo(10);
+        assertThat(SamiText.cardinal("0")).isNull();
+        SamiReply r = parse("ajoute 10 escalopes");
+        assertThat(r.actions()).singleElement().satisfies(a -> assertThat(a.item()).isEqualTo(item("escalope", 10)));
+    }
+
+    @Test
+    void uneQuantiteAuDessusDuPlafondEstRefuseAvecUneExplication() {
+        SamiReply r = parse("ajoute 99 escalopes");
+
+        assertThat(r.actions()).isEmpty();
+        assertThat(r.messages()).singleElement().asString().contains("20");
+    }
+
+    @Test
     void thninEstLuCommeDeux() {
         assertThat(SamiText.cardinal("thnin")).isEqualTo(2);
         assertThat(SamiText.cardinal("tnin")).isNull();

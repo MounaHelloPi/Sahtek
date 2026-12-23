@@ -134,7 +134,7 @@ describe('caisse', () => {
     await user.click(screen.getByRole('button', { name: /^Payer/ }));
 
     const alert = await screen.findByRole('alert');
-    expect(alert).toHaveTextContent('Escalope grillée est bientôt de retour');
+    expect(alert).toHaveTextContent('Je n’ai pas assez de « Escalope grillée » pour cette quantité');
     expect(alert).not.toHaveTextContent(/\d+ (portion|restant)/);
     expect(screen.getByRole('button', { name: /^Payer/ })).toBeEnabled(); // il peut corriger et réessayer
   });

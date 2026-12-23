@@ -1,4 +1,4 @@
-import { useMemo, useState, type PointerEvent } from 'react';
+import { useEffect, useMemo, useRef, useState, type PointerEvent } from 'react';
 import { ALL, BEST_SELLERS, tabs, visiblePortions, type Portion } from '../catalog';
 import type { CatalogLoad } from '../hooks/useCatalog';
 import { PortionCard } from './PortionCard';
@@ -34,6 +34,23 @@ export function Vitrine({ load, onRetry, counts, onAdd, onDragStart, draggingId,
   const activeTab = tabList.some((t) => t.key === tab) ? tab : ALL;
   const shown = useMemo(() => visiblePortions(portions, activeTab, query), [portions, activeTab, query]);
   const searching = query.trim() !== '';
+
+  // Indice « Fais défiler » (maquette) : la grille déborde et son bas n'est pas atteint.
+  const gridRef = useRef<HTMLDivElement>(null);
+  const [more, setMore] = useState(false);
+  useEffect(() => {
+    const grid = gridRef.current;
+    if (!grid) return;
+    const measure = () => setMore(grid.scrollHeight - grid.scrollTop - grid.clientHeight > 8);
+    measure();
+    grid.addEventListener('scroll', measure, { passive: true });
+    const observer = typeof ResizeObserver === 'undefined' ? undefined : new ResizeObserver(measure);
+    observer?.observe(grid);
+    return () => {
+      grid.removeEventListener('scroll', measure);
+      observer?.disconnect();
+    };
+  }, [shown, load.state]);
 
   return (
     <section className="vitrine" aria-labelledby="vitrine-title">
@@ -122,7 +139,7 @@ export function Vitrine({ load, onRetry, counts, onAdd, onDragStart, draggingId,
         </div>
       )}
       {load.state === 'ready' && (
-        <div className="grid">
+        <div className="grid" ref={gridRef}>
           {shown.map((p) => (
             <PortionCard
               key={p.id}
@@ -141,6 +158,11 @@ export function Vitrine({ load, onRetry, counts, onAdd, onDragStart, draggingId,
               Aucune portion pour « {query} ». Essaie un autre mot, ou <b>Tout</b>.
             </p>
           )}
+        </div>
+      )}
+      {load.state === 'ready' && more && (
+        <div className="vitrine__more" aria-hidden="true">
+          <span>↓ Fais défiler · {shown.length} portions</span>
         </div>
       )}
     </section>

@@ -2941,3 +2941,45 @@ body:has(.ghost) {
 .dock__sami--down {
   color: #5a6472;
 }
+
+/* Vitrine : la grille défile seule, pour que le tapis et le total restent à l'écran (14 pouces). */
+@media (min-width: 600px) {
+  .vitrine .grid {
+    max-height: max(240px, calc(100dvh - 540px));
+    overflow-y: auto;
+    scrollbar-gutter: stable;
+    padding: 2px 4px 6px 2px;
+  }
+}
+
+@media (max-height: 820px) {
+  .zone-panel--vitrine {
+    padding-top: 60px;
+  }
+}
+
+/* Indice de défilement (maquette) : fondu en bas de la grille et pastille. */
+.vitrine__more {
+  position: absolute;
+  left: 16px;
+  right: 16px;
+  bottom: 10px;
+  height: 54px;
+  pointer-events: none;
+  border-radius: 0 0 14px 14px;
+  background: linear-gradient(rgba(246, 241, 230, 0), rgba(246, 241, 230, 0.97));
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding-bottom: 6px;
+}
+
+.vitrine__more span {
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: #ffffff;
+  box-shadow: 0 2px 8px rgba(18, 41, 77, 0.15);
+  font-size: 12px;
+  font-weight: 700;
+  color: #4a5a73;
+}

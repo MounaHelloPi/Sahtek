@@ -257,6 +257,10 @@ sahtek:
     rush-end-minute: 120
     items-per-order: 3
     kitchen-reaction-minutes: 2
+    # Grill (HYPOTHÈSES simulées, à valider avec un chef) : portions qui y passent, et nombre de lots cuits en même temps.
+    # 0 = pas de limite (comportement d'origine, utilisé pour les tableaux principaux du rapport).
+    grill-portions: [escalope, mechouia]
+    grill-max-concurrent-batches: 0
     popularity:
       escalope: 0.40
       boulgour: 0.35
@@ -303,3 +307,5 @@ sahtek:
     sensitivity-min-windows: [1, 5, 10, 30]   # 30 = pas de correction (la fenêtre entière)
     # Sensibilité de l'assistant au seuil d'écart (hypothèses à valider ; 2.0 = règle quasi jamais déclenchée).
     sensitivity-divergence-ratios: [0.1, 0.25, 0.5, 1.0, 2.0]
+    # Limites de lots simultanés au grill balayées dans le rapport (0 = illimité).
+    sensitivity-grill-limits: [0, 3, 2, 1]

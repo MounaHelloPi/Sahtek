@@ -29,7 +29,8 @@ public final class ScenarioLoader {
                     binder.bind("sahtek.engine", EngineParams.class).get(),
                     binder.bind("sahtek.engine.trend", TrendParams.class).get(),
                     binder.bind("sahtek.recommendation.assistant", AssistantParams.class).get(),
-                    binder.bind("sahtek.simulator", SimulatorProperties.class).get());
+                    binder.bind("sahtek.simulator", SimulatorProperties.class).get(),
+                    binder.bind("sahtek.kitchen", ShowcaseQuality.class).get());
         } catch (IOException e) {
             throw new IllegalStateException("Configuration illisible : " + yaml, e);
         }

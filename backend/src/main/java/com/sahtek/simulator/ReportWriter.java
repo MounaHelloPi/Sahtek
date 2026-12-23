@@ -35,6 +35,10 @@ public final class ReportWriter {
                 sim.durationMinutes(), sim.serviceStart(), sim.baseOrdersPerHour(), sim.rushOrdersPerHour(),
                 sim.rushStartMinute(), sim.rushEndMinute(), sim.itemsPerOrder(), sim.kitchenReactionMinutes()));
         sb.append("- Popularité : ").append(sim.popularity()).append("\n");
+        sb.append(String.format(Locale.ROOT, "- Grill : portions %s, %s ; durée de qualité en vitrine %d min (surcharges %s), au-delà la portion est jetée%n",
+                sim.grillPortions(), sim.grillMaxConcurrentBatches() == 0 ? "sans limite de lots simultanés"
+                        : "limite de " + sim.grillMaxConcurrentBatches() + " lots simultanés",
+                r.scenario().quality().maxQualityMinutes(), r.scenario().quality().qualityOverrides()));
         sb.append(String.format(Locale.ROOT, "- Moteur actuel (rythme) : fenêtre %d min (plancher de début de service %d min), marge %d min, horizon de lot %d min%n",
                 eng.rateWindowMinutes(), eng.rateMinWindowMinutes(), eng.safetyMarginMinutes(), eng.batchHorizonMinutes()));
         var t = r.scenario().trend();
@@ -47,11 +51,12 @@ public final class ReportWriter {
                 p.id(), p.initialStock(), p.alertThreshold(), p.batchSize(), p.productionDelayMinutes(),
                 p.batchCapacity(), p.maxBatch(), p.minStock(), new java.util.TreeMap<>(p.hourlyProfile()))));
 
-        sb.append("\n## Résultats (moyennes par service)\n\n| Variante | Demandées | Vendues | Manquées | Part manquée | Ruptures | Minutes à zéro | Lots | Produites | Stock moyen | Stock en fin de service |\n|---|---|---|---|---|---|---|---|---|---|---|\n");
+        sb.append("\n## Résultats (moyennes par service)\n\n| Variante | Demandées | Vendues | Manquées | Part manquée | Ruptures | Minutes à zéro | Lots | Produites | Stock moyen | Stock en fin de service | Jetées (qualité) | Restes à la fermeture |\n|---|---|---|---|---|---|---|---|---|---|---|---|---|\n");
         for (Report.VariantSummary m : r.variants()) {
-            sb.append(String.format(Locale.ROOT, "| %s | %.1f | %.1f | %.1f | %.1f %% | %.1f | %.1f | %.1f | %.1f | %.1f | %.1f |%n",
+            sb.append(String.format(Locale.ROOT, "| %s | %.1f | %.1f | %.1f | %.1f %% | %.1f | %.1f | %.1f | %.1f | %.1f | %.1f | %.1f | %.1f |%n",
                     m.label(), m.demanded(), m.sold(), m.unmet(), 100 * m.unmetRate(), m.ruptureEvents(),
-                    m.ruptureMinutes(), m.batches(), m.produced(), m.averageStock(), m.surplusAtEnd()));
+                    m.ruptureMinutes(), m.batches(), m.produced(), m.averageStock(), m.surplusAtEnd(),
+                    m.wasteExpired(), m.leftoverAtEnd()));
         }
         sb.append("\n## Comparaisons appariées (portions manquées, même demande pour chaque graine)\n\n");
         for (Report.Comparison c : r.comparisons()) {
@@ -95,12 +100,27 @@ public final class ReportWriter {
             }
             sb.append("\n");
         }
+        sb.append("\n## Limite de lots simultanés au grill, gaspillage et attente\n\n"
+                + "Limite = nombre de lots que le grill cuit en même temps (« illimité » : comportement d'origine). "
+                + "Un lot qui trouve le grill plein attend une place ; le moteur ne connaît pas cette file et "
+                + "compte la cuisson nominale. Gaspillage = portions jetées en cours de service (durée de qualité "
+                + "dépassée) et restes à la fermeture, pour les portions vendues. Attente = minutes que les lots "
+                + "passent à attendre le grill (moyenne par lot lancé). Mêmes graines que ci-dessus.\n\n"
+                + "| Limite | Politique | Manquées | Part manquée | Minutes à zéro | Jetées (qualité) | Restes à la fermeture | Lots | Lots retardés | Attente moyenne par lot (min) | Plus longue attente (min) |\n"
+                + "|---|---|---|---|---|---|---|---|---|---|---|\n");
+        for (Report.GrillRow g : r.grillSweep()) {
+            sb.append(String.format(Locale.ROOT, "| %s | %s | %.1f | %.1f %% | %.1f | %.1f | %.1f | %.1f | %.1f | %.2f | %.1f |%n",
+                    g.limit() == 0 ? "illimité" : String.valueOf(g.limit()), g.label(), g.unmet(), 100 * g.unmetRate(),
+                    g.ruptureMinutes(), g.wasteExpired(), g.leftoverAtEnd(), g.batches(), g.delayedBatches(),
+                    g.grillWaitPerBatch(), g.maxGrillWait()));
+        }
         sb.append(String.format(Locale.ROOT, "%n## Limites%n%n"
                 + "- Assistant à règles (ADR 0013) : base observée si l'écart au profil dépasse %.0f %% (hypothèse à valider). Appels à un LLM : 0 ; tokens : 0 ; part des décisions prises sans LLM : 100 %% (ADR 0015).%n",
                 100 * r.scenario().assistant().divergenceRatio()));
         sb.append("- Les colonnes « Stock moyen » et « Stock en fin de service » additionnent aussi les portions du catalogue que le simulateur ne tire pas (stock par défaut simulé, jamais vendu) : comparer les variantes entre elles, pas ces chiffres à ceux des anciens rapports.\n");
-        sb.append("- Gaspillage : non mesuré (durée de qualité en vitrine pas encore simulée) ; « stock prêt en fin de service » n'est qu'un indicateur de surproduction.\n"
-                + "- Temps d'attente de préparation : non mesuré.\n"
+        sb.append("- Gaspillage : mesuré seulement pour les portions vendues par le scénario ; tout reste à la fermeture est compté comme jeté (hypothèse), et une portion plus vieille que la durée de qualité est retirée de la vitrine (elle ne se vend plus). « Stock en fin de service » reste un indicateur de surproduction sur tout le catalogue.\n"
+                + "- Attente : seule l'attente d'un lot pour une place au grill est mesurée ; l'attente d'un client n'est pas simulée (le client voit « Bientôt de retour », minutes à zéro).\n"
+                + "- Grill : les portions qui l'utilisent et la limite sont des hypothèses, pas des mesures du restaurant.\n"
                 + "- Les profils horaires configurés reproduisent la demande simulée : la variante profil + tendance les connaît à l'avance. Les lignes « profil faussé » mesurent ce que devient la politique quand ce profil est faux.\n"
                 + "- Les volumes, la popularité et les délais sont des hypothèses, pas des mesures.\n");
         return sb.toString();

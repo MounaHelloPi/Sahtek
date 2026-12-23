@@ -49,7 +49,7 @@ Côté cuisine, un moteur pilote le rush de midi ; un assistant à règles **opt
 
 ## Résultats du simulateur
 
-> **Données simulées.** Volumes, popularité, profils horaires, grill et durées sont des hypothèses, pas des mesures d'un restaurant. Les 26 portions ajoutées après la première version ont des valeurs par défaut non validées ; le simulateur ne tire que 3 portions (escalope, boulgour, méchouia). Détail, graines et configuration : [`docs/simulation/rapport.md`](docs/simulation/rapport.md).
+> **Données simulées.** Volumes, popularité, profils horaires, grill et durées sont des hypothèses, pas des mesures d'un restaurant. Les 27 portions ajoutées après la première version ont des valeurs par défaut non validées ; le simulateur ne tire que 3 portions (escalope, boulgour, méchouia). Détail, graines et configuration : [`docs/simulation/rapport.md`](docs/simulation/rapport.md).
 
 Un service de 180 min, 20 commandes/h puis 50/h pendant le rush, 30 simulations par variante (graines 42 à 71, mêmes demandes pour toutes les variantes). Moyennes par service :
 

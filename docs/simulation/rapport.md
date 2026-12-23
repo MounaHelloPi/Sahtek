@@ -6,7 +6,7 @@ Pour reproduire : `cd backend && mvn -q compile exec:java -Dexec.args="--seed=42
 
 - Graines : 42 à 71 (30 simulations par mode, moyennes ci-dessous)
 - Service : 180 min à partir de 2027-01-04T10:00:00Z ; 20 commandes/h hors rush, 50/h entre les minutes 60 et 120 ; 3 portions par commande ; réaction de la cuisine 2 min
-- Popularité : {escalope=0.4, boulgour=0.35, mechouia=0.25, poulet=0.0, thon=0.0, saute=0.0, vapeur=0.0, chak=0.0, complet=0.0, normal=0.0, sans=0.0, riz=0.0, patate=0.0, merguez=0.0, donut=0.0, kefta=0.0, crevettes=0.0, oeufs=0.0, poisson=0.0, falafel=0.0, brochpoulet=0.0, boulettes=0.0, grecque=0.0, houmous=0.0, lentilles=0.0, harico=0.0, saltun=0.0, salrouge=0.0, sallentilles=0.0}
+- Popularité : {escalope=0.4, boulgour=0.35, mechouia=0.25, poulet=0.0, thon=0.0, saute=0.0, vapeur=0.0, chak=0.0, complet=0.0, normal=0.0, sans=0.0, riz=0.0, patate=0.0, merguez=0.0, donut=0.0, kefta=0.0, crevettes=0.0, oeufs=0.0, poisson=0.0, falafel=0.0, brochpoulet=0.0, boulettes=0.0, grecque=0.0, houmous=0.0, lentilles=0.0, harico=0.0, saltun=0.0, salrouge=0.0, sallentilles=0.0, omek=0.0}
 - Grill : portions [escalope, mechouia], sans limite de lots simultanés ; durée de qualité en vitrine 120 min (surcharges {}), au-delà la portion est jetée
 - Moteur actuel (rythme) : fenêtre 30 min (plancher de début de service 10 min), marge 10 min, horizon de lot 30 min
 - Moteur profil + tendance : fuseau Africa/Tunis, marge 5 min, fenêtre 30 min, poids des ventes observées 0.50, poids de la pente 1.00, zone neutre 2 portions, paliers [4, 6, 8, 12]
@@ -44,19 +44,20 @@ Pour reproduire : `cd backend && mvn -q compile exec:java -Dexec.args="--seed=42
 | saltun | 20 | 5 | 10 | 8 | 5 | 30 | 3 | {11=0.25, 12=0.625, 13=0.25, 14=0.25} |
 | salrouge | 20 | 5 | 10 | 8 | 5 | 30 | 3 | {11=0.25, 12=0.625, 13=0.25, 14=0.25} |
 | sallentilles | 20 | 5 | 10 | 8 | 5 | 30 | 3 | {11=0.25, 12=0.625, 13=0.25, 14=0.25} |
+| omek | 20 | 5 | 10 | 8 | 5 | 30 | 3 | {11=0.25, 12=0.625, 13=0.25, 14=0.25} |
 
 ## Résultats (moyennes par service)
 
 | Variante | Demandées | Vendues | Manquées | Part manquée | Ruptures | Minutes à zéro | Lots | Produites | Stock moyen | Stock en fin de service | Jetées (qualité) | Restes à la fermeture |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
-| Baseline : alerte à N restantes | 277.0 | 257.0 | 20.0 | 7.2 % | 5.5 | 23.3 | 15.8 | 208.9 | 560.7 | 556.7 | 0.0 | 36.7 |
-| Moteur actuel : rythme récent | 277.0 | 271.7 | 5.3 | 1.9 % | 1.9 | 7.2 | 11.0 | 261.6 | 595.6 | 598.3 | 1.1 | 78.3 |
-| Moteur profil horaire + tendance | 277.0 | 269.5 | 7.5 | 2.7 % | 3.8 | 9.8 | 44.4 | 206.5 | 558.0 | 541.5 | 0.0 | 21.5 |
-| Moteur + assistant à règles | 277.0 | 269.4 | 7.6 | 2.8 % | 3.4 | 8.8 | 43.2 | 207.1 | 560.3 | 543.0 | 0.0 | 23.0 |
-| Profil + tendance, profil faussé × 0.5 | 277.0 | 259.6 | 17.4 | 6.3 % | 7.2 | 21.6 | 42.5 | 193.5 | 554.1 | 538.7 | 0.0 | 18.7 |
-| Assistant à règles, profil faussé × 0.5 | 277.0 | 265.9 | 11.1 | 4.0 % | 4.4 | 12.0 | 42.7 | 203.9 | 559.4 | 543.2 | 0.0 | 23.2 |
-| Profil + tendance, profil faussé × 1.5 | 277.0 | 273.4 | 3.6 | 1.3 % | 1.7 | 4.3 | 45.2 | 215.0 | 562.6 | 546.5 | 0.0 | 26.5 |
-| Assistant à règles, profil faussé × 1.5 | 277.0 | 270.1 | 6.9 | 2.5 % | 2.8 | 8.1 | 42.9 | 211.2 | 562.6 | 545.7 | 0.0 | 25.7 |
+| Baseline : alerte à N restantes | 277.0 | 257.0 | 20.0 | 7.2 % | 5.5 | 23.3 | 15.8 | 208.9 | 580.7 | 576.7 | 0.0 | 36.7 |
+| Moteur actuel : rythme récent | 277.0 | 271.7 | 5.3 | 1.9 % | 1.9 | 7.2 | 11.0 | 261.6 | 615.6 | 618.3 | 1.1 | 78.3 |
+| Moteur profil horaire + tendance | 277.0 | 269.5 | 7.5 | 2.7 % | 3.8 | 9.8 | 44.4 | 206.5 | 578.0 | 561.5 | 0.0 | 21.5 |
+| Moteur + assistant à règles | 277.0 | 269.4 | 7.6 | 2.8 % | 3.4 | 8.8 | 43.2 | 207.1 | 580.3 | 563.0 | 0.0 | 23.0 |
+| Profil + tendance, profil faussé × 0.5 | 277.0 | 259.6 | 17.4 | 6.3 % | 7.2 | 21.6 | 42.5 | 193.5 | 574.1 | 558.7 | 0.0 | 18.7 |
+| Assistant à règles, profil faussé × 0.5 | 277.0 | 265.9 | 11.1 | 4.0 % | 4.4 | 12.0 | 42.7 | 203.9 | 579.4 | 563.2 | 0.0 | 23.2 |
+| Profil + tendance, profil faussé × 1.5 | 277.0 | 273.4 | 3.6 | 1.3 % | 1.7 | 4.3 | 45.2 | 215.0 | 582.6 | 566.5 | 0.0 | 26.5 |
+| Assistant à règles, profil faussé × 1.5 | 277.0 | 270.1 | 6.9 | 2.5 % | 2.8 | 8.1 | 42.9 | 211.2 | 582.6 | 565.7 | 0.0 | 25.7 |
 
 ## Comparaisons appariées (portions manquées, même demande pour chaque graine)
 
@@ -73,21 +74,21 @@ Plancher de début de service fixé à la valeur de la configuration ; mêmes gr
 
 | Fenêtre (min) | Marge (min) | Manquées | Part manquée | Minutes à zéro | Lots | Stock moyen | Stock en fin de service |
 |---|---|---|---|---|---|---|---|
-| 10 | 0 | 13.2 | 4.8 % | 17.5 | 8.4 | 598.6 | 603.7 |
-| 10 | 5 | 5.3 | 1.9 % | 6.2 | 9.2 | 614.2 | 626.3 |
-| 10 | 10 | 2.9 | 1.1 % | 3.2 | 9.6 | 626.2 | 637.4 |
-| 20 | 0 | 19.6 | 7.1 % | 23.8 | 9.0 | 585.1 | 584.7 |
-| 20 | 5 | 8.3 | 3.0 % | 10.4 | 9.7 | 597.3 | 603.4 |
-| 20 | 10 | 4.6 | 1.7 % | 5.7 | 10.6 | 608.3 | 615.7 |
-| 30 | 0 | 24.5 | 8.8 % | 32.0 | 9.2 | 574.5 | 567.0 |
-| 30 | 5 | 10.2 | 3.7 % | 14.3 | 10.6 | 586.0 | 591.0 |
-| 30 | 10 | 5.3 | 1.9 % | 7.2 | 11.0 | 595.6 | 598.3 |
-| 45 | 0 | 28.6 | 10.3 % | 37.5 | 9.5 | 569.2 | 560.5 |
-| 45 | 5 | 14.7 | 5.3 % | 19.1 | 10.5 | 578.0 | 576.9 |
-| 45 | 10 | 7.5 | 2.7 % | 9.7 | 11.4 | 587.5 | 587.4 |
-| 60 | 0 | 32.2 | 11.6 % | 41.2 | 10.1 | 566.3 | 561.0 |
-| 60 | 5 | 17.0 | 6.1 % | 21.6 | 10.7 | 572.8 | 568.6 |
-| 60 | 10 | 8.2 | 3.0 % | 10.3 | 11.5 | 582.5 | 582.5 |
+| 10 | 0 | 13.2 | 4.8 % | 17.5 | 8.4 | 618.6 | 623.7 |
+| 10 | 5 | 5.3 | 1.9 % | 6.2 | 9.2 | 634.2 | 646.3 |
+| 10 | 10 | 2.9 | 1.1 % | 3.2 | 9.6 | 646.2 | 657.4 |
+| 20 | 0 | 19.6 | 7.1 % | 23.8 | 9.0 | 605.1 | 604.7 |
+| 20 | 5 | 8.3 | 3.0 % | 10.4 | 9.7 | 617.3 | 623.4 |
+| 20 | 10 | 4.6 | 1.7 % | 5.7 | 10.6 | 628.3 | 635.7 |
+| 30 | 0 | 24.5 | 8.8 % | 32.0 | 9.2 | 594.5 | 587.0 |
+| 30 | 5 | 10.2 | 3.7 % | 14.3 | 10.6 | 606.0 | 611.0 |
+| 30 | 10 | 5.3 | 1.9 % | 7.2 | 11.0 | 615.6 | 618.3 |
+| 45 | 0 | 28.6 | 10.3 % | 37.5 | 9.5 | 589.2 | 580.5 |
+| 45 | 5 | 14.7 | 5.3 % | 19.1 | 10.5 | 598.0 | 596.9 |
+| 45 | 10 | 7.5 | 2.7 % | 9.7 | 11.4 | 607.5 | 607.4 |
+| 60 | 0 | 32.2 | 11.6 % | 41.2 | 10.1 | 586.3 | 581.0 |
+| 60 | 5 | 17.0 | 6.1 % | 21.6 | 10.7 | 592.8 | 588.6 |
+| 60 | 10 | 8.2 | 3.0 % | 10.3 | 11.5 | 602.5 | 602.5 |
 
 ## Correction de début de service (plancher de la fenêtre)
 
@@ -95,10 +96,10 @@ Un plancher égal à la fenêtre désactive la correction (comportement d'origin
 
 | Plancher (min) | Manquées | Part manquée | Minutes à zéro | Lots | Stock moyen | Stock en fin de service |
 |---|---|---|---|---|---|---|
-| 1 | 5.3 | 1.9 % | 8.3 | 10.0 | 612.7 | 592.4 |
-| 5 | 4.6 | 1.7 % | 6.7 | 10.9 | 597.7 | 597.3 |
-| 10 | 5.3 | 1.9 % | 7.2 | 11.0 | 595.6 | 598.3 |
-| 30 | 5.5 | 2.0 % | 7.1 | 11.0 | 594.4 | 597.9 |
+| 1 | 5.3 | 1.9 % | 8.3 | 10.0 | 632.7 | 612.4 |
+| 5 | 4.6 | 1.7 % | 6.7 | 10.9 | 617.7 | 617.3 |
+| 10 | 5.3 | 1.9 % | 7.2 | 11.0 | 615.6 | 618.3 |
+| 30 | 5.5 | 2.0 % | 7.1 | 11.0 | 614.4 | 617.9 |
 
 ## Sensibilité de l'assistant au seuil d'écart
 

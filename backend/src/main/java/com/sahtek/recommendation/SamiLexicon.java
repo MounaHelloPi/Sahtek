@@ -25,7 +25,7 @@ final class SamiLexicon {
             Map.entry("sans", List.of("pain sans gluten", "sans gluten")),
             Map.entry("riz", List.of("riz")),
             Map.entry("boulgour", List.of("boulgour", "borghoul", "borghol")),
-            Map.entry("patate", List.of("pommes de terre", "pomme de terre", "patate", "patates", "potates")),
+            Map.entry("patate", List.of("potatoes", "potatoes au paprika fume", "pommes de terre", "pomme de terre", "patate", "patates", "potates")),
             Map.entry("merguez", List.of("merguez")),
             Map.entry("donut", List.of("chicken donut", "donut")),
             Map.entry("kefta", List.of("kefta")),
@@ -41,11 +41,12 @@ final class SamiLexicon {
             Map.entry("harico", List.of("haricots verts", "harico")),
             Map.entry("saltun", List.of("salade tunisienne", "tunisienne")),
             Map.entry("salrouge", List.of("salade rouge", "rouge")),
+            Map.entry("omek", List.of("omek houria", "torchi")),
             Map.entry("sallentilles", List.of("salade de lentilles", "salade lentilles")));
 
     /** Mots génériques : ids candidats, dans l'ordre de la maquette. */
     private static final Map<String, List<String>> GENERIC = Map.of(
-            "salade", List.of("mechouia", "grecque", "saltun", "salrouge", "sallentilles"),
+            "salade", List.of("mechouia", "grecque", "saltun", "salrouge", "sallentilles", "omek"),
             "poulet", List.of("poulet", "brochpoulet"),
             "pain", List.of("complet", "normal", "sans"),
             "brochette", List.of("brochpoulet"),

@@ -23,7 +23,8 @@ class SamiParserTest {
             new SamiPortion("grecque", "Salade grecque"),
             new SamiPortion("saltun", "Salade tunisienne"),
             new SamiPortion("salrouge", "Salade rouge"),
-            new SamiPortion("sallentilles", "Salade de lentilles"));
+            new SamiPortion("sallentilles", "Salade de lentilles"),
+            new SamiPortion("omek", "Omek houria"));
 
     private static final SamiContext EMPTY = new SamiContext(0, 0, List.of(), List.of());
     private static final SamiProperties LIMITS = new SamiProperties(10, 20);

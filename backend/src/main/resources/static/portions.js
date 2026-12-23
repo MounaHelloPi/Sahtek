@@ -63,7 +63,7 @@ async function viewPortions(main, partNav) {
   main.replaceChildren(partNav,
     h('h1', {}, 'Portions'),
     h('p', { class: 'muted' }, ro ? 'Lecture seule pour ton rôle. Un opérateur ou l’administrateur peut modifier. ' : '',
-      'Une ligne par portion de la carte. Seul le chef voit ces chiffres ; le client voit seulement « + Ajouter » ou « Bientôt de retour ». Les 26 portions ajoutées ont des valeurs par défaut simulées : relis-les, change-les si besoin, puis valide.'),
+      'Une ligne par portion de la carte. Seul le chef voit ces chiffres ; le client voit seulement « + Ajouter » ou « Bientôt de retour ». Les 27 portions ajoutées ont des valeurs par défaut simulées : relis-les, change-les si besoin, puis valide.'),
     h('section', { class: 'card pp-toolbar', 'aria-label': 'Rechercher et filtrer' },
       h('div', { class: 'row' }, h('label', { for: 'pq' }, h('strong', {}, 'Chercher')), search,
         h('label', { for: 'pcat' }, h('strong', {}, 'Catégorie')), cat, todo),

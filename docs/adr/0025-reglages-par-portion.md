@@ -18,4 +18,4 @@ Les 31 portions ajoutées à la carte ont des valeurs opérationnelles par défa
 - Un recomptage de stock part du total en vitrine : s'il est plus bas, on retire du bac le plus ancien ; s'il est plus haut, un bac frais est ajouté.
 - Le rapport du simulateur n'est pas concerné ; il se regénère toujours à partir du fichier, après relecture des valeurs.
 
-*Mise à jour du 23 décembre 2026 : la carte est passée de 34 à 29 portions (9 retirées ; pommes de terre, salade rouge, salade de lentilles et pain normal ajoutés). Les chiffres ci-dessus datent de la première version.*
+*Mise à jour du 23 décembre 2026 : la carte est passée de 34 à 30 portions (9 retirées ; potatoes au paprika fumé, salade rouge, salade de lentilles, omek houria et pain normal ajoutés). Les chiffres ci-dessus datent de la première version.*

@@ -18,4 +18,4 @@ L'écran cuisine n'avait aucun contrôle d'accès, et tout réglage (marge, heur
 - Les comptes de démonstration sont SIMULÉS, créés au démarrage si la table est vide ; leurs codes viennent de variables d'environnement avec des valeurs de démonstration. `sahtek.access.demo-enabled` doit être coupé avant tout déploiement (tranche 7).
 - Le cookie `SameSite=Lax` tient lieu de protection CSRF tant que l'API n'accepte que du JSON ; à revoir si un formulaire HTML est ajouté.
 - Les comptes sont une table modifiable, pas un flux d'événements : le journal garde la trace des changements, pas l'état.
-- Pas encore : réglages par portion (lot, seuil, délai) et relecture de Sami (dépend de l'auto-apprentissage, ADR 0019, non codé).
+- Réglages par portion : voir ADR 0025.

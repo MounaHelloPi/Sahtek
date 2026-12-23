@@ -1,6 +1,6 @@
 package com.sahtek.orders;
 
-import com.sahtek.catalogstock.CatalogProperties;
+import com.sahtek.catalogstock.EffectiveCatalog;
 import com.sahtek.catalogstock.PortionClosures;
 import com.sahtek.catalogstock.StockService;
 import com.sahtek.journal.EventJournal;
@@ -25,12 +25,12 @@ public class OrderService {
     private final EventJournal journal;
     private final StockService stock;
     private final PortionClosures closures;
-    private final CatalogProperties catalog;
+    private final EffectiveCatalog catalog;
     private final CheckoutProperties checkoutFile;
     private final SettingsService settings;
     private final Clock clock;
 
-    public OrderService(EventJournal journal, StockService stock, PortionClosures closures, CatalogProperties catalog,
+    public OrderService(EventJournal journal, StockService stock, PortionClosures closures, EffectiveCatalog catalog,
                         CheckoutProperties checkoutFile, SettingsService settings, Clock clock) {
         this.journal = journal;
         this.stock = stock;

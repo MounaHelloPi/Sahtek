@@ -136,6 +136,39 @@
     .cols { grid-template-columns: 1fr; } .seg { display: flex; } .col[data-hidden="true"] { display: none; }
     main, nav { padding-left: 12px; padding-right: 12px; }
   }
+
+  /* Réglages par portion (ADR 0025) : tableau de saisie rapide ; sous 720 px, une carte par portion. */
+  button[aria-pressed="true"].secondary { background: var(--navy); color: #fff; }
+  .pp-toolbar { display: grid; gap: 10px; margin-bottom: 10px; }
+  .pp-general { background: #fff; border: 2px solid var(--navy); border-radius: 12px; padding: 10px 12px; margin: 0 0 10px; font-size: 14px; }
+  .pp-bulk { background: #e8f0fb; border: 2px solid var(--blue); border-radius: 12px; padding: 10px 12px; display: grid; gap: 8px; margin-bottom: 10px; }
+  .pp-bulk input { text-align: right; }
+  .pp-head, .pp-row { display: grid; grid-template-columns: 44px minmax(150px, 1.6fr) repeat(5, minmax(78px, 1fr)); gap: 8px; align-items: center; }
+  .pp-head { padding: 6px 12px 4px; font-size: 13px; font-weight: 700; }
+  .pp-head small { display: block; font-weight: 400; opacity: .85; }
+  .pp-row { background: #fff; border: 2px solid var(--navy); border-radius: 12px; padding: 8px 12px; margin-top: 6px; }
+  .pp-row.sel { background: #f3f7fd; border-color: var(--blue); }
+  .pp-name { display: grid; gap: 2px; }
+  .pp-fields { display: contents; }
+  .pp-cell { width: 100%; text-align: right; padding: 0 8px; }
+  .pp-cell.dirty { background: #e8f0fb; border-color: var(--blue); }
+  .pp-cell[aria-invalid="true"] { border-color: var(--red); border-width: 3px; }
+  .pp-cell::placeholder { opacity: .55; }
+  .pp-chk { width: 28px; height: 28px; min-height: 0; margin: 8px; accent-color: var(--navy); }
+  .pp-fl { display: none; font-size: 13px; font-weight: 700; }
+  .pp-err { grid-column: 3 / -1; margin: 0; }
+  .pp-err:empty { display: none; }
+  .pp-cat { margin: 14px 0 6px; font-size: 15px; text-transform: uppercase; letter-spacing: .04em; display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+  .pp-diff { padding-left: 20px; margin: 10px 0; max-height: 240px; overflow: auto; }
+  .gauge { max-width: 260px; }
+  @media (max-width: 720px) {
+    .pp-head { display: none; }
+    .pp-row { grid-template-columns: 44px 1fr; row-gap: 8px; }
+    .pp-fields { grid-column: 1 / -1; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .pp-fld { display: grid; gap: 2px; align-content: end; }
+    .pp-fl { display: block; }
+    .pp-err { grid-column: 1 / -1; }
+  }
   @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
 </style>
 </head>
@@ -156,5 +189,6 @@
 <script src="cuisine.js"></script>
 <script src="sami-training.js"></script>
 <script src="backoffice.js"></script>
+<script src="portions.js"></script>
 </body>
 </html>

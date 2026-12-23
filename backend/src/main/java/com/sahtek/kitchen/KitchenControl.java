@@ -3,7 +3,7 @@ package com.sahtek.kitchen;
 import com.sahtek.access.AccessDeniedException;
 import com.sahtek.access.Role;
 import com.sahtek.access.SessionUser;
-import com.sahtek.catalogstock.CatalogProperties;
+import com.sahtek.catalogstock.EffectiveCatalog;
 import com.sahtek.catalogstock.PortionClosures;
 import com.sahtek.catalogstock.PortionClosures.Closure;
 import com.sahtek.catalogstock.StockService;
@@ -43,12 +43,12 @@ public class KitchenControl {
 
     private final EventJournal journal;
     private final StockService stock;
-    private final CatalogProperties catalog;
+    private final EffectiveCatalog catalog;
     private final PortionClosures closures;
     private final KitchenControlProperties props;
     private final Clock clock;
 
-    public KitchenControl(EventJournal journal, StockService stock, CatalogProperties catalog,
+    public KitchenControl(EventJournal journal, StockService stock, EffectiveCatalog catalog,
                           PortionClosures closures, KitchenControlProperties props, Clock clock) {
         this.journal = journal;
         this.stock = stock;

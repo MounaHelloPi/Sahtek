@@ -9,9 +9,9 @@ import org.springframework.stereotype.Service;
 public class StockService {
 
     private final EventJournal journal;
-    private final CatalogProperties catalog;
+    private final EffectiveCatalog catalog;
 
-    public StockService(EventJournal journal, CatalogProperties catalog) {
+    public StockService(EventJournal journal, EffectiveCatalog catalog) {
         this.journal = journal;
         this.catalog = catalog;
     }

@@ -21,7 +21,7 @@ Tranches 1 et 2 (squelette, moteur « rythme », simulateur). Tranche 3 côté c
 3. Valider une à une les 9 corrections de la relecture UI (`ux-mobile/relecture-non-appliquee.md`) et les suggestions du rapport QA (`qa-ux/`). Rien n'est appliqué sans sa validation.
 4. Créer les comptes Neon, Render, Cloudflare Pages (`docs/deploiement-gratuit.md`) et choisir `SAHTEK_ADMIN_PIN`.
 5. Remplacer le faux numéro `+216 71 000 000` (FR-47).
-6. Valider les valeurs opérationnelles des 31 portions ajoutées (stock, seuils, lots, délais : valeurs par défaut simulées).
+6. Valider les valeurs opérationnelles des 31 portions ajoutées (stock, seuils, lots, délais : valeurs par défaut simulées). **Saisie codée** (Paramétrage > Portions, FR-55, ADR 0025) : il reste à les relire et les valider à l'écran.
 7. ~~Arabe et « Mrigel »~~ : tranché le 23 déc. Pas de lettres arabes avant la livraison (FR-40 mis à jour) ; « Mrigel » gardé.
 8. ~~Plafond de quantité à la caisse~~ : décidé le 23 déc., 20 boîtes par commande et 10 éléments par boîte par défaut, réglables dans le paramétrage de la cuisine (le relevé QA a passé 61 escalopes). Lecture à confirmer : 10 par boîte ou 10 par plat. **Fait** (PR 35, 23 déc.) : plafonds en configuration et dans le paramétrage de la cuisine, vérifiés par le serveur. Reste à vérifier à l'écran : le front affiche-t-il la limite ?
 9. ~~Calendrier de la bêta~~ : validé le 23 déc. Proches vers le 5 janvier, partage public (LinkedIn) avant le gel du 11 janvier.
@@ -37,7 +37,7 @@ Tranches 1 et 2 (squelette, moteur « rythme », simulateur). Tranche 3 côté c
 ## Petits écarts connus (à caser avant le gel, sans bloquer la suite)
 
 - Chat de Sami : vitrine à 5 colonnes quand il est ouvert (FR-37, changement de mise en page : à valider par Mouna avant code). Fait : fermeture au changement de zone, vignette grisée si Sami est indisponible (FR-46f).
-- Backoffice : réglages par portion. ~~Seuils de Sami modifiables à chaud~~ : fait le 23 déc. (groupe « Sami : compréhension et apprentissage » du Paramétrage, admin seulement ; limites de messages du chat restent dans le fichier).
+- Backoffice : ~~réglages par portion~~ (fait le 23 déc., Paramétrage > Portions, FR-55, ADR 0025). ~~Seuils de Sami modifiables à chaud~~ : fait le 23 déc. (groupe « Sami : compréhension et apprentissage » du Paramétrage, admin seulement ; limites de messages du chat restent dans le fichier).
 - Caisse mobile : sections repliables (pas faites).
 - Simulateur : la limite de lots simultanés au grill, le gaspillage (portions jetées et restes à la fermeture) et l'attente des lots au grill sont **mesurés** depuis le 23 déc. (`docs/simulation/rapport.md`, section « Limite de lots simultanés au grill »). Les valeurs sont des hypothèses en configuration (`grill-portions`, `grill-max-concurrent-batches`, durée de qualité de la cuisine) à faire valider par un chef ; le tableau principal reste sans limite. Résultat : « rythme » reste la meilleure politique à 3, 2 et 1 lot simultané ; il laisse en revanche plus de restes (78 contre 21 pour profil + tendance). Reste : demande en escalier au début du rush ; l'attente d'un client n'est pas simulée.
 - Règle 1 de `CLAUDE.md` (« aucun module hors `recommendation` n'importe le client LLM ») : vérifié à l'étape 4 : le package `learning` n'importe pas le client LLM, et une règle ArchUnit l'impose à tout module hors `recommendation`.

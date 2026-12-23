@@ -11,8 +11,8 @@ const FILE_ONLY = [
     'Désactivé (NONE). Les clés restent en variables d’environnement, jamais ici (NFR-6).'],
   ['Catalogue : identifiants, catégories, profils horaires, grammages',
     'Structure du produit : modifiée par le code et revue (règle 4).'],
-  ['Par portion : taille de lot, seuil d’alerte, délai de production',
-    'Pour l’instant dans le fichier ; le passage à chaud viendra dans une tranche suivante.'],
+  ['Par portion : prix, grammage, profil horaire, capacité du grill, stock minimal du profil horaire',
+    'Fichier. Stock, seuil bas, taille de lot, délai et durée en vitrine se règlent dans « Portions » (ADR 0025).'],
   ['Fuseau horaire', 'Africa/Tunis : changer le fuseau fausserait les profils et l’heure limite.'],
   ['Scénario du simulateur (graine, volumes)',
     'Jamais modifié à chaud : les chiffres doivent rester reproductibles (règle 5).'],
@@ -155,9 +155,9 @@ function showApp() {
 }
 
 function go(tab) {
-  if (bo.tab === 'params' && tab !== 'params' && Object.keys(bo.draft).length &&
+  if (bo.tab === 'params' && tab !== 'params' && (Object.keys(bo.draft).length || portionsDirty()) &&
       !confirm('Des modifications ne sont pas enregistrées. Quitter quand même ?')) return;
-  if (tab !== 'params') bo.draft = {};
+  if (tab !== 'params') { bo.draft = {}; pp.draft = {}; pp.sel.clear(); }
   bo.tab = tab;
   showApp();
 }
@@ -178,11 +178,23 @@ function validate(s, v) {
 const norm = (s, v) => (s.type === 'INT' || s.type === 'DECIMAL' ? String(Number(String(v).replace(',', '.'))) : v);
 const hasErrors = () => bo.settings.some((s) => s.key in bo.draft && validate(s, bo.draft[s.key]));
 
+function paramNav() {
+  const part = bo.part || 'general';
+  const go2 = (p) => {
+    if ((Object.keys(bo.draft).length || portionsDirty()) && !confirm('Des modifications ne sont pas enregistrées. Quitter quand même ?')) return;
+    bo.draft = {}; pp.draft = {}; bo.part = p; viewParams();
+  };
+  return h('div', { class: 'row', role: 'group', 'aria-label': 'Parties du paramétrage' },
+    h('button', { class: 'secondary', 'data-k': 'part-general', 'aria-pressed': String(part === 'general'), onclick: () => go2('general') }, 'Réglages généraux'),
+    h('button', { class: 'secondary', 'data-k': 'part-portions', 'aria-pressed': String(part === 'portions'), onclick: () => go2('portions') }, 'Portions'));
+}
+
 async function viewParams() {
   const main = $('backoffice');
+  if (bo.part === 'portions') { await viewPortions(main, paramNav()); return; }
   try { bo.settings = await api('GET', '/api/settings'); } catch (e) { return; }
   const readOnly = !can('operateur');
-  const out = [h('h1', {}, 'Paramétrage de l’application'),
+  const out = [paramNav(), h('h1', {}, 'Paramétrage de l’application'),
     h('p', { class: 'muted' }, readOnly
       ? 'Lecture seule pour ton rôle. Un opérateur ou l’administrateur peut modifier.'
       : 'Tu modifies à chaud ce que ton rôle permet ; chaque changement est enregistré dans le journal, avec sa raison si tu en donnes une.'),
@@ -325,6 +337,13 @@ function logRow(e) {
       what = 'Retrait : ' + portion; to = d.quantity + ' portion(s)' + (d.bacId ? ' (bac entier)' : '');
     } else if (e.type === 'BATCH_STARTED') {
       what = 'Lot lancé : ' + portion; from = 'proposé : ' + d.suggested; to = d.quantity;
+    } else if (e.type === 'PORTION_SETTING_CHANGED') {
+      const f = ({ low: 'Seuil bas', lot: 'Taille de lot', prep: 'Délai de production', life: 'Durée max en vitrine' })[d.field] || d.field;
+      what = f + ' : ' + portion; from = d.from || 'général'; to = d.to || 'général'; why = d.reason || '—';
+    } else if (e.type === 'STOCK_ADJUSTED') {
+      what = 'Stock recompté : ' + portion; from = d.from; to = d.to; why = d.reason || '—';
+    } else if (e.type === 'PORTION_VALIDATED') {
+      what = 'Valeurs relues : ' + portion; to = 'validées telles quelles'; why = d.reason || '—';
     } else if (e.type === 'DECISION_REASON_ADDED') {
       what = 'Raison ajoutée au geste n° ' + d.eventId; why = d.reason;
     }

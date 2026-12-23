@@ -11,15 +11,23 @@ public final class PortionPlans {
     private PortionPlans() {}
 
     public static Map<String, PortionParams> rate(CatalogProperties catalog) {
+        return rate(catalog.catalog());
+    }
+
+    public static Map<String, TrendPortion> trend(CatalogProperties catalog) {
+        return trend(catalog.catalog());
+    }
+
+    public static Map<String, PortionParams> rate(java.util.List<CatalogProperties.PortionConfig> portions) {
         Map<String, PortionParams> map = new LinkedHashMap<>();
-        catalog.catalog().forEach(p -> map.put(p.id(),
+        portions.forEach(p -> map.put(p.id(),
                 new PortionParams(p.productionDelayMinutes(), p.batchCapacity(), p.maxBatch())));
         return map;
     }
 
-    public static Map<String, TrendPortion> trend(CatalogProperties catalog) {
+    public static Map<String, TrendPortion> trend(java.util.List<CatalogProperties.PortionConfig> portions) {
         Map<String, TrendPortion> map = new LinkedHashMap<>();
-        catalog.catalog().forEach(p -> map.put(p.id(),
+        portions.forEach(p -> map.put(p.id(),
                 new TrendPortion(p.productionDelayMinutes(), p.minStock(), p.hourlyProfile())));
         return map;
     }

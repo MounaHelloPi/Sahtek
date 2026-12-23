@@ -16,10 +16,10 @@ import org.springframework.stereotype.Service;
 public class BestSellers {
 
     private final StockService stock;
-    private final CatalogProperties catalog;
+    private final EffectiveCatalog catalog;
     private final StorefrontProperties storefront;
 
-    public BestSellers(StockService stock, CatalogProperties catalog, StorefrontProperties storefront) {
+    public BestSellers(StockService stock, EffectiveCatalog catalog, StorefrontProperties storefront) {
         this.stock = stock;
         this.catalog = catalog;
         this.storefront = storefront;

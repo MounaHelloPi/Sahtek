@@ -1,6 +1,6 @@
 package com.sahtek.kitchen;
 
-import com.sahtek.catalogstock.CatalogProperties;
+import com.sahtek.catalogstock.EffectiveCatalog;
 import com.sahtek.catalogstock.CatalogProperties.PortionConfig;
 import com.sahtek.access.SessionUser;
 import com.sahtek.catalogstock.StockService;
@@ -10,7 +10,6 @@ import com.sahtek.settings.SettingsService;
 import com.sahtek.engine.Launch;
 import com.sahtek.engine.LaunchInput;
 import com.sahtek.engine.LaunchGuard;
-import com.sahtek.recommendation.AssistantRecommender;
 import com.sahtek.recommendation.Proposal;
 import com.sahtek.recommendation.Recommender;
 import com.sahtek.recommendation.RulesRecommender;
@@ -53,7 +52,7 @@ public class KitchenService {
     private static final String ASSISTANT_MODE = KitchenControl.ASSISTANT;
 
     private final StockService stock;
-    private final CatalogProperties catalog;
+    private final EffectiveCatalog catalog;
     private final Recommender rules;
     private final Recommender assistant;
     private final boolean assistantEnabled;
@@ -64,8 +63,9 @@ public class KitchenService {
     private final KitchenControl control;
     private final UnconfirmedAlerts unconfirmed = new UnconfirmedAlerts();
 
-    public KitchenService(StockService stock, CatalogProperties catalog, RulesRecommender rules,
-                          AssistantRecommender assistant, EventJournal journal,
+    public KitchenService(StockService stock, EffectiveCatalog catalog, RulesRecommender rules,
+                          @org.springframework.beans.factory.annotation.Qualifier("assistantRecommender") Recommender assistant,
+                          EventJournal journal,
                           KitchenProperties propsFile, SettingsService settings, KitchenControl control, Clock clock,
                           @org.springframework.beans.factory.annotation.Value("${sahtek.recommendation.assistant.enabled:false}")
                           boolean assistantEnabled) {
@@ -151,7 +151,9 @@ public class KitchenService {
         return catalog.catalog().stream().map(p -> {
             int ready = snap.ready().getOrDefault(p.id(), 0);
             int inProgress = snap.inProgress().getOrDefault(p.id(), 0);
-            int maxQuality = props.maxQualityFor(p.id());
+            Integer lifeSet = catalog.lifeOverride(p.id());
+            int maxQuality = lifeSet == null ? props.maxQualityFor(p.id())
+                    : lifeSet == 0 ? props.maxQualityMinutes() : lifeSet;
             List<BacView> bacs = snap.bacs().stream().filter(b -> b.portionId().equals(p.id()))
                     .map(b -> bacView(b, now, maxQuality, props.qualityWarningPercent())).toList();
             TreeMap<Integer, String> why = new TreeMap<>();

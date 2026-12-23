@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { phoneFrom, restaurantPhone } from './config';
+import { phoneFrom, resolvePhone, restaurantPhone } from './config';
 
 describe('numéro de téléphone du resto', () => {
   it('est un numéro d’exemple fictif tant que rien n’est réglé', () => {
@@ -20,5 +20,11 @@ describe('numéro de téléphone du resto', () => {
 
   it('retombe sur l’exemple si le réglage est vide', () => {
     expect(phoneFrom('  ').isExample).toBe(true);
+  });
+
+  it('préfère le réglage du backend, puis retombe sur le repli', () => {
+    expect(resolvePhone('+216 71 555 555').display).toBe('+216 71 555 555');
+    expect(resolvePhone(undefined)).toEqual(restaurantPhone);
+    expect(resolvePhone(' ')).toEqual(restaurantPhone);
   });
 });

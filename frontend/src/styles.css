@@ -2929,3 +2929,15 @@ body:has(.ghost) {
 .zone-panel--entree {
   overflow: hidden;
 }
+
+/* Sami indisponible (FR-46f) : grisé, libellé « indisponible » en plus de la couleur. */
+.sami--down .sami__face,
+.dock__sami--down svg {
+  filter: grayscale(1);
+  opacity: 0.6;
+}
+
+.sami--down .sami__name,
+.dock__sami--down {
+  color: #5a6472;
+}

@@ -36,8 +36,7 @@ Tranches 1 et 2 (squelette, moteur « rythme », simulateur). Tranche 3 côté c
 
 ## Petits écarts connus (à caser avant le gel, sans bloquer la suite)
 
-- Chat de Sami : fermeture au changement de zone, vitrine à 5 colonnes quand il est ouvert (FR-37), mise en gris si Sami est indisponible (FR-46f).
-- Téléphone : `restaurant.phone` existe côté backend mais le front lit encore `VITE_RESTAURANT_PHONE`.
+- Chat de Sami : vitrine à 5 colonnes quand il est ouvert (FR-37, changement de mise en page : à valider par Mouna avant code). Fait : fermeture au changement de zone, vignette grisée si Sami est indisponible (FR-46f).
 - Backoffice : réglages par portion, seuils de Sami modifiables à chaud.
 - Caisse mobile : sections repliables (pas faites).
 - Simulateur : la limite de lots simultanés au grill, le gaspillage (portions jetées et restes à la fermeture) et l'attente des lots au grill sont **mesurés** depuis le 23 déc. (`docs/simulation/rapport.md`, section « Limite de lots simultanés au grill »). Les valeurs sont des hypothèses en configuration (`grill-portions`, `grill-max-concurrent-batches`, durée de qualité de la cuisine) à faire valider par un chef ; le tableau principal reste sans limite. Résultat : « rythme » reste la meilleure politique à 3, 2 et 1 lot simultané ; il laisse en revanche plus de restes (78 contre 21 pour profil + tendance). Reste : demande en escalier au début du rush ; l'attente d'un client n'est pas simulée.

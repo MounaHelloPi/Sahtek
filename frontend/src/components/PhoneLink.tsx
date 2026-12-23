@@ -1,11 +1,11 @@
-import { restaurantPhone } from '../config';
+import { restaurantPhone as defaultPhone, type RestaurantPhone } from '../config';
 
 /**
  * Numéro de téléphone du resto, dans l'en-tête (SPEC FR-47) : pour ceux qui préfèrent commander
  * par téléphone. Lien discret, jamais l'action principale, cible ≥ 44 px. Le numéro vient de la configuration.
  */
-export function PhoneLink() {
-  const { display, href, isExample } = restaurantPhone;
+export function PhoneLink({ phone = defaultPhone }: { phone?: RestaurantPhone }) {
+  const { display, href, isExample } = phone;
   return (
     <a
       className="phone"

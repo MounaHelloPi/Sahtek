@@ -17,17 +17,21 @@ import org.springframework.boot.context.properties.ConfigurationProperties;
  * @param pickupEstimateMinutes   délai annoncé à emporter
  * @param orderCutoff            heure limite de commande, heure locale de {@code timeZone}
  * @param timeZone               fuseau de l'heure limite
+ * @param maxBoxesPerOrder       plafond de boîtes remplies par commande
+ * @param maxItemsPerBox         plafond d'éléments (somme des quantités) dans une boîte
  */
 @ConfigurationProperties(prefix = "sahtek.checkout")
 public record CheckoutProperties(BigDecimal packagingPerBox, BigDecimal deliveryFee,
                                  int deliveryEstimateMinutes, int pickupEstimateMinutes,
-                                 LocalTime orderCutoff, ZoneId timeZone) {
+                                 LocalTime orderCutoff, ZoneId timeZone, int maxBoxesPerOrder,
+                                 int maxItemsPerBox) {
 
     /** Valeurs en vigueur : celles du fichier, surchargées par les réglages à chaud (ADR 0021). */
     public CheckoutProperties live(SettingsService s) {
         return new CheckoutProperties(s.decimalValue(SettingKeys.CHECKOUT_PACKAGING),
                 s.decimalValue(SettingKeys.CHECKOUT_DELIVERY_FEE),
                 s.intValue(SettingKeys.CHECKOUT_DELIVERY_ESTIMATE), s.intValue(SettingKeys.CHECKOUT_PICKUP_ESTIMATE),
-                s.timeValue(SettingKeys.CHECKOUT_CUTOFF), timeZone);
+                s.timeValue(SettingKeys.CHECKOUT_CUTOFF), timeZone, s.intValue(SettingKeys.CHECKOUT_MAX_BOXES),
+                s.intValue(SettingKeys.CHECKOUT_MAX_ITEMS));
     }
 }

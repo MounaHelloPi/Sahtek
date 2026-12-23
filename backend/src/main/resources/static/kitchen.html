@@ -9,10 +9,12 @@
   * { box-sizing: border-box; }
   body { font: 16px/1.5 system-ui, sans-serif; margin: 0; background: var(--cream); color: var(--navy); }
   header { padding: 16px 24px; background: var(--navy); color: var(--cream); }
+  header h1 { font: inherit; font-weight: 700; margin: 0; }
   header small { display: block; opacity: .85; font-size: 14px; }
-  .banner { max-width: 760px; margin: 16px auto 0; padding: 12px 16px; background: #fff;
+  /* Bandeau, onglets et contenu partagent le même bord gauche (largeur utile de <main> : 760 - 2 x 24). */
+  .banner { max-width: 712px; margin: 16px auto 0; padding: 12px 16px; background: #fff;
             border: 2px solid var(--navy); border-radius: 10px; font-size: 15px; }
-  main { max-width: 760px; margin: 0 auto; padding: 16px 24px 48px; display: grid; gap: 28px; }
+  main { max-width: 760px; margin: 0 auto; padding: 16px 24px 48px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 28px; }
   h2.section { font-size: 18px; margin: 0 0 10px; text-transform: uppercase; letter-spacing: .04em; }
   h3 { font-size: 18px; margin: 4px 0; }
   p { margin: 6px 0; }
@@ -51,7 +53,10 @@
 
   /* Backoffice : connexion, navigation, paramétrage, journal, comptes (ADR 0021). Mêmes règles que la cuisine (SPEC § 6b). */
   header { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between; }
-  nav { display: flex; flex-wrap: wrap; gap: 8px; max-width: 1000px; margin: 12px auto 0; padding: 0 24px; }
+  nav { display: flex; flex-wrap: wrap; gap: 8px; max-width: 712px; margin: 12px auto 0; }
+  body.wide-tab nav, body.wide-tab .banner { max-width: 952px; }
+  #content { display: grid; gap: 28px; }
+  ul.lines { margin: 4px 0 14px; }
   nav button { background: #fff; color: var(--navy); border-color: var(--navy); }
   nav button[aria-current="page"] { background: var(--navy); color: #fff; }
   header button { background: #fff; color: var(--navy); border-color: var(--cream); }
@@ -60,13 +65,14 @@
   h1 { font-size: 22px; margin: 8px 0; }
   h2 { font-size: 18px; margin: 0 0 8px; }
   .pill.ok { color: #1E5B3A; } .pill.bad { color: var(--red); }
-  .field { display: grid; grid-template-columns: minmax(180px,1.4fr) minmax(150px,1fr) minmax(160px,1.6fr); gap: 8px 16px;
+  .field { display: grid; grid-template-columns: minmax(180px,1.4fr) minmax(250px,1fr) minmax(160px,1.6fr); gap: 8px 16px;
            align-items: center; border-top: 1px solid #c9c2b0; padding: 10px 0; }
   .field.first { border-top: 0; }
   .field label { font-weight: 700; } .field .hint { font-size: 14px; opacity: .85; }
   .field.changed { background: #eef3fb; margin: 0 -8px; padding: 10px 8px; border-radius: 8px; }
   .err { color: var(--red); font-weight: 700; font-size: 14px; }
   select { min-width: 240px; }
+  @media (max-width: 720px) { select { min-width: 0; } }
   input, select { font: inherit; min-height: 44px; padding: 0 10px; border: 2px solid var(--navy); border-radius: 8px;
                   background: #fff; color: var(--navy); max-width: 100%; }
   input[readonly], input:disabled, select:disabled { background: #ece6d6; border-style: dashed; }
@@ -74,9 +80,11 @@
   table { border-collapse: collapse; width: 100%; }
   th, td { border: 1px solid #c9c2b0; padding: 8px; text-align: left; vertical-align: top; font-size: 15px; }
   th { background: #ece6d6; }
+  html { scroll-padding-bottom: 110px; }  /* la barre d'enregistrement collante ne masque plus le champ qui prend le focus */
   .savebar { position: sticky; bottom: 0; background: #fff; border: 2px solid var(--navy); border-radius: 12px; padding: 12px 16px;
              margin-top: 16px; display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between; }
   dialog { border: 3px solid var(--navy); border-radius: 12px; max-width: 560px; width: calc(100% - 32px); padding: 20px; color: var(--navy); }
+  body:has(dialog[open]) .savebar { opacity: .55; pointer-events: none; }  /* sous le voile, comme le reste de la page */
   dialog::backdrop { background: rgba(18,41,77,.45); }
   .toast { position: fixed; left: 50%; bottom: 16px; transform: translateX(-50%); background: var(--navy); color: #fff;
            padding: 10px 16px; border-radius: 10px; display: flex; gap: 12px; align-items: center; z-index: 5; }
@@ -90,10 +98,10 @@
 </head>
 <body>
 <header>
-  <div><strong>Cuisine · Sahtek</strong><small>Données simulées · mise à jour toutes les 5 s</small></div>
+  <div><h1>Cuisine · Sahtek</h1><small>Données simulées · mise à jour toutes les 5 s</small></div>
   <div class="row" id="who"></div>
 </header>
-<div class="banner" id="mode" hidden>Mode manuel : pas d’assistant pour l’instant. Les alertes viennent du moteur de rythme ; c’est toi qui décides.</div>
+<div class="banner" id="mode" role="region" aria-label="Mode de fonctionnement" hidden>Mode manuel : pas d’assistant pour l’instant. Les alertes viennent du moteur de rythme ; c’est toi qui décides.</div>
 <nav id="nav" aria-label="Sections du backoffice" hidden></nav>
 <main id="login" hidden></main>
 <main id="cuisine" hidden>
@@ -106,7 +114,7 @@
 <script>
 const root = document.getElementById('content');
 const statusLine = document.getElementById('status');
-const state = { data: null, lastKey: '', filter: 'attention', qty: {} };
+const state = { data: null, lastKey: '', filter: 'attention', qty: {}, armed: null };
 
 function el(tag, cls, text) {
   const e = document.createElement(tag);
@@ -115,9 +123,24 @@ function el(tag, cls, text) {
   return e;
 }
 function clock(iso) {
-  return new Date(iso).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
+  return new Date(iso).toLocaleTimeString('fr-FR', { timeZone: 'Africa/Tunis', hour: '2-digit', minute: '2-digit' });
 }
 function setStatus(text) { statusLine.textContent = text; }
+
+// Action destructive en deux temps : un premier appui arme le bouton (libellé « Confirmer… », annoncé), un second
+// appui dans les 6 secondes exécute. Sans second appui, le bouton revient seul à son libellé.
+function guarded(btn, key, label, confirmLabel, action) {
+  const armed = state.armed === key;
+  btn.textContent = armed ? confirmLabel : label;
+  if (armed) btn.classList.add('emphasis');
+  btn.onclick = () => {
+    if (state.armed === key) { state.armed = null; action(); return; }
+    state.armed = key;
+    setStatus('Appuie encore une fois pour confirmer : ' + confirmLabel + '.');
+    rerender();
+    setTimeout(() => { if (state.armed === key) { state.armed = null; setStatus(''); rerender(); } }, 6000);
+  };
+}
 
 async function getJson(url) {
   const r = await fetch(url);
@@ -200,7 +223,8 @@ function batchCard(b) {
 function orderCard(o) {
   const c = el('article', 'card');
   const head = el('div', 'row');
-  head.append(el('span', 'strong', clock(o.placedAt)), el('span', 'pill neutral', o.modeLabel));
+  head.append(el('span', 'strong', clock(o.placedAt)), el('span', 'pill neutral', o.modeLabel),
+    el('span', 'muted', 'n° ' + o.orderId.slice(0, 8).toUpperCase()));
   c.append(head);
   c.append(el('p', 'muted', o.boxCount + (o.boxCount > 1 ? ' boîtes' : ' boîte') + ' · ' + o.portionCount + ' portions à emballer'));
   if (o.mode === 'DELIVERY' && o.address) c.append(el('p', '', 'Lieu : ' + o.address));
@@ -230,8 +254,8 @@ function bacRow(component, b) {
   }
   const btn = el('button', b.freshness === 'EXPIRED' ? 'emphasis' : 'danger', 'Retirer le bac');
   btn.dataset.focusKey = 'bac-' + b.bacId;
-  btn.onclick = () => send('/api/kitchen/bacs/' + b.bacId + '/discard', null,
-    'Bac retiré de la vitrine (' + b.remaining + ' portions).');
+  guarded(btn, 'bac-' + b.bacId, 'Retirer le bac', 'Confirmer : retirer le bac de ' + b.remaining,
+    () => send('/api/kitchen/bacs/' + b.bacId + '/discard', null, 'Bac retiré de la vitrine (' + b.remaining + ' portions).'));
   wrap.append(btn);
   return wrap;
 }
@@ -246,20 +270,22 @@ function discardRow(c) {
   minus.setAttribute('aria-label', 'Une portion de moins à retirer');
   minus.dataset.focusKey = 'qty-minus-' + key;
   minus.disabled = current <= 1;
-  minus.onclick = () => { state.qty[key] = current - 1; rerender(); };
+  minus.onclick = () => { state.armed = null; state.qty[key] = current - 1; rerender(); };
   const plus = el('button', 'secondary', '+');
   plus.setAttribute('aria-label', 'Une portion de plus à retirer');
   plus.dataset.focusKey = 'qty-plus-' + key;
   plus.disabled = current >= c.ready;
-  plus.onclick = () => { state.qty[key] = current + 1; rerender(); };
+  plus.onclick = () => { state.armed = null; state.qty[key] = current + 1; rerender(); };
   const out = el('output', '', String(current));
   out.setAttribute('aria-label', 'Quantité à retirer');
   const stepper = el('span', 'stepper');
   stepper.append(minus, out, plus);
   const go = el('button', 'danger', 'Retirer / jeter ' + current + ' portion' + (current > 1 ? 's' : ''));
   go.dataset.focusKey = 'discard-' + key;
-  go.onclick = () => send('/api/kitchen/stock/discard', { portionId: key, quantity: current },
-    current + ' portion(s) retirée(s) de la vitrine.');
+  const goLabel = 'Retirer / jeter ' + current + ' portion' + (current > 1 ? 's' : '');
+  guarded(go, 'discard-' + key, goLabel, 'Confirmer : jeter ' + current,
+    () => send('/api/kitchen/stock/discard', { portionId: key, quantity: current },
+      current + ' portion(s) retirée(s) de la vitrine.'));
   row.append(stepper, go);
   return row;
 }

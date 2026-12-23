@@ -103,16 +103,43 @@ class CheckoutTest extends PostgresTestBase {
         commander("{\"boxes\":[{\"name\":\"vide\",\"items\":[]}]}").andExpect(status().isBadRequest());
     }
 
+    private static String boites(int nombre, int quantite) {
+        String boite = "{\"items\":[{\"portionId\":\"boulgour\",\"quantity\":" + quantite + "}]}";
+        return "{\"boxes\":[" + String.join(",", java.util.Collections.nCopies(nombre, boite)) + "]}";
+    }
+
     @Test
     void leStockEstRetireSurLeTotalDesBoitesEtLaCommandeSeRefuseSansRevelerLeStock() throws Exception {
-        // 40 boulgour au départ : 2 boîtes de 21 dépassent le stock, aucune ne passe seule.
-        commander("{\"boxes\":[{\"items\":[{\"portionId\":\"boulgour\",\"quantity\":21}]},"
-                + "{\"items\":[{\"portionId\":\"boulgour\",\"quantity\":21}]}]}")
+        // 40 boulgour au départ : 5 boîtes de 10 dépassent le stock, aucune ne passe seule.
+        commander(boites(5, 10))
                 .andExpect(status().isConflict())
                 .andExpect(jsonPath("$.message").value("Bientôt de retour"));
-        commander("{\"boxes\":[{\"items\":[{\"portionId\":\"boulgour\",\"quantity\":20}]},"
-                + "{\"items\":[{\"portionId\":\"boulgour\",\"quantity\":20}]}]}")
-                .andExpect(status().isCreated());
+        commander(boites(4, 10)).andExpect(status().isCreated());
         mvc.perform(get("/api/catalog")).andExpect(jsonPath("$[1].available").value(false));
+    }
+
+    @Test
+    void lePlafondDeBoitesParCommandeEstAppliqueEtNeRevelePasLeStock() throws Exception {
+        commander(boites(21, 1))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.message").value("Une commande est limitée à 20 boîtes. Pour plus, appelle le restaurant."));
+        commander(boites(20, 1)).andExpect(status().isCreated());
+    }
+
+    @Test
+    void lePlafondDElementsParBoiteCompteLesQuantitesDeToutesLesLignes() throws Exception {
+        commander(boites(1, 61))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.message").value("Une boîte est limitée à 10 éléments."));
+        commander("{\"boxes\":[{\"items\":[{\"portionId\":\"boulgour\",\"quantity\":6},"
+                + "{\"portionId\":\"escalope\",\"quantity\":5}]}]}").andExpect(status().isBadRequest());
+        commander(boites(1, 10)).andExpect(status().isCreated());
+    }
+
+    @Test
+    void lesPlafondsSontExposesAuFront() throws Exception {
+        mvc.perform(get("/api/checkout/settings"))
+                .andExpect(jsonPath("$.maxBoxesPerOrder").value(20))
+                .andExpect(jsonPath("$.maxItemsPerBox").value(10));
     }
 }

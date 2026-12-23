@@ -85,6 +85,28 @@ describe('describeActions', () => {
   });
 });
 
+describe('boîte de départ vide', () => {
+  const twoBoxes: SamiAction[] = [
+    { kind: 'NEW_BOXES', box: null, item: null, boxes: [
+      { items: [{ portionId: 'escalope', quantity: 1 }] },
+      { items: [{ portionId: 'mechouia', quantity: 1 }] },
+    ] },
+  ];
+
+  it('réutilise la boîte active encore vide au lieu de la laisser derrière', () => {
+    const next = applySamiActions(emptyTray(), twoBoxes);
+    expect(next.boxes).toHaveLength(2);
+    expect(next.boxes[0].lines).toEqual([{ portionId: 'escalope', quantity: 1 }]);
+    expect(next.boxes[1].lines).toEqual([{ portionId: 'mechouia', quantity: 1 }]);
+  });
+
+  it('numérote la proposition comme elle sera appliquée (Boîte 1 et Boîte 2)', () => {
+    expect(describeActions(emptyTray(), twoBoxes, name)).toEqual([
+      'Boîte 1 : 1 × Escalope grillée\nBoîte 2 : 1 × Salade méchouia',
+    ]);
+  });
+});
+
 describe('rewriteWith', () => {
   it('remplace le mot incertain par la portion choisie, sans toucher au reste de la phrase', () => {
     expect(rewriteWith('2 boîtes avec Boulgur et escalope', 'boulgur', 'Boulgour')).toBe('2 boites avec Boulgour et escalope');

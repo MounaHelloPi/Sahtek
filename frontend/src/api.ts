@@ -86,7 +86,12 @@ export async function placeOrder(payload: OrderPayload): Promise<OrderConfirmati
   const body = (await response.json().catch(() => ({}))) as Record<string, unknown>;
   if (!response.ok) {
     const portionId = typeof body.portionId === 'string' ? body.portionId : null;
-    const message = typeof body.message === 'string' ? body.message : 'La commande a échoué.';
+    const message =
+      typeof body.message === 'string'
+        ? body.message
+        : response.status >= 500
+          ? 'La caisse ne répond pas pour l’instant. Réessaie dans un instant.'
+          : 'La commande a échoué. Vérifie ton plateau et réessaie.';
     throw new OrderError(response.status, message, portionId);
   }
   return {

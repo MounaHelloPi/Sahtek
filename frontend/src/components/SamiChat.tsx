@@ -1,6 +1,8 @@
-import { useState, type FormEvent, type KeyboardEvent } from 'react';
+import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from 'react';
+import { createPortal } from 'react-dom';
 import {
   SamiBusyError,
+  SamiHttpError,
   describeActions,
   parseWithSami,
   rewriteWith,
@@ -18,6 +20,8 @@ import type { Tray } from '../tray';
 
 const WELCOME =
   "Ahla bik ! Moi c'est Sami, assistant de commande. Dis-moi ce que tu veux comme au comptoir, par exemple « 2 boîtes avec escalope et méchouia ». Je ne touche à rien sans ton OK.";
+const MAX_LENGTH = 300; // même plafond que le serveur (SamiController)
+const TOO_LONG = `Samahni, ton message est trop long. Garde ${MAX_LENGTH} caractères au plus, ou découpe ta commande.`;
 const NOTICE =
   "Simulation : aucune commande réelle, aucune livraison. Quand tu confirmes un mot, Sami retient ce mot seul (jamais ta phrase) pendant 30 jours au plus.";
 const DOWN = 'Samahni ! Sami revient vite. La vitrine marche sans lui.';
@@ -42,9 +46,11 @@ interface Props {
   portions?: { id: string; name: string }[];
   onApply: (actions: SamiAction[]) => void;
   onClose: () => void;
+  /** Panneau latéral du web : sorti de la bande de zones (qui glisse avec un transform) pour rester collé à l'écran. */
+  portal?: boolean;
 }
 
-export function SamiChat({ tray, nameOf, portions = [], onApply, onClose }: Props) {
+export function SamiChat({ tray, nameOf, portions = [], onApply, onClose, portal = false }: Props) {
   const [messages, setMessages] = useState<Message[]>([{ who: 'sami', text: WELCOME }]);
   const [draft, setDraft] = useState('');
   const [pending, setPending] = useState<SamiReply | null>(null);
@@ -54,6 +60,13 @@ export function SamiChat({ tray, nameOf, portions = [], onApply, onClose }: Prop
   const [lastText, setLastText] = useState('');
   const [choosing, setChoosing] = useState(false);
   const [otherId, setOtherId] = useState('');
+  const logRef = useRef<HTMLDivElement>(null);
+
+  // Le fil descend toujours jusqu'au dernier message et à ses boutons.
+  useEffect(() => {
+    const log = logRef.current;
+    if (log) log.scrollTop = log.scrollHeight;
+  }, [messages, busy, pending]);
 
   /** `silent` : relecture d'une phrase déjà affichée, après une réponse du client à une question. */
   async function send(raw: string, silent = false) {
@@ -86,8 +99,12 @@ export function SamiChat({ tray, nameOf, portions = [], onApply, onClose }: Prop
         setMessages((m) => [...m, { who: 'sami', text: error.message }]);
         return;
       }
-      setDown(true);
-      setMessages((m) => [...m, { who: 'sami', text: DOWN }]);
+      if (error instanceof SamiHttpError && error.status === 400) {
+        setMessages((m) => [...m, { who: 'sami', text: TOO_LONG }]);
+      } else {
+        setDown(true);
+        setMessages((m) => [...m, { who: 'sami', text: DOWN }]);
+      }
     } finally {
       setBusy(false);
     }
@@ -133,7 +150,7 @@ export function SamiChat({ tray, nameOf, portions = [], onApply, onClose }: Prop
     if (event.key === 'Escape') onClose();
   }
 
-  return (
+  const chat = (
     <aside className="sami-chat" role="dialog" aria-labelledby="sami-chat-title" onKeyDown={onKeyDown}>
       <header className="sami-chat__head">
         <h2 id="sami-chat-title">Sami</h2>
@@ -145,13 +162,13 @@ export function SamiChat({ tray, nameOf, portions = [], onApply, onClose }: Prop
 
       <p className="sami-chat__note">{NOTICE}</p>
 
-      <div className="sami-chat__log" aria-live="polite">
+      <div className="sami-chat__log" aria-live="polite" ref={logRef}>
         {messages.map((m, i) => (
           <div key={i} className={`sami-chat__msg sami-chat__msg--${m.who}`}>
             <p>{m.text}</p>
             {m.lines && (
               <ul>
-                {m.lines.map((line, j) => (
+                {m.lines.flatMap((line) => line.split('\n')).map((line, j) => (
                   <li key={j}>{line}</li>
                 ))}
               </ul>
@@ -219,6 +236,7 @@ export function SamiChat({ tray, nameOf, portions = [], onApply, onClose }: Prop
         <textarea
           id="sami-draft"
           rows={4}
+          maxLength={MAX_LENGTH}
           value={draft}
           disabled={down}
           placeholder="Écris à Sami… (ex. 2 boîtes avec escalope et riz)"
@@ -236,4 +254,5 @@ export function SamiChat({ tray, nameOf, portions = [], onApply, onClose }: Prop
       </form>
     </aside>
   );
+  return portal ? createPortal(chat, document.body) : chat;
 }

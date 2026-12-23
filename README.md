@@ -9,7 +9,7 @@ Côté cuisine, un moteur pilote le rush de midi ; un assistant à règles **opt
 
 ![Données simulées](https://img.shields.io/badge/donn%C3%A9es-simul%C3%A9es-F6F1E6?style=flat-square&labelColor=12294D)
 ![Livraison](https://img.shields.io/badge/livraison-15%20janvier%202027-1F4E9C?style=flat-square)
-![Statut](https://img.shields.io/badge/statut-conception%20%2B%20maquette-86A05B?style=flat-square)
+![Statut](https://img.shields.io/badge/statut-en%20construction-86A05B?style=flat-square)
 ![Java](https://img.shields.io/badge/Java-Spring%20Boot-12294D?style=flat-square)
 ![React](https://img.shields.io/badge/React-TypeScript-1F4E9C?style=flat-square)
 
@@ -17,7 +17,7 @@ Côté cuisine, un moteur pilote le rush de midi ; un assistant à règles **opt
 
 <sub>« Sahtek » est un nom provisoire. Projet portfolio : stock, ventes, valeurs nutritionnelles, prix et délais sont tous simulés.</sub>
 
-[Parcours client](#le-parcours-client) · [Côté cuisine](#côté-cuisine) · [Assistant à règles](#assistant-à-règles-optionnel) · [Stack](#stack-prévue) · [Maquettes](#maquettes) · [Documents](#documents)
+[Parcours client](#le-parcours-client) · [Côté cuisine](#côté-cuisine) · [Assistant à règles](#assistant-à-règles-optionnel) · [Stack](#stack) · [Maquettes](#maquettes) · [Documents](#documents)
 
 </div>
 
@@ -50,7 +50,7 @@ Côté cuisine, un moteur pilote le rush de midi ; un assistant à règles **opt
 - Version livrée : assistant à règles avancées, sans LLM ni clé API (ADR 0013).
 - Coupe-circuit et plafond quotidien d'appels : prévus seulement si un fournisseur externe (LLM) est branché plus tard ; si sa clé est épuisée ou refusée, tout continue à fonctionner avec les règles et les formulaires.
 
-## Stack prévue
+## Stack
 
 | Couche | Choix |
 |---|---|
@@ -80,4 +80,4 @@ Sources et détails dans [`design/`](design/README.md).
 
 ## Statut
 
-Conception et maquette interactive en cours. Livraison visée : **15 janvier 2027**.
+Code en construction (backend, front, simulateur, assistant Sami par règles). Reste à faire : voir [`docs/PRIORITES.md`](docs/PRIORITES.md). Livraison visée : **15 janvier 2027**.

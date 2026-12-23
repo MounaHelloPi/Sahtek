@@ -29,7 +29,7 @@ export function Confirmation({ order, portions, onNew }: { order: OrderConfirmat
           ))}
         </div>
       )}
-      <p className="muted">Commande simulée : rien n’a été payé ni préparé.</p>
+      <p className="muted">Démo : aucun paiement réel, cette commande est simulée.</p>
       <button type="button" className="button" onClick={onNew}>
         Nouvelle commande
       </button>

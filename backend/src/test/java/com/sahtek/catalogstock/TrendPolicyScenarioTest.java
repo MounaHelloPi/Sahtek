@@ -52,7 +52,7 @@ class TrendPolicyScenarioTest extends PostgresTestBase {
         mvc.perform(get("/api/kitchen/alerts").session(staff)).andExpect(jsonPath("$.length()").value(0)); // profil seul : 30 en stock suffisent
 
         mvc.perform(post("/api/orders").contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"items\":[{\"portionId\":\"escalope\",\"quantity\":24}]}"))
+                        .content(com.sahtek.orders.OrderJson.of("escalope", 24)))
                 .andExpect(status().isCreated());
 
         mvc.perform(get("/api/kitchen/alerts").session(staff))

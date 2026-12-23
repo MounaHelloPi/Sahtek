@@ -86,7 +86,7 @@ export function useCheckoutFlow({ tray, apply, portionsById, settings, onLeaveVi
     } catch (failure) {
       if (failure instanceof OrderError && failure.status === 409 && failure.portionId) {
         const name = portionsById.get(failure.portionId)?.name ?? 'Une portion';
-        setError(`${name} est bientôt de retour. Retire-la ou baisse la quantité, puis réessaie.`);
+        setError(`Je n’ai pas assez de « ${name} » pour cette quantité. Baisse la quantité ou retire-la, puis réessaie.`);
       } else if (failure instanceof OrderError) {
         setError(failure.message);
       } else {

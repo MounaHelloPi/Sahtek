@@ -60,6 +60,8 @@ describe('vitrine en direct', () => {
   it('passe une portion à « Bientôt de retour » puis la remet, sans recharger', async () => {
     render(<App start="vitrine" />);
     await screen.findByRole('button', { name: /Boulgour, 2,00 DT, ajouter/ });
+    // L'abonnement part dans un effet : on l'attend plutôt que de supposer qu'il est déjà là.
+    await waitFor(() => expect(FakeEventSource.instances).toHaveLength(1));
     const stream = FakeEventSource.instances[0];
 
     stream.push('availability', availability(false));
@@ -85,6 +87,8 @@ describe('vitrine en direct', () => {
   it('annonce un lot prêt au retour d’une portion, jamais une rupture', async () => {
     render(<App start="vitrine" />);
     await screen.findByRole('button', { name: /Boulgour, 2,00 DT, ajouter/ });
+    // L'abonnement part dans un effet : on l'attend plutôt que de supposer qu'il est déjà là.
+    await waitFor(() => expect(FakeEventSource.instances).toHaveLength(1));
     const stream = FakeEventSource.instances[0];
     const banner = document.querySelector('.activity') as HTMLElement;
 

@@ -98,6 +98,7 @@ public final class ReportWriter {
         sb.append(String.format(Locale.ROOT, "%n## Limites%n%n"
                 + "- Assistant à règles (ADR 0013) : base observée si l'écart au profil dépasse %.0f %% (hypothèse à valider). Appels à un LLM : 0 ; tokens : 0 ; part des décisions prises sans LLM : 100 %% (ADR 0015).%n",
                 100 * r.scenario().assistant().divergenceRatio()));
+        sb.append("- Les colonnes « Stock moyen » et « Stock en fin de service » additionnent aussi les portions du catalogue que le simulateur ne tire pas (stock par défaut simulé, jamais vendu) : comparer les variantes entre elles, pas ces chiffres à ceux des anciens rapports.\n");
         sb.append("- Gaspillage : non mesuré (durée de qualité en vitrine pas encore simulée) ; « stock prêt en fin de service » n'est qu'un indicateur de surproduction.\n"
                 + "- Temps d'attente de préparation : non mesuré.\n"
                 + "- Les profils horaires configurés reproduisent la demande simulée : la variante profil + tendance les connaît à l'avance. Les lignes « profil faussé » mesurent ce que devient la politique quand ce profil est faux.\n"

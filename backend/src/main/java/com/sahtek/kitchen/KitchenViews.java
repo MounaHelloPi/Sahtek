@@ -14,7 +14,7 @@ public final class KitchenViews {
      */
     public record Alert(String portionId, String name, int remaining, String level, String levelLabel,
                         Long minutesUntilRupture, int suggestedBatch, String action,
-                        long unconfirmedMinutes, boolean escalated) {}
+                        long unconfirmedMinutes, boolean escalated, String explanation) {}
 
 
     public record BatchView(String batchId, String portionId, String name, int quantity, Instant startedAt,

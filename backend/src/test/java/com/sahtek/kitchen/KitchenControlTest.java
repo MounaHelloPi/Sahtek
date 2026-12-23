@@ -91,6 +91,18 @@ class KitchenControlTest extends PostgresTestBase {
     }
 
     @Test
+    void chaqueAlerteSAccompagneDeSonExplicationQuelQueSoitLeMode() throws Exception {
+        commander("escalope", 29); // 1 restant : alerte dans les deux modes
+        mvc.perform(get("/api/kitchen/alerts").session(cuisine))
+                .andExpect(jsonPath("$[0].explanation").value(org.hamcrest.Matchers.startsWith("Au rythme de vente")));
+        envoyer(operateur, "PUT", "/api/kitchen/mode", "{\"mode\":\"ASSISTANT\"}").andExpect(status().isOk());
+        mvc.perform(get("/api/kitchen/alerts").session(cuisine))
+                .andExpect(jsonPath("$[0].portionId").value("escalope"))
+                .andExpect(jsonPath("$[0].explanation").isNotEmpty())
+                .andExpect(jsonPath("$[0].suggestedBatch").value(org.hamcrest.Matchers.greaterThan(0)));
+    }
+
+    @Test
     void leRythmeAttenduChangeLAlertePuisRevientTouSeulALaFinDeLaDuree() throws Exception {
         commander("escalope", 22); // 8 restants : au rythme observé, « Bientôt », rupture dans ~11 min
         mvc.perform(get("/api/kitchen/alerts").session(cuisine)).andExpect(jsonPath("$[0].level").value("SOON"));

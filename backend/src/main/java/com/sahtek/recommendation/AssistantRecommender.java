@@ -18,7 +18,7 @@ import java.util.Optional;
  * ventes observées seules. Sinon, la décision est celle de la politique tendance. Chaque proposition est
  * accompagnée de son explication. Aucun appel externe : zéro token.
  */
-public final class AssistantRecommender {
+public final class AssistantRecommender implements Recommender {
 
     static final String DEFAULT_EXPLANATION = "Profil horaire corrigé par les ventes récentes et la tendance.";
 
@@ -37,6 +37,7 @@ public final class AssistantRecommender {
         this.observedPolicy = new TrendLaunchPolicy(trend.withObservationWeight(1.0), this.portions, forecast);
     }
 
+    @Override
     public Optional<Proposal> propose(LaunchInput in) {
         TrendPortion portion = portions.get(in.portionId());
         if (portion == null) {

@@ -28,7 +28,7 @@ Tranches 1 et 2 (squelette, moteur « rythme », simulateur). Tranche 3 côté c
 
 ## À coder, dans l'ordre
 
-1. **Sami, étape 4** (priorité décidée par Mouna le 21 déc.) : interface `ProviderClient` branchée à Sami avec faux adaptateur, cache, plafonds, événement `SamiPhraseInterpreted`, scénario de simulateur. Techniques de l'ADR 0023 si acceptée. Aucun chiffre d'apprentissage n'existe encore.
+1. ~~**Sami, étape 4**~~ : fait le 23 déc. (PR de l'étape 4) : `ProviderClient` branché à Sami avec faux fournisseur (`kind: FAKE`), cache exact, plafonds, événements `SAMI_PHRASE_INTERPRETED` et `SAMI_LLM_CALLED`, simulateur de Sami (`docs/simulation/rapport-sami.md`). Reste, après le 15 janvier : cache sémantique et distillation (ADR 0023).
 2. **Rapport du simulateur à regénérer** après validation des valeurs du point 6 ci-dessus (rapport actuel : catalogue d'origine, seules 3 portions tirées). Règle 5 : pas de chiffre sans graine et configuration.
 3. **Tranche 4, mode manuel** (FR-20) : formulaires, bascule sans assistant, bandeau « Mode manuel ».
 4. **Tranche 5, assistant du moteur** (FR-16 à FR-19, FR-22) : `AgentRecommender` à règles avancées, comparaison baseline / moteur / moteur + assistant. Le module `recommendation` existe déjà (parseur de Sami) mais pas le `Recommender` du moteur. Coupe-circuit Resilience4j : seulement si un fournisseur externe est branché.
@@ -41,7 +41,7 @@ Tranches 1 et 2 (squelette, moteur « rythme », simulateur). Tranche 3 côté c
 - Backoffice : réglages par portion, seuils de Sami modifiables à chaud.
 - Caisse mobile : sections repliables (pas faites).
 - Simulateur : limite de lots simultanés (grill), gaspillage et temps d'attente non mesurés ; demande en escalier au début du rush.
-- Règle 1 de `CLAUDE.md` (« aucun module hors `recommendation` n'importe le client LLM ») : le package `learning` est à côté de `recommendation` ; à vérifier à l'étape 4 de Sami.
+- Règle 1 de `CLAUDE.md` (« aucun module hors `recommendation` n'importe le client LLM ») : vérifié à l'étape 4 : le package `learning` n'importe pas le client LLM, et une règle ArchUnit l'impose à tout module hors `recommendation`.
 
 ## Après le 15 janvier 2027 (hors échéance)
 

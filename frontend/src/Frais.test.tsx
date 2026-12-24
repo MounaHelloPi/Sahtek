@@ -34,6 +34,12 @@ async function ouvrir(order?: (body: Record<string, unknown>) => Response) {
   return user;
 }
 
+vi.mock('./components/MapPickerMap', () => ({
+  default: ({ onPick }: { onPick: (p: { latitude: number; longitude: number }) => void }) => (
+    <button type="button" onClick={() => onPick({ latitude: 36.8, longitude: 10.1 })}>Point de test</button>
+  ),
+}));
+
 describe('rayon frigo et chariot', () => {
   it('écrit la conservation sur la fiche, marque « Bientôt de retour » et ne montre aucun stock', async () => {
     const user = await ouvrir();
@@ -126,10 +132,10 @@ describe('rayon frigo et chariot', () => {
     expect(getCurrentPosition).toHaveBeenCalledTimes(1);
     expect(await screen.findByText(/Position refusée/)).toBeInTheDocument();
     expect(screen.getByRole('alert')).toHaveTextContent('Position refusée par le navigateur');
-    expect(screen.getByRole('link', { name: /Ouvrir la carte/ })).toHaveAttribute('target', '_blank');
+    expect(screen.getByRole('button', { name: 'Choisir sur la carte' })).toBeInTheDocument();
   });
 
-  it('la position est écrite dans le champ (arrondie) et la carte s’ouvre sur le point exact avec un repère', async () => {
+  it('la position exacte est écrite dans le champ, sans message explicatif', async () => {
     const getCurrentPosition = vi.fn((ok: (p: { coords: { latitude: number; longitude: number } }) => void) =>
       ok({ coords: { latitude: 36.80651, longitude: 10.18147 } }),
     );
@@ -139,19 +145,23 @@ describe('rayon frigo et chariot', () => {
     await user.click(screen.getByRole('button', { name: 'Commander ce chariot' }));
     await screen.findByLabelText('Reçu');
     await user.click(screen.getByRole('button', { name: 'Utiliser ma position' }));
-    expect(await screen.findByRole('textbox', { name: 'Où livrer ?' })).toHaveValue('Ma position : 36.81, 10.18');
-    const carte = screen.getByRole('link', { name: /Voir ma position sur la carte/ });
-    expect(carte).toHaveAttribute('href', 'https://www.openstreetmap.org/?mlat=36.80651&mlon=10.18147#map=17/36.80651/10.18147');
+    expect(await screen.findByRole('textbox', { name: 'Où livrer ?' })).toHaveValue('Ma position : 36.80651, 10.18147');
+    expect(screen.queryByText(/arrondie/)).not.toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: 'Retirer ma position' }));
     expect(screen.getByRole('textbox', { name: 'Où livrer ?' })).toHaveValue('');
   });
 
-  it('sans position, la carte cherche l’adresse saisie', async () => {
+  it('« Choisir sur la carte » : on touche un point, « Confirmer cette position » remplit le champ', async () => {
     const user = await ouvrir();
     await user.click(await screen.findByRole('button', { name: /Ajouter au chariot : Poulet mariné/ }));
     await user.click(screen.getByRole('button', { name: 'Commander ce chariot' }));
     await screen.findByLabelText('Reçu');
-    await user.type(screen.getByRole('textbox', { name: 'Où livrer ?' }), 'Rue de Marseille');
-    expect(screen.getByRole('link', { name: /Chercher cette adresse sur la carte/ })).toHaveAttribute('href', 'https://www.openstreetmap.org/search?query=Rue%20de%20Marseille');
+    await user.click(screen.getByRole('button', { name: 'Choisir sur la carte' }));
+    const confirmer = await screen.findByRole('button', { name: 'Confirmer cette position' });
+    expect(confirmer).toBeDisabled(); // rien n'est choisi tant qu'on n'a pas touché la carte
+    await user.click(await screen.findByRole('button', { name: 'Point de test' }));
+    await user.click(screen.getByRole('button', { name: 'Confirmer cette position' }));
+    expect(screen.getByRole('textbox', { name: 'Où livrer ?' })).toHaveValue('Ma position : 36.80000, 10.10000');
   });
+
 });

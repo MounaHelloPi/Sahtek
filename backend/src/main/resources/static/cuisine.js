@@ -200,7 +200,10 @@ function orderCard(o) {
     h('span', { class: 'muted' }, 'n° ' + o.orderId.slice(0, 8).toUpperCase())),
   h('p', { class: 'muted' }, parts.join(' + ')));
   if (o.mode === 'DELIVERY') {
-    c.append(h('p', {}, 'Lieu : ' + (o.address || 'non précisé') + (o.areaPosition ? ' · position partagée (quartier)' : '')));
+    c.append(h('p', {}, 'Lieu : ' + (o.address || 'non précisé') + (o.position || o.areaPosition ? ' · position partagée' : '')));
+    if (o.position) {
+      c.append(h('p', {}, h('a', { href: 'https://www.openstreetmap.org/?mlat=' + o.position.split(',')[0] + '&mlon=' + o.position.split(',')[1] + '#map=18/' + o.position.split(',')[0] + '/' + o.position.split(',')[1], target: '_blank', rel: 'noopener noreferrer' }, 'Voir la position exacte sur la carte (' + o.position + ')')));
+    }
   }
   if (o.phoneMasked) c.append(h('p', { class: 'hint' }, 'Téléphone : ' + o.phoneMasked));
   if (o.boxCount) {

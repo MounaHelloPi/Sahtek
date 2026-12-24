@@ -269,7 +269,7 @@ export function Village({ walking, walkTo = 'cuites', onEnter, onEnterFrais, com
 
         <div className="village__hello">
           <b>Marhba ! Où voulez-vous aller ?</b>
-          <span>Ici, tu paies ce que tu manges</span>
+          <span className="visually-hidden">Ici, tu paies ce que tu manges</span>
         </div>
       </div>
 

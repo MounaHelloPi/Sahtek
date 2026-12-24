@@ -26,9 +26,9 @@ export const MAP_URL = 'https://www.openstreetmap.org/';
 /** Préfixe du texte écrit dans le champ d'adresse quand le client partage sa position. */
 export const POSITION_PREFIX = 'Ma position : ';
 
-/** Texte du champ : coordonnées arrondies (~1 km, comme le journal), jamais la position exacte (CLAUDE.md : pas de coordonnées précises en clair). */
+/** Texte du champ : position exacte (5 décimales, ~1 m), pour la livraison (décision de Mouna, 24 déc.). */
 export function positionText(p: Position): string {
-  return `${POSITION_PREFIX}${p.latitude.toFixed(2)}, ${p.longitude.toFixed(2)}`;
+  return `${POSITION_PREFIX}${p.latitude.toFixed(5)}, ${p.longitude.toFixed(5)}`;
 }
 
 /**

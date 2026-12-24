@@ -240,7 +240,8 @@ public class KitchenService {
                 delivery ? "Livraison" : "À emporter", address, boxes.size(), portions, boxes,
                 delivery ? "Prête · remettre au livreur" : "Prête · appeler le client",
                 cart, cartCount, p.hasNonNull("phoneMasked") ? p.get("phoneMasked").asText() : "",
-                p.hasNonNull("areaPosition") ? p.get("areaPosition").asText() : "");
+                p.hasNonNull("areaPosition") ? p.get("areaPosition").asText() : "",
+                p.hasNonNull("position") ? p.get("position").asText() : "");
     }
 
     private static List<ItemView> items(JsonNode array, Map<String, String> names) {

@@ -153,9 +153,11 @@ public class OrderService {
                 "address", address,
                 "cart", cart.entrySet().stream()
                         .map(e -> Map.<String, Object>of("mealId", e.getKey(), "quantity", e.getValue())).toList(),
-                // Données personnelles : numéro masqué, position arrondie à ~1 km (quartier), jamais en clair.
+                // Données personnelles : numéro masqué. Position : quartier (~1 km) et position exacte, pour la livraison
+                // (Mouna, 24 déc.) ; le journal est interne, la position n'est lue que par la cuisine et l'admin.
                 "phoneMasked", mask(phone),
                 "areaPosition", hasPosition ? coarse(request.latitude(), request.longitude()) : "",
+                "position", hasPosition ? exact(request.latitude(), request.longitude()) : "",
                 "total", total));
         int minutes = mode == Mode.DELIVERY ? checkout.deliveryEstimateMinutes() : checkout.pickupEstimateMinutes();
         return new OrderConfirmation(orderId, total, clock.instant(), mode, address, minutes,
@@ -207,6 +209,10 @@ public class OrderService {
 
     private static String mask(String phone) {
         return phone == null ? "" : "••••••" + phone.substring(6);
+    }
+
+    private static String exact(double latitude, double longitude) {
+        return String.format(java.util.Locale.ROOT, "%.5f,%.5f", latitude, longitude);
     }
 
     private static String coarse(double latitude, double longitude) {

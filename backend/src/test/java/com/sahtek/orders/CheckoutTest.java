@@ -154,12 +154,13 @@ class CheckoutTest extends PostgresTestBase {
     }
 
     @Test
-    void lePhoneEtLaPositionNeSontJamaisJournalisesEnClair() throws Exception {
+    void lePhoneEstMasqueEtLaPositionExacteEstJournaliseePourLaLivraison() throws Exception {
         commander("{\"mode\":\"DELIVERY\",\"phone\":\"20123456\",\"latitude\":37.27441,\"longitude\":9.87391,\"boxes\":[{\"items\":[{\"portionId\":\"boulgour\",\"quantity\":1}]}]}")
                 .andExpect(status().isCreated());
         String journal = jdbc.queryForObject("SELECT payload::text FROM events WHERE type = 'ORDER_PLACED'", String.class);
         org.junit.jupiter.api.Assertions.assertFalse(journal.contains("20123456"));
-        org.junit.jupiter.api.Assertions.assertFalse(journal.contains("37.27441"));
+        // Position exacte : pour la livraison, lue par la cuisine seulement (le journal est interne).
+        org.junit.jupiter.api.Assertions.assertTrue(journal.contains("37.27441,9.87391"));
         org.junit.jupiter.api.Assertions.assertTrue(journal.contains("37.27,9.87"));
     }
 

@@ -5,6 +5,12 @@ import { App, WALK_MS } from './App';
 import { stubApi } from './test-api';
 
 const catalog = [{ id: 'escalope', name: 'Escalope grillée', category: 'PROTEIN', price: 6.5, available: true }];
+const frais = {
+  aisles: [{ id: 'poulet', name: 'Poulet' }],
+  meals: [
+    { id: 'poulet-harissa', aisle: 'poulet', name: 'Poulet mariné harissa-citron', description: 'Marinade', price: 12.5, storage: 'FRAIS', shelfLifeDays: 2, cookMinutes: 35, available: true },
+  ],
+};
 
 afterEach(() => {
   vi.useRealTimers();
@@ -17,7 +23,7 @@ describe('entrée', () => {
     render(<App />);
     expect(screen.getByText('Tu regardes :', { exact: false })).toHaveTextContent('L’entrée');
     expect(screen.getByRole('button', { name: 'Entrer : aller à la vitrine' })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Repas préparés, prêts à cuire : bientôt' })).toHaveAttribute('aria-disabled', 'true');
+    expect(screen.getByRole('button', { name: 'Repas préparés, prêts à cuire : aller au rayon frais' })).not.toHaveAttribute('aria-disabled');
     expect(screen.getByText('Ici, tu paies ce que tu manges')).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: /Escalope grillée/ })).not.toBeInTheDocument();
   });
@@ -70,16 +76,18 @@ describe('scène : caméra, flèches de bord, ambiance', () => {
   });
 
 
-  it('la maison verte affiche « Bientôt » sans changer de zone, au clavier aussi', async () => {
-    stubApi({ catalog });
+  it('la maison verte mène au rayon frigo, au clavier aussi, sans toucher à la vitrine des portions cuites', async () => {
+    stubApi({ catalog, readyMeals: frais });
+    vi.stubGlobal('matchMedia', (query: string) => ({ matches: query.includes('reduce'), addEventListener() {}, removeEventListener() {} }));
     const user = userEvent.setup();
     render(<App />);
-    expect(screen.queryByText('Les repas préparés arrivent bientôt.')).not.toBeInTheDocument();
-    const maison = screen.getByRole('button', { name: 'Repas préparés, prêts à cuire : bientôt' });
+    const maison = screen.getByRole('button', { name: 'Repas préparés, prêts à cuire : aller au rayon frais' });
     maison.focus();
     await user.keyboard('{Enter}');
-    expect(screen.getByText('Les repas préparés arrivent bientôt.')).toBeInTheDocument();
-    expect(screen.getByText('Tu regardes :', { exact: false })).toHaveTextContent('L’entrée');
+    expect(await screen.findByRole('heading', { name: /Repas préparés/ })).toBeInTheDocument();
+    expect(screen.getByText('Tu regardes :', { exact: false })).toHaveTextContent('La vitrine');
+    expect(screen.getByRole('button', { name: /Ajouter au chariot : Poulet mariné/ })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /Escalope grillée, 6,50 DT, ajouter/ })).not.toBeInTheDocument();
   });
 
   it('l’ambiance sonore est coupée par défaut et se bascule', async () => {
@@ -100,7 +108,7 @@ describe('hotspots de la scène (FR-1b)', () => {
     render(<App start="vitrine" />);
     const spot = screen.getByRole('button', { name: 'Aller à la caisse : payer' });
     expect(spot).toHaveAttribute('aria-disabled', 'true');
-    expect(spot).toHaveTextContent('Plateau vide');
+    expect(spot).toHaveTextContent('Plateau et chariot vides');
     await user.click(spot);
     expect(screen.getByText('Tu regardes :', { exact: false })).toHaveTextContent('La vitrine');
   });

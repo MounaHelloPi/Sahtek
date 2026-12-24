@@ -1,6 +1,7 @@
 import { apiUrl } from './config';
 import type { Portion } from './catalog';
 import type { CheckoutSettings, Mode } from './checkout';
+import type { ReadyMeals, Storage } from './readyMeals';
 
 /** GET /api/catalog : catalogue public, avec la seule disponibilité (pas de quantité). */
 export async function fetchCatalog(signal?: AbortSignal): Promise<Portion[]> {
@@ -44,10 +45,42 @@ export async function fetchCheckoutSettings(signal?: AbortSignal): Promise<Check
   };
 }
 
+/** GET /api/ready-meals : rayons et plats prêts à cuire, avec la seule disponibilité (jamais de stock). */
+export async function fetchReadyMeals(signal?: AbortSignal): Promise<ReadyMeals> {
+  const response = await fetch(apiUrl('/api/ready-meals'), { signal, headers: { Accept: 'application/json' } });
+  if (!response.ok) {
+    throw new Error(`Repas préparés indisponibles (HTTP ${response.status})`);
+  }
+  const body = (await response.json()) as { aisles?: unknown; meals?: unknown };
+  if (!Array.isArray(body.aisles) || !Array.isArray(body.meals)) {
+    throw new Error('Repas préparés illisibles');
+  }
+  return {
+    aisles: body.aisles.map((a) => ({ id: String(a.id), name: String(a.name) })),
+    meals: body.meals.map((m) => ({
+      id: String(m.id),
+      aisle: String(m.aisle),
+      name: String(m.name),
+      description: String(m.description ?? ''),
+      price: Number(m.price),
+      storage: (m.storage === 'SURGELE' ? 'SURGELE' : 'FRAIS') as Storage,
+      shelfLifeDays: Number(m.shelfLifeDays),
+      cookMinutes: Number(m.cookMinutes),
+      available: Boolean(m.available),
+    })),
+  };
+}
+
 export interface OrderPayload {
   mode: Mode;
   address: string;
   boxes: { name: string; items: { portionId: string; quantity: number }[] }[];
+  /** Chariot de repas prêts à cuire (absent s'il est vide). */
+  cart?: { mealId: string; quantity: number }[];
+  /** Obligatoire en livraison : 8 chiffres. Jamais affiché ni journalisé en clair côté serveur. */
+  phone?: string;
+  latitude?: number;
+  longitude?: number;
 }
 
 export interface OrderConfirmation {
@@ -58,6 +91,8 @@ export interface OrderConfirmation {
   estimatedMinutes: number;
   deliveryFee: number;
   boxes: { name: string; subtotal: number }[];
+  /** Nombre d'articles du chariot, 0 s'il n'y en a pas. */
+  cartItems: number;
 }
 
 /** Échec d'une commande : `portionId` est renseigné quand une portion vient de s'épuiser (409). */
@@ -105,5 +140,8 @@ export async function placeOrder(payload: OrderPayload): Promise<OrderConfirmati
     boxes: Array.isArray(body.boxes)
       ? body.boxes.map((b: { name?: unknown; subtotal?: unknown }) => ({ name: String(b.name ?? ''), subtotal: Number(b.subtotal) }))
       : [],
+    cartItems: Array.isArray(body.cart && (body.cart as { lines?: unknown }).lines)
+      ? ((body.cart as { lines: { quantity?: unknown }[] }).lines).reduce((n, l) => n + Number(l.quantity ?? 0), 0)
+      : 0,
   };
 }

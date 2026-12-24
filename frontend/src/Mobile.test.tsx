@@ -86,7 +86,7 @@ describe('mobile : zones et vitrine', () => {
     ).not.toBeInTheDocument();
   });
 
-  it('ouvre sur le village en portrait, avec deux gros boutons dont un « Bientôt »', async () => {
+  it('ouvre sur le village en portrait, avec deux gros boutons', async () => {
     stubApi({ catalog });
     portrait();
     vi.stubGlobal('matchMedia', (query: string) => ({
@@ -94,7 +94,7 @@ describe('mobile : zones et vitrine', () => {
     }));
     const user = userEvent.setup();
     render(<App />);
-    expect(screen.getByRole('button', { name: /prêts à cuire · bientôt/ })).toHaveAttribute('aria-disabled', 'true');
+    expect(screen.getByRole('button', { name: /Repas préparés\s*prêts à cuire/ })).toBeEnabled();
     await user.click(screen.getByRole('button', { name: /compose ton plateau/ }));
     expect(
       await screen.findByRole('button', {

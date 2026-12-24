@@ -1978,7 +1978,7 @@ body:has(.ghost) {
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  height: 52px;
+  height: 44px;
   padding: 0 12px;
 }
 
@@ -1991,7 +1991,7 @@ body:has(.ghost) {
   align-items: center;
   gap: 8px;
   padding: 0 4px 0 12px;
-  min-height: 44px;
+  min-height: 24px;
 }
 
 .banner__text {
@@ -2001,7 +2001,7 @@ body:has(.ghost) {
   align-items: center;
   gap: 8px;
   margin: 0;
-  font-size: 13px;
+  font-size: 12.5px;
   line-height: 1.3;
 }
 
@@ -2014,9 +2014,9 @@ body:has(.ghost) {
 }
 
 .page--mobile .simulated {
-  margin: 0 12px 6px;
-  padding: 4px 10px;
-  font-size: 12px;
+  margin: 0 12px 4px;
+  padding: 2px 10px;
+  font-size: 11.5px;
 }
 
 .page--mobile .wall {

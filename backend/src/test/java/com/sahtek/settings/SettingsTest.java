@@ -26,7 +26,7 @@ import org.springframework.mock.web.MockHttpSession;
 import org.springframework.test.web.servlet.MockMvc;
 
 /** Réglages à chaud : bornes, rôles, raison facultative, journal, effet immédiat sur la caisse et le moteur. */
-@SpringBootTest
+@SpringBootTest(properties = "sahtek.checkout.order-cutoff-enabled=true")
 @AutoConfigureMockMvc
 class SettingsTest extends PostgresTestBase {
 

@@ -207,7 +207,7 @@ class CheckoutTest extends PostgresTestBase {
                 .andExpect(jsonPath("$.maxItemsInCart").value(12))
                 .andExpect(jsonPath("$.aisles[0].id").value("poulet"))
                 .andExpect(jsonPath("$.meals[0].storage").value("FRAIS"))
-                .andExpect(jsonPath("$.meals[5].storage").value("SURGELE"))
+                .andExpect(jsonPath("$.meals[6].storage").value("SURGELE"))
                 .andExpect(jsonPath("$.meals[0].stock").doesNotExist())
                 .andExpect(jsonPath("$.meals[0].quantity").doesNotExist());
     }

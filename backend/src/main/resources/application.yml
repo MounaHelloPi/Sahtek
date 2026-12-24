@@ -83,8 +83,13 @@ sahtek:
       - { id: brik-danouni-viande, aisle: viandes, name: "Brik danouni à la viande (6)", description: "Chaussons à la farce précuite, prêts à frire ou à passer au four.", price: 10.500, storage: SURGELE, shelf-life-days: 90, cook-minutes: 6, available: true }
       - { id: chakchouka, aisle: vegetarien, name: "Chakchouka, sauce poivrons-tomates", description: "Sauce cuite à réchauffer. Les œufs sont à ajouter chez toi.", price: 5.500, storage: FRAIS, shelf-life-days: 4, cook-minutes: 10, available: true }
       - { id: brik-danouni-pommes-de-terre, aisle: vegetarien, name: "Brik danouni pommes de terre (6)", description: "Chaussons pommes de terre et persil, sans viande. À frire ou au four.", price: 8.500, storage: SURGELE, shelf-life-days: 90, cook-minutes: 6, available: true }
+      - { id: slata-mfawra, aisle: vegetarien, name: "Slata mfawra, légumes à la vapeur", description: "Légumes en sachet à cuire à la vapeur, puis à assaisonner chez toi.", price: 5.000, storage: FRAIS, shelf-life-days: 3, cook-minutes: 20, available: true }
+      - { id: legumes-crus-saute, aisle: vegetarien, name: "Légumes crus à sauter", description: "Mélange de légumes crus coupés, prêts à sauter à la poêle.", price: 4.500, storage: FRAIS, shelf-life-days: 3, cook-minutes: 10, available: true }
       - { id: chorba-frik, aisle: soupes, name: "Chorba frik, base cuite", description: "Base de soupe cuite et sachet de frik à ajouter.", price: 6.500, storage: FRAIS, shelf-life-days: 3, cook-minutes: 30, available: true }
       - { id: hlalem, aisle: soupes, name: "Hlalem, soupe aux pâtes", description: "Base tomate cuite et pâtes courtes à ajouter.", price: 6.000, storage: FRAIS, shelf-life-days: 3, cook-minutes: 15, available: false }
+      - { id: mhamsa-mgholli, aisle: soupes, name: "Mhamsa mgholli, soupe", description: "Base de soupe cuite et sachet de mhamsa (petites pâtes) à ajouter.", price: 6.000, storage: FRAIS, shelf-life-days: 3, cook-minutes: 15, available: true }
+      - { id: soupe-agneau, aisle: soupes, name: "Soupe d'agneau, base cuite", description: "Bouillon d'agneau cuit à réchauffer.", price: 7.500, storage: FRAIS, shelf-life-days: 3, cook-minutes: 15, available: true }
+      - { id: soupe-legumes, aisle: soupes, name: "Soupe de légumes, base cuite", description: "Soupe de légumes cuite à réchauffer.", price: 5.000, storage: FRAIS, shelf-life-days: 4, cook-minutes: 10, available: true }
   engine:
     # Politique de lancement active en cuisine : rate (rythme récent) ou trend (profil horaire + tendance).
     policy: rate

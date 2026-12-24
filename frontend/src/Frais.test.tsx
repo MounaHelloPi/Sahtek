@@ -35,24 +35,49 @@ async function ouvrir(order?: (body: Record<string, unknown>) => Response) {
 }
 
 describe('rayon frigo et chariot', () => {
-  it('écrit la conservation, marque « Bientôt de retour » et ne montre aucun stock', async () => {
-    await ouvrir();
-    expect(await screen.findByText('Frais · 2 jours')).toBeInTheDocument();
-    expect(screen.getByText('Surgelé · 3 mois')).toBeInTheDocument();
+  it('écrit la conservation sur la fiche, marque « Bientôt de retour » et ne montre aucun stock', async () => {
+    const user = await ouvrir();
+    await user.click(await screen.findByRole('button', { name: 'Poulet mariné harissa-citron' }));
+    const fiche = await screen.findByRole('dialog', { name: 'Détail du plat' });
+    expect(within(fiche).getByText('Frais · 2 jours')).toBeInTheDocument();
+    expect(within(fiche).getByText('Cuisson 35 min')).toBeInTheDocument();
+    await user.click(within(fiche).getByRole('button', { name: 'Fermer' }));
+    await user.click(screen.getByRole('button', { name: 'Merguez crues (6)' }));
+    expect(within(await screen.findByRole('dialog', { name: 'Détail du plat' })).getByText('Surgelé · 3 mois')).toBeInTheDocument();
     expect(screen.getByText('Bientôt de retour')).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: /Ajouter au chariot : Hlalem/ })).not.toBeInTheDocument();
     expect(document.body.textContent).not.toMatch(/plus que|en stock|reste \d/i);
   });
 
-  it('un rayon par écran : le bouton nomme le rayon suivant', async () => {
-    const user = await ouvrir();
-    const next = await screen.findByRole('button', { name: /Rayon suivant : Soupes/ });
+  it('deux petits rayons partagent un frigo : les deux noms sont sur l’enseigne, avec la température', async () => {
+    await ouvrir();
+    const frigo = await screen.findByRole('region', { name: 'Frigo : Poulet · Soupes' });
+    expect(within(frigo).getByRole('heading', { name: 'Poulet' })).toBeInTheDocument();
+    expect(within(frigo).getByRole('heading', { name: 'Soupes' })).toBeInTheDocument();
+    expect(within(frigo).getByLabelText('3 degrés')).toBeInTheDocument();
+  });
+
+  it('un rayon trop garni a son propre frigo, et la flèche nomme le frigo suivant', async () => {
+    const dense = {
+      aisles: [
+        { id: 'poulet', name: 'Poulet' },
+        { id: 'soupes', name: 'Soupes' },
+      ],
+      meals: [
+        ...Array.from({ length: 4 }, (_, i) => ({ id: `p${i}`, aisle: 'poulet', name: `Poulet ${i}`, description: '', price: 9, storage: 'FRAIS', shelfLifeDays: 2, cookMinutes: 30, available: true })),
+        ...Array.from({ length: 4 }, (_, i) => ({ id: `s${i}`, aisle: 'soupes', name: `Soupe ${i}`, description: '', price: 5, storage: 'FRAIS', shelfLifeDays: 2, cookMinutes: 20, available: true })),
+      ],
+    };
+    stubApi({ catalog: [], readyMeals: dense });
+    const user = userEvent.setup();
+    render(<App start="vitrine" />);
+    await user.click(await screen.findByRole('button', { name: 'Repas préparés' }));
+    const next = await screen.findByRole('button', { name: 'Rayon suivant : Soupes' });
     await user.click(next);
     const rayons = within(screen.getByRole('navigation', { name: 'Rayons du frigo' }));
     expect(rayons.getByRole('button', { name: 'Soupes' })).toHaveAttribute('aria-current', 'true');
     expect(rayons.getByRole('button', { name: 'Poulet' })).not.toHaveAttribute('aria-current');
-    expect(document.querySelector('.frigo__nav--prev')).toHaveTextContent('Poulet'); // rayon précédent
-    expect(screen.queryByRole('button', { name: /Rayon suivant/ })).not.toBeInTheDocument();
+    expect(screen.getByText('Frigo 2 sur 2')).toBeInTheDocument();
   });
 
   it('le chariot totalise les plats sans emballage, puis la caisse y ajoute la livraison une fois', async () => {
@@ -62,16 +87,17 @@ describe('rayon frigo et chariot', () => {
     const user = await ouvrir(order);
     await user.click(await screen.findByRole('button', { name: /Ajouter au chariot : Poulet mariné/ }));
     await user.click(screen.getByRole('button', { name: /Ajouter au chariot : Merguez/ }));
-    const chariot = screen.getByRole('complementary', { name: /Chariot/ });
-    expect(within(chariot).getByText('2 articles')).toBeInTheDocument();
-    expect(within(chariot).getByText('21,50 DT')).toBeInTheDocument();
+    const chariot = screen.getByRole('complementary', { name: /chariot/i });
+    expect(within(chariot).getByText('2 sachets sur 12 dans ce chariot')).toBeInTheDocument();
+    expect(within(chariot).getAllByText('21,50 DT').length).toBeGreaterThan(0);
 
-    await user.click(within(chariot).getByRole('button', { name: 'Aller à la caisse' }));
+    await user.click(within(chariot).getByRole('button', { name: 'Commander ce chariot' }));
     const receipt = await screen.findByLabelText('Reçu');
     expect(within(receipt).getByText('Chariot · prêts à cuire')).toBeInTheDocument();
     expect(within(receipt).getByText('aucun frais')).toBeInTheDocument();
-    expect(within(receipt).getByText('Frais de livraison')).toBeInTheDocument(); // portée par le chariot : aucune boîte
-    expect(within(receipt).getAllByText('25,50 DT').length).toBeGreaterThan(0);
+    const recap = screen.getByRole('group', { name: 'Récapitulatif' });
+    expect(within(recap).getByText('Frais de livraison')).toBeInTheDocument(); // portée par le chariot : aucune boîte
+    expect(within(recap).getAllByText('25,50 DT').length).toBeGreaterThan(0);
 
     await user.type(screen.getByRole('textbox', { name: 'Où livrer ?' }), 'Bureau 3');
     await user.type(screen.getByLabelText(/Ton téléphone/), '20123456');
@@ -93,7 +119,7 @@ describe('rayon frigo et chariot', () => {
     vi.stubGlobal('navigator', { ...navigator, geolocation: { getCurrentPosition } });
     const user = await ouvrir();
     await user.click(await screen.findByRole('button', { name: /Ajouter au chariot : Poulet mariné/ }));
-    await user.click(screen.getByRole('button', { name: 'Aller à la caisse' }));
+    await user.click(screen.getByRole('button', { name: 'Commander ce chariot' }));
     await screen.findByLabelText('Reçu');
     expect(getCurrentPosition).not.toHaveBeenCalled();
     await user.click(screen.getByRole('button', { name: 'Utiliser ma position' }));

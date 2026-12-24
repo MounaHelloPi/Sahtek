@@ -24,7 +24,12 @@ export interface ReadyMeal {
   available: boolean;
 }
 
+/** Plafond de sachets par chariot si le serveur ne le dit pas (même valeur que la configuration d'exemple). */
+export const DEFAULT_MAX_CART = 12;
+
 export interface ReadyMeals {
+  /** Plafond de sachets par chariot (configuration du serveur). */
+  maxItemsInCart: number;
   aisles: Aisle[];
   meals: ReadyMeal[];
 }

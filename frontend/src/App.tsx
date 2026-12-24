@@ -5,9 +5,8 @@ import { Belt } from './components/Belt';
 import { BoxOnBelt } from './components/BoxOnBelt';
 import { BoxZoom } from './components/BoxZoom';
 import { Caisse } from './components/Caisse';
-import { Chariot } from './components/Chariot';
 import { Confirmation } from './components/Confirmation';
-import { Frigo } from './components/Frigo';
+import { ShopFrais } from './components/ShopFrais';
 import { ShopSwitch, type Shop } from './components/ShopSwitch';
 import { DragGhost } from './components/DragGhost';
 import { EdgeArrows } from './components/EdgeArrows';
@@ -29,7 +28,7 @@ import { ZoneHotspot } from './components/ZoneHotspot';
 import { etaLabel, priceTray, totalLabel } from './checkout';
 import { useCatalog } from './hooks/useCatalog';
 import { useReadyMeals } from './hooks/useReadyMeals';
-import { addMeal, cartCount, decrementMeal, emptyCart, priceCart, removeMeal, type Cart, type ReadyMeal } from './readyMeals';
+import { DEFAULT_MAX_CART, addMeal, cartCount, decrementMeal, emptyCart, priceCart, removeMeal, type Cart, type ReadyMeal } from './readyMeals';
 import { useCheckoutFlow } from './hooks/useCheckoutFlow';
 import { useCheckoutSettings } from './hooks/useCheckoutSettings';
 import { useMobile } from './hooks/useMobile';
@@ -105,12 +104,10 @@ export function App({ start = 'entree' }: AppProps) {
   const [shop, setShop] = useState<Shop>('cuites');
   const [cart, setCart] = useState<Cart>(emptyCart);
   const { load: fraisLoad, retry: fraisRetry } = useReadyMeals();
-  const chariotRef = useRef<HTMLElement>(null);
   const mealsById = useMemo(
     () => new Map<string, ReadyMeal>(fraisLoad.state === 'ready' ? fraisLoad.data.meals.map((m) => [m.id, m]) : []),
     [fraisLoad],
   );
-  const cartCounts = useMemo(() => new Map(cart.lines.map((l) => [l.mealId, l.quantity])), [cart]);
   const articles = cartCount(cart);
   const { tray, apply, applyUndoable, undo, undoLast, dismissUndo } = useTray();
   const [zoomId, setZoomId] = useState<number | null>(null);
@@ -574,28 +571,20 @@ export function App({ start = 'entree' }: AppProps) {
               )}
               </>
               ) : (
-              <div className="shop-frais">
-                <Frigo
-                  load={fraisLoad}
-                  onRetry={fraisRetry}
-                  counts={cartCounts}
-                  onAdd={(meal) => {
-                    setCart((c) => addMeal(c, meal.id));
-                    setAnnounce(`Ajouté au chariot : ${meal.name}.`);
-                  }}
-                  cartItems={articles}
-                  cartTotal={formatPrice(chariotPrice.items)}
-                  onOpenCart={() => chariotRef.current?.focus()}
-                />
-                <Chariot
-                  ref={chariotRef}
-                  lines={chariotPrice.lines}
-                  total={chariotPrice.items}
-                  onIncrement={(id) => setCart((c) => addMeal(c, id))}
-                  onDecrement={(id) => setCart((c) => decrementMeal(c, id))}
-                  onCheckout={showCaisse}
-                />
-              </div>
+              <ShopFrais
+                load={fraisLoad}
+                onRetry={fraisRetry}
+                lines={chariotPrice.lines}
+                total={chariotPrice.items}
+                max={fraisLoad.state === 'ready' ? fraisLoad.data.maxItemsInCart : DEFAULT_MAX_CART}
+                onAdd={(meal) => {
+                  setCart((c) => addMeal(c, meal.id));
+                  setAnnounce(`Ajouté au chariot : ${meal.name}.`);
+                }}
+                onIncrement={(id) => setCart((c) => addMeal(c, id))}
+                onDecrement={(id) => setCart((c) => decrementMeal(c, id))}
+                onCheckout={showCaisse}
+              />
               )}
               </div>
             </div>

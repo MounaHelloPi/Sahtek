@@ -209,21 +209,6 @@ export function Caisse(props: Props) {
             </div>
           )}
 
-          {delivery && !many && (
-            <div className="receipt__note">
-              <span>Frais de livraison</span>
-              <b>{formatPrice(deliveryShown)}</b>
-            </div>
-          )}
-          <div className="receipt__total">
-            <span>Total</span>
-            <span className="receipt__amount">{total}</span>
-          </div>
-          {delivery && many && (
-            <span className="muted">
-              dont livraison {formatPrice(price.deliveryTotal)}, comptée une fois et partagée entre {price.boxes.length} boîtes
-            </span>
-          )}
         </div>
 
         <div className="pay" aria-label="Retrait et paiement">
@@ -248,6 +233,25 @@ export function Caisse(props: Props) {
               onPosition={props.onPosition}
             />
           )}
+
+          <div className="pay__recap" role="group" aria-label="Récapitulatif">
+            <h3>Récapitulatif</h3>
+            {delivery && !many && (
+              <div className="receipt__note">
+                <span>Frais de livraison</span>
+                <b>{formatPrice(deliveryShown)}</b>
+              </div>
+            )}
+            <div className="receipt__total">
+              <span>Total</span>
+              <span className="receipt__amount">{total}</span>
+            </div>
+            {delivery && many && (
+              <span className="muted">
+                dont livraison {formatPrice(price.deliveryTotal)}, comptée une fois et partagée entre {price.boxes.length} boîtes
+              </span>
+            )}
+          </div>
 
           <button type="button" className="button button--big" disabled={needsPlace || needsPhone || paying || closed} onClick={props.onPay}>
             {paying ? 'Paiement en cours…' : `Payer ${total} (démo)`}

@@ -83,7 +83,6 @@ export const Chariot = forwardRef<HTMLElement, Props>(function Chariot({ lines, 
       <div className="fz-tot">
         <div><span>Sachets</span><span>{formatPrice(total)}</span></div>
         <div className="fz-mut"><span>Emballage</span><span>aucun frais</span></div>
-        <div className="fz-mut"><span>Livraison</span><span>calculée à la caisse</span></div>
         <div className="fz-big"><span>Total des plats</span><span>{formatPrice(total)}</span></div>
       </div>
       <button type="button" className="fz-go" disabled={lines.length === 0} onClick={onCheckout}>Commander ce chariot</button>

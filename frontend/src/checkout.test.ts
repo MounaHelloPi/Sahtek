@@ -46,7 +46,7 @@ describe('priceTray', () => {
 
 describe('libellés', () => {
   it('suivent le mode de retrait', () => {
-    expect(totalLabel('DELIVERY')).toBe('Total, emballage et livraison inclus');
+    expect(totalLabel('DELIVERY')).toBe('Total, emballage inclus');
     expect(totalLabel('PICKUP')).toBe('Total, emballage inclus');
     expect(etaLabel(settings, 'DELIVERY')).toBe('livraison estimée 30 min');
     expect(etaLabel(settings, 'PICKUP')).toBe('retrait estimé 12 min');

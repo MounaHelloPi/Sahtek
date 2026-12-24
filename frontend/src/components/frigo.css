@@ -220,3 +220,16 @@ dialog.mappick::backdrop { background: rgba(18, 41, 77, .5); }
 .mappick__actions { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 10px; }
 .mappick__actions button { min-height: 44px; }
 .mappick__pin span { display: block; width: 30px; height: 42px; background: #1f4e9c; border: 3px solid #fff; border-radius: 50% 50% 50% 0; transform: rotate(-45deg) scale(.7); transform-origin: 50% 80%; box-shadow: 0 2px 6px rgba(0,0,0,.4); }
+
+/* Téléphone : plus de place pour le rayon (le titre répète le sélecteur de vitrine, la phrase d'intro est abrégée). */
+.fz-lead__short { display: none; }
+@media (max-width: 599px) {
+  .fz-head h2 { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .fz-lead__full { display: none; }
+  .fz-lead__short { display: inline; }
+  .fz-lead { margin: 0 0 6px; font-size: 12.5px; }
+  .fz-rays { margin-bottom: 6px; }
+  .fz-wrap { padding: 4px 10px 96px; }
+  .shop-switch { margin: 4px 0 0; }
+  .fz-bar-m { min-height: 48px; padding: 4px 14px; }
+}

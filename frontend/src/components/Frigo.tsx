@@ -449,7 +449,8 @@ export function Frigo({ load, onRetry, onAdd, getTarget, onScrollX }: Props) {
       <div className="fz-head">
         <h2 id="frigo-title">Repas préparés <small>prêts à cuire</small></h2>
         <p className="fz-lead">
-          Des sachets crus ou à réchauffer : tu termines la cuisson chez toi. Plats, prix et durées d’exemple (démo, données simulées).
+          <span className="fz-lead__full">Des sachets crus ou à réchauffer : tu termines la cuisson chez toi. Plats, prix et durées d’exemple (démo, données simulées).</span>
+          <span className="fz-lead__short">Sachets crus ou à réchauffer : tu finis la cuisson chez toi.</span>
         </p>
       </div>
 

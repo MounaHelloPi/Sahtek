@@ -2974,3 +2974,18 @@ body:has(.ghost) {
 .page--mobile .village {
   padding-top: 8dvh;
 }
+
+/* Relief : les deux maisons se détachent du décor sans survol, pour montrer qu'on peut les toucher. */
+.v-raised {
+  filter: drop-shadow(0 7px 5px rgba(18, 41, 77, 0.38)) drop-shadow(5px 0 0 rgba(18, 41, 77, 0.1));
+}
+.v-raised--soon {
+  filter: drop-shadow(0 5px 4px rgba(18, 41, 77, 0.28));
+}
+.v-dest:hover .v-raised, .v-dest:focus-visible .v-raised {
+  filter: drop-shadow(0 12px 8px rgba(18, 41, 77, 0.42));
+}
+@media (prefers-reduced-motion: no-preference) {
+  .v-cta { animation: vCta 2.4s ease-in-out infinite; }
+}
+@keyframes vCta { 50% { transform: translateY(-4px); } }

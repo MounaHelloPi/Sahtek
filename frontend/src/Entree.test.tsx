@@ -12,12 +12,13 @@ afterEach(() => {
 });
 
 describe('entrée', () => {
-  it('ouvre toujours sur l’entrée, avec la promesse et deux chemins vers la vitrine', () => {
+  it('ouvre toujours sur le village, avec la promesse et deux maisons', () => {
     stubApi({ catalog });
     render(<App />);
     expect(screen.getByText('Tu regardes :', { exact: false })).toHaveTextContent('L’entrée');
     expect(screen.getByRole('button', { name: 'Entrer : aller à la vitrine' })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Entrer et composer ton plateau' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Repas préparés, prêts à cuire : bientôt' })).toHaveAttribute('aria-disabled', 'true');
+    expect(screen.getByText('Ici, tu paies ce que tu manges')).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: /Escalope grillée/ })).not.toBeInTheDocument();
   });
 
@@ -26,8 +27,8 @@ describe('entrée', () => {
     vi.useFakeTimers({ shouldAdvanceTime: true });
     const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
     render(<App />);
-    await user.click(screen.getByRole('button', { name: 'Entrer et composer ton plateau' }));
-    expect(screen.getByRole('button', { name: 'Entrer : aller à la vitrine' })).toBeDisabled();
+    await user.click(screen.getByRole('button', { name: 'Entrer : aller à la vitrine' }));
+    expect(screen.getByRole('button', { name: 'Entrer : aller à la vitrine' })).toHaveAttribute('aria-disabled', 'true');
     await act(async () => {
       await vi.advanceTimersByTimeAsync(WALK_MS + 50);
     });
@@ -69,13 +70,17 @@ describe('scène : caméra, flèches de bord, ambiance', () => {
   });
 
 
-  it('affiche l’étiquette de la porte comme dans la maquette (FR-38)', () => {
+  it('la maison verte affiche « Bientôt » sans changer de zone, au clavier aussi', async () => {
     stubApi({ catalog });
+    const user = userEvent.setup();
     render(<App />);
-    expect(screen.getByText('compose ton plateau')).toBeInTheDocument();
+    expect(screen.queryByText('Les repas préparés arrivent bientôt.')).not.toBeInTheDocument();
+    const maison = screen.getByRole('button', { name: 'Repas préparés, prêts à cuire : bientôt' });
+    maison.focus();
+    await user.keyboard('{Enter}');
+    expect(screen.getByText('Les repas préparés arrivent bientôt.')).toBeInTheDocument();
+    expect(screen.getByText('Tu regardes :', { exact: false })).toHaveTextContent('L’entrée');
   });
-
-
 
   it('l’ambiance sonore est coupée par défaut et se bascule', async () => {
     stubApi({ catalog });

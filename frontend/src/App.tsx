@@ -8,8 +8,7 @@ import { Caisse } from './components/Caisse';
 import { Confirmation } from './components/Confirmation';
 import { DragGhost } from './components/DragGhost';
 import { EdgeArrows } from './components/EdgeArrows';
-import { Entree } from './components/Entree';
-import { EntreePortrait } from './components/EntreePortrait';
+import { Village } from './components/Village';
 import { MobileDock } from './components/MobileDock';
 import { PhoneLink } from './components/PhoneLink';
 import { resolvePhone } from './config';
@@ -495,7 +494,7 @@ export function App({ start = 'entree' }: AppProps) {
               inert={zoneIndex !== 0}
             >
               <div className="zone-panel__scroll">
-                {mobile ? <EntreePortrait walking={walking} onEnter={enter} /> : <Entree walking={walking} onEnter={enter} />}
+                <Village walking={walking} onEnter={enter} compact={mobile} />
               </div>
             </section>
             <div

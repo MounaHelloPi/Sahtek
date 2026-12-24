@@ -27,7 +27,7 @@ public class CorsConfig implements WebMvcConfigurer {
             return;
         }
         String[] origins = allowedOrigins.toArray(String[]::new);
-        for (String path : new String[] {"/api/catalog", "/api/catalog/stream", "/api/checkout/**", "/api/orders", "/api/assistant/**"}) {
+        for (String path : new String[] {"/api/catalog", "/api/catalog/stream", "/api/ready-meals", "/api/checkout/**", "/api/orders", "/api/assistant/**"}) {
             registry.addMapping(path)
                     .allowedOrigins(origins)
                     .allowedMethods("GET", "POST", "OPTIONS")

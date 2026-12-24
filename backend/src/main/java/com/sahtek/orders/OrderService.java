@@ -2,6 +2,7 @@ package com.sahtek.orders;
 
 import com.sahtek.catalogstock.EffectiveCatalog;
 import com.sahtek.catalogstock.PortionClosures;
+import com.sahtek.catalogstock.ReadyMealProperties;
 import com.sahtek.catalogstock.StockService;
 import com.sahtek.journal.EventJournal;
 import com.sahtek.journal.EventTypes;
@@ -28,10 +29,13 @@ public class OrderService {
     private final EffectiveCatalog catalog;
     private final CheckoutProperties checkoutFile;
     private final SettingsService settings;
+    private final ReadyMealProperties readyMeals;
     private final Clock clock;
 
     public OrderService(EventJournal journal, StockService stock, PortionClosures closures, EffectiveCatalog catalog,
-                        CheckoutProperties checkoutFile, SettingsService settings, Clock clock) {
+                        CheckoutProperties checkoutFile, SettingsService settings, ReadyMealProperties readyMeals,
+                        Clock clock) {
+        this.readyMeals = readyMeals;
         this.journal = journal;
         this.stock = stock;
         this.closures = closures;
@@ -64,12 +68,31 @@ public class OrderService {
         CheckoutProperties checkout = checkout();
         Mode mode = request.mode() == null ? Mode.PICKUP : request.mode();
         String address = request.address() == null ? "" : request.address().trim();
-        if (mode == Mode.DELIVERY && address.isEmpty()) {
+        boolean hasPosition = request.latitude() != null && request.longitude() != null;
+        if (mode == Mode.DELIVERY && address.isEmpty() && !hasPosition) {
             throw new InvalidOrderException("Indique où livrer");
         }
+        String phone = normalizePhone(request.phone());
+        if (mode == Mode.DELIVERY && phone == null) {
+            throw new InvalidOrderException("Indique un numéro de téléphone : le livreur t’appelle à l’arrivée");
+        }
         List<Pricing.Box> boxes = filledBoxes(request);
-        if (boxes.isEmpty()) {
+        Map<String, Integer> cart = mergedCart(request);
+        if (boxes.isEmpty() && cart.isEmpty()) {
             throw new InvalidOrderException("La commande ne contient aucune portion");
+        }
+        if (cart.values().stream().mapToInt(Integer::intValue).sum() > readyMeals.maxItemsInCart()) {
+            throw new InvalidOrderException("Un chariot est limité à " + readyMeals.maxItemsInCart()
+                    + " articles. Pour plus, appelle le restaurant.");
+        }
+        for (String mealId : cart.keySet()) {
+            var meal = readyMeals.find(mealId);
+            if (meal == null) {
+                throw new InvalidOrderException("Plat inconnu : " + mealId);
+            }
+            if (!meal.available()) {
+                throw new PortionUnavailableException(mealId);
+            }
         }
 
         if (boxes.size() > checkout.maxBoxesPerOrder()) {
@@ -99,6 +122,12 @@ public class OrderService {
 
         Pricing.Result price = Pricing.price(boxes, id -> catalog.require(id).price(), checkout.packagingPerBox(),
                 checkout.deliveryFee(), mode == Mode.DELIVERY);
+        // Livraison facturée une seule fois : portée par les boîtes, ou par le chariot s'il n'y a aucune boîte.
+        boolean cartCarriesDelivery = boxes.isEmpty() && mode == Mode.DELIVERY;
+        OrderConfirmation.CartSummary cartSummary = cart.isEmpty() ? null
+                : priceCart(cart, cartCarriesDelivery ? checkout.deliveryFee() : BigDecimal.ZERO);
+        BigDecimal total = cartSummary == null ? price.total() : price.total().add(cartSummary.subtotal());
+        BigDecimal deliveryTotal = cartCarriesDelivery ? checkout.deliveryFee() : price.deliveryTotal();
         List<BoxSummary> summaries = new ArrayList<>();
         List<Map<String, Object>> journalBoxes = new ArrayList<>();
         for (int i = 0; i < boxes.size(); i++) {
@@ -116,10 +145,66 @@ public class OrderService {
                 "boxes", journalBoxes,
                 "mode", mode.name(),
                 "address", address,
-                "total", price.total()));
+                "cart", cart.entrySet().stream()
+                        .map(e -> Map.<String, Object>of("mealId", e.getKey(), "quantity", e.getValue())).toList(),
+                // Données personnelles : numéro masqué, position arrondie à ~1 km (quartier), jamais en clair.
+                "phoneMasked", mask(phone),
+                "areaPosition", hasPosition ? coarse(request.latitude(), request.longitude()) : "",
+                "total", total));
         int minutes = mode == Mode.DELIVERY ? checkout.deliveryEstimateMinutes() : checkout.pickupEstimateMinutes();
-        return new OrderConfirmation(orderId, price.total(), clock.instant(), mode, address, minutes,
-                price.deliveryTotal(), summaries);
+        return new OrderConfirmation(orderId, total, clock.instant(), mode, address, minutes,
+                deliveryTotal, summaries, cartSummary);
+    }
+
+    /** Plats du chariot, fusionnés par identifiant. */
+    private static Map<String, Integer> mergedCart(OrderRequest request) {
+        Map<String, Integer> merged = new LinkedHashMap<>();
+        if (request.cart() != null) {
+            request.cart().forEach(i -> merged.merge(i.mealId(), i.quantity(), Integer::sum));
+        }
+        return merged;
+    }
+
+    /** Prix du chariot en millimes, comme {@link Pricing} : pas d'emballage, livraison éventuelle une fois. */
+    private OrderConfirmation.CartSummary priceCart(Map<String, Integer> cart, BigDecimal delivery) {
+        List<OrderConfirmation.CartLine> lines = new ArrayList<>();
+        long items = 0;
+        for (var entry : cart.entrySet()) {
+            var meal = readyMeals.find(entry.getKey());
+            long line = meal.price().movePointRight(3).setScale(0, java.math.RoundingMode.HALF_UP).longValueExact()
+                    * entry.getValue();
+            items += line;
+            lines.add(new OrderConfirmation.CartLine(meal.id(), meal.name(), entry.getValue(),
+                    BigDecimal.valueOf(line, 3)));
+        }
+        long deliveryMillimes = delivery.movePointRight(3).setScale(0, java.math.RoundingMode.HALF_UP).longValueExact();
+        return new OrderConfirmation.CartSummary(List.copyOf(lines), BigDecimal.valueOf(items, 3),
+                BigDecimal.valueOf(deliveryMillimes, 3), BigDecimal.valueOf(items + deliveryMillimes, 3));
+    }
+
+    /** Numéro tunisien à 8 chiffres, avec ou sans indicatif ; {@code null} s'il est absent. */
+    static String normalizePhone(String raw) {
+        if (raw == null || raw.isBlank()) {
+            return null;
+        }
+        String digits = raw.replaceAll("[\\s.\\-()]", "");
+        if (digits.startsWith("+216")) {
+            digits = digits.substring(4);
+        } else if (digits.startsWith("00216")) {
+            digits = digits.substring(5);
+        }
+        if (!digits.matches("\\d{8}")) {
+            throw new InvalidOrderException("Le numéro de téléphone doit avoir 8 chiffres (ex. 20 123 456)");
+        }
+        return digits;
+    }
+
+    private static String mask(String phone) {
+        return phone == null ? "" : "••••••" + phone.substring(6);
+    }
+
+    private static String coarse(double latitude, double longitude) {
+        return String.format(java.util.Locale.ROOT, "%.2f,%.2f", latitude, longitude);
     }
 
     /** Boîtes à facturer : celles qui contiennent au moins une portion (les vides sont écartées). */

@@ -64,7 +64,7 @@ class CheckoutTest extends PostgresTestBase {
     @Test
     void deuxBoitesEnLivraisonPartagentLesFraisEtDonnentQuiPaieQuoi() throws Exception {
         commander("""
-                {"mode":"DELIVERY","address":"  Bureau 3, 2e étage ","boxes":[
+                {"mode":"DELIVERY","address":"  Bureau 3, 2e étage ","phone":"20 123 456","boxes":[
                   {"name":"Sonia","items":[{"portionId":"escalope","quantity":1}]},
                   {"name":"Karim","items":[{"portionId":"boulgour","quantity":2}]}]}""")
                 .andExpect(status().isCreated())
@@ -141,5 +141,73 @@ class CheckoutTest extends PostgresTestBase {
         mvc.perform(get("/api/checkout/settings"))
                 .andExpect(jsonPath("$.maxBoxesPerOrder").value(20))
                 .andExpect(jsonPath("$.maxItemsPerBox").value(10));
+    }
+
+    @Test
+    void laLivraisonExigeUnTelephoneALHuitChiffres() throws Exception {
+        commander("{\"mode\":\"DELIVERY\",\"address\":\"Rue 1\",\"boxes\":[{\"items\":[{\"portionId\":\"boulgour\",\"quantity\":1}]}]}")
+                .andExpect(status().isBadRequest());
+        commander("{\"mode\":\"DELIVERY\",\"address\":\"Rue 1\",\"phone\":\"123\",\"boxes\":[{\"items\":[{\"portionId\":\"boulgour\",\"quantity\":1}]}]}")
+                .andExpect(status().isBadRequest());
+        commander("{\"mode\":\"DELIVERY\",\"address\":\"Rue 1\",\"phone\":\"+216 20 123 456\",\"boxes\":[{\"items\":[{\"portionId\":\"boulgour\",\"quantity\":1}]}]}")
+                .andExpect(status().isCreated());
+    }
+
+    @Test
+    void lePhoneEtLaPositionNeSontJamaisJournalisesEnClair() throws Exception {
+        commander("{\"mode\":\"DELIVERY\",\"phone\":\"20123456\",\"latitude\":37.27441,\"longitude\":9.87391,\"boxes\":[{\"items\":[{\"portionId\":\"boulgour\",\"quantity\":1}]}]}")
+                .andExpect(status().isCreated());
+        String journal = jdbc.queryForObject("SELECT payload::text FROM events WHERE type = 'ORDER_PLACED'", String.class);
+        org.junit.jupiter.api.Assertions.assertFalse(journal.contains("20123456"));
+        org.junit.jupiter.api.Assertions.assertFalse(journal.contains("37.27441"));
+        org.junit.jupiter.api.Assertions.assertTrue(journal.contains("37.27,9.87"));
+    }
+
+    @Test
+    void leChariotSeFactureSansEmballageEtLaLivraisonUneSeuleFois() throws Exception {
+        // Boîte : 2,0 + 0,6 + 4,0 de livraison ; chariot : 12,5 + 2 × 5,5 = 23,5 ; livraison 4,0 une fois, portée par la boîte.
+        commander("{\"mode\":\"DELIVERY\",\"address\":\"Rue 1\",\"phone\":\"20123456\","
+                + "\"boxes\":[{\"items\":[{\"portionId\":\"boulgour\",\"quantity\":1}]}],"
+                + "\"cart\":[{\"mealId\":\"poulet-harissa\",\"quantity\":1},{\"mealId\":\"chakchouka\",\"quantity\":2}]}")
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.total").value(30.1))
+                .andExpect(jsonPath("$.deliveryFee").value(4.0))
+                .andExpect(jsonPath("$.cart.subtotal").value(23.5))
+                .andExpect(jsonPath("$.cart.delivery").value(0.0));
+    }
+
+    @Test
+    void unChariotSeulPorteLaLivraison() throws Exception {
+        commander("{\"mode\":\"DELIVERY\",\"address\":\"Rue 1\",\"phone\":\"20123456\","
+                + "\"cart\":[{\"mealId\":\"chakchouka\",\"quantity\":1}]}")
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.total").value(9.5))
+                .andExpect(jsonPath("$.cart.delivery").value(4.0));
+    }
+
+    @Test
+    void unPlatBientotDeRetourOuInconnuEstRefuseSansAfficherDeStock() throws Exception {
+        commander("{\"mode\":\"PICKUP\",\"cart\":[{\"mealId\":\"hlalem\",\"quantity\":1}]}")
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.message").value("Bientôt de retour"));
+        commander("{\"mode\":\"PICKUP\",\"cart\":[{\"mealId\":\"inconnu\",\"quantity\":1}]}")
+                .andExpect(status().isBadRequest());
+    }
+
+    @Test
+    void leChariotEstPlafonne() throws Exception {
+        commander("{\"mode\":\"PICKUP\",\"cart\":[{\"mealId\":\"chakchouka\",\"quantity\":13}]}")
+                .andExpect(status().isBadRequest());
+    }
+
+    @Test
+    void lePublicVoitLesRayonsSansAucunStock() throws Exception {
+        mvc.perform(get("/api/ready-meals"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.aisles[0].id").value("poulet"))
+                .andExpect(jsonPath("$.meals[0].storage").value("FRAIS"))
+                .andExpect(jsonPath("$.meals[1].storage").value("SURGELE"))
+                .andExpect(jsonPath("$.meals[0].stock").doesNotExist())
+                .andExpect(jsonPath("$.meals[0].quantity").doesNotExist());
     }
 }

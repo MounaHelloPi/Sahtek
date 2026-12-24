@@ -153,7 +153,9 @@ export function App({ start = 'entree' }: AppProps) {
   const { view, mode } = flow;
   const price = settings ? priceTray(tray, priceOf, settings, mode) : null;
   // Sans les tarifs (serveur muet), on n'affiche que les portions plutôt qu'un total faux.
-  const total = price ? price.total : portionsTotal(tray, priceOf);
+  // Dans la vitrine, aucun frais de livraison n'est compté ni affiché : il n'apparaît qu'à la caisse (Mouna, 24 déc.).
+  const vitrinePrice = settings ? priceTray(tray, priceOf, settings, 'PICKUP') : null;
+  const total = vitrinePrice ? vitrinePrice.total : portionsTotal(tray, priceOf);
   // La livraison est comptée une fois : portée par les boîtes, ou par le chariot s'il n'y a aucune boîte.
   const chariotDelivery = mode === 'DELIVERY' && settings && price && price.boxes.length === 0 ? settings.deliveryFee : 0;
   const chariotPrice = useMemo(() => priceCart(cart, mealsById, chariotDelivery), [cart, mealsById, chariotDelivery]);
@@ -548,7 +550,7 @@ export function App({ start = 'entree' }: AppProps) {
                     pile={<Pile onTake={take} lifting={lifting} drop={dropState({ kind: 'pile' })} />}
                     boxes={boxes}
                     total={total}
-                    totalLabel={price ? totalLabel(mode) : 'Total des portions'}
+                    totalLabel={vitrinePrice ? totalLabel('PICKUP') : 'Total des portions'}
                     empty={empty}
                     running={flow.running}
                     onCheckout={flow.goCaisse}
@@ -665,7 +667,7 @@ export function App({ start = 'entree' }: AppProps) {
         <TraySheet
           boxes={boxes}
           total={total}
-          totalLabel={price ? totalLabel(mode) : 'Total des portions'}
+          totalLabel={vitrinePrice ? totalLabel('PICKUP') : 'Total des portions'}
           empty={empty}
           onTake={take}
           onCheckout={() => {

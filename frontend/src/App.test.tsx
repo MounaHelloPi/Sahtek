@@ -72,9 +72,9 @@ describe('boîtes et tapis', () => {
 
     expect(within(box('Boîte 1')).getByText('Escalope grillée ×2')).toBeInTheDocument();
     expect(card(/déjà 2 dans ton plateau/)).toBeInTheDocument();
-    // 2 escalopes (13,00) + emballage (0,60) + livraison par défaut (4,00)
-    expect(await screen.findByText('17,60 DT')).toBeInTheDocument();
-    expect(screen.getByText('Total, emballage et livraison inclus')).toBeInTheDocument();
+    // 2 escalopes (13,00) + emballage (0,60)
+    expect(await screen.findByText('13,60 DT')).toBeInTheDocument();
+    expect(screen.getByText('Total, emballage inclus')).toBeInTheDocument();
     expect(screen.queryByText(/Boulgour ×/)).not.toBeInTheDocument();
   });
 

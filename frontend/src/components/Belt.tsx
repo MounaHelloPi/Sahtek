@@ -6,7 +6,7 @@ interface Props {
   /** Boîtes déjà rendues, de la plus récente (près de la pile) à la plus ancienne (près de la caisse). */
   boxes: ReactNode;
   total: number;
-  /** « Total, emballage et livraison inclus » ou « Total, emballage inclus » selon le retrait (FR-41). */
+  /** « Total, emballage inclus » : la livraison n'apparaît qu'à la caisse (FR-41). */
   totalLabel: string;
   empty: boolean;
   /** Le tapis part vers la caisse : les boîtes glissent à droite (FR-36). */

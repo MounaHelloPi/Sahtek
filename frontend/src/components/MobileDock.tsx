@@ -4,7 +4,7 @@ import { Logo } from './Logo';
 
 interface Props {
   tray: Tray;
-  /** Total à payer (emballage et livraison inclus, comme sur le tapis). */
+  /** Total à payer (emballage inclus, livraison à la caisse). */
   total: number;
   samiOpen: boolean;
   samiDown?: boolean;

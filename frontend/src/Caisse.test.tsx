@@ -43,7 +43,7 @@ async function toCaisse(order?: ApiOptions['order'], ordersOpen = true) {
   render(<App start="vitrine" />);
   await user.click(await screen.findByRole('button', { name: /Escalope grillée, 6,50 DT, ajouter/ }));
   await user.click(screen.getByRole('button', { name: /Escalope grillée/ }));
-  await screen.findByText('17,60 DT');
+  await screen.findByText('13,60 DT');
   await user.click(screen.getByRole('button', { name: 'Aller à la caisse →' }));
   return { user, fetchMock };
 }

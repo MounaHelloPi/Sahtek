@@ -76,9 +76,9 @@ export function estimatedMinutes(settings: CheckoutSettings, mode: Mode): number
   return mode === 'DELIVERY' ? settings.deliveryEstimateMinutes : settings.pickupEstimateMinutes;
 }
 
-/** Libellé du total sous la vitrine (FR-41, FR-42). */
-export function totalLabel(mode: Mode): string {
-  return mode === 'DELIVERY' ? 'Total, emballage et livraison inclus' : 'Total, emballage inclus';
+/** Libellé du total sous la vitrine : sans livraison, qui n'est comptée qu'à la caisse (FR-41, FR-42). */
+export function totalLabel(_mode?: Mode): string {
+  return 'Total, emballage inclus';
 }
 
 export function etaLabel(settings: CheckoutSettings, mode: Mode): string {

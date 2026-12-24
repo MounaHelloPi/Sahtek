@@ -140,8 +140,15 @@ function showApp() {
   hideAll();
   $('who').append(h('span', {}, h('strong', {}, bo.me.name), ' · ' + bo.me.roleLabel),
     h('button', { class: 'secondary', onclick: logout }, 'Se déconnecter'));
-  $('nav').replaceChildren(...tabs().map(([id, label]) =>
-    h('button', { 'aria-current': bo.tab === id ? 'page' : false, 'data-tab': id, onclick: () => go(id) }, label)));
+  // Revue d'homogénéité, point 8 : Cuisine, Commandes, Paramétrage d'abord ; le reste (administration) après un séparateur.
+  const main3 = ['cuisine', 'commandes', 'params'];
+  const items = [];
+  tabs().forEach(([id, label], i, all) => {
+    const adm = !main3.includes(id);
+    if (adm && (i === 0 || main3.includes(all[i - 1][0]))) items.push(h('span', { class: 'nav-sep', 'aria-hidden': 'true' }));
+    items.push(h('button', { class: adm ? 'adm' : '', 'aria-current': bo.tab === id ? 'page' : false, 'data-tab': id, onclick: () => go(id) }, label));
+  });
+  $('nav').replaceChildren(...items);
   $('nav').hidden = false;
   clearInterval(bo.timer);
   if (bo.tab === 'cuisine' || bo.tab === 'commandes') {

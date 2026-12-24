@@ -106,3 +106,14 @@ main { gap: 16px; }
   .col[aria-label="En vitrine"] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .col[aria-label="En vitrine"] > h2, .col[aria-label="En vitrine"] > .empty { grid-column: 1 / -1; }
 }
+
+/* Deux boutiques : blocs « Boîtes » et « Chariot » d'une commande, sélecteur de boutique. */
+.part { background: var(--cream); border: 1px solid var(--line); border-radius: 12px; padding: 8px 12px; display: grid; gap: 4px; }
+.part.chariot { background: #F5E9D0; }
+.toolbar.left { justify-content: flex-start; margin-bottom: 4px; }
+
+/* Revue d'homogénéité, point 9 : tableaux de Sami (mots darija) : les deux dernières colonnes ne passent plus à la ligne,
+   la source est en texte grisé. */
+div[style*="overflow:auto"] > table td:nth-last-child(-n+2), div[style*="overflow:auto"] > table th:nth-last-child(-n+2) { white-space: nowrap; }
+div[style*="overflow:auto"] > table td:nth-last-child(2) { opacity: .8; }
+div[style*="overflow:auto"] > table .pill, div[style*="overflow:auto"] > table .tag { border-radius: 8px; }

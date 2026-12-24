@@ -18,6 +18,17 @@ function setFocus(on) {
   render();
 }
 
+// Boutique : « all » (les deux), « cuites » (portions cuites : boîtes) ou « frigo » (prêt à cuire : chariot).
+const orderShop = (o) => (o.boxCount && o.cartCount ? 'both' : o.cartCount ? 'frigo' : 'cuites');
+const shopMatches = (shop) => kc.shop === 'all' || shop === 'both' || shop === kc.shop;
+
+function shopSwitch() {
+  const b = (id, label) => h('button', { type: 'button', 'data-k': 'shop-' + id, 'aria-pressed': String(kc.shop === id),
+    onclick: () => { kc.shop = id; kc.pin = null; render(); } }, label);
+  return h('div', { class: 'toolbar left' }, h('strong', {}, 'Boutique'),
+    h('span', { class: 'view-switch', role: 'group', 'aria-label': 'Boutique' }, b('all', 'Les deux'), b('cuites', 'Portions cuites'), b('frigo', 'Prêt à cuire')));
+}
+
 function viewSwitch() {
   const b = (on, label) => h('button', { type: 'button', 'data-k': 'view-' + (on ? 'focus' : 'full'), 'aria-pressed': String(kc.focus === on),
     onclick: () => setFocus(on) }, label);
@@ -27,17 +38,18 @@ function viewSwitch() {
 
 function focusTasks(d, comp, alerting, cooking) {
   const T = [];
-  for (const a of d.alerts.filter((x) => alerting.has(x.portionId))) {
+  const cuites = kc.shop !== 'frigo';
+  for (const a of (cuites ? d.alerts : []).filter((x) => alerting.has(x.portionId))) {
     const rank = a.level === 'OUT' ? 0 : a.level === 'URGENT' ? 1 : 2;
     T.push({ key: 'a:' + a.portionId, rank, level: a.levelLabel, title: 'Lancer un lot : ' + a.name, card: () => needCard(a, comp[a.portionId]) });
   }
-  for (const c of d.components.filter((x) => expiredBac(x))) {
+  for (const c of (cuites ? d.components : []).filter((x) => expiredBac(x))) {
     T.push({ key: 'e:' + c.portionId, rank: 1, level: 'Durée max dépassée', title: 'Retirer le bac : ' + c.name, card: () => vitrineRow(c) });
   }
-  for (const o of d.orders) {
-    T.push({ key: 'o:' + o.orderId, rank: 2, level: 'Commande', title: 'Commande de ' + clock(o.placedAt) + ' · ' + o.boxCount + (o.boxCount > 1 ? ' boîtes' : ' boîte'), card: () => orderCard(o) });
+  for (const o of d.orders.filter((x) => shopMatches(orderShop(x)))) {
+    T.push({ key: 'o:' + o.orderId, rank: 2, level: 'Commande', title: 'Commande de ' + clock(o.placedAt) + ' · ' + [o.boxCount ? o.boxCount + (o.boxCount > 1 ? ' boîtes' : ' boîte') : '', o.cartCount ? o.cartCount + ' au chariot' : ''].filter(Boolean).join(' + '), card: () => orderCard(o) });
   }
-  for (const b of d.batches) {
+  for (const b of (cuites ? d.batches : [])) {
     T.push({ key: 'b:' + b.batchId, rank: 3, level: 'En cuisson', title: 'Mettre en vitrine : ' + b.name, card: () => cookCard(b, comp[b.portionId]) });
   }
   for (const fn of window.kcFocusTasks || []) T.push(...fn(d, comp));

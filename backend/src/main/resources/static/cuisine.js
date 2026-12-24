@@ -4,7 +4,7 @@
 // Dépend de backoffice.js (h, api, bo, can, pill), chargé après ce fichier : rien n'y est appelé au chargement.
 'use strict';
 
-const kc = { data: null, state: null, lastKey: '', qty: {}, col: 'lancer', timer: 0 };
+const kc = { shop: 'all', data: null, state: null, lastKey: '', qty: {}, col: 'lancer', timer: 0 };
 const SYMBOL = { OUT: '■ ', URGENT: '▲ ', SOON: '● ' };
 const REASONS = ['Rush', 'Assistant peu fiable', 'Test', 'Autre'];
 const FR = (n) => String(n).replace('.', ',');
@@ -192,12 +192,29 @@ function vitrineRow(c) {
 
 function orderCard(o) {
   const c = h('article', { class: 'card' });
+  const parts = [];
+  if (o.boxCount) parts.push(o.boxCount + (o.boxCount > 1 ? ' boîtes' : ' boîte') + ' · ' + o.portionCount + (o.portionCount > 1 ? ' portions' : ' portion') + ' à emballer');
+  if (o.cartCount) parts.push(o.cartCount + (o.cartCount > 1 ? ' articles' : ' article') + ' du chariot');
   c.append(h('div', { class: 'row' }, h('strong', {}, clock(o.placedAt)), pill('neutral', o.modeLabel),
+    o.boxCount && o.cartCount ? pill('neutral', 'Mixte') : o.cartCount ? pill('neutral', 'Chariot seul') : null,
     h('span', { class: 'muted' }, 'n° ' + o.orderId.slice(0, 8).toUpperCase())),
-  h('p', { class: 'muted' }, o.boxCount + (o.boxCount > 1 ? ' boîtes' : ' boîte') + ' · ' + o.portionCount + ' portions à emballer'));
-  if (o.mode === 'DELIVERY' && o.address) c.append(h('p', {}, 'Lieu : ' + o.address));
-  for (const box of o.boxes) {
-    c.append(h('p', { class: 'strong' }, box.name), h('ul', { class: 'lines' }, box.items.map((it) => h('li', {}, it.quantity + ' × ' + it.name))));
+  h('p', { class: 'muted' }, parts.join(' + ')));
+  if (o.mode === 'DELIVERY') {
+    c.append(h('p', {}, 'Lieu : ' + (o.address || 'non précisé') + (o.areaPosition ? ' · position partagée (quartier)' : '')));
+  }
+  if (o.phoneMasked) c.append(h('p', { class: 'hint' }, 'Téléphone : ' + o.phoneMasked));
+  if (o.boxCount) {
+    const bl = h('div', { class: 'part' }, h('p', { class: 'strong' }, '▣ Boîtes · à emballer en cuisine'));
+    for (const box of o.boxes) {
+      bl.append(h('p', { class: 'strong' }, box.name), h('ul', { class: 'lines' }, box.items.map((it) => h('li', {}, it.quantity + ' × ' + it.name))));
+    }
+    c.append(bl);
+  }
+  if (o.cartCount) {
+    c.append(h('div', { class: 'part chariot' }, h('p', { class: 'strong' }, '🛒 Chariot · à sortir du frigo'),
+      h('ul', { class: 'lines' }, o.cart.map((l) => h('li', {}, l.quantity + ' × ' + l.name + ' ',
+        h('span', { class: 'tag neutral' }, l.storage === 'SURGELE' ? 'Surgelé' : 'Frais')))),
+      null));
   }
   c.append(h('button', { 'data-k': 'order-' + o.orderId, onclick: async () => {
     try {
@@ -285,8 +302,9 @@ function render() {
   const focus = document.activeElement && document.activeElement.dataset ? document.activeElement.dataset.k : null;
   root.replaceChildren();
   if (bo.tab === 'commandes') {
-    root.append(h('h1', {}, 'Commandes à préparer'),
-      d.orders.length ? h('div', { class: 'list' }, d.orders.map(orderCard)) : h('div', { class: 'empty' }, 'Rien à préparer pour l’instant.'));
+    const shown = d.orders.filter((o) => shopMatches(orderShop(o)));
+    root.append(h('h1', {}, 'Commandes à préparer'), shopSwitch(),
+      shown.length ? h('div', { class: 'list' }, shown.map(orderCard)) : h('div', { class: 'empty' }, 'Rien à préparer pour l’instant.'));
   } else {
     const comp = Object.fromEntries(d.components.map((c) => [c.portionId, c]));
     const alerting = new Set(d.alerts.filter((a) => !comp[a.portionId] || !comp[a.portionId].closed).map((a) => a.portionId));
@@ -310,10 +328,14 @@ function render() {
       grid.append(h('section', { class: 'col', 'aria-label': title, 'data-hidden': String(kc.col !== k) },
         h('h2', {}, title + ' (' + cards.length + ')'), cards.length ? cards : h('p', { class: 'empty' }, empty)));
     }
+    const detail = kc.shop === 'frigo'
+      ? [h('div', { class: 'card' }, h('p', { class: 'strong' }, '🛒 Prêt à cuire : pas de stock à lancer'),
+        h('p', { class: 'muted' }, 'Les repas prêts à cuire n’ont ni lot ni vitrine : chaque commande de chariot est à sortir du frigo, dans « Commandes ».'))]
+      : [seg, grid];
     if (kc.focus && typeof kcFocusView === 'function') {
-      root.append(viewSwitch(), ...kcFocusView(d, comp, alerting, cooking, [seg, grid]));   // focus.js
+      root.append(shopSwitch(), viewSwitch(), ...kcFocusView(d, comp, alerting, cooking, detail));   // focus.js
     } else {
-      root.append(typeof viewSwitch === 'function' ? viewSwitch() : '', seg, grid);
+      root.append(shopSwitch(), viewSwitch(), ...detail);
     }
   }
   const nav = document.querySelector('[data-tab="commandes"]');

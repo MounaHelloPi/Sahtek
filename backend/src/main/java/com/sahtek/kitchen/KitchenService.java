@@ -3,6 +3,7 @@ package com.sahtek.kitchen;
 import com.sahtek.catalogstock.EffectiveCatalog;
 import com.sahtek.catalogstock.CatalogProperties.PortionConfig;
 import com.sahtek.access.SessionUser;
+import com.sahtek.catalogstock.ReadyMealProperties;
 import com.sahtek.catalogstock.StockService;
 import com.sahtek.catalogstock.StockSnapshot;
 import com.sahtek.catalogstock.StockSnapshot.Bac;
@@ -21,6 +22,7 @@ import com.sahtek.kitchen.KitchenViews.Alert;
 import com.sahtek.kitchen.KitchenViews.BacView;
 import com.sahtek.kitchen.KitchenViews.BatchView;
 import com.sahtek.kitchen.KitchenViews.BoxView;
+import com.sahtek.kitchen.KitchenViews.CartLineView;
 import com.sahtek.kitchen.KitchenViews.ComponentView;
 import com.sahtek.kitchen.KitchenViews.ItemView;
 import com.sahtek.kitchen.KitchenViews.OrderView;
@@ -60,6 +62,7 @@ public class KitchenService {
     private final KitchenProperties propsFile;
     private final SettingsService settings;
     private final Clock clock;
+    private final ReadyMealProperties readyMeals;
     private final KitchenControl control;
     private final UnconfirmedAlerts unconfirmed = new UnconfirmedAlerts();
 
@@ -67,9 +70,11 @@ public class KitchenService {
                           @org.springframework.beans.factory.annotation.Qualifier("assistantRecommender") Recommender assistant,
                           EventJournal journal,
                           KitchenProperties propsFile, SettingsService settings, KitchenControl control, Clock clock,
+                          ReadyMealProperties readyMeals,
                           @org.springframework.beans.factory.annotation.Value("${sahtek.recommendation.assistant.enabled:false}")
                           boolean assistantEnabled) {
         this.assistantEnabled = assistantEnabled;
+        this.readyMeals = readyMeals;
         this.control = control;
         this.stock = stock;
         this.catalog = catalog;
@@ -199,11 +204,11 @@ public class KitchenService {
                 .filter(e -> EventTypes.ORDER_PLACED.equals(e.type()))
                 .filter(e -> !done.contains(e.payload().get("orderId").asText()))
                 .sorted(Comparator.comparing(JournalEvent::occurredAt))
-                .map(e -> orderView(e, names))
+                .map(e -> orderView(e, names, readyMeals))
                 .toList();
     }
 
-    private static OrderView orderView(JournalEvent e, Map<String, String> names) {
+    private static OrderView orderView(JournalEvent e, Map<String, String> names, ReadyMealProperties readyMeals) {
         JsonNode p = e.payload();
         String mode = p.hasNonNull("mode") ? p.get("mode").asText() : "PICKUP";
         boolean delivery = "DELIVERY".equals(mode);
@@ -216,14 +221,26 @@ public class KitchenService {
                 boxes.add(new BoxView(name.isEmpty() ? "Boîte " + (i + 1) : name, items(b.get("items"), names)));
                 i++;
             }
-        } else {
-            // Commandes sans boîtes (forme « items » seule) : une seule boîte.
+        } else if (!p.hasNonNull("cart")) {
+            // Commandes anciennes (forme « items » seule) : une seule boîte. Une commande de chariot seul n'a pas de boîte.
             boxes.add(new BoxView("Boîte 1", items(p.get("items"), names)));
         }
+        List<CartLineView> cart = new ArrayList<>();
+        if (p.hasNonNull("cart")) {
+            for (JsonNode c : p.get("cart")) {
+                String id = c.get("mealId").asText();
+                ReadyMealProperties.Meal meal = readyMeals.find(id);
+                cart.add(new CartLineView(id, meal == null ? id : meal.name(), c.get("quantity").asInt(),
+                        meal == null ? "FRAIS" : meal.storage()));
+            }
+        }
+        int cartCount = cart.stream().mapToInt(CartLineView::quantity).sum();
         int portions = boxes.stream().flatMap(b -> b.items().stream()).mapToInt(ItemView::quantity).sum();
         return new OrderView(p.get("orderId").asText(), e.occurredAt(), mode,
                 delivery ? "Livraison" : "À emporter", address, boxes.size(), portions, boxes,
-                delivery ? "Prête · remettre au livreur" : "Prête · appeler le client");
+                delivery ? "Prête · remettre au livreur" : "Prête · appeler le client",
+                cart, cartCount, p.hasNonNull("phoneMasked") ? p.get("phoneMasked").asText() : "",
+                p.hasNonNull("areaPosition") ? p.get("areaPosition").asText() : "");
     }
 
     private static List<ItemView> items(JsonNode array, Map<String, String> names) {

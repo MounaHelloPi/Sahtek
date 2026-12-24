@@ -42,5 +42,9 @@ public final class KitchenViews {
      * Commande à préparer. {@code mode} : DELIVERY ou PICKUP ; {@code action} : libellé de l'action « Prête ».
      */
     public record OrderView(String orderId, Instant placedAt, String mode, String modeLabel, String address,
-                            int boxCount, int portionCount, List<BoxView> boxes, String action) {}
+                            int boxCount, int portionCount, List<BoxView> boxes, String action,
+                            List<CartLineView> cart, int cartCount, String phoneMasked, String areaPosition) {}
+
+    /** Ligne du chariot (repas prêt à cuire) ; {@code storage} vaut FRAIS ou SURGELE. */
+    public record CartLineView(String mealId, String name, int quantity, String storage) {}
 }

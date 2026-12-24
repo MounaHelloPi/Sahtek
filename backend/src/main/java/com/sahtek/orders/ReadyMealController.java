@@ -17,7 +17,8 @@ public class ReadyMealController {
     public record MealView(String id, String aisle, String name, String description, BigDecimal price,
                            String storage, int shelfLifeDays, int cookMinutes, boolean available) {}
 
-    public record ReadyMeals(List<AisleView> aisles, List<MealView> meals) {}
+    /** {@code maxItemsInCart} : plafond de sachets par chariot (configuration, pas un stock). */
+    public record ReadyMeals(int maxItemsInCart, List<AisleView> aisles, List<MealView> meals) {}
 
     private final ReadyMealProperties config;
 
@@ -27,7 +28,7 @@ public class ReadyMealController {
 
     @GetMapping("/ready-meals")
     public ReadyMeals readyMeals() {
-        return new ReadyMeals(
+        return new ReadyMeals(config.maxItemsInCart(),
                 config.aisles().stream().map(a -> new AisleView(a.id(), a.name())).toList(),
                 config.meals().stream().map(m -> new MealView(m.id(), m.aisle(), m.name(), m.description(),
                         m.price(), m.storage(), m.shelfLifeDays(), m.cookMinutes(), m.available())).toList());

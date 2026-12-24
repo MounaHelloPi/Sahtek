@@ -1,7 +1,7 @@
 import { apiUrl } from './config';
 import type { Portion } from './catalog';
 import type { CheckoutSettings, Mode } from './checkout';
-import type { ReadyMeals, Storage } from './readyMeals';
+import { DEFAULT_MAX_CART, type ReadyMeals, type Storage } from './readyMeals';
 
 /** GET /api/catalog : catalogue public, avec la seule disponibilité (pas de quantité). */
 export async function fetchCatalog(signal?: AbortSignal): Promise<Portion[]> {
@@ -51,11 +51,13 @@ export async function fetchReadyMeals(signal?: AbortSignal): Promise<ReadyMeals>
   if (!response.ok) {
     throw new Error(`Repas préparés indisponibles (HTTP ${response.status})`);
   }
-  const body = (await response.json()) as { aisles?: unknown; meals?: unknown };
+  const body = (await response.json()) as { aisles?: unknown; meals?: unknown; maxItemsInCart?: unknown };
   if (!Array.isArray(body.aisles) || !Array.isArray(body.meals)) {
     throw new Error('Repas préparés illisibles');
   }
+  const max = Number(body.maxItemsInCart);
   return {
+    maxItemsInCart: Number.isFinite(max) && max > 0 ? max : DEFAULT_MAX_CART,
     aisles: body.aisles.map((a) => ({ id: String(a.id), name: String(a.name) })),
     meals: body.meals.map((m) => ({
       id: String(m.id),

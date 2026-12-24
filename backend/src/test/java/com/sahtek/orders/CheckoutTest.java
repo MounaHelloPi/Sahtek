@@ -204,6 +204,7 @@ class CheckoutTest extends PostgresTestBase {
     void lePublicVoitLesRayonsSansAucunStock() throws Exception {
         mvc.perform(get("/api/ready-meals"))
                 .andExpect(status().isOk())
+                .andExpect(jsonPath("$.maxItemsInCart").value(12))
                 .andExpect(jsonPath("$.aisles[0].id").value("poulet"))
                 .andExpect(jsonPath("$.meals[0].storage").value("FRAIS"))
                 .andExpect(jsonPath("$.meals[1].storage").value("SURGELE"))

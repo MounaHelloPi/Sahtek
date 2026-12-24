@@ -1,0 +1,107 @@
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
+import { formatPrice } from '../catalog';
+import type { ReadyMeal, PricedLine } from '../readyMeals';
+import type { ReadyMealsLoad } from '../hooks/useReadyMeals';
+import { Chariot } from './Chariot';
+import { Frigo } from './Frigo';
+
+interface Props {
+  load: ReadyMealsLoad;
+  onRetry: () => void;
+  lines: PricedLine[];
+  total: number;
+  /** Plafond de sachets par chariot. */
+  max: number;
+  onAdd: (meal: ReadyMeal) => void;
+  onIncrement: (mealId: string) => void;
+  onDecrement: (mealId: string) => void;
+  onCheckout: () => void;
+}
+
+const NARROW = '(max-width: 900px)';
+const useNarrow = () => {
+  const get = () => typeof window !== 'undefined' && typeof window.matchMedia === 'function' && window.matchMedia(NARROW).matches === true;
+  const [narrow, setNarrow] = useState(get);
+  useEffect(() => {
+    if (typeof window.matchMedia !== 'function') return;
+    const q = window.matchMedia(NARROW);
+    const on = () => setNarrow(q.matches === true);
+    on();
+    if (typeof q.addEventListener !== 'function') return;
+    q.addEventListener('change', on);
+    return () => q.removeEventListener('change', on);
+  }, []);
+  return narrow;
+};
+
+/**
+ * Deuxième vitrine : rayon frigo + chariot. Sur écran étroit, le chariot devient un tiroir ouvert par une barre
+ * fixe en bas (posée dans le <body> : la caméra de l'appli déplace les zones avec une transformation CSS).
+ */
+export function ShopFrais({ load, onRetry, lines, total, max, onAdd, onIncrement, onDecrement, onCheckout }: Props) {
+  const narrow = useNarrow();
+  const [open, setOpen] = useState(false);
+  const rootRef = useRef<HTMLDivElement>(null);
+  const asideRef = useRef<HTMLElement>(null);
+  const barRef = useRef<HTMLButtonElement>(null);
+  const count = lines.reduce((n, l) => n + l.quantity, 0);
+  const countRef = useRef(count);
+  countRef.current = count;
+
+  const add = useCallback(
+    (meal: ReadyMeal) => {
+      if (countRef.current >= max) return false;
+      onAdd(meal);
+      return true;
+    },
+    [max, onAdd],
+  );
+  const increment = useCallback((id: string) => (countRef.current >= max ? false : (onIncrement(id), true)), [max, onIncrement]);
+  const getTarget = useCallback(() => (narrow ? barRef.current : asideRef.current), [narrow]);
+  const onScrollX = useCallback((x: number) => rootRef.current?.style.setProperty('--sx', String(x)), []);
+
+  useEffect(() => {
+    if (!narrow) setOpen(false);
+  }, [narrow]);
+
+  const chariot = (
+    <Chariot
+      ref={asideRef}
+      lines={lines}
+      total={total}
+      max={max}
+      open={open}
+      onClose={() => setOpen(false)}
+      onIncrement={increment}
+      onDecrement={onDecrement}
+      onCheckout={() => {
+        setOpen(false);
+        onCheckout();
+      }}
+    />
+  );
+
+  return (
+    <div className="shop-frais fz-wrap" ref={rootRef}>
+      <div className="fz-main">
+        <Frigo load={load} onRetry={onRetry} onAdd={add} getTarget={getTarget} onScrollX={onScrollX} />
+      </div>
+      {narrow ? (
+        createPortal(
+          <div className="fz-portal">
+            <div className={`fz-scrim${open ? ' fz-on' : ''}`} onClick={() => setOpen(false)} />
+            {chariot}
+            <button type="button" className="fz-bar-m" ref={barRef} aria-label="Ouvrir mon chariot" onClick={() => setOpen(true)}>
+              <span>{count ? `Mon chariot · ${count} sachet${count > 1 ? 's' : ''}` : 'Mon chariot · vide'}</span>
+              <b>{formatPrice(total)}</b>
+            </button>
+          </div>,
+          document.body,
+        )
+      ) : (
+        chariot
+      )}
+    </div>
+  );
+}

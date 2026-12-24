@@ -2979,3 +2979,20 @@ body:has(.ghost) {
   .v-cta { animation: vCta 2.4s ease-in-out infinite; }
 }
 @keyframes vCta { 50% { transform: translateY(-4px); } }
+
+/* Récapitulatif dans la colonne de droite, sous le bloc « te joindre et te livrer » (maquette validée). */
+.pay__recap {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: #ffffff;
+  border: 2px solid var(--line);
+}
+
+.pay__recap h3 {
+  margin: 0 0 2px;
+  font-family: 'Outfit', sans-serif;
+  font-size: 17px;
+}

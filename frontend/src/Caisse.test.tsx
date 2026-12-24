@@ -56,9 +56,10 @@ describe('caisse', () => {
     expect(within(receipt).getByText('Escalope grillée')).toBeInTheDocument();
     expect(within(receipt).getByText('Emballage de la boîte')).toBeInTheDocument();
     expect(within(receipt).getByText('0,60 DT')).toBeInTheDocument();
-    expect(within(receipt).getByText('Frais de livraison')).toBeInTheDocument();
-    expect(within(receipt).getByText('4,00 DT')).toBeInTheDocument();
-    expect(within(receipt).getByText('17,60 DT')).toBeInTheDocument();
+    const recap = screen.getByRole('group', { name: 'Récapitulatif' }); // dans la colonne de droite, sous le contact
+    expect(within(recap).getByText('Frais de livraison')).toBeInTheDocument();
+    expect(within(recap).getByText('4,00 DT')).toBeInTheDocument();
+    expect(within(recap).getByText('17,60 DT')).toBeInTheDocument();
     expect(screen.getByRole('radio', { name: /Livraison/ })).toBeChecked();
   });
 
@@ -124,7 +125,7 @@ describe('caisse', () => {
     const receipt = await screen.findByLabelText('Reçu');
     // chaque boîte porte sa part : 4,00 DT en millimes, 2,00 DT chacune
     expect(within(receipt).getAllByText('Livraison · ta part (1/2)')).toHaveLength(2);
-    expect(within(receipt).getByText('dont livraison 4,00 DT, comptée une fois et partagée entre 2 boîtes')).toBeInTheDocument();
+    expect(within(screen.getByRole('group', { name: 'Récapitulatif' })).getByText('dont livraison 4,00 DT, comptée une fois et partagée entre 2 boîtes')).toBeInTheDocument();
 
     await user.click(screen.getByRole('radio', { name: /À emporter/ }));
     await user.click(screen.getByRole('button', { name: /^Payer/ }));

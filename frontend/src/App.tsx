@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react';
-import { formatPrice, type Portion } from './catalog';
+import { type Portion } from './catalog';
 import { ActivityBanner } from './components/ActivityBanner';
 import { Belt } from './components/Belt';
 import { BoxOnBelt } from './components/BoxOnBelt';

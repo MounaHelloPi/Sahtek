@@ -222,7 +222,7 @@ export function Frigo({ load, onRetry, onAdd, getTarget, onScrollX }: Props) {
   const pending = useRef<Pending | null>(null);
   const drag = useRef<Drag | null>(null);
   const lastTap = useRef({ id: '', t: 0 });
-  const tapTimer = useRef<ReturnType<typeof setTimeout>>();
+  const tapTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const edge = useRef(0);
   const edgeRaf = useRef(0);
   const startDragRef = useRef<((st: Pending, x: number, y: number) => void) | null>(null);

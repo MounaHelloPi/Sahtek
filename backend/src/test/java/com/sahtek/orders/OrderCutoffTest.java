@@ -21,8 +21,8 @@ import org.springframework.http.MediaType;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.web.servlet.MockMvc;
 
-/** Heure limite de commande (FR-5) : à 13 h 30 à Tunis, la caisse refuse, et les réglages le disent. */
-@SpringBootTest
+/** Heure limite de commande (FR-5), activée pour ce test (désactivée par défaut) : à 13 h 30 à Tunis, la caisse refuse, et les réglages le disent. */
+@SpringBootTest(properties = "sahtek.checkout.order-cutoff-enabled=true")
 @AutoConfigureMockMvc
 class OrderCutoffTest extends PostgresTestBase {
 

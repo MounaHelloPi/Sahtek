@@ -56,6 +56,7 @@ sahtek:
     delivery-estimate-minutes: 30   # délai annoncé en livraison
     pickup-estimate-minutes: 12     # délai annoncé à emporter
     order-cutoff: "13:30"           # heure limite de commande (FR-5) : fin de service 14 h moins le délai de livraison
+    order-cutoff-enabled: false     # démo : commandes possibles à toute heure ; true pour appliquer l'heure limite
     time-zone: Africa/Tunis         # fuseau de l'heure limite
     max-boxes-per-order: 20         # plafond de boîtes par commande (réglable en cuisine, ADR 0021)
     max-items-per-box: 10           # plafond d'éléments (portions) par boîte (réglable en cuisine)

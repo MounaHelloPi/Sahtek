@@ -189,16 +189,16 @@ describe('départ du tapis', () => {
     expect(await screen.findByLabelText('Reçu')).toBeInTheDocument();
   });
 
-  it('annonce l’heure limite et laisse payer avant (FR-5)', async () => {
+  it('laisse payer quand les commandes sont ouvertes, sans pastille d’heure limite (FR-5)', async () => {
     const { user } = await toCaisse();
     await user.click(await screen.findByRole('radio', { name: /À emporter/ }));
-    expect(screen.getByText('Commande avant 13:30')).toBeInTheDocument();
+    expect(screen.queryByText(/Commande avant|Commandes closes/)).not.toBeInTheDocument();
     expect(screen.getByRole('button', { name: /Payer/ })).toBeEnabled();
   });
 
   it('bloque le paiement après l’heure limite et le dit', async () => {
     await toCaisse(undefined, false);
-    expect(screen.getByText('Commandes closes depuis 13:30')).toBeInTheDocument();
+    expect(screen.queryByText('Commandes closes depuis 13:30')).not.toBeInTheDocument();
     expect(screen.getByRole('button', { name: /Payer/ })).toBeDisabled();
     expect(screen.getByRole('alert')).toHaveTextContent('Les commandes sont closes pour aujourd’hui (heure limite : 13:30)');
   });

@@ -1602,7 +1602,7 @@ body:has(.ghost) {
 }
 
 /* Entrée (FR-1, FR-38) */
-/* La scène garde son ratio 1280 / 700 (les hotspots sont en pourcentages). Sa largeur est aussi
+/* La scène garde son ratio 1280 / 700 (les hotspots sont en pourcentages). */
 .hotspot {
   position: absolute;
   padding: 0;

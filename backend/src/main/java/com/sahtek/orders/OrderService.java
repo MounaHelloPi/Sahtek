@@ -17,6 +17,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -31,10 +32,12 @@ public class OrderService {
     private final SettingsService settings;
     private final ReadyMealProperties readyMeals;
     private final Clock clock;
+    private final boolean cutoffEnabled;
 
     public OrderService(EventJournal journal, StockService stock, PortionClosures closures, EffectiveCatalog catalog,
                         CheckoutProperties checkoutFile, SettingsService settings, ReadyMealProperties readyMeals,
-                        Clock clock) {
+                        Clock clock, @Value("${sahtek.checkout.order-cutoff-enabled:false}") boolean cutoffEnabled) {
+        this.cutoffEnabled = cutoffEnabled;
         this.readyMeals = readyMeals;
         this.journal = journal;
         this.stock = stock;
@@ -50,8 +53,11 @@ public class OrderService {
         return checkoutFile.live(settings);
     }
 
-    /** Heure limite (FR-5) : comparée à l'heure locale du fuseau configuré, avec l'horloge injectée. */
+    /** Heure limite (FR-5), seulement si {@code sahtek.checkout.order-cutoff-enabled} est vrai : comparée à l'heure locale du fuseau configuré, avec l'horloge injectée. */
     public boolean ordersOpen() {
+        if (!cutoffEnabled) {
+            return true; // limite désactivée par réglage (démo : on peut commander à toute heure)
+        }
         CheckoutProperties checkout = checkout();
         return clock.instant().atZone(checkout.timeZone()).toLocalTime().isBefore(checkout.orderCutoff());
     }

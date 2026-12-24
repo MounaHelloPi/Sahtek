@@ -415,11 +415,6 @@ export function App({ start = 'entree' }: AppProps) {
   });
 
   const etaText = settings ? `${etaLabel(settings, mode)[0].toUpperCase() + etaLabel(settings, mode).slice(1)} (exemple)` : null;
-  const cutoffText = settings
-    ? settings.ordersOpen
-      ? `Commande avant ${settings.orderCutoff}`
-      : `Commandes closes depuis ${settings.orderCutoff}`
-    : null;
   const portionsInTray = tray.boxes.reduce((n, b) => n + portionCount(b), 0);
   const activeBox = tray.boxes.find((b) => b.id === tray.activeId);
   // Variante A : dès deux boîtes, « + Ajouter » nomme la boîte qui reçoit.
@@ -467,7 +462,7 @@ export function App({ start = 'entree' }: AppProps) {
             </button>
           </div>
           <p className="simulated">
-            Démo : données simulées, aucune commande réelle{cutoffText ? ` · ${cutoffText}` : ''}
+            Démo : données simulées, aucune commande réelle
           </p>
         </header>
       ) : (
@@ -483,7 +478,6 @@ export function App({ start = 'entree' }: AppProps) {
         <div className="topbar__info">
           <PhoneLink phone={phone} />
           {etaText && <p className="eta">{etaText}</p>}
-          {cutoffText && <p className="eta">{cutoffText}</p>}
           <button
             type="button"
             className="sound-toggle"

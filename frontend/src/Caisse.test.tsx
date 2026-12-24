@@ -49,6 +49,14 @@ async function toCaisse(order?: ApiOptions['order'], ordersOpen = true) {
 }
 
 describe('caisse', () => {
+  it('Sami propose une fois le rayon frais, sans bloquer, et on peut dire non', async () => {
+    const { user } = await toCaisse();
+    expect(await screen.findByText(/aussi le rayon frais/)).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /Payer/ })).toBeInTheDocument(); // jamais bloquant
+    await user.click(screen.getByRole('button', { name: 'Non merci' }));
+    expect(screen.queryByText(/aussi le rayon frais/)).not.toBeInTheDocument();
+  });
+
   it('montre le reçu avec emballage, livraison et total, et la livraison par défaut', async () => {
     await toCaisse();
 

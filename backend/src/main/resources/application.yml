@@ -73,6 +73,11 @@ sahtek:
       - { id: soupes, name: Soupes }
     meals:
       - { id: poulet-harissa, aisle: poulet, name: "Poulet mariné harissa-citron", description: "Morceaux marinés à l'ail, harissa et citron. Four ou poêle, cuisson à cœur.", price: 12.500, storage: FRAIS, shelf-life-days: 2, cook-minutes: 35, available: true }
+      - { id: poulet-eminces, aisle: poulet, name: "Émincés de poulet marinés", description: "Fines lamelles marinées au citron et aux herbes. Poêle vive, quelques minutes.", price: 11.000, storage: FRAIS, shelf-life-days: 2, cook-minutes: 12, available: true }
+      - { id: poulet-brochettes, aisle: poulet, name: "Brochettes de poulet marinées", description: "Dés de poulet marinés, déjà enfilés. Grill, poêle ou four.", price: 12.000, storage: FRAIS, shelf-life-days: 2, cook-minutes: 15, available: true }
+      - { id: poulet-cuisses, aisle: poulet, name: "Cuisses de poulet marinées", description: "Cuisses marinées à l'ail et au paprika. Four, cuisson à cœur.", price: 9.500, storage: FRAIS, shelf-life-days: 2, cook-minutes: 40, available: true }
+      - { id: poulet-escalope, aisle: poulet, name: "Escalope de poulet marinée", description: "Escalope fine marinée aux épices douces. Poêle, deux minutes par face.", price: 8.500, storage: FRAIS, shelf-life-days: 2, cook-minutes: 8, available: true }
+      - { id: poulet-ailes, aisle: poulet, name: "Ailes de poulet marinées", description: "Ailes marinées miel et paprika fumé. Four ou friteuse à air.", price: 7.500, storage: FRAIS, shelf-life-days: 2, cook-minutes: 30, available: true }
       - { id: merguez-crues, aisle: viandes, name: "Merguez crues (6)", description: "Merguez crues en sachet. Poêle ou four, cuisson à cœur.", price: 9.000, storage: SURGELE, shelf-life-days: 90, cook-minutes: 12, available: true }
       - { id: kefta-sauce, aisle: viandes, name: "Boulettes kefta et sauce tomate", description: "Boulettes crues assaisonnées et sauce tomate cuite, en deux sachets.", price: 11.000, storage: SURGELE, shelf-life-days: 90, cook-minutes: 25, available: true }
       - { id: brik-danouni-viande, aisle: viandes, name: "Brik danouni à la viande (6)", description: "Chaussons à la farce précuite, prêts à frire ou à passer au four.", price: 10.500, storage: SURGELE, shelf-life-days: 90, cook-minutes: 6, available: true }

@@ -38,7 +38,7 @@ export function ZoneBar({ zone, disabled, onPick }: Props) {
           );
         })}
       </div>
-      <span className="zones__where">
+      <span className="zones__where visually-hidden">
         Tu regardes : <b>{current.where}</b>
       </span>
     </div>

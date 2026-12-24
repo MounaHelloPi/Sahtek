@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { POSITION_PREFIX, locate, mapUrl, positionText, type Position } from '../location';
+import { POSITION_PREFIX, locate, positionText, type Position } from '../location';
+import { MapPicker } from './MapPicker';
 
 interface Props {
   address: string;
@@ -27,6 +28,7 @@ export function CaisseContact({ address, phone, position, needsPlace, needsPhone
   const [message, setMessage] = useState('');
   const [failed, setFailed] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [mapOpen, setMapOpen] = useState(false);
 
   const share = async () => {
     setBusy(true);
@@ -37,7 +39,6 @@ export function CaisseContact({ address, phone, position, needsPlace, needsPhone
     if (result.ok) {
       onPosition(result.position);
       onAddress(positionText(result.position));
-      setMessage('Position écrite dans le champ (arrondie à environ 1 km, comme dans le journal des commandes ; la carte, elle, montre ta position exacte). « Ouvrir la carte » la montre avec un repère ; ajoute l’étage ou un repère si besoin.');
     } else {
       setFailed(true);
       setMessage(REASONS[result.reason]);
@@ -76,10 +77,23 @@ export function CaisseContact({ address, phone, position, needsPlace, needsPhone
             {busy ? 'Recherche de ta position…' : 'Utiliser ma position'}
           </button>
         )}
-        <a className="ghost-button" href={mapUrl(position, address)} target="_blank" rel="noopener noreferrer">
-          {position ? 'Voir ma position sur la carte (nouvel onglet)' : address.trim() ? 'Chercher cette adresse sur la carte (nouvel onglet)' : 'Ouvrir la carte (nouvel onglet)'}
-        </a>
+        <button type="button" className="ghost-button" onClick={() => setMapOpen(true)}>
+          Choisir sur la carte
+        </button>
       </div>
+      {mapOpen && (
+        <MapPicker
+          initial={position}
+          onClose={() => setMapOpen(false)}
+          onConfirm={(p) => {
+            onPosition(p);
+            onAddress(positionText(p));
+            setMessage('');
+            setFailed(false);
+            setMapOpen(false);
+          }}
+        />
+      )}
       <span className="pay__hint" role={failed ? 'alert' : 'status'}>{message}</span>
       <label className="field">
         Ton téléphone (le livreur t’appelle)

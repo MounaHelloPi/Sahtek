@@ -210,3 +210,13 @@ body.fz-dragging,body.fz-dragging *{user-select:none!important;-webkit-user-sele
 .sami-suggest button { min-height: 44px; padding: 0 14px; border-radius: 12px; font: inherit; font-weight: 700; cursor: pointer; }
 .sami-suggest__go { background: #12294d; color: #fff; border: 2px solid #12294d; }
 .sami-suggest__no { background: transparent; color: #12294d; border: 2px solid #c9d6ea; }
+
+/* Choix du point de livraison sur une carte dans la page. */
+dialog.mappick { width: min(640px, 94vw); max-height: 92vh; border: 2px solid #c9d6ea; border-radius: 18px; padding: 14px; color: #12294d; }
+dialog.mappick::backdrop { background: rgba(18, 41, 77, .5); }
+.mappick h2 { margin: 0 0 4px; font-size: 20px; }
+.mappick__hint { margin: 0 0 8px; color: #4a5a73; }
+.mappick__map { height: min(55vh, 420px); border-radius: 12px; border: 2px solid #c9d6ea; }
+.mappick__actions { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 10px; }
+.mappick__actions button { min-height: 44px; }
+.mappick__pin span { display: block; width: 30px; height: 42px; background: #1f4e9c; border: 3px solid #fff; border-radius: 50% 50% 50% 0; transform: rotate(-45deg) scale(.7); transform-origin: 50% 80%; box-shadow: 0 2px 6px rgba(0,0,0,.4); }

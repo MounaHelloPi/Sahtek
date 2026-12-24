@@ -27,6 +27,13 @@ class CorsConfigTest extends PostgresTestBase {
     }
 
     @Test
+    void theConfiguredFrontCanReadTheReadyMealsShelf() throws Exception {
+        mvc.perform(get("/api/ready-meals").header("Origin", "https://sahtek.pages.dev"))
+                .andExpect(status().isOk())
+                .andExpect(header().string("Access-Control-Allow-Origin", "https://sahtek.pages.dev"));
+    }
+
+    @Test
     void anotherOriginIsRefused() throws Exception {
         mvc.perform(get("/api/catalog").header("Origin", "https://autre.example"))
                 .andExpect(status().isForbidden());

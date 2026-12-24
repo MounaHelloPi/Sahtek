@@ -85,3 +85,11 @@ export function etaLabel(settings: CheckoutSettings, mode: Mode): string {
   const minutes = estimatedMinutes(settings, mode);
   return mode === 'DELIVERY' ? `livraison estimée ${minutes} min` : `retrait estimé ${minutes} min`;
 }
+
+/** Numéro tunisien à 8 chiffres, avec ou sans indicatif (+216 ou 00216) ; `null` s'il n'est pas valide. */
+export function normalizePhone(raw: string): string | null {
+  let digits = raw.replace(/[\s.\-()]/g, '');
+  if (digits.startsWith('+216')) digits = digits.slice(4);
+  else if (digits.startsWith('00216')) digits = digits.slice(5);
+  return /^\d{8}$/.test(digits) ? digits : null;
+}

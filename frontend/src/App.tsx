@@ -1,11 +1,14 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react';
-import type { Portion } from './catalog';
+import { formatPrice, type Portion } from './catalog';
 import { ActivityBanner } from './components/ActivityBanner';
 import { Belt } from './components/Belt';
 import { BoxOnBelt } from './components/BoxOnBelt';
 import { BoxZoom } from './components/BoxZoom';
 import { Caisse } from './components/Caisse';
+import { Chariot } from './components/Chariot';
 import { Confirmation } from './components/Confirmation';
+import { Frigo } from './components/Frigo';
+import { ShopSwitch, type Shop } from './components/ShopSwitch';
 import { DragGhost } from './components/DragGhost';
 import { EdgeArrows } from './components/EdgeArrows';
 import { Village } from './components/Village';
@@ -25,6 +28,8 @@ import { ZoneBar, type Zone } from './components/ZoneBar';
 import { ZoneHotspot } from './components/ZoneHotspot';
 import { etaLabel, priceTray, totalLabel } from './checkout';
 import { useCatalog } from './hooks/useCatalog';
+import { useReadyMeals } from './hooks/useReadyMeals';
+import { addMeal, cartCount, decrementMeal, emptyCart, priceCart, removeMeal, type Cart, type ReadyMeal } from './readyMeals';
 import { useCheckoutFlow } from './hooks/useCheckoutFlow';
 import { useCheckoutSettings } from './hooks/useCheckoutSettings';
 import { useMobile } from './hooks/useMobile';
@@ -96,6 +101,17 @@ export function App({ start = 'entree' }: AppProps) {
   // Ambiance sonore optionnelle, coupée par défaut (FR-1f).
   const [ambient, setAmbient] = useState(false);
   const { load, retry } = useCatalog();
+  // Deux boutiques coexistent : portions cuites (boîtes) et repas préparés (chariot), une seule caisse.
+  const [shop, setShop] = useState<Shop>('cuites');
+  const [cart, setCart] = useState<Cart>(emptyCart);
+  const { load: fraisLoad, retry: fraisRetry } = useReadyMeals();
+  const chariotRef = useRef<HTMLElement>(null);
+  const mealsById = useMemo(
+    () => new Map<string, ReadyMeal>(fraisLoad.state === 'ready' ? fraisLoad.data.meals.map((m) => [m.id, m]) : []),
+    [fraisLoad],
+  );
+  const cartCounts = useMemo(() => new Map(cart.lines.map((l) => [l.mealId, l.quantity])), [cart]);
+  const articles = cartCount(cart);
   const { tray, apply, applyUndoable, undo, undoLast, dismissUndo } = useTray();
   const [zoomId, setZoomId] = useState<number | null>(null);
   const [motion, setMotion] = useState<Motion>(null);
@@ -129,6 +145,9 @@ export function App({ start = 'entree' }: AppProps) {
     tray,
     apply,
     portionsById,
+    cart,
+    mealsById,
+    onNewOrder: useCallback(() => setCart(emptyCart()), []),
     settings,
     onLeaveVitrine: useCallback(() => {
       closeZoomNow();
@@ -139,6 +158,9 @@ export function App({ start = 'entree' }: AppProps) {
   const price = settings ? priceTray(tray, priceOf, settings, mode) : null;
   // Sans les tarifs (serveur muet), on n'affiche que les portions plutôt qu'un total faux.
   const total = price ? price.total : portionsTotal(tray, priceOf);
+  // La livraison est comptée une fois : portée par les boîtes, ou par le chariot s'il n'y a aucune boîte.
+  const chariotDelivery = mode === 'DELIVERY' && settings && price && price.boxes.length === 0 ? settings.deliveryFee : 0;
+  const chariotPrice = useMemo(() => priceCart(cart, mealsById, chariotDelivery), [cart, mealsById, chariotDelivery]);
   const [sway, setSway] = useState(false);
   useEffect(() => {
     if (view !== 'caisse') return;
@@ -189,8 +211,9 @@ export function App({ start = 'entree' }: AppProps) {
   }, []);
 
   /** Entrée → vitrine : la caméra avance vers la porte, puis la vitrine apparaît en fondu (FR-38). */
-  const enter = useCallback(() => {
+  const enter = useCallback((target?: Shop) => {
     if (walking) return;
+    if (target) setShop(target);
     const arrive = () => {
       snapNext();
       setEntered(true);
@@ -234,12 +257,13 @@ export function App({ start = 'entree' }: AppProps) {
     },
     [walking, entered, enter, backToVitrine, showCaisse, closeZoomNow, dismissUndo],
   );
+  const cartEmpty = articles === 0;
   const zoneLocks: Partial<Record<Zone, string>> = {};
   if (view === 'done') {
     zoneLocks.entree = 'Commande envoyée : utilise « Nouvelle commande »';
     zoneLocks.vitrine = zoneLocks.entree;
-  } else if (empty && view !== 'caisse') {
-    zoneLocks.caisse = 'Plateau vide';
+  } else if (empty && cartEmpty && view !== 'caisse') {
+    zoneLocks.caisse = 'Plateau et chariot vides';
   }
 
   const play = useCallback((next: Motion) => {
@@ -494,7 +518,7 @@ export function App({ start = 'entree' }: AppProps) {
               inert={zoneIndex !== 0}
             >
               <div className="zone-panel__scroll">
-                <Village walking={walking} onEnter={enter} compact={mobile} />
+                <Village walking={walking} onEnter={() => enter('cuites')} onEnterFrais={() => enter('frais')} compact={mobile} />
               </div>
             </section>
             <div
@@ -507,6 +531,9 @@ export function App({ start = 'entree' }: AppProps) {
             >
               <div className="zone-panel__scroll">
               {!mobile && <Decor sway={sway} />}
+              {entered && <ShopSwitch shop={shop} onPick={setShop} />}
+              {shop === 'cuites' ? (
+              <>
               {!mobile && <ZoneHotspot target="caisse" disabled={zoneLocks.caisse} onPick={pickZone} />}
               <Vitrine
                 load={load}
@@ -551,6 +578,31 @@ export function App({ start = 'entree' }: AppProps) {
                   />
                 </div>
               )}
+              </>
+              ) : (
+              <div className="shop-frais">
+                <Frigo
+                  load={fraisLoad}
+                  onRetry={fraisRetry}
+                  counts={cartCounts}
+                  onAdd={(meal) => {
+                    setCart((c) => addMeal(c, meal.id));
+                    setAnnounce(`Ajouté au chariot : ${meal.name}.`);
+                  }}
+                  cartItems={articles}
+                  cartTotal={formatPrice(chariotPrice.items)}
+                  onOpenCart={() => chariotRef.current?.focus()}
+                />
+                <Chariot
+                  ref={chariotRef}
+                  lines={chariotPrice.lines}
+                  total={chariotPrice.items}
+                  onIncrement={(id) => setCart((c) => addMeal(c, id))}
+                  onDecrement={(id) => setCart((c) => decrementMeal(c, id))}
+                  onCheckout={showCaisse}
+                />
+              </div>
+              )}
               </div>
             </div>
             <div
@@ -569,6 +621,9 @@ export function App({ start = 'entree' }: AppProps) {
                   price={price}
                   mode={mode}
                   address={flow.address}
+                  phone={flow.phone}
+                  position={flow.position}
+                  chariot={chariotPrice}
                   portionsById={portionsById}
                   paying={flow.paying}
                   error={flow.error}
@@ -576,6 +631,11 @@ export function App({ start = 'entree' }: AppProps) {
                   cutoff={settings.orderCutoff}
                   onMode={flow.setMode}
                   onAddress={flow.setAddress}
+                  onPhone={flow.setPhone}
+                  onPosition={flow.setPosition}
+                  onCartIncrement={(id) => setCart((c) => addMeal(c, id))}
+                  onCartDecrement={(id) => setCart((c) => decrementMeal(c, id))}
+                  onCartRemove={(id) => setCart((c) => removeMeal(c, id))}
                   onIncrement={(boxId, id) => apply((t) => addPortion(t, id, boxId))}
                   onDecrement={(boxId, id) => apply((t) => decrement(t, boxId, id))}
                   onRemove={(boxId, id) => apply((t) => removeLine(t, boxId, id))}
@@ -585,7 +645,7 @@ export function App({ start = 'entree' }: AppProps) {
                 />
               )}
               {entered && view === 'done' && flow.order && (
-                <Confirmation order={flow.order.confirmation} portions={flow.order.portions} onNew={flow.newOrder} />
+                <Confirmation order={flow.order.confirmation} portions={flow.order.portions} articles={flow.order.articles} onNew={flow.newOrder} />
               )}
               </div>
             </div>
@@ -593,7 +653,7 @@ export function App({ start = 'entree' }: AppProps) {
           {!mobile && <EdgeArrows zone={zone} disabled={zoneLocks} onPick={pickZone} />}
         </div>
       </main>
-      {mobile && zone === 'vitrine' && load.state === 'ready' && (
+      {mobile && zone === 'vitrine' && shop === 'cuites' && load.state === 'ready' && (
         <MobileDock
           tray={tray}
           total={total}
@@ -623,7 +683,7 @@ export function App({ start = 'entree' }: AppProps) {
         <ZoneTabs
           zone={zone}
           disabled={zoneLocks}
-          portions={portionsInTray}
+          portions={portionsInTray + articles}
           onPick={pickZone}
         />
       )}

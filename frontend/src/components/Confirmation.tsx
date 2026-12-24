@@ -2,7 +2,7 @@ import { formatPrice } from '../catalog';
 import type { OrderConfirmation } from '../api';
 
 /** Fin de parcours (FR-42) : n° de commande, total, lieu et délai, « Qui paie quoi » s'il y a plusieurs boîtes. */
-export function Confirmation({ order, portions, onNew }: { order: OrderConfirmation; portions: number; onNew: () => void }) {
+export function Confirmation({ order, portions, articles = 0, onNew }: { order: OrderConfirmation; portions: number; articles?: number; onNew: () => void }) {
   const where =
     order.mode === 'DELIVERY'
       ? `Livraison à : ${order.address} · environ ${order.estimatedMinutes} min`
@@ -13,8 +13,9 @@ export function Confirmation({ order, portions, onNew }: { order: OrderConfirmat
         Merci, c’est parti en cuisine
       </h2>
       <p className="caisse__lead">
-        Commande n° {order.orderId.slice(0, 8).toUpperCase()} · {portions} {portions > 1 ? 'portions' : 'portion'} ·{' '}
-        {formatPrice(order.total)}
+        Commande n° {order.orderId.slice(0, 8).toUpperCase()}
+        {portions > 0 && ` · ${portions} ${portions > 1 ? 'portions' : 'portion'}`}
+        {articles > 0 && ` · ${articles} ${articles > 1 ? 'plats prêts à cuire' : 'plat prêt à cuire'}`} · {formatPrice(order.total)}
         <br />
         {where}
       </p>

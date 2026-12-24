@@ -67,9 +67,12 @@ describe('caisse', () => {
 
     const pay = await screen.findByRole('button', { name: 'Payer 17,60 DT (démo)' });
     expect(pay).toBeDisabled();
-    expect(screen.getByText('Indique où livrer pour payer.')).toBeInTheDocument();
+    expect(screen.getByText('Indique où livrer (adresse ou position) pour payer.')).toBeInTheDocument();
+    expect(screen.getByText(/Indique un numéro à 8 chiffres pour payer/)).toBeInTheDocument();
 
     await user.type(screen.getByRole('textbox', { name: 'Où livrer ?' }), 'Bureau 3');
+    expect(pay).toBeDisabled(); // le téléphone manque encore
+    await user.type(screen.getByLabelText(/Ton téléphone/), '20 123 456');
     expect(pay).toBeEnabled();
   });
 
@@ -89,6 +92,7 @@ describe('caisse', () => {
     const { user, fetchMock } = await toCaisse(order);
 
     await user.type(await screen.findByRole('textbox', { name: 'Où livrer ?' }), '  Bureau 3 ');
+    await user.type(screen.getByLabelText(/Ton téléphone/), '+216 20 123 456');
     await user.click(screen.getByRole('button', { name: 'Payer 17,60 DT (démo)' }));
 
     expect(await screen.findByRole('heading', { name: 'Merci, c’est parti en cuisine' })).toBeInTheDocument();
@@ -96,6 +100,7 @@ describe('caisse', () => {
       mode: 'DELIVERY',
       address: 'Bureau 3',
       boxes: [{ name: '', items: [{ portionId: 'escalope', quantity: 2 }] }],
+      phone: '20123456',
     });
     expect(screen.getByText(/Commande n° ABCD1234 · 2 portions · 17,60 DT/)).toBeInTheDocument();
     expect(screen.getByText(/Livraison à : Bureau 3 · environ 30 min/)).toBeInTheDocument();
@@ -119,7 +124,7 @@ describe('caisse', () => {
     const receipt = await screen.findByLabelText('Reçu');
     // chaque boîte porte sa part : 4,00 DT en millimes, 2,00 DT chacune
     expect(within(receipt).getAllByText('Livraison · ta part (1/2)')).toHaveLength(2);
-    expect(within(receipt).getByText('dont livraison 4,00 DT, partagée entre 2 boîtes')).toBeInTheDocument();
+    expect(within(receipt).getByText('dont livraison 4,00 DT, comptée une fois et partagée entre 2 boîtes')).toBeInTheDocument();
 
     await user.click(screen.getByRole('radio', { name: /À emporter/ }));
     await user.click(screen.getByRole('button', { name: /^Payer/ }));
@@ -144,7 +149,7 @@ describe('caisse', () => {
 
     await user.click(await screen.findByRole('button', { name: 'Retirer Escalope grillée du plateau' }));
 
-    expect(screen.getByText('Ton plateau est vide. Retourne à la vitrine pour choisir tes portions.')).toBeInTheDocument();
+    expect(screen.getByText('Ton plateau et ton chariot sont vides. Retourne à la vitrine pour choisir.')).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: '← Retour à la vitrine' }));
     expect(screen.getByRole('button', { name: 'Aller à la caisse →' })).toBeDisabled();
   });

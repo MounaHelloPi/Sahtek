@@ -310,7 +310,11 @@ function render() {
       grid.append(h('section', { class: 'col', 'aria-label': title, 'data-hidden': String(kc.col !== k) },
         h('h2', {}, title + ' (' + cards.length + ')'), cards.length ? cards : h('p', { class: 'empty' }, empty)));
     }
-    root.append(seg, grid);
+    if (kc.focus && typeof kcFocusView === 'function') {
+      root.append(viewSwitch(), ...kcFocusView(d, comp, alerting, cooking, [seg, grid]));   // focus.js
+    } else {
+      root.append(typeof viewSwitch === 'function' ? viewSwitch() : '', seg, grid);
+    }
   }
   const nav = document.querySelector('[data-tab="commandes"]');
   if (nav) nav.textContent = 'Commandes (' + d.orders.length + ')';

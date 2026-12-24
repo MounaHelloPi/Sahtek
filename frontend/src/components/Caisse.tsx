@@ -1,6 +1,9 @@
 import { useState } from 'react';
 import { formatPrice, type Portion } from '../catalog';
-import type { Mode, TrayPrice } from '../checkout';
+import { normalizePhone, type Mode, type TrayPrice } from '../checkout';
+import type { Position } from '../location';
+import type { CartPrice } from '../readyMeals';
+import { CaisseContact } from './CaisseContact';
 import { boxLabel, quantityIn, type Tray } from '../tray';
 
 interface Props {
@@ -8,6 +11,11 @@ interface Props {
   price: TrayPrice;
   mode: Mode;
   address: string;
+  /** Téléphone du client (livraison) et position partagée : données personnelles, en mémoire seulement. */
+  phone: string;
+  position: Position | null;
+  /** Chariot de repas prêts à cuire, déjà chiffré (sans emballage ; livraison seulement s'il n'y a aucune boîte). */
+  chariot: CartPrice;
   portionsById: Map<string, Portion>;
   paying: boolean;
   error: string | null;
@@ -16,6 +24,11 @@ interface Props {
   cutoff: string;
   onMode: (mode: Mode) => void;
   onAddress: (address: string) => void;
+  onPhone: (phone: string) => void;
+  onPosition: (position: Position | null) => void;
+  onCartIncrement: (mealId: string) => void;
+  onCartDecrement: (mealId: string) => void;
+  onCartRemove: (mealId: string) => void;
   onIncrement: (boxId: number, portionId: string) => void;
   onDecrement: (boxId: number, portionId: string) => void;
   onRemove: (boxId: number, portionId: string) => void;
@@ -29,18 +42,21 @@ interface Props {
  * emballage et sa part de livraison), le retrait et le paiement à droite. Paiement simulé.
  */
 export function Caisse(props: Props) {
-  const { tray, price, mode, address, portionsById, paying, error, closed, cutoff } = props;
+  const { tray, price, mode, address, phone, position, chariot, portionsById, paying, error, closed, cutoff } = props;
   const [showSubtotals, setShowSubtotals] = useState(true);
   const many = price.boxes.length > 1;
   const delivery = mode === 'DELIVERY';
-  const needsAddress = delivery && address.trim() === '';
-  const total = formatPrice(price.total);
+  const needsPlace = delivery && address.trim() === '' && !position;
+  const needsPhone = delivery && normalizePhone(phone) === null;
+  const total = formatPrice(price.total + chariot.subtotal);
+  const hasChariot = chariot.lines.length > 0;
+  const deliveryShown = price.deliveryTotal + chariot.delivery;
 
-  if (price.boxes.length === 0) {
+  if (price.boxes.length === 0 && !hasChariot) {
     return (
       <section className="caisse" aria-labelledby="caisse-title">
         <h2 id="caisse-title">Ta commande</h2>
-        <p className="caisse__empty">Ton plateau est vide. Retourne à la vitrine pour choisir tes portions.</p>
+        <p className="caisse__empty">Ton plateau et ton chariot sont vides. Retourne à la vitrine pour choisir.</p>
         <button type="button" className="button" onClick={props.onBack}>
           ← Retour à la vitrine
         </button>
@@ -151,10 +167,52 @@ export function Caisse(props: Props) {
             );
           })}
 
+          {hasChariot && (
+            <div className="receipt__box" role="group" aria-label="Chariot de repas prêts à cuire">
+              <div className="receipt__title">
+                <b>Chariot · prêts à cuire</b>
+              </div>
+              {chariot.lines.map(({ meal, quantity, total: lineTotal }) => (
+                <div key={meal.id} className="receipt__row">
+                  <span className="receipt__name">
+                    {meal.name}
+                    <span>{formatPrice(meal.price)} l’unité</span>
+                  </span>
+                  <button type="button" className="square" aria-label={`Un de moins : ${meal.name}`} onClick={() => props.onCartDecrement(meal.id)}>
+                    −
+                  </button>
+                  <b className="receipt__qty">{quantity}</b>
+                  <button
+                    type="button"
+                    className="square"
+                    aria-label={`Un de plus : ${meal.name}`}
+                    disabled={!meal.available}
+                    title={meal.available ? undefined : 'Bientôt de retour'}
+                    onClick={() => props.onCartIncrement(meal.id)}
+                  >
+                    +
+                  </button>
+                  <b className="receipt__line">{formatPrice(lineTotal)}</b>
+                  <button type="button" className="ghost-button" aria-label={`Retirer ${meal.name} du chariot`} onClick={() => props.onCartRemove(meal.id)}>
+                    Retirer
+                  </button>
+                </div>
+              ))}
+              <div className="receipt__note">
+                <span>Emballage</span>
+                <b>aucun frais</b>
+              </div>
+              <div className="receipt__note receipt__note--strong">
+                <span>Sous-total du chariot</span>
+                <b>{formatPrice(chariot.items)}</b>
+              </div>
+            </div>
+          )}
+
           {delivery && !many && (
             <div className="receipt__note">
               <span>Frais de livraison</span>
-              <b>{formatPrice(price.deliveryTotal)}</b>
+              <b>{formatPrice(deliveryShown)}</b>
             </div>
           )}
           <div className="receipt__total">
@@ -163,7 +221,7 @@ export function Caisse(props: Props) {
           </div>
           {delivery && many && (
             <span className="muted">
-              dont livraison {formatPrice(price.deliveryTotal)}, partagée entre {price.boxes.length} boîtes
+              dont livraison {formatPrice(price.deliveryTotal)}, comptée une fois et partagée entre {price.boxes.length} boîtes
             </span>
           )}
         </div>
@@ -179,31 +237,25 @@ export function Caisse(props: Props) {
           </div>
 
           {delivery && (
-            <label className="field">
-              Où livrer ?
-              <input
-                value={address}
-                maxLength={80}
-                placeholder="Bureau, étage, rue…"
-                aria-invalid={needsAddress}
-                aria-describedby={needsAddress ? 'address-hint' : undefined}
-                onChange={(e) => props.onAddress(e.target.value)}
-              />
-            </label>
+            <CaisseContact
+              address={address}
+              phone={phone}
+              position={position}
+              needsPlace={needsPlace}
+              needsPhone={needsPhone}
+              onAddress={props.onAddress}
+              onPhone={props.onPhone}
+              onPosition={props.onPosition}
+            />
           )}
 
-          <button type="button" className="button button--big" disabled={needsAddress || paying || closed} onClick={props.onPay}>
+          <button type="button" className="button button--big" disabled={needsPlace || needsPhone || paying || closed} onClick={props.onPay}>
             {paying ? 'Paiement en cours…' : `Payer ${total} (démo)`}
           </button>
           {closed && (
             <p className="pay__error" role="alert">
               Les commandes sont closes pour aujourd’hui (heure limite : {cutoff}).
             </p>
-          )}
-          {needsAddress && (
-            <span id="address-hint" className="pay__hint">
-              Indique où livrer pour payer.
-            </span>
           )}
           {error && (
             <p className="pay__error" role="alert">

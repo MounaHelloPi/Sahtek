@@ -1,0 +1,80 @@
+/* Rayon frigo ouvert (2e vitrine) : mêmes couleurs que les portions cuites (bleu marine, crème, or). */
+.shop-switch { position: relative; z-index: 2; display: flex; gap: 6px; justify-content: center; margin: 8px 0 4px; }
+.shop-switch button { min-height: 44px; border: 2px solid var(--line); background: #fff; border-radius: 12px; padding: 4px 16px; font-weight: 700; color: var(--ink); }
+.shop-switch button[aria-current='true'] { background: var(--accent); border-color: var(--accent); color: #fff; }
+
+.shop-frais { display: grid; grid-template-columns: minmax(0, 1fr) 310px; gap: 18px; align-items: start; max-width: 1240px; margin: 0 auto; padding: 4px 16px 24px; }
+.frigo { min-width: 0; }
+.frigo__head { display: flex; gap: 12px; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; }
+.frigo h2 { margin: 4px 0; font-family: 'Outfit', 'DM Sans', sans-serif; font-size: 24px; }
+.frigo h2 small { font-size: 14px; color: var(--ink-soft); font-weight: 500; margin-left: 6px; }
+.frigo__lead { margin: 0 0 8px; font-size: 13.5px; color: var(--ink-soft); max-width: 62ch; }
+.frigo__status { padding: 24px 8px; font-weight: 700; }
+.frigo__cartbar { min-height: 44px; border: 2px solid var(--focus); background: var(--ink); color: #fff; border-radius: 22px; padding: 4px 16px; font-weight: 700; }
+
+.frigo__aisles { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; margin: 6px 0 10px; }
+.frigo__aisles button { flex: none; min-height: 44px; border: 2px solid var(--line); background: #fff; border-radius: 12px; padding: 4px 14px; font-weight: 700; color: var(--ink); }
+.frigo__aisles button[aria-current='true'] { background: var(--accent); border-color: var(--accent); color: #fff; }
+
+.frigo__frame { position: relative; }
+.frigo__scroller {
+  display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; border-radius: 16px;
+  box-shadow: 0 0 0 6px #173f80, 0 18px 26px -10px rgba(10, 25, 50, 0.5);
+  background: radial-gradient(circle, rgba(31, 78, 156, 0.16) 1.3px, transparent 1.6px) 0 0 / 14px 14px, linear-gradient(#f4f8fd, #dce8f6 70%, #c5d7ee);
+}
+.frigo__scroller::-webkit-scrollbar { display: none; }
+.frigo__aisle { flex: 0 0 100%; scroll-snap-align: start; min-width: 0; padding-bottom: 14px; }
+.frigo__sign { display: flex; align-items: center; gap: 12px; background: linear-gradient(#27549f, #173f80); color: #fff; padding: 9px 16px; box-shadow: 0 5px 0 #0e2347; margin-bottom: 14px; }
+.frigo__sign h3 { margin: 0; flex: 1; font-family: 'Outfit', 'DM Sans', sans-serif; font-size: 20px; }
+.frigo__sign span { background: #071428; color: #9ed0ff; font-weight: 700; border-radius: 8px; padding: 3px 10px; font-size: 14px; }
+
+.frigo__meals { list-style: none; margin: 0; padding: 0 14px; display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 12px; }
+.meal { background: #fff; border: 2px solid var(--line); border-radius: 12px; padding: 10px 12px; display: flex; flex-direction: column; gap: 6px; box-shadow: 0 4px 8px rgba(10, 30, 70, 0.12); }
+.meal__name { margin: 0; font-family: 'Outfit', 'DM Sans', sans-serif; font-size: 16px; line-height: 1.2; }
+.meal__desc { margin: 0; font-size: 13px; color: var(--ink-soft); line-height: 1.35; flex: 1; }
+.meal__tags { margin: 0; display: flex; gap: 6px; flex-wrap: wrap; }
+.chip { font-size: 12px; font-weight: 700; border-radius: 999px; padding: 3px 9px; background: #e8f3ea; color: #2e6b3f; }
+.chip--cold { background: #e6efff; color: #1f4e9c; }
+.chip--plain { background: #eaf0f9; color: var(--ink-soft); }
+.meal__buy { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.meal__price { font-family: 'Outfit', 'DM Sans', sans-serif; font-size: 18px; color: #2e6b3f; }
+.meal__add { min-height: 44px; border: 2px solid #f2c14e; background: #f2c14e; color: var(--ink); border-radius: 22px; padding: 4px 16px; font-weight: 700; }
+.meal__add:hover { background: #e5ae35; }
+.meal__soon { min-height: 44px; display: inline-flex; align-items: center; font-weight: 700; font-size: 13px; color: var(--ink-soft); background: #efe7d6; border-radius: 10px; padding: 4px 12px; }
+
+.frigo__navrow { display: flex; justify-content: space-between; gap: 8px; margin-top: 14px; }
+.frigo__nav { min-height: 46px; border-radius: 23px; border: 3px solid #f2c14e; background: var(--ink); color: #fff; font-weight: 700; display: inline-flex; align-items: center; gap: 6px; padding: 0 14px; box-shadow: 0 6px 16px rgba(0, 0, 0, 0.25); }
+.frigo__nav b { font-size: 22px; line-height: 1; color: #f2c14e; }
+.frigo__nav--next { margin-left: auto; }
+
+.chariot { position: sticky; top: 78px; background: #fff; border: 2px solid var(--line); border-radius: 20px; padding: 14px; }
+.chariot:focus { outline: 3px solid var(--focus); outline-offset: 2px; }
+.chariot h2 { margin: 0 0 8px; font-family: 'Outfit', 'DM Sans', sans-serif; font-size: 20px; }
+.chariot h2 small { font-size: 13px; color: var(--ink-soft); font-weight: 500; margin-left: 6px; }
+.chariot__empty { margin: 0 0 8px; color: var(--ink-soft); font-size: 14px; line-height: 1.4; }
+.chariot__lines { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.chariot__lines li { display: grid; grid-template-columns: 1fr auto auto; align-items: center; gap: 8px; background: #eaf0f9; border-radius: 12px; padding: 6px 8px; font-size: 13px; }
+.chariot__name { font-weight: 700; line-height: 1.15; }
+.chariot__name small { display: block; font-weight: 500; color: var(--ink-soft); }
+.chariot__qty { display: flex; align-items: center; gap: 2px; }
+.chariot__qty button { width: 44px; height: 44px; border-radius: 10px; border: 2px solid var(--line); background: #fff; font-weight: 700; font-size: 18px; }
+.chariot__qty button:disabled { opacity: 0.5; cursor: not-allowed; }
+.chariot__qty b { min-width: 20px; text-align: center; }
+.chariot__total { display: flex; justify-content: space-between; border-top: 2px solid var(--ink); margin-top: 10px; padding-top: 8px; font-size: 15px; }
+.chariot__note { font-size: 12px; color: var(--ink-soft); line-height: 1.35; margin: 6px 0 10px; }
+.chariot .button { width: 100%; }
+
+@media (max-width: 900px) {
+  .shop-frais { grid-template-columns: 1fr; }
+  .chariot { position: static; }
+  .frigo__meals { grid-template-columns: 1fr 1fr; padding: 0 8px; gap: 8px; }
+}
+@media (max-width: 520px) {
+  .frigo__meals { grid-template-columns: 1fr; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .frigo__scroller { scroll-behavior: auto; }
+}
+
+.locate { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.locate .ghost-button { min-height: 44px; display: inline-flex; align-items: center; text-decoration: none; }

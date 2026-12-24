@@ -1,27 +1,24 @@
-import { useState, type PointerEvent } from 'react';
+import type { PointerEvent } from 'react';
 
 interface Props {
   /** Le client vient de cliquer : la caméra avance vers la maison bleue (FR-38). */
   walking: boolean;
   /** Maison bleue : la vitrine des portions cuites. */
   onEnter: () => void;
+  /** Maison verte : le rayon frigo des repas préparés (prêts à cuire). */
+  onEnterFrais: () => void;
   /** Sous 600 px : deux gros boutons sous la scène, en plus des maisons. */
   compact?: boolean;
 }
 
-export const SOON_TEXT = 'Les repas préparés arrivent bientôt.';
-
 /**
  * Entrée « Le petit village » (FR-38, maquette validée le 24 déc.) : une scène vivante en SVG avec
  * deux maisons de même poids. La maison bleue (portions cuites) mène à la vitrine ; la maison verte
- * (repas préparés, prêts à cuire) affiche « Bientôt » tant que sa vitrine n'est pas validée.
+ * (repas préparés, prêts à cuire) mène au rayon frigo. Les deux boutiques coexistent.
  * Les noms sont écrits en permanence sur les enseignes (jamais la couleur seule) ; ce sont de vrais
  * boutons, atteints par Tab, activés par Entrée ou Espace (FR-1f).
  */
-export function Village({ walking, onEnter, compact = false }: Props) {
-  const [soon, setSoon] = useState(false);
-  const showSoon = () => setSoon(true);
-
+export function Village({ walking, onEnter, onEnterFrais, compact = false }: Props) {
   const parallax = (e: PointerEvent<HTMLDivElement>) => {
     const r = e.currentTarget.getBoundingClientRect();
     e.currentTarget.style.setProperty('--px', (((e.clientX - r.left) / r.width) * 2 - 1).toFixed(2));
@@ -200,18 +197,18 @@ export function Village({ walking, onEnter, compact = false }: Props) {
               </g>
             </g>
 
-            {/* Maison verte : repas préparés → « Bientôt » (vitrine pas encore validée) */}
+            {/* Maison verte : repas préparés → le rayon frigo */}
             <g
               className="v-dest"
               role="button"
-              tabIndex={0}
-              aria-label="Repas préparés, prêts à cuire : bientôt"
-              aria-disabled="true"
-              onClick={showSoon}
+              tabIndex={walking ? -1 : 0}
+              aria-label="Repas préparés, prêts à cuire : aller au rayon frais"
+              aria-disabled={walking || undefined}
+              onClick={onEnterFrais}
               onKeyDown={(e) => {
                 if (e.key === 'Enter' || e.key === ' ') {
                   e.preventDefault();
-                  showSoon();
+                  onEnterFrais();
                 }
               }}
             >
@@ -247,10 +244,6 @@ export function Village({ walking, onEnter, compact = false }: Props) {
                     <text x="145" y="338" textAnchor="middle" fontSize="18" fontWeight="700" fill="#476848">Repas préparés</text>
                     <text x="145" y="353" textAnchor="middle" fontSize="11.5" fill="#476848">prêts à cuire</text>
                   </g>
-                  <g>
-                    <rect x="92" y="262" width="106" height="32" rx="16" fill="#23303b" />
-                    <text x="145" y="283" textAnchor="middle" fontSize="16" fontWeight="700" fill="#fff">Bientôt</text>
-                  </g>
                   <use href="#vil-bush" x="300" y="506" />
                 </g>
               </g>
@@ -280,16 +273,12 @@ export function Village({ walking, onEnter, compact = false }: Props) {
             Portions cuites
             <small>compose ton plateau</small>
           </button>
-          <button type="button" className="village__choice village__choice--green" aria-disabled="true" onClick={showSoon}>
+          <button type="button" className="village__choice village__choice--green" onClick={onEnterFrais} disabled={walking}>
             Repas préparés
-            <small>prêts à cuire · bientôt</small>
+            <small>prêts à cuire</small>
           </button>
         </div>
       )}
-
-      <p className="village__soon" role="status">
-        {soon ? SOON_TEXT : ''}
-      </p>
     </section>
   );
 }

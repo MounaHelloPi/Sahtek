@@ -1,0 +1,78 @@
+# Mise en ligne automatique : après une CI verte sur main, redéploie le backend (Render) et le front (Cloudflare Pages).
+# Données SIMULÉES, aucune commande réelle (ADR 0022). Aucun secret dans le dépôt : tout vient de
+# Settings > Secrets and variables > Actions. Tant qu'un secret manque, l'étape correspondante est
+# ignorée (elle ne casse pas la CI). Voir docs/deploiement-gratuit.md.
+name: Mise en ligne
+
+on:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: mise-en-ligne
+  cancel-in-progress: false
+
+jobs:
+  backend:
+    # Seulement si la CI a réussi (ou lancement manuel).
+    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    env:
+      RENDER_DEPLOY_HOOK_URL: ${{ secrets.RENDER_DEPLOY_HOOK_URL }}
+      SHA: ${{ github.event.workflow_run.head_sha || github.sha }}
+    steps:
+      - name: Redéployer le backend sur Render
+        run: |
+          if [ -z "$RENDER_DEPLOY_HOOK_URL" ]; then
+            echo "::notice::RENDER_DEPLOY_HOOK_URL absent : backend non redéployé."
+            exit 0
+          fi
+          curl --fail --silent --show-error -X POST "$RENDER_DEPLOY_HOOK_URL&ref=$SHA" > /dev/null
+          echo "Déploiement Render demandé pour $SHA."
+
+  frontend:
+    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      CF_PROJECT: ${{ vars.CLOUDFLARE_PAGES_PROJECT }}
+    steps:
+      - name: Vérifier la configuration
+        id: cfg
+        run: |
+          if [ -z "$CLOUDFLARE_API_TOKEN" ] || [ -z "$CLOUDFLARE_ACCOUNT_ID" ] || [ -z "$CF_PROJECT" ]; then
+            echo "::notice::Secrets ou variable Cloudflare absents : front non publié."
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          fi
+      - uses: actions/checkout@v4
+        if: steps.cfg.outputs.ready == 'true'
+        with:
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
+      - uses: actions/setup-node@v4
+        if: steps.cfg.outputs.ready == 'true'
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - name: Construire le front
+        if: steps.cfg.outputs.ready == 'true'
+        working-directory: frontend
+        env:
+          VITE_API_URL: ${{ vars.VITE_API_URL }}
+          VITE_RESTAURANT_PHONE: ${{ vars.VITE_RESTAURANT_PHONE }}
+        run: |
+          npm ci
+          npm run build
+      - name: Publier sur Cloudflare Pages
+        if: steps.cfg.outputs.ready == 'true'
+        working-directory: frontend
+        run: npx --yes wrangler@4 pages deploy dist --project-name="$CF_PROJECT" --branch=main

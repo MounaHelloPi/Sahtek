@@ -1,6 +1,8 @@
 # Déployer Sahtek gratuitement, sans carte bancaire
 
-Décision : ADR 0022 (AWS écarté). Trois services : **Neon** (base), **Render** (backend Docker), **Cloudflare Pages** (front). Données **simulées**, aucune commande réelle. Rien n'est déployé par le code : les étapes ci-dessous sont à faire par Mouna, dans cet ordre (la base, puis le backend, puis le front, puis un dernier réglage).
+Décision : ADR 0022 (AWS écarté). Trois services : **Neon** (base), **Render** (backend Docker), **Cloudflare Pages** (front). Données **simulées**, aucune commande réelle. Les comptes et les secrets sont à créer par Mouna, dans cet ordre (la base, puis le backend, puis le front, puis un dernier réglage). Ensuite la mise en ligne est **automatique** : à chaque fusion sur `main`, une fois la CI verte, le workflow `.github/workflows/deploy.yml` redéploie le backend et le front (voir « Mise en ligne automatique »).
+
+> Vérifié le 24 déc. 2026 sur les pages officielles : Neon Free (100 h de calcul/mois, 1 Go, veille après 5 min), Render Free (750 h/mois, veille après 15 min, réveil ~1 min). **Non vérifiable** : si Render ou Neon exigent une carte à l'inscription (leurs pages ne le disent pas ; Cloudflare Pages non plus). Les cartes prépayées/virtuelles tunisiennes passent parfois, mais rien n'est garanti : si un service refuse, préviens-moi, je propose une alternative.
 
 > Si un service demande une carte bancaire à l'inscription, arrête-toi et préviens : les offres gratuites peuvent changer. Vérifie aussi les limites actuelles sur le site de chaque fournisseur.
 
@@ -19,7 +21,7 @@ Décision : ADR 0022 (AWS écarté). Trois services : **Neon** (base), **Render*
 
 ## 2. Render : le backend (compte à créer : Render)
 1. Crée un compte sur render.com (connexion GitHub). Autorise l'accès au dépôt `MounaHelloPi/Sahtek`.
-2. **New → Web Service** → ce dépôt, branche `main` (après fusion de la PR).
+2. **New → Web Service** → ce dépôt, branche `main`. Dans « Auto-Deploy », choisis **Off** : c'est GitHub Actions qui déclenche le déploiement, après la CI (étape A plus bas).
 3. Réglages : Language **Docker** ; Root Directory `backend` ; Dockerfile Path `./Dockerfile` ; Instance Type **Free**.
 4. Dans « Advanced », **Health Check Path** : `/api/catalog`.
 5. **Environment Variables** :
@@ -39,20 +41,30 @@ Décision : ADR 0022 (AWS écarté). Trois services : **Neon** (base), **Render*
 Si le démarrage échoue avec « Could not resolve placeholder SAHTEK_ADMIN_PIN » : la variable manque. Si l'erreur parle de mémoire, vois « Réglage mémoire » plus bas.
 
 ## 3. Cloudflare Pages : le front (compte à créer : Cloudflare)
-1. Crée un compte sur cloudflare.com (sans carte). **Workers & Pages → Create → Pages → Connect to Git** → le dépôt Sahtek.
-2. Réglages de build : Framework **Vite** (ou aucun) ; Root directory `frontend` ; Build command `npm ci && npm run build` ; Output directory `dist`.
-3. Variables d'environnement (production) :
-
-| Variable | Valeur |
-|---|---|
-| `VITE_API_URL` | `https://<nom>.onrender.com` (sans barre finale) |
-| `NODE_VERSION` | `24` |
-| `VITE_RESTAURANT_PHONE` | facultatif ; sinon le numéro fictif +216 71 000 000 |
-
-4. Déploie. Note l'adresse `https://<projet>.pages.dev`.
+1. Crée un compte sur cloudflare.com (sans carte). **Workers & Pages → Create → Pages → Upload your assets** (Direct Upload), nomme le projet (ex. `sahtek`) et envoie un dossier vide ou n'importe quel fichier : cela crée le projet. Le vrai contenu viendra de GitHub Actions. Note l'adresse `https://<projet>.pages.dev`.
+2. Crée un **jeton d'API** : My Profile → API Tokens → Create Token → modèle « Edit Cloudflare Workers » ou droit personnalisé **Account › Cloudflare Pages › Edit**. Note aussi l'**Account ID** (page d'accueil du compte, colonne de droite).
 
 ## 4. Dernier réglage : autoriser le front
 Retourne dans Render → Environment, mets `SAHTEK_ALLOWED_ORIGINS` = `https://<projet>.pages.dev` (sans barre finale), et laisse Render redémarrer. Sans cela, le navigateur bloque les appels du front vers le backend (erreur CORS dans la console).
+
+## Mise en ligne automatique (GitHub Actions)
+Dans GitHub : dépôt Sahtek → Settings → Secrets and variables → Actions.
+
+**A. Secret** (onglet Secrets → New repository secret) :
+| Nom | Valeur |
+|---|---|
+| `RENDER_DEPLOY_HOOK_URL` | Render → ton service → Settings → Deploy → **Deploy Hook** (URL secrète, à ne montrer à personne) |
+| `CLOUDFLARE_API_TOKEN` | le jeton de l'étape 3.2 |
+| `CLOUDFLARE_ACCOUNT_ID` | l'Account ID de l'étape 3.2 |
+
+**B. Variables** (onglet Variables → New repository variable, non secrètes) :
+| Nom | Valeur |
+|---|---|
+| `CLOUDFLARE_PAGES_PROJECT` | le nom du projet Pages (ex. `sahtek`) |
+| `VITE_API_URL` | `https://<nom>.onrender.com` (sans barre finale) |
+| `VITE_RESTAURANT_PHONE` | facultatif ; sinon le numéro fictif +216 71 000 000 |
+
+Ensuite : chaque fusion sur `main` lance la CI ; si elle est verte, le workflow « Mise en ligne » redéploie. Tu peux aussi le lancer à la main (onglet Actions → Mise en ligne → Run workflow). Un secret manquant ne fait pas échouer : l'étape correspondante est simplement ignorée (message dans le journal).
 
 ## Vérifications finales
 - La vitrine charge le catalogue et une commande de test passe.

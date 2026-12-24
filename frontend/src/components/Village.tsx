@@ -3,6 +3,8 @@ import type { PointerEvent } from 'react';
 interface Props {
   /** Le client vient de cliquer : la caméra avance vers la maison bleue (FR-38). */
   walking: boolean;
+  /** Maison vers laquelle la caméra avance pendant la marche. */
+  walkTo?: 'cuites' | 'frais';
   /** Maison bleue : la vitrine des portions cuites. */
   onEnter: () => void;
   /** Maison verte : le rayon frigo des repas préparés (prêts à cuire). */
@@ -18,7 +20,7 @@ interface Props {
  * Les noms sont écrits en permanence sur les enseignes (jamais la couleur seule) ; ce sont de vrais
  * boutons, atteints par Tab, activés par Entrée ou Espace (FR-1f).
  */
-export function Village({ walking, onEnter, onEnterFrais, compact = false }: Props) {
+export function Village({ walking, walkTo = 'cuites', onEnter, onEnterFrais, compact = false }: Props) {
   const parallax = (e: PointerEvent<HTMLDivElement>) => {
     const r = e.currentTarget.getBoundingClientRect();
     e.currentTarget.style.setProperty('--px', (((e.clientX - r.left) / r.width) * 2 - 1).toFixed(2));
@@ -26,7 +28,7 @@ export function Village({ walking, onEnter, onEnterFrais, compact = false }: Pro
 
   return (
     <section className="village" aria-label="Le petit village : choisis où aller">
-      <div className={walking ? 'village__stage village__stage--walking' : 'village__stage'} onPointerMove={parallax}>
+      <div className={walking ? `village__stage village__stage--walking village__stage--to-${walkTo}` : 'village__stage'} onPointerMove={parallax}>
         <svg className="village__art" viewBox="0 0 1000 600" preserveAspectRatio="xMidYMid slice" role="group" aria-label="Village au bord de la mer avec deux maisons">
           <defs>
             <linearGradient id="vil-sky" x1="0" y1="0" x2="0" y2="1">

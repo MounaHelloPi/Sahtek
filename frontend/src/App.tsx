@@ -212,6 +212,11 @@ export function App({ start = 'entree' }: AppProps) {
     if (walking) return;
     if (target) setShop(target);
     const arrive = () => {
+      // Rien ne doit rester décalé après la marche (un focus hors champ peut faire défiler la caméra).
+      document.querySelectorAll('.camera-view, .camera, .zone-panel, .zone-panel__scroll').forEach((el) => {
+        el.scrollLeft = 0;
+      });
+      window.scrollTo({ left: 0 });
       snapNext();
       setEntered(true);
       setWalking(false);
@@ -509,7 +514,7 @@ export function App({ start = 'entree' }: AppProps) {
               inert={zoneIndex !== 0}
             >
               <div className="zone-panel__scroll">
-                <Village walking={walking} onEnter={() => enter('cuites')} onEnterFrais={() => enter('frais')} compact={mobile} />
+                <Village walking={walking} walkTo={shop} onEnter={() => enter('cuites')} onEnterFrais={() => enter('frais')} compact={mobile} />
               </div>
             </section>
             <div

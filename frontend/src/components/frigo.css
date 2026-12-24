@@ -202,3 +202,11 @@ body.fz-dragging,body.fz-dragging *{user-select:none!important;-webkit-user-sele
 @media (prefers-reduced-motion: reduce) {
   .shop-frais *, .fz-portal *, .fz-fly, .fz-spk { animation: none !important; transition: none !important; }
 }
+
+/* Suggestion de Sami à la caisse : discrète, non bloquante. */
+.sami-suggest { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin: 10px auto; max-width: 960px; padding: 10px 14px; border-radius: 14px; background: #fff; border: 2px solid #c9d6ea; color: #12294d; font-size: 15px; }
+.sami-suggest__who { font-weight: 800; }
+.sami-suggest__text { flex: 1 1 260px; }
+.sami-suggest button { min-height: 44px; padding: 0 14px; border-radius: 12px; font: inherit; font-weight: 700; cursor: pointer; }
+.sami-suggest__go { background: #12294d; color: #fff; border: 2px solid #12294d; }
+.sami-suggest__no { background: transparent; color: #12294d; border: 2px solid #c9d6ea; }

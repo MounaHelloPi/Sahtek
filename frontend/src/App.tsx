@@ -6,6 +6,8 @@ import { BoxOnBelt } from './components/BoxOnBelt';
 import { BoxZoom } from './components/BoxZoom';
 import { Caisse } from './components/Caisse';
 import { Confirmation } from './components/Confirmation';
+import { SamiSuggestion } from './components/SamiSuggestion';
+import { otherShopSuggestion } from './suggest';
 import { ShopFrais } from './components/ShopFrais';
 import { ShopSwitch, type Shop } from './components/ShopSwitch';
 import { DragGhost } from './components/DragGhost';
@@ -101,6 +103,8 @@ export function App({ start = 'entree' }: AppProps) {
   const { load, retry } = useCatalog();
   // Deux boutiques coexistent : portions cuites (boîtes) et repas préparés (chariot), une seule caisse.
   const [shop, setShop] = useState<Shop>('cuites');
+  // Suggestion de Sami à la caisse : une seule fois par visite (idle → shown → done).
+  const [suggestState, setSuggestState] = useState<'idle' | 'shown' | 'done'>('idle');
   const [cart, setCart] = useState<Cart>(emptyCart);
   const { load: fraisLoad, retry: fraisRetry } = useReadyMeals();
   const mealsById = useMemo(
@@ -143,7 +147,10 @@ export function App({ start = 'entree' }: AppProps) {
     portionsById,
     cart,
     mealsById,
-    onNewOrder: useCallback(() => setCart(emptyCart()), []),
+    onNewOrder: useCallback(() => {
+      setCart(emptyCart());
+      setSuggestState('idle');
+    }, []),
     settings,
     onLeaveVitrine: useCallback(() => {
       closeZoomNow();
@@ -256,6 +263,11 @@ export function App({ start = 'entree' }: AppProps) {
     [walking, entered, enter, backToVitrine, showCaisse, closeZoomNow, dismissUndo],
   );
   const cartEmpty = articles === 0;
+  const suggestion = otherShopSuggestion(tray.boxes.filter((b) => portionCount(b) > 0).length, articles);
+  useEffect(() => {
+    if (view === 'caisse' && suggestState === 'idle' && suggestion && !samiDown) setSuggestState('shown');
+    else if (view !== 'caisse' && suggestState === 'shown') setSuggestState('done');
+  }, [view, suggestState, suggestion, samiDown]);
   const zoneLocks: Partial<Record<Zone, string>> = {};
   if (view === 'done') {
     zoneLocks.entree = 'Commande envoyée : utilise « Nouvelle commande »';
@@ -586,6 +598,17 @@ export function App({ start = 'entree' }: AppProps) {
             >
               <div className="zone-panel__scroll">
               {!mobile && <ZoneHotspot target="vitrine" disabled={zoneLocks.vitrine} onPick={pickZone} />}
+              {entered && view === 'caisse' && suggestState === 'shown' && suggestion && (
+                <SamiSuggestion
+                  shop={suggestion}
+                  onDismiss={() => setSuggestState('done')}
+                  onGo={() => {
+                    setSuggestState('done');
+                    setShop(suggestion);
+                    flow.backToVitrine();
+                  }}
+                />
+              )}
               {entered && view === 'caisse' && settings && price && (
                 <Caisse
                   tray={tray}

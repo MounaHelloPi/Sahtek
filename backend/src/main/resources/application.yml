@@ -69,7 +69,7 @@ sahtek:
     aisles:                         # un rayon par écran
       - { id: poulet, name: Poulet }
       - { id: viandes, name: Viandes }
-      - { id: bricks, name: Bricks et farces }
+      - { id: bricks, name: Brick danouni et farces }
       - { id: vegetarien, name: Végétarien }
       - { id: soupes, name: Soupes }
     meals:
@@ -91,7 +91,8 @@ sahtek:
       - { id: mhamsa-mgholli, aisle: soupes, name: "Mhamsa mgholli, soupe", description: "Base de soupe cuite et sachet de mhamsa (petites pâtes) à ajouter.", price: 6.000, storage: FRAIS, shelf-life-days: 3, cook-minutes: 15, available: true }
       - { id: soupe-agneau, aisle: soupes, name: "Soupe d'agneau, base cuite", description: "Bouillon d'agneau cuit à réchauffer.", price: 7.500, storage: FRAIS, shelf-life-days: 3, cook-minutes: 15, available: true }
       - { id: soupe-legumes, aisle: soupes, name: "Soupe de légumes, base cuite", description: "Soupe de légumes cuite à réchauffer.", price: 5.000, storage: FRAIS, shelf-life-days: 4, cook-minutes: 10, available: true }
-      - { id: feuilles-brik, aisle: bricks, name: "Feuilles de brik (10)", description: "Feuilles de brik prêtes à garnir et à frire.", price: 3.500, storage: FRAIS, shelf-life-days: 5, cook-minutes: 5, available: true }
+      - { id: farce-brick-viande, aisle: bricks, name: "Farce brick viande", description: "Farce à la viande précuite, surgelée, pour garnir tes bricks.", price: 8.500, storage: SURGELE, shelf-life-days: 90, cook-minutes: 5, available: true }
+      - { id: farce-brick-poulet, aisle: bricks, name: "Farce brick poulet", description: "Farce au poulet précuite, surgelée, pour garnir tes bricks.", price: 8.000, storage: SURGELE, shelf-life-days: 90, cook-minutes: 5, available: true }
       - { id: farce-tajine-kebda, aisle: bricks, name: "Farce tajine kebda (foie)", description: "Farce au foie précuite, surgelée. À décongeler puis à cuire en tajine.", price: 9.000, storage: SURGELE, shelf-life-days: 90, cook-minutes: 20, available: true }
       - { id: farce-tajine-viande, aisle: bricks, name: "Farce tajine viande", description: "Farce à la viande précuite, surgelée. À décongeler puis à cuire en tajine.", price: 9.500, storage: SURGELE, shelf-life-days: 90, cook-minutes: 20, available: true }
       - { id: farce-tajine-poulet, aisle: bricks, name: "Farce tajine poulet", description: "Farce au poulet précuite, surgelée. À décongeler puis à cuire en tajine.", price: 8.500, storage: SURGELE, shelf-life-days: 90, cook-minutes: 20, available: true }

@@ -152,7 +152,8 @@ export function Village({ walking, onEnter, onEnterFrais, compact = false }: Pro
               }}
             >
               <g transform="translate(95 0)">
-                <g className="v-bld">
+                <ellipse cx="140" cy="532" rx="160" ry="14" fill="#23303b" opacity=".22" />
+                <g className="v-bld v-raised">
                   <rect className="v-focus" x="-10" y="170" width="300" height="370" rx="14" />
                   <g className="v-steam"><circle cx="228" cy="236" r="9" fill="#fff" /></g>
                   <g className="v-steam v-steam--2"><circle cx="232" cy="236" r="8" fill="#fff" /></g>
@@ -187,6 +188,10 @@ export function Village({ walking, onEnter, onEnterFrais, compact = false }: Pro
                     <rect x="42" y="360" width="196" height="40" rx="9" fill="#fff" stroke="#1F5FA8" strokeWidth="3" />
                     <text x="140" y="387" textAnchor="middle" fontSize="19" fontWeight="700" fill="#1F5FA8">Portions cuites</text>
                   </g>
+                  <g className="v-cta">
+                    <rect x="80" y="540" width="120" height="34" rx="17" fill="#1F5FA8" stroke="#fff" strokeWidth="3" />
+                    <text x="140" y="563" textAnchor="middle" fontSize="16" fontWeight="700" fill="#fff">Entrer ›</text>
+                  </g>
                   <use href="#vil-bush" x="-6" y="500" />
                 </g>
               </g>
@@ -208,7 +213,8 @@ export function Village({ walking, onEnter, onEnterFrais, compact = false }: Pro
               }}
             >
               <g transform="translate(620 0)">
-                <g className="v-bld">
+                <ellipse cx="145" cy="532" rx="170" ry="14" fill="#23303b" opacity=".22" />
+                <g className="v-bld v-raised">
                   <rect className="v-focus" x="-14" y="270" width="318" height="270" rx="14" />
                   <rect x="0" y="312" width="290" height="208" fill="#fff" stroke="#d9e2e8" strokeWidth="2" />
                   <rect x="-6" y="296" width="302" height="18" rx="3" fill="#5F8460" />
@@ -237,6 +243,10 @@ export function Village({ walking, onEnter, onEnterFrais, compact = false }: Pro
                     <rect x="46" y="318" width="198" height="40" rx="9" fill="#fff" stroke="#5F8460" strokeWidth="3" />
                     <text x="145" y="338" textAnchor="middle" fontSize="18" fontWeight="700" fill="#476848">Repas préparés</text>
                     <text x="145" y="353" textAnchor="middle" fontSize="11.5" fill="#476848">prêts à cuire</text>
+                  </g>
+                  <g className="v-cta">
+                    <rect x="85" y="540" width="120" height="34" rx="17" fill="#476848" stroke="#fff" strokeWidth="3" />
+                    <text x="145" y="563" textAnchor="middle" fontSize="16" fontWeight="700" fill="#fff">Entrer ›</text>
                   </g>
                   <use href="#vil-bush" x="300" y="506" />
                 </g>

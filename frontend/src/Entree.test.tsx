@@ -90,14 +90,11 @@ describe('scène : caméra, flèches de bord, ambiance', () => {
     expect(screen.queryByRole('button', { name: /Escalope grillée, 6,50 DT, ajouter/ })).not.toBeInTheDocument();
   });
 
-  it('l’ambiance sonore est coupée par défaut et se bascule', async () => {
+  it('n’a plus de bouton d’ambiance sonore ni de mention « nom provisoire »', () => {
     stubApi({ catalog });
-    const user = userEvent.setup();
     render(<App />);
-    const toggle = screen.getByRole('button', { name: 'Ambiance sonore : coupée' });
-    expect(toggle).toHaveAttribute('aria-pressed', 'false');
-    await user.click(toggle);
-    expect(screen.getByRole('button', { name: 'Ambiance sonore : activée' })).toHaveAttribute('aria-pressed', 'true');
+    expect(screen.queryByRole('button', { name: /Ambiance sonore|Son :/ })).not.toBeInTheDocument();
+    expect(screen.queryByText(/nom provisoire/)).not.toBeInTheDocument();
   });
 });
 

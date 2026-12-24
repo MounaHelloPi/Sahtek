@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { MAP_URL, locate, type Position } from '../location';
+import { POSITION_PREFIX, locate, mapUrl, positionText, type Position } from '../location';
 
 interface Props {
   address: string;
@@ -14,8 +14,8 @@ interface Props {
 
 const REASONS = {
   unsupported: 'Ton navigateur ne donne pas la position. Écris ton adresse.',
-  denied: 'Position refusée. Pas de souci : écris ton adresse.',
-  unavailable: 'Position introuvable pour l’instant. Écris ton adresse.',
+  denied: 'Position refusée par le navigateur. Autorise la position pour ce site (icône à gauche de l’adresse), ou écris ton adresse.',
+  unavailable: 'Position introuvable pour l’instant. Réessaie, ou écris ton adresse.',
 } as const;
 
 /**
@@ -25,17 +25,21 @@ const REASONS = {
  */
 export function CaisseContact({ address, phone, position, needsPlace, needsPhone, onAddress, onPhone, onPosition }: Props) {
   const [message, setMessage] = useState('');
+  const [failed, setFailed] = useState(false);
   const [busy, setBusy] = useState(false);
 
   const share = async () => {
     setBusy(true);
     setMessage('');
+    setFailed(false);
     const result = await locate();
     setBusy(false);
     if (result.ok) {
       onPosition(result.position);
-      setMessage('Position ajoutée. Elle ne sert qu’à cette commande ; seule la zone approximative est gardée.');
+      onAddress(positionText(result.position));
+      setMessage('Position écrite dans le champ (arrondie à environ 1 km, comme dans le journal des commandes ; la carte, elle, montre ta position exacte). « Ouvrir la carte » la montre avec un repère ; ajoute l’étage ou un repère si besoin.');
     } else {
+      setFailed(true);
       setMessage(REASONS[result.reason]);
     }
   };
@@ -55,7 +59,16 @@ export function CaisseContact({ address, phone, position, needsPlace, needsPhone
       </label>
       <div className="locate">
         {position ? (
-          <button type="button" className="ghost-button" onClick={() => { onPosition(null); setMessage(''); }}>
+          <button
+            type="button"
+            className="ghost-button"
+            onClick={() => {
+              onPosition(null);
+              if (address.startsWith(POSITION_PREFIX)) onAddress('');
+              setMessage('');
+              setFailed(false);
+            }}
+          >
             Retirer ma position
           </button>
         ) : (
@@ -63,11 +76,11 @@ export function CaisseContact({ address, phone, position, needsPlace, needsPhone
             {busy ? 'Recherche de ta position…' : 'Utiliser ma position'}
           </button>
         )}
-        <a className="ghost-button" href={MAP_URL} target="_blank" rel="noopener noreferrer">
-          Ouvrir une carte (nouvel onglet)
+        <a className="ghost-button" href={mapUrl(position, address)} target="_blank" rel="noopener noreferrer">
+          {position ? 'Voir ma position sur la carte (nouvel onglet)' : address.trim() ? 'Chercher cette adresse sur la carte (nouvel onglet)' : 'Ouvrir la carte (nouvel onglet)'}
         </a>
       </div>
-      <span className="pay__hint" role="status">{message}</span>
+      <span className="pay__hint" role={failed ? 'alert' : 'status'}>{message}</span>
       <label className="field">
         Ton téléphone (le livreur t’appelle)
         <input

@@ -34,7 +34,7 @@ import { useCheckoutSettings } from './hooks/useCheckoutSettings';
 import { useMobile } from './hooks/useMobile';
 import { usePortionDrag, type DropTarget } from './hooks/usePortionDrag';
 import { useTray } from './hooks/useTray';
-import { playHeelSteps, setAmbience } from './effects/audio';
+import { playHeelSteps } from './effects/audio';
 import { flyIcon, prefersReducedMotion } from './effects/motion';
 import { playToc } from './effects/toc';
 import {
@@ -98,7 +98,6 @@ export function App({ start = 'entree' }: AppProps) {
   const panels = useRef<(HTMLElement | null)[]>([]);
   const [viewHeight, setViewHeight] = useState<number | undefined>(undefined);
   // Ambiance sonore optionnelle, coupée par défaut (FR-1f).
-  const [ambient, setAmbient] = useState(false);
   const { load, retry } = useCatalog();
   // Deux boutiques coexistent : portions cuites (boîtes) et repas préparés (chariot), une seule caisse.
   const [shop, setShop] = useState<Shop>('cuites');
@@ -183,11 +182,6 @@ export function App({ start = 'entree' }: AppProps) {
     const t = setTimeout(() => setBannerNote(''), 2500);
     return () => clearTimeout(t);
   }, [mobile, announce]);
-
-  useEffect(() => {
-    setAmbience(ambient);
-    return () => setAmbience(false);
-  }, [ambient]);
 
   const zone: Zone = !entered ? 'entree' : view === 'vitrine' ? 'vitrine' : 'caisse';
   const zoneIndex = ZONE_INDEX[zone];
@@ -449,7 +443,6 @@ export function App({ start = 'entree' }: AppProps) {
               <Logo size={34} />
               <div className="brand__text">
                 <h1>Sahtek</h1>
-                <span>nom provisoire</span>
               </div>
             </div>
             <PhoneLink phone={phone} />
@@ -459,9 +452,6 @@ export function App({ start = 'entree' }: AppProps) {
               <i aria-hidden="true" />
               <span>{bannerNote || etaText || (load.state === 'error' ? 'Restaurant injoignable pour l’instant' : 'Cuisine ouverte')}</span>
             </p>
-            <button type="button" className="sound-toggle" aria-pressed={ambient} onClick={() => setAmbient((on) => !on)}>
-              {ambient ? 'Son : activé' : 'Son : coupé'}
-            </button>
           </div>
           <p className="simulated">
             Démo : données simulées, aucune commande réelle
@@ -473,21 +463,12 @@ export function App({ start = 'entree' }: AppProps) {
           <Logo />
           <div className="brand__text">
             <h1>Sahtek</h1>
-            <span>nom provisoire</span>
           </div>
         </div>
         <ZoneBar zone={zone} disabled={zoneLocks} onPick={pickZone} />
         <div className="topbar__info">
           <PhoneLink phone={phone} />
           {etaText && <p className="eta">{etaText}</p>}
-          <button
-            type="button"
-            className="sound-toggle"
-            aria-pressed={ambient}
-            onClick={() => setAmbient((on) => !on)}
-          >
-            {ambient ? 'Ambiance sonore : activée' : 'Ambiance sonore : coupée'}
-          </button>
           <p className="simulated">Démo : données simulées, aucune commande réelle</p>
         </div>
       </header>

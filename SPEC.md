@@ -39,7 +39,7 @@ Prix **par portion**, affiché à côté de chaque portion, par catégorie : pro
   - FR-1c Dans la vitrine, les portions sont des cartes cliquables avec prix ; une portion épuisée est grisée en direct.
   - FR-1d Bandeau d'activité en haut (flux SSE) : stock bas, portion épuisée, lot prêt.
   - FR-1e Mascotte = point d'entrée de l'assistant (bulle d'invite) ; si l'assistant est indisponible, elle propose le formulaire à la place.
-  - FR-1f Hotspots accessibles au clavier, avec libellé et cible tactile suffisante ; ambiance sonore optionnelle, coupée par défaut. Effets sonores : bruit de talons (FR-38) et effet « Cash Register » pour la caisse ; sources et licences dans `design/CREDITS.md`, les fichiers bruts ne sont pas versionnés.
+  - FR-1f Hotspots accessibles au clavier, avec libellé et cible tactile suffisante ; pas d'ambiance sonore (retirée le 24 décembre 2026, décision de Mouna). Effets sonores : bruit de talons (FR-38) et effet « Cash Register » pour la caisse ; sources et licences dans `design/CREDITS.md`, les fichiers bruts ne sont pas versionnés.
 - FR-2 Choisir des portions dans la vitrine (vue rapprochée 2D cliquable, prix visible).
 - FR-3 Voir le stock en direct : portion épuisée = grisée ou retirée.
 - FR-4 (retiré) : pas de raccourci « Commande rapide ». La commande passe par l'assistant Sami (FR-35, FR-37).

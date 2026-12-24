@@ -566,9 +566,9 @@ export function Frigo({ load, onRetry, onAdd, getTarget, onScrollX }: Props) {
             <div>
               <h2>{detail.name}</h2>
               <div className="fz-chips">
-                <span className="fz-chip fz-t">Cru · à cuire</span>
+                <span className="fz-chip fz-t">{detail.cookMinutes > 0 ? 'Cru · à cuire' : 'Déjà cuit · à manger froid'}</span>
                 <span className="fz-chip">{shelfLabel(detail.storage, detail.shelfLifeDays)}</span>
-                <span className="fz-chip">Cuisson {detail.cookMinutes} min</span>
+                {detail.cookMinutes > 0 && <span className="fz-chip">Cuisson {detail.cookMinutes} min</span>}
               </div>
             </div>
           </div>

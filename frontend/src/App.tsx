@@ -584,6 +584,7 @@ export function App({ start = 'entree' }: AppProps) {
                 onIncrement={(id) => setCart((c) => addMeal(c, id))}
                 onDecrement={(id) => setCart((c) => decrementMeal(c, id))}
                 onCheckout={showCaisse}
+                active={zone === 'vitrine'}
               />
               )}
               </div>

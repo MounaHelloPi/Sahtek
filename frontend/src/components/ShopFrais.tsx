@@ -17,6 +17,8 @@ interface Props {
   onIncrement: (mealId: string) => void;
   onDecrement: (mealId: string) => void;
   onCheckout: () => void;
+  /** Faux quand une autre zone est à l'écran : la barre et le tiroir (posés dans le body) ne doivent pas rester par-dessus. */
+  active?: boolean;
 }
 
 const NARROW = '(max-width: 900px)';
@@ -39,7 +41,7 @@ const useNarrow = () => {
  * Deuxième vitrine : rayon frigo + chariot. Sur écran étroit, le chariot devient un tiroir ouvert par une barre
  * fixe en bas (posée dans le <body> : la caméra de l'appli déplace les zones avec une transformation CSS).
  */
-export function ShopFrais({ load, onRetry, lines, total, max, onAdd, onIncrement, onDecrement, onCheckout }: Props) {
+export function ShopFrais({ load, onRetry, lines, total, max, onAdd, onIncrement, onDecrement, onCheckout, active = true }: Props) {
   const narrow = useNarrow();
   const [open, setOpen] = useState(false);
   const rootRef = useRef<HTMLDivElement>(null);
@@ -88,7 +90,7 @@ export function ShopFrais({ load, onRetry, lines, total, max, onAdd, onIncrement
         <Frigo load={load} onRetry={onRetry} onAdd={add} getTarget={getTarget} onScrollX={onScrollX} />
       </div>
       {narrow ? (
-        createPortal(
+        !active ? null : createPortal(
           <div className="fz-portal">
             <div className={`fz-scrim${open ? ' fz-on' : ''}`} onClick={() => setOpen(false)} />
             {chariot}

@@ -59,6 +59,26 @@ sahtek:
     time-zone: Africa/Tunis         # fuseau de l'heure limite
     max-boxes-per-order: 20         # plafond de boîtes par commande (réglable en cuisine, ADR 0021)
     max-items-per-box: 10           # plafond d'éléments (portions) par boîte (réglable en cuisine)
+  # Repas préparés « prêts à cuire » (2e vitrine, rayon frigo). Plats, prix et durées de conservation = valeurs
+  # SIMULÉES d'EXEMPLE, à valider (liste de travail : docs/repas-prepares.md). Aucun stock : un plat est disponible
+  # ou « Bientôt de retour ». La viande hachée crue (merguez, kefta, farce) est vendue SURGELÉE tant que Mouna n'a pas
+  # tranché ; aucune durée n'est une date limite réelle.
+  ready-meals:
+    max-items-in-cart: 12           # plafond d'articles par chariot (somme des quantités)
+    aisles:                         # un rayon par écran
+      - { id: poulet, name: Poulet }
+      - { id: viandes, name: Viandes et bricks }
+      - { id: vegetarien, name: Végétarien }
+      - { id: soupes, name: Soupes }
+    meals:
+      - { id: poulet-harissa, aisle: poulet, name: "Poulet mariné harissa-citron", description: "Morceaux marinés à l'ail, harissa et citron. Four ou poêle, cuisson à cœur.", price: 12.500, storage: FRAIS, shelf-life-days: 2, cook-minutes: 35, available: true }
+      - { id: merguez-crues, aisle: viandes, name: "Merguez crues (6)", description: "Merguez crues en sachet. Poêle ou four, cuisson à cœur.", price: 9.000, storage: SURGELE, shelf-life-days: 90, cook-minutes: 12, available: true }
+      - { id: kefta-sauce, aisle: viandes, name: "Boulettes kefta et sauce tomate", description: "Boulettes crues assaisonnées et sauce tomate cuite, en deux sachets.", price: 11.000, storage: SURGELE, shelf-life-days: 90, cook-minutes: 25, available: true }
+      - { id: brik-danouni-viande, aisle: viandes, name: "Brik danouni à la viande (6)", description: "Chaussons à la farce précuite, prêts à frire ou à passer au four.", price: 10.500, storage: SURGELE, shelf-life-days: 90, cook-minutes: 6, available: true }
+      - { id: chakchouka, aisle: vegetarien, name: "Chakchouka, sauce poivrons-tomates", description: "Sauce cuite à réchauffer. Les œufs sont à ajouter chez toi.", price: 5.500, storage: FRAIS, shelf-life-days: 4, cook-minutes: 10, available: true }
+      - { id: brik-danouni-pommes-de-terre, aisle: vegetarien, name: "Brik danouni pommes de terre (6)", description: "Chaussons pommes de terre et persil, sans viande. À frire ou au four.", price: 8.500, storage: SURGELE, shelf-life-days: 90, cook-minutes: 6, available: true }
+      - { id: chorba-frik, aisle: soupes, name: "Chorba frik, base cuite", description: "Base de soupe cuite et sachet de frik à ajouter.", price: 6.500, storage: FRAIS, shelf-life-days: 3, cook-minutes: 30, available: true }
+      - { id: hlalem, aisle: soupes, name: "Hlalem, soupe aux pâtes", description: "Base tomate cuite et pâtes courtes à ajouter.", price: 6.000, storage: FRAIS, shelf-life-days: 3, cook-minutes: 15, available: false }
   engine:
     # Politique de lancement active en cuisine : rate (rythme récent) ou trend (profil horaire + tendance).
     policy: rate

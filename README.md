@@ -15,7 +15,7 @@ Côté cuisine, un moteur pilote le rush de midi ; un assistant à règles **opt
 
 <img src="design/captures/1-entree.png" alt="Maquette : l'entrée du resto, porte bleue et ardoise « Ici, tu paies ce que tu manges »" width="720">
 
-<sub>« Sahtek » est un nom provisoire. Projet portfolio : stock, ventes, valeurs nutritionnelles, prix et délais sont tous simulés.</sub>
+<sub>Projet portfolio : stock, ventes, valeurs nutritionnelles, prix et délais sont tous simulés.</sub>
 
 [Parcours client](#le-parcours-client) · [Côté cuisine](#côté-cuisine) · [Résultats du simulateur](#résultats-du-simulateur) · [Assistant à règles](#assistant-à-règles-optionnel) · [Lancer](#lancer-le-projet) · [Stack](#stack) · [Maquettes](#maquettes) · [Documents](#documents)
 

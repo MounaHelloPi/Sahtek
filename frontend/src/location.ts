@@ -22,3 +22,24 @@ export function locate(timeoutMs = 10000): Promise<LocateResult> {
 }
 
 export const MAP_URL = 'https://www.openstreetmap.org/';
+
+/** Préfixe du texte écrit dans le champ d'adresse quand le client partage sa position. */
+export const POSITION_PREFIX = 'Ma position : ';
+
+/** Texte du champ : coordonnées arrondies (~1 km, comme le journal), jamais la position exacte (CLAUDE.md : pas de coordonnées précises en clair). */
+export function positionText(p: Position): string {
+  return `${POSITION_PREFIX}${p.latitude.toFixed(2)}, ${p.longitude.toFixed(2)}`;
+}
+
+/**
+ * Lien de la carte (nouvel onglet) : la position exacte avec un repère si le client l'a partagée, sinon une recherche
+ * sur l'adresse saisie, sinon la carte seule. Le site ne reçoit rien en retour de la carte.
+ */
+export function mapUrl(position: Position | null, address: string): string {
+  if (position) {
+    const { latitude: la, longitude: lo } = position;
+    return `https://www.openstreetmap.org/?mlat=${la}&mlon=${lo}#map=17/${la}/${lo}`;
+  }
+  const query = address.trim();
+  return query ? `https://www.openstreetmap.org/search?query=${encodeURIComponent(query)}` : MAP_URL;
+}

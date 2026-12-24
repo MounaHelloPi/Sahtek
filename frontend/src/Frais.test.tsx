@@ -125,6 +125,33 @@ describe('rayon frigo et chariot', () => {
     await user.click(screen.getByRole('button', { name: 'Utiliser ma position' }));
     expect(getCurrentPosition).toHaveBeenCalledTimes(1);
     expect(await screen.findByText(/Position refusée/)).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: /Ouvrir une carte/ })).toHaveAttribute('target', '_blank');
+    expect(screen.getByRole('alert')).toHaveTextContent('Position refusée par le navigateur');
+    expect(screen.getByRole('link', { name: /Ouvrir la carte/ })).toHaveAttribute('target', '_blank');
+  });
+
+  it('la position est écrite dans le champ (arrondie) et la carte s’ouvre sur le point exact avec un repère', async () => {
+    const getCurrentPosition = vi.fn((ok: (p: { coords: { latitude: number; longitude: number } }) => void) =>
+      ok({ coords: { latitude: 36.80651, longitude: 10.18147 } }),
+    );
+    vi.stubGlobal('navigator', { ...navigator, geolocation: { getCurrentPosition } });
+    const user = await ouvrir();
+    await user.click(await screen.findByRole('button', { name: /Ajouter au chariot : Poulet mariné/ }));
+    await user.click(screen.getByRole('button', { name: 'Commander ce chariot' }));
+    await screen.findByLabelText('Reçu');
+    await user.click(screen.getByRole('button', { name: 'Utiliser ma position' }));
+    expect(await screen.findByRole('textbox', { name: 'Où livrer ?' })).toHaveValue('Ma position : 36.81, 10.18');
+    const carte = screen.getByRole('link', { name: /Voir ma position sur la carte/ });
+    expect(carte).toHaveAttribute('href', 'https://www.openstreetmap.org/?mlat=36.80651&mlon=10.18147#map=17/36.80651/10.18147');
+    await user.click(screen.getByRole('button', { name: 'Retirer ma position' }));
+    expect(screen.getByRole('textbox', { name: 'Où livrer ?' })).toHaveValue('');
+  });
+
+  it('sans position, la carte cherche l’adresse saisie', async () => {
+    const user = await ouvrir();
+    await user.click(await screen.findByRole('button', { name: /Ajouter au chariot : Poulet mariné/ }));
+    await user.click(screen.getByRole('button', { name: 'Commander ce chariot' }));
+    await screen.findByLabelText('Reçu');
+    await user.type(screen.getByRole('textbox', { name: 'Où livrer ?' }), 'Rue de Marseille');
+    expect(screen.getByRole('link', { name: /Chercher cette adresse sur la carte/ })).toHaveAttribute('href', 'https://www.openstreetmap.org/search?query=Rue%20de%20Marseille');
   });
 });

@@ -1,18 +1,12 @@
 // Génère design/standalone/vitrine.html à partir de design/maquette/Main.dc.html.
-// Usage : node design/tools/build-standalone.mjs [--test] [--out <fichier>]
-//   --test  version de test pour des tiers : bandeau « Version de test, aucune commande réelle »,
-//           (le bruit de talons est conservé : source et licence dans design/CREDITS.md),
-//           lien « Donner mon avis » si la variable d'environnement FEEDBACK_URL est définie (https: ou mailto:).
+// Usage : node design/tools/build-standalone.mjs [--out <fichier>]
 import { readFileSync, writeFileSync, mkdirSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const args = process.argv.slice(2);
-const testMode = args.includes("--test");
 const outArg = args.indexOf("--out") >= 0 ? args[args.indexOf("--out") + 1] : null;
-const feedback = (process.env.FEEDBACK_URL || "").trim();
-if (feedback && !/^(https:\/\/|mailto:)[^\s"'<>]+$/.test(feedback)) throw new Error("FEEDBACK_URL doit être une adresse https:// ou mailto: sans espace");
 const src = readFileSync(join(here, "../maquette/Main.dc.html"), "utf8");
 const runtime = readFileSync(join(here, "runtime.js"), "utf8");
 
@@ -24,8 +18,7 @@ const props = {};
 for (const [k, v] of Object.entries(defs)) if (v && typeof v === "object" && "default" in v) props[k] = v.default;
 props.startZone = 0; // la page s'ouvre toujours sur l'entrée (FR-38)
 let logic = sc[2];
-const noteText = testMode ? "Version de test, aucune commande réelle · données simulées" : "Maquette de démonstration · données simulées · aucune commande réelle";
-const feedbackLink = testMode && feedback ? ` · <a href="${feedback}" target="_blank" rel="noopener" style="color:#12294D;font-weight:700;margin-left:6px">Donner mon avis</a>` : "";
+const noteText = "Maquette de démonstration · données simulées · aucune commande réelle";
 const json = (s) => JSON.stringify(s).replace(/</g, "\\u003c");
 
 const html = `<!doctype html>
@@ -43,7 +36,7 @@ html,body{margin:0;height:100%;background:#E9E2D2;overflow:hidden}
 </head>
 <body>
 <div id="stage"></div>
-<div id="note">${noteText}${feedbackLink}</div>
+<div id="note">${noteText}</div>
 <script>${runtime}</script>
 <script>
 (function () {

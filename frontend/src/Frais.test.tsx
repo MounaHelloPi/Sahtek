@@ -102,7 +102,7 @@ describe('rayon frigo et chariot', () => {
 
   it('le chariot totalise les plats sans emballage, puis la caisse y ajoute la livraison une fois', async () => {
     const order = vi.fn((body: Record<string, unknown>) =>
-      json({ orderId: 'abcd1234-0000-0000-0000-000000000000', total: 29.5, mode: body.mode, address: body.address, estimatedMinutes: 30, deliveryFee: 4, boxes: [], cart: { lines: [{ quantity: 2 }] } }, 201),
+      json({ orderId: 'abcd1234-0000-0000-0000-000000000000', total: 25.5, mode: body.mode, address: body.address, estimatedMinutes: 30, deliveryFee: 4, boxes: [], cart: { lines: [{ name: 'Poulet mariné', quantity: 1, total: 12.5 }, { name: 'Merguez', quantity: 1, total: 9 }], items: 21.5, delivery: 4, subtotal: 25.5 } }, 201),
     );
     const user = await ouvrir(order);
     await user.click(await screen.findByRole('button', { name: /Ajouter au chariot : Poulet mariné/ }));
@@ -123,6 +123,9 @@ describe('rayon frigo et chariot', () => {
     await user.type(screen.getByLabelText(/Ton téléphone/), '20123456');
     await user.click(screen.getByRole('button', { name: 'Payer 25,50 DT (démo)' }));
     expect(await screen.findByRole('heading', { name: 'Merci, c’est parti en cuisine' })).toBeInTheDocument();
+    // Frais seulement : plats + livraison = total.
+    const detail = screen.getByRole('group', { name: 'Détail du total' });
+    expect(detail).toHaveTextContent('Prêt à cuisiner21,50 DTPoulet mariné ×112,50 DTMerguez ×19,00 DTLivraison4,00 DTTotal25,50 DT');
     expect(order).toHaveBeenCalledWith({
       mode: 'DELIVERY',
       address: 'Bureau 3',

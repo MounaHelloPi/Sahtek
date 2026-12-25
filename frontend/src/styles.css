@@ -1439,6 +1439,24 @@ body:has(.ghost) {
   font-size: 14px;
 }
 
+.who-pays small {
+  margin-left: 6px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--ink-soft);
+}
+
+.who-pays__meal {
+  padding-left: 14px;
+}
+
+.who-pays__total {
+  margin-top: 2px;
+  padding-top: 8px;
+  border-top: 2px solid var(--ink);
+  font-size: 16px;
+}
+
 /* Le tapis part vers la caisse, les lampes se balancent une fois (FR-36, FR-46c) */
 .floor--running .kbox {
   animation: toCaisse 0.95s ease-in forwards;

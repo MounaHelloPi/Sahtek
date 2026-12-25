@@ -92,9 +92,10 @@ export interface OrderConfirmation {
   address: string;
   estimatedMinutes: number;
   deliveryFee: number;
-  boxes: { name: string; subtotal: number }[];
-  /** Nombre d'articles du chariot, 0 s'il n'y en a pas. */
-  cartItems: number;
+  /** Sous-total de chaque boîte, emballage et part de livraison compris. */
+  boxes: { name: string; delivery: number; subtotal: number }[];
+  /** Plats prêts à cuire de la commande (absent s'il n'y en a pas) ; `delivery` : la livraison si aucune boîte ne la porte. */
+  cart?: { lines: { name: string; quantity: number; total: number }[]; items: number; delivery: number };
 }
 
 /** Échec d'une commande : `portionId` est renseigné quand une portion vient de s'épuiser (409). */
@@ -140,10 +141,18 @@ export async function placeOrder(payload: OrderPayload): Promise<OrderConfirmati
     estimatedMinutes: Number(body.estimatedMinutes),
     deliveryFee: Number(body.deliveryFee),
     boxes: Array.isArray(body.boxes)
-      ? body.boxes.map((b: { name?: unknown; subtotal?: unknown }) => ({ name: String(b.name ?? ''), subtotal: Number(b.subtotal) }))
+      ? body.boxes.map((b: Record<string, unknown>) => ({ name: String(b.name ?? ''), delivery: Number(b.delivery ?? 0), subtotal: Number(b.subtotal) }))
       : [],
-    cartItems: Array.isArray(body.cart && (body.cart as { lines?: unknown }).lines)
-      ? ((body.cart as { lines: { quantity?: unknown }[] }).lines).reduce((n, l) => n + Number(l.quantity ?? 0), 0)
-      : 0,
+    cart: orderedCart(body.cart),
+  };
+}
+
+function orderedCart(raw: unknown): OrderConfirmation['cart'] {
+  const cart = raw as { lines?: Record<string, unknown>[]; items?: unknown; delivery?: unknown } | null | undefined;
+  if (!cart || !Array.isArray(cart.lines) || cart.lines.length === 0) return undefined;
+  return {
+    lines: cart.lines.map((l) => ({ name: String(l.name ?? ''), quantity: Number(l.quantity ?? 0), total: Number(l.total ?? 0) })),
+    items: Number(cart.items ?? 0),
+    delivery: Number(cart.delivery ?? 0),
   };
 }

@@ -1,5 +1,5 @@
 /**
- * Repas préparés « prêts à cuire » (2e vitrine) et chariot. Le chariot est facturé sans emballage ; la livraison
+ * Prêt à cuisiner « prêts à cuire » (2e vitrine) et chariot. Le chariot est facturé sans emballage ; la livraison
  * est comptée une seule fois pour toute la commande (portée par les boîtes, ou par le chariot s'il n'y a aucune
  * boîte). Même calcul en millimes que le serveur, qui fait foi. Plats, prix et durées : valeurs simulées.
  * Aucun stock n'existe côté client : un plat est disponible ou « Bientôt de retour » (CLAUDE.md règle 8).

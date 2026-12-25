@@ -204,7 +204,7 @@ export function Village({ walking, walkTo = 'cuites', onEnter, onEnterFrais, com
               className="v-dest"
               role="button"
               tabIndex={walking ? -1 : 0}
-              aria-label="Repas préparés, prêts à cuire : aller au rayon frais"
+              aria-label="Prêt à cuisiner, prêts à cuire : aller au rayon frais"
               aria-disabled={walking || undefined}
               onClick={onEnterFrais}
               onKeyDown={(e) => {
@@ -243,7 +243,7 @@ export function Village({ walking, walkTo = 'cuites', onEnter, onEnterFrais, com
                   <g className="v-couf v-couf--3"><use href="#vil-couffin" x="228" y="426" /></g>
                   <g className="v-sign">
                     <rect x="46" y="318" width="198" height="40" rx="9" fill="#fff" stroke="#5F8460" strokeWidth="3" />
-                    <text x="145" y="338" textAnchor="middle" fontSize="18" fontWeight="700" fill="#476848">Repas préparés</text>
+                    <text x="145" y="338" textAnchor="middle" fontSize="18" fontWeight="700" fill="#476848">Prêt à cuisiner</text>
                     <text x="145" y="353" textAnchor="middle" fontSize="11.5" fill="#476848">prêts à cuire</text>
                   </g>
                   <g className="v-cta">
@@ -280,7 +280,7 @@ export function Village({ walking, walkTo = 'cuites', onEnter, onEnterFrais, com
             <small>compose ton plateau</small>
           </button>
           <button type="button" className="village__choice village__choice--green" onClick={onEnterFrais} disabled={walking}>
-            Repas préparés
+            Prêt à cuisiner
             <small>prêts à cuire</small>
           </button>
         </div>

@@ -30,7 +30,7 @@ async function ouvrir(order?: (body: Record<string, unknown>) => Response) {
   stubApi({ catalog: [], readyMeals: frais, order });
   const user = userEvent.setup();
   render(<App start="vitrine" />);
-  await user.click(await screen.findByRole('button', { name: 'Repas préparés' }));
+  await user.click(await screen.findByRole('button', { name: 'Prêt à cuisiner' }));
   return user;
 }
 
@@ -77,7 +77,7 @@ describe('rayon frigo et chariot', () => {
     stubApi({ catalog: [], readyMeals: dense });
     const user = userEvent.setup();
     render(<App start="vitrine" />);
-    await user.click(await screen.findByRole('button', { name: 'Repas préparés' }));
+    await user.click(await screen.findByRole('button', { name: 'Prêt à cuisiner' }));
     const next = await screen.findByRole('button', { name: 'Rayon suivant : Soupes' });
     await user.click(next);
     const rayons = within(screen.getByRole('navigation', { name: 'Rayons du frigo' }));
@@ -117,7 +117,7 @@ describe('rayon frigo et chariot', () => {
       phone: '20123456',
     });
     await user.click(screen.getByRole('button', { name: 'Nouvelle commande' }));
-    expect(screen.getByRole('button', { name: 'Repas préparés' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Prêt à cuisiner' })).toBeInTheDocument();
   });
 
   it('la position n’est demandée qu’au clic, et un refus laisse écrire l’adresse', async () => {

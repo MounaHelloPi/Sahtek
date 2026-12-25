@@ -453,14 +453,14 @@ export function Frigo({ load, onRetry, onAdd, getTarget, onScrollX }: Props) {
 
   if (load.state === 'loading') {
     return (
-      <section className="fz-frigo" aria-label="Repas préparés">
+      <section className="fz-frigo" aria-label="Prêt à cuisiner">
         <p className="fz-status" role="status">Ouverture du rayon frais…</p>
       </section>
     );
   }
   if (load.state === 'error') {
     return (
-      <section className="fz-frigo" aria-label="Repas préparés">
+      <section className="fz-frigo" aria-label="Prêt à cuisiner">
         <p className="fz-status" role="alert">Le rayon frais ne répond pas pour l’instant.</p>
         <button type="button" className="button" onClick={onRetry}>Réessayer</button>
       </section>
@@ -478,7 +478,7 @@ export function Frigo({ load, onRetry, onAdd, getTarget, onScrollX }: Props) {
   return (
     <section className="fz-frigo" aria-labelledby="frigo-title">
       <div className="fz-head">
-        <h2 id="frigo-title">Repas préparés <small>prêts à cuire</small></h2>
+        <h2 id="frigo-title">Prêt à cuisiner <small>prêts à cuire</small></h2>
         <p className="fz-lead">
           <span className="fz-lead__full">Des sachets crus ou à réchauffer : tu termines la cuisson chez toi. Plats, prix et durées d’exemple (démo, données simulées).</span>
           <span className="fz-lead__short">Sachets crus ou à réchauffer : tu finis la cuisson chez toi.</span>

@@ -546,7 +546,7 @@ export function App({ start = 'entree' }: AppProps) {
           <div className="banner">
             <p className="banner__text" role="status">
               <i aria-hidden="true" />
-              <span>{bannerNote || etaText || (load.state === 'error' ? 'Restaurant injoignable pour l’instant' : 'Cuisine ouverte')}</span>
+              <span>{bannerNote || etaText || (load.state === 'error' ? 'Restaurant injoignable pour l’instant' : 'Resto ouvert')}</span>
             </p>
           </div>
           <p className="simulated">

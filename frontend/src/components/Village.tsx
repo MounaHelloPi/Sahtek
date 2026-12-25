@@ -1,7 +1,7 @@
 import type { PointerEvent } from 'react';
 
-const TERRA = '#A9532F';
-const TERRA_DARK = '#7d3a1f';
+const TERRA = '#B65B35';
+const TERRA_DARK = '#8a4426';
 
 /** Arche en plein cintre : base y0, départ de la voûte ys, largeur w. */
 const arch = (cx: number, w: number, y0: number, ys: number) =>

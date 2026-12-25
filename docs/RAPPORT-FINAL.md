@@ -79,7 +79,7 @@ Limites : le faux fournisseur répond juste sur 80 % des formes éloignées, c'e
 
 ## 5. Ce qui manque ou reste à valider
 
-- **Boutique prête à cuire, à terminer** : mise en page mobile du rayon frais en cours de validation par Mouna ; « chariot unique côté cuit » codé mais non fusionné (à discuter) ; pas de rayon poissons, de glisser-déposer du frigo ni de réglage des plats en backoffice ; **pas essayée en vrai navigateur par un test automatique de bout en bout**. Les 25 plats, prix et durées sont des valeurs simulées.
+- **Boutique prête à cuire, à terminer** : mise en page mobile du rayon frais en cours de validation par Mouna ; « chariot unique côté cuit » codé mais non fusionné (à discuter) ; pas de rayon poissons, de glisser-déposer du frigo ni de réglage des plats en backoffice ; **pas essayée dans un vrai navigateur à la fusion**. Les 25 plats, prix et durées sont des valeurs simulées.
 - **Valeurs des 27 portions ajoutées** (stock, seuils, lots, délais) : non validées. Le rapport actuel les inclut avec des valeurs par défaut ; à régénérer après validation.
 - **En ligne mais en démo** : comptes de démo à retirer (profil `production`), `SAHTEK_ADMIN_PIN` à choisir, offres gratuites avec veille du serveur.
 - Numéro de téléphone fictif à remplacer avant la livraison.

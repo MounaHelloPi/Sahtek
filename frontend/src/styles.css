@@ -2812,8 +2812,8 @@ body:has(.ghost) {
 }
 
 /* La caméra avance vers la maison choisie : bleue à gauche (27 %), verte à droite (73 %). */
-.village__stage--to-cuites { transform-origin: 27% 82%; }
-.village__stage--to-frais { transform-origin: 73% 82%; }
+.village__stage--to-cuites { transform-origin: 25% 82%; }
+.village__stage--to-frais { transform-origin: 75% 82%; }
 
 .village__art {
   display: block;
@@ -2867,8 +2867,6 @@ body:has(.ghost) {
 .v-focus { fill: none; stroke: #f2b705; stroke-width: 6; stroke-dasharray: 14 8; opacity: 0; }
 .v-dest:focus-visible .v-focus { opacity: 1; }
 
-.v-bld { transition: transform 0.35s ease; }
-.v-dest:hover .v-bld, .v-dest:focus-visible .v-bld { transform: translateY(-5px); }
 .v-leaf { transform-box: fill-box; transform-origin: 0 50%; transition: transform 0.5s ease; }
 .v-dest:hover .v-leaf, .v-dest:focus-visible .v-leaf { transform: scaleX(0.12); }
 .v-inner { fill: #12395f; transition: fill 0.5s; }
@@ -2953,8 +2951,8 @@ body:has(.ghost) {
   font-weight: 500;
 }
 
+.village__choice--terra { background: #e3a72f; color: #12294d; }
 .village__choice--blue { background: #1f5fa8; }
-.village__choice--green { background: #476848; }
 
 
 .page--mobile .village {
@@ -2965,12 +2963,20 @@ body:has(.ghost) {
 .v-raised {
   filter: drop-shadow(0 7px 5px rgba(18, 41, 77, 0.38)) drop-shadow(5px 0 0 rgba(18, 41, 77, 0.1));
 }
-.v-dest:hover .v-raised, .v-dest:focus-visible .v-raised {
-  filter: drop-shadow(0 12px 8px rgba(18, 41, 77, 0.42));
-}
+.v-pig { transform-box: fill-box; transform-origin: 50% 100%; }
+.v-flag { transform-box: fill-box; transform-origin: 0 50%; }
 @media (prefers-reduced-motion: no-preference) {
   .v-cta { animation: vCta 2.4s ease-in-out infinite; }
+  .v-pig { animation: vPig 6s ease-in-out infinite; }
+  .v-pig--2 { animation-delay: -2.5s; }
+  .v-flag { animation: vFlag 3s ease-in-out infinite; }
 }
+@keyframes vPig {
+  0%, 70%, 100% { transform: rotate(0); }
+  78%, 92% { transform: rotate(14deg) translateY(1px); }
+  86% { transform: rotate(0); }
+}
+@keyframes vFlag { 50% { transform: scaleX(0.82) skewY(6deg); } }
 @keyframes vCta { 50% { transform: translateY(-4px); } }
 
 /* Récapitulatif dans la colonne de droite, sous le bloc « te joindre et te livrer » (maquette validée). */

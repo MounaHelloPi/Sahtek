@@ -1,4 +1,6 @@
+import { useEffect, useState } from 'react';
 import type { Zone } from './ZoneBar';
+import type { Shop } from './ShopSwitch';
 
 const TABS: { zone: Zone; name: string; icon: string }[] = [
   {
@@ -17,14 +19,47 @@ interface Props {
   /** Portions dans le plateau : pastille sur « Caisse » (nombre, jamais de stock). */
   portions: number;
   onPick: (zone: Zone) => void;
+  /** Boutique affichée dans la vitrine, et choix d'une autre : « Vitrine » propose Portions cuites ou Repas préparés. */
+  shop?: Shop;
+  onPickShop?: (shop: Shop) => void;
 }
 
 /**
  * Onglets du bas (< 600 px, FR-1a) : le pouce choisit la zone. Chaque onglet a un libellé écrit ;
  * l'onglet de la zone affichée est marqué « page » et souligné, pas seulement coloré.
  */
-export function ZoneTabs({ zone, disabled, portions, onPick }: Props) {
+export function ZoneTabs({ zone, disabled, portions, onPick, shop, onPickShop }: Props) {
+  const [choosing, setChoosing] = useState(false);
+  useEffect(() => {
+    if (!choosing) return;
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && setChoosing(false);
+    document.addEventListener('keydown', onKey);
+    return () => document.removeEventListener('keydown', onKey);
+  }, [choosing]);
+  const pickShop = (next: Shop) => {
+    setChoosing(false);
+    onPickShop?.(next);
+    if (zone !== 'vitrine') onPick('vitrine');
+  };
   return (
+    <>
+      {choosing && (
+        <>
+          <button type="button" className="shop-pop__scrim" aria-label="Fermer le choix de vitrine" onClick={() => setChoosing(false)} />
+          <div className="shop-pop" role="group" aria-label="Choisir la vitrine">
+            <button type="button" aria-current={shop === 'cuites' ? 'true' : undefined} onClick={() => pickShop('cuites')}>
+              <b>Portions cuites</b>
+              <span>Compose tes boîtes</span>
+              {shop === 'cuites' && <i>Affichée</i>}
+            </button>
+            <button type="button" aria-current={shop === 'frais' ? 'true' : undefined} onClick={() => pickShop('frais')}>
+              <b>Repas préparés</b>
+              <span>Frais, prêts à cuire</span>
+              {shop === 'frais' && <i>Affichée</i>}
+            </button>
+          </div>
+        </>
+      )}
     <nav className="tabs-bottom" aria-label="Zones du resto">
       {TABS.map(({ zone: id, name, icon }) => {
         const reason = disabled[id];
@@ -37,8 +72,14 @@ export function ZoneTabs({ zone, disabled, portions, onPick }: Props) {
             aria-disabled={reason ? 'true' : undefined}
             aria-label={count > 0 ? `${name}, ${count} ${count > 1 ? 'portions' : 'portion'}` : name}
             title={reason}
+            aria-expanded={id === 'vitrine' && onPickShop ? choosing : undefined}
             onClick={() => {
-              if (!reason && id !== zone) onPick(id);
+              if (reason) return;
+              if (id === 'vitrine' && onPickShop) {
+                setChoosing((open) => !open);
+                return;
+              }
+              if (id !== zone) onPick(id);
             }}
           >
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
@@ -54,5 +95,6 @@ export function ZoneTabs({ zone, disabled, portions, onPick }: Props) {
         );
       })}
     </nav>
+    </>
   );
 }

@@ -2092,7 +2092,7 @@ body:has(.ghost) {
   gap: 4px 8px;
   margin: 0;
   padding: 8px 12px 4px;
-  background: linear-gradient(#fbf8f1 85%, rgba(251, 248, 241, 0));
+  background: #fbf8f1;
 }
 
 .page--mobile .tabs {
@@ -2989,3 +2989,15 @@ body:has(.ghost) {
   font-family: 'Outfit', sans-serif;
   font-size: 17px;
 }
+
+/* Téléphone : les catégories se suivent sur une page ; un titre par catégorie, la barre d'onglets reste fixe. */
+.page--mobile .vitrine__cat { margin: 0 0 8px; }
+.page--mobile .vitrine__cat-title { margin: 8px 12px 0; font-size: 15px; letter-spacing: .02em; color: var(--ink); }
+
+/* Téléphone : « Vitrine » ouvre le choix entre portions cuites et repas préparés, au-dessus du menu du bas. */
+.shop-pop__scrim { position: fixed; inset: 0; z-index: 38; border: 0; background: rgba(20, 30, 55, 0.35); }
+.shop-pop { position: fixed; left: 12px; right: 12px; bottom: calc(var(--nav-h) + env(safe-area-inset-bottom) + 10px); z-index: 39; display: grid; gap: 8px; padding: 10px; border: 1px solid var(--line); border-radius: 16px; background: #ffffff; box-shadow: 0 10px 30px rgba(20, 30, 55, 0.25); }
+.shop-pop button { position: relative; display: grid; gap: 2px; min-height: 56px; padding: 10px 14px; border: 1px solid var(--line); border-radius: 12px; background: #fbf8f1; color: var(--ink); text-align: left; font: inherit; }
+.shop-pop button span { font-size: 13px; color: var(--ink-soft); }
+.shop-pop button[aria-current='true'] { border-color: var(--accent); background: #eaf0fb; }
+.shop-pop button i { position: absolute; right: 12px; top: 50%; transform: translateY(-50%); font-style: normal; font-size: 12px; font-weight: 700; color: var(--accent); }

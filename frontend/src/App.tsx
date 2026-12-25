@@ -666,6 +666,7 @@ export function App({ start = 'entree' }: AppProps) {
                   max={fraisLoad.state === 'ready' ? fraisLoad.data.maxItemsInCart : DEFAULT_MAX_CART}
                   arrivingId={flight?.to === 'cart' ? flight.boxId : null}
                   boxActions={wide ? boxActions : undefined}
+                  otherShop={{ label: 'Voir Prêt à cuisiner', onGo: () => setShop('frais') }}
                   open={false}
                   onClose={() => undefined}
                   onIncrement={(id) => setCart((c) => addMeal(c, id))}
@@ -693,6 +694,7 @@ export function App({ start = 'entree' }: AppProps) {
                 onCheckout={showCaisse}
                 active={zone === 'vitrine'}
                 boxActions={wide ? boxActions : undefined}
+                onOtherShop={mobile ? undefined : () => setShop('cuites')}
               />
               )}
               </div>

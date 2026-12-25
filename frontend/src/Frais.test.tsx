@@ -178,4 +178,12 @@ describe('rayon frigo et chariot', () => {
     expect(screen.getByRole('textbox', { name: 'Où livrer ?' })).toHaveValue('Ma position : 36.80000, 10.10000');
   });
 
+  it('sous « Commander ce chariot », un bouton mène à l’autre vitrine et garde le chariot', async () => {
+    const user = await ouvrir();
+    await user.click(await screen.findByRole('button', { name: /Ajouter au chariot : Poulet mariné/ }));
+    await user.click(screen.getByRole('button', { name: 'Voir Portions cuites' }));
+    await user.click(await screen.findByRole('button', { name: 'Voir Prêt à cuisiner' }));
+    expect(await screen.findByRole('button', { name: 'Voir Portions cuites' })).toBeInTheDocument();
+    expect(screen.getByText('1 sachet sur 12 dans ce chariot')).toBeInTheDocument();
+  });
 });

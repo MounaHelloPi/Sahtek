@@ -42,6 +42,8 @@ interface Props {
   arrivingId?: number | null;
   /** Actions sur une boîte du chariot ; absentes, les boîtes sont seulement listées. */
   boxActions?: BoxActions;
+  /** Passage à l'autre vitrine, sous « Commander ce chariot » ; le chariot garde son contenu. */
+  otherShop?: { label: string; onGo: () => void };
 }
 
 export interface BoxActions {
@@ -113,7 +115,7 @@ function Trolley({ lines, max, boxes, arrivingId, openId, onPick }: TrolleyProps
  * Chariot du rayon frais (maquette validée) : sachets choisis, quantités, total. Aucune quantité en stock n'est
  * connue ici. « Commander ce chariot » mène à la caisse unique, où le chariot s'ajoute aux boîtes (sans emballage).
  */
-export const Chariot = forwardRef<HTMLElement, Props>(function Chariot({ lines, boxes = [], total, max, onIncrement, onDecrement, onCheckout, busy = false, open, onClose, arrivingId = null, boxActions }, ref) {
+export const Chariot = forwardRef<HTMLElement, Props>(function Chariot({ lines, boxes = [], total, max, onIncrement, onDecrement, onCheckout, busy = false, open, onClose, arrivingId = null, boxActions, otherShop }, ref) {
   const count = lines.reduce((n, l) => n + l.quantity, 0);
   const full = count >= max;
   const boxesTotal = boxes.reduce((n, b) => n + b.subtotal, 0);
@@ -168,6 +170,7 @@ export const Chariot = forwardRef<HTMLElement, Props>(function Chariot({ lines, 
         <div className="fz-big"><span>Total</span><span>{formatPrice(grand)}</span></div>
       </div>
       <button type="button" className="fz-go" disabled={nothing || busy} onClick={onCheckout}>Commander ce chariot</button>
+      {otherShop && <button type="button" className="fz-other" disabled={busy} onClick={otherShop.onGo}>{otherShop.label}</button>}
       <p className="fz-fine">Sachets crus : conservation et durée indiquées sur chaque fiche. Le client ne voit jamais les quantités : un plat est disponible ou « Bientôt de retour ».</p>
     </aside>
   );

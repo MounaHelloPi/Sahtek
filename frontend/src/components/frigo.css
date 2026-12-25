@@ -292,3 +292,6 @@ dialog.mappick::backdrop { background: rgba(18, 41, 77, .5); }
 .cart-box__back { border: 2px solid var(--navy); background: #fff; color: var(--navy); }
 .cart-box button:focus-visible, .cart-box input:focus-visible { outline: 3px solid var(--navy); outline-offset: 2px; }
 @media (prefers-reduced-motion: reduce) { .fz-lines li.cart-box { animation: none; } }
+.fz-other { width: 100%; min-height: 44px; margin-top: 8px; border: 2px solid var(--blue); border-radius: 12px; background: #fff; color: var(--blue); font: inherit; font-size: 14px; font-weight: 700; cursor: pointer; }
+.fz-other:hover { background: var(--sky); }
+.fz-other:focus-visible { outline: 3px solid var(--navy); outline-offset: 2px; }

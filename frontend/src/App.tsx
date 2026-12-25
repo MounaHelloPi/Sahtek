@@ -546,20 +546,6 @@ export function App({ start = 'entree' }: AppProps) {
               <>
               {!mobile && <ZoneHotspot target="caisse" disabled={zoneLocks.caisse} onPick={pickZone} />}
               <div className={mobile ? undefined : 'cuites-layout fz-wrap'}>
-              {!mobile && load.state === 'ready' && (
-                <Chariot
-                  lines={chariotPrice.lines}
-                  boxes={chariotBoxes}
-                  total={chariotPrice.items}
-                  max={fraisLoad.state === 'ready' ? fraisLoad.data.maxItemsInCart : DEFAULT_MAX_CART}
-                  open={false}
-                  onClose={() => undefined}
-                  onIncrement={(id) => setCart((c) => addMeal(c, id))}
-                  onDecrement={(id) => setCart((c) => decrementMeal(c, id))}
-                  onCheckout={flow.goCaisse}
-                  busy={flow.running}
-                />
-              )}
               <div className="fz-main">
               <Vitrine
                 load={load}
@@ -601,6 +587,20 @@ export function App({ start = 'entree' }: AppProps) {
                 </div>
               )}
               </div>
+              {!mobile && load.state === 'ready' && (
+                <Chariot
+                  lines={chariotPrice.lines}
+                  boxes={chariotBoxes}
+                  total={chariotPrice.items}
+                  max={fraisLoad.state === 'ready' ? fraisLoad.data.maxItemsInCart : DEFAULT_MAX_CART}
+                  open={false}
+                  onClose={() => undefined}
+                  onIncrement={(id) => setCart((c) => addMeal(c, id))}
+                  onDecrement={(id) => setCart((c) => decrementMeal(c, id))}
+                  onCheckout={flow.goCaisse}
+                  busy={flow.running}
+                />
+              )}
               </div>
               </>
               ) : (

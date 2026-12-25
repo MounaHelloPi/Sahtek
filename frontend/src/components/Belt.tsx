@@ -10,7 +10,7 @@ interface Props {
 
 /**
  * Tapis roulant en carreaux crème à motif bleu (FR-36, FR-46b), avec la pile à gauche. Il reste immobile
- * pendant le choix et ne roule qu'au clic sur « Commander ce chariot » (dans le chariot, à gauche côté portions cuites).
+ * pendant le choix et ne roule qu'au clic sur « Commander ce chariot » (dans le chariot, à droite).
  * Pas de total sur le tapis : le total est dans le chariot.
  */
 export function Belt({ pile, boxes, running }: Props) {

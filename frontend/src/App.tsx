@@ -680,6 +680,8 @@ export function App({ start = 'entree' }: AppProps) {
           disabled={zoneLocks}
           portions={portionsInTray + articles}
           onPick={pickZone}
+          shop={shop}
+          onPickShop={setShop}
         />
       )}
       {mobile && undo && (

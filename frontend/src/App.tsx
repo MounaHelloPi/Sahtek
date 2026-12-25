@@ -10,7 +10,6 @@ import { SamiSuggestion } from './components/SamiSuggestion';
 import { otherShopSuggestion } from './suggest';
 import { Chariot } from './components/Chariot';
 import { ShopFrais } from './components/ShopFrais';
-import { ShopSwitch, type Shop } from './components/ShopSwitch';
 import { DragGhost } from './components/DragGhost';
 import { EdgeArrows } from './components/EdgeArrows';
 import { Village } from './components/Village';
@@ -26,7 +25,7 @@ import { SamiChat } from './components/SamiChat';
 import { applySamiActions } from './sami';
 import { UndoBar } from './components/UndoBar';
 import { Vitrine } from './components/Vitrine';
-import { ZoneBar, type Zone } from './components/ZoneBar';
+import { ZoneBar, type Shop, type Zone } from './components/ZoneBar';
 import { ZoneHotspot } from './components/ZoneHotspot';
 import { etaLabel, priceTray, totalLabel } from './checkout';
 import { useCatalog } from './hooks/useCatalog';
@@ -498,7 +497,16 @@ export function App({ start = 'entree' }: AppProps) {
             <h1>Sahtek</h1>
           </div>
         </div>
-        <ZoneBar zone={zone} disabled={zoneLocks} onPick={pickZone} />
+        <ZoneBar
+          zone={zone}
+          shop={shop}
+          disabled={zoneLocks}
+          onPick={(target, nextShop) => {
+            if (walking) return;
+            if (nextShop) setShop(nextShop);
+            if (target !== zone) pickZone(target);
+          }}
+        />
         <div className="topbar__info">
           <PhoneLink phone={phone} />
           {etaText && <p className="eta">{etaText}</p>}
@@ -541,7 +549,6 @@ export function App({ start = 'entree' }: AppProps) {
             >
               <div className="zone-panel__scroll">
               {!mobile && <Decor sway={sway} />}
-              {entered && !mobile && <ShopSwitch shop={shop} onPick={setShop} />}
               {shop === 'cuites' ? (
               <>
               {!mobile && <ZoneHotspot target="caisse" disabled={zoneLocks.caisse} onPick={pickZone} />}
@@ -786,9 +793,9 @@ export function App({ start = 'entree' }: AppProps) {
 
 /** Lampes et vases bleus au mur, comme dans la scène de la maquette. Décoratif. */
 function Decor({ sway }: { sway: boolean }) {
-  // Bande basse (56 px) : les objets laissent libres le sélecteur de vitrine, au centre, et « Caisse », à droite.
-  const vases = [120, 215, 405];
-  const lamps = [310, 875];
+  // Bande basse (56 px) : les objets laissent « Caisse » libre, à droite.
+  const vases = [120, 215, 480, 790];
+  const lamps = [340, 640, 890];
   return (
     <svg className="decor" viewBox="0 0 1280 56" preserveAspectRatio="xMidYMin meet" aria-hidden="true">
       <defs>
@@ -798,13 +805,13 @@ function Decor({ sway }: { sway: boolean }) {
         </radialGradient>
       </defs>
       {vases.map((x) => (
-        <g key={x} transform={`translate(${x} 48) scale(.8)`}>
+        <g key={x} className={x > 700 ? 'decor__right' : undefined} transform={`translate(${x} 48) scale(.8)`}>
           <path d="M-12 0 C-22 -14 -16 -30 -6 -36 V-44 H6 V-36 C16 -30 22 -14 12 0Z" fill="#1F4E9C" />
           <path d="M-15 -16 H15" stroke="#FFFFFF" strokeWidth="3" opacity=".7" />
         </g>
       ))}
       {lamps.map((x) => (
-        <g key={x} className={x > 640 ? 'decor__right' : undefined} transform={`translate(${x} 12) scale(.8)`}>
+        <g key={x} className={x > 700 ? 'decor__right' : undefined} transform={`translate(${x} 12) scale(.8)`}>
           <g className={sway ? 'lamp lamp--sway' : 'lamp'}>
             <line x1="0" y1="-40" x2="0" y2="0" stroke="#7A5A2E" strokeWidth="2" />
             <circle cx="0" cy="40" r="96" fill="url(#glow)" />

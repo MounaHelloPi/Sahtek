@@ -23,7 +23,7 @@ describe('chat de Sami sur grand écran (FR-37, FR-46f)', () => {
     expect(screen.getByRole('textbox', { name: 'Décris ta commande' })).toBeInTheDocument();
     const zones = screen.getByRole('group', { name: 'Zone du resto' });
     await user.click(within(zones).getByRole('button', { name: /Entrée/ }));
-    await user.click(within(zones).getByRole('button', { name: /Vitrine/ }));
+    await user.click(within(zones).getByRole('button', { name: 'Portions cuites' }));
     expect(screen.queryByRole('textbox', { name: 'Décris ta commande' })).not.toBeInTheDocument();
   });
 

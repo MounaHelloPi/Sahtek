@@ -522,7 +522,7 @@ export function App({ start = 'entree' }: AppProps) {
             >
               <div className="zone-panel__scroll">
               {!mobile && <Decor sway={sway} />}
-              {entered && <ShopSwitch shop={shop} onPick={setShop} />}
+              {entered && !mobile && <ShopSwitch shop={shop} onPick={setShop} />}
               {shop === 'cuites' ? (
               <>
               {!mobile && <ZoneHotspot target="caisse" disabled={zoneLocks.caisse} onPick={pickZone} />}

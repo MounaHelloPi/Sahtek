@@ -3001,3 +3001,8 @@ body:has(.ghost) {
 .shop-pop button span { font-size: 13px; color: var(--ink-soft); }
 .shop-pop button[aria-current='true'] { border-color: var(--accent); background: #eaf0fb; }
 .shop-pop button i { position: absolute; right: 12px; top: 50%; transform: translateY(-50%); font-style: normal; font-size: 12px; font-weight: 700; color: var(--accent); }
+
+/* Vitrines (grand écran) : les flèches de bord se posent entre les lampes et le chariot, pour ne pas le toucher. */
+@media (min-width: 900px) {
+  .edge-arrow[data-zone='vitrine'] { top: 92px; }
+}

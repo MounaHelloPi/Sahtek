@@ -23,8 +23,8 @@ export function EdgeArrows({ zone, disabled, onPick }: Props) {
   const next = index < ORDER.length - 1 ? ORDER[index + 1] : null;
   return (
     <>
-      {prev && <Arrow side="prev" target={prev} disabled={disabled[prev.zone]} onPick={onPick} />}
-      {next && <Arrow side="next" target={next} disabled={disabled[next.zone]} onPick={onPick} />}
+      {prev && <Arrow zoneNow={zone} side="prev" target={prev} disabled={disabled[prev.zone]} onPick={onPick} />}
+      {next && <Arrow zoneNow={zone} side="next" target={next} disabled={disabled[next.zone]} onPick={onPick} />}
     </>
   );
 }
@@ -34,7 +34,9 @@ function Arrow({
   target,
   disabled,
   onPick,
+  zoneNow,
 }: {
+  zoneNow: Zone;
   side: 'prev' | 'next';
   target: { zone: Zone; name: string };
   disabled?: string;
@@ -45,6 +47,7 @@ function Arrow({
     <button
       type="button"
       className={`edge-arrow edge-arrow--${side}`}
+      data-zone={zoneNow}
       aria-label={label}
       aria-disabled={disabled ? 'true' : undefined}
       title={disabled ?? label}

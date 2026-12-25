@@ -1,6 +1,6 @@
 /* Rayon frigo ouvert (2e vitrine), repris de la maquette validée : mêmes couleurs que les portions cuites
    (bleu marine, bleu, crème, or). Classes préfixées « fz- » pour ne rien heurter dans le reste de l'appli. */
-.shop-frais, .fz-portal, .fz-fly, .fz-spk, dialog.fz-det {
+.shop-frais, .cuites-layout, .fz-portal, .fz-fly, .fz-spk, dialog.fz-det {
   --navy: #12294d; --blue: #1f4e9c; --ink2: #4a5a73; --line: #c9d6ea; --sky: #eaf0f9; --sand: #efe7d6;
   --green: #2e6b3f; --amber: #8a5a00; --gold: #f2c14e;
   font-family: 'DM Sans', system-ui, sans-serif;
@@ -256,4 +256,19 @@ dialog.mappick::backdrop { background: rgba(18, 41, 77, .5); }
   .fz-rays { position: sticky; top: 0; z-index: 5; margin: 0 -10px 4px; padding: 6px 10px; background: #fbf8f1; border-bottom: 1px solid var(--line); }
   .fz-sign { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); box-shadow: none; }
   .fz-nav { display: none; }
+}
+/* Portions cuites : le chariot est à gauche (décision de Mouna, 25 déc. 2026), même panneau qu'au rayon frais. */
+.cuites-layout.fz-wrap { max-width: none; padding: 0; grid-template-columns: 310px minmax(0, 1fr); }
+.kbox__actions { display: flex; gap: 6px; align-items: center; }
+.kbox__actions .kbox__edit { width: auto; padding: 0 10px; }
+.kbox__cart { flex: 1; min-height: 36px; padding: 0 8px; border-radius: 10px; border: 2px solid #12294D; background: #F2C14E; color: #12294D; font-weight: 800; font-size: 13px; font-family: inherit; cursor: pointer; }
+.page--mobile .kbox__cart { min-height: 44px; font-size: 14px; }
+.kbox__cart:focus-visible { outline: 3px solid #12294D; outline-offset: 2px; }
+.kbox__carted { flex: 1; text-align: center; font-weight: 800; font-size: 13px; color: #14532d; }
+.fz-boxline .fz-n small { display: block; }
+@media (max-width: 900px) { .cuites-layout.fz-wrap { display: block; } }
+/* Portions cuites avec le chariot à gauche : la vitrine est plus étroite, les onglets passent à la ligne au lieu d'être coupés. */
+@media (min-width: 900px) {
+  .cuites-layout .vitrine__bar { flex-wrap: wrap; row-gap: 6px; }
+  .cuites-layout .tabs { flex-wrap: wrap; row-gap: 6px; overflow: visible; }
 }

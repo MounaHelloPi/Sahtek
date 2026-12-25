@@ -8,6 +8,7 @@ import { Caisse } from './components/Caisse';
 import { Confirmation } from './components/Confirmation';
 import { SamiSuggestion } from './components/SamiSuggestion';
 import { otherShopSuggestion } from './suggest';
+import { Chariot } from './components/Chariot';
 import { ShopFrais } from './components/ShopFrais';
 import { ShopSwitch, type Shop } from './components/ShopSwitch';
 import { DragGhost } from './components/DragGhost';
@@ -53,6 +54,7 @@ import {
   renameBox,
   selectBox,
   takeBox,
+  cartBox,
   type Box,
 } from './tray';
 
@@ -162,10 +164,23 @@ export function App({ start = 'entree' }: AppProps) {
   // Sans les tarifs (serveur muet), on n'affiche que les portions plutôt qu'un total faux.
   // Dans la vitrine, aucun frais de livraison n'est compté ni affiché : il n'apparaît qu'à la caisse (Mouna, 24 déc.).
   const vitrinePrice = settings ? priceTray(tray, priceOf, settings, 'PICKUP') : null;
-  const total = vitrinePrice ? vitrinePrice.total : portionsTotal(tray, priceOf);
+  const traySubtotal = vitrinePrice ? vitrinePrice.total : portionsTotal(tray, priceOf);
   // La livraison est comptée une fois : portée par les boîtes, ou par le chariot s'il n'y a aucune boîte.
   const chariotDelivery = mode === 'DELIVERY' && settings && price && price.boxes.length === 0 ? settings.deliveryFee : 0;
   const chariotPrice = useMemo(() => priceCart(cart, mealsById, chariotDelivery), [cart, mealsById, chariotDelivery]);
+  // Chariot unique : les boîtes de portions cuites et les sachets du rayon frais se paient ensemble (Mouna, 24 déc.).
+  const total = traySubtotal + chariotPrice.items;
+  const chariotBoxes = useMemo(
+    () =>
+      (vitrinePrice?.boxes ?? []).map((b) => ({
+        id: b.box.id,
+        label: boxLabel(tray, b.box.id),
+        portions: portionCount(b.box),
+        subtotal: b.subtotal,
+        carted: b.box.carted === true,
+      })),
+    [vitrinePrice, tray],
+  );
   const [sway, setSway] = useState(false);
   useEffect(() => {
     if (view !== 'caisse') return;
@@ -420,6 +435,10 @@ export function App({ start = 'entree' }: AppProps) {
         onSelect={(b) => apply((t) => selectBox(t, b.id))}
         onRename={(b, name) => apply((t) => renameBox(t, b.id, name))}
         onDelete={(b) => applyUndoable((t) => deleteBox(t, b.id), `${label} supprimée`)}
+        onCart={(b) => {
+          apply((t) => cartBox(t, b.id));
+          setAnnounce(`${label} mise au chariot. Tu peux en commencer une autre.`);
+        }}
       />
     );
   });
@@ -526,6 +545,22 @@ export function App({ start = 'entree' }: AppProps) {
               {shop === 'cuites' ? (
               <>
               {!mobile && <ZoneHotspot target="caisse" disabled={zoneLocks.caisse} onPick={pickZone} />}
+              <div className={mobile ? undefined : 'cuites-layout fz-wrap'}>
+              {!mobile && load.state === 'ready' && (
+                <Chariot
+                  lines={chariotPrice.lines}
+                  boxes={chariotBoxes}
+                  total={chariotPrice.items}
+                  max={fraisLoad.state === 'ready' ? fraisLoad.data.maxItemsInCart : DEFAULT_MAX_CART}
+                  open={false}
+                  onClose={() => undefined}
+                  onIncrement={(id) => setCart((c) => addMeal(c, id))}
+                  onDecrement={(id) => setCart((c) => decrementMeal(c, id))}
+                  onCheckout={flow.goCaisse}
+                  busy={flow.running}
+                />
+              )}
+              <div className="fz-main">
               <Vitrine
                 load={load}
                 onRetry={retry}
@@ -561,20 +596,19 @@ export function App({ start = 'entree' }: AppProps) {
                   <Belt
                     pile={<Pile onTake={take} lifting={lifting} drop={dropState({ kind: 'pile' })} />}
                     boxes={boxes}
-                    total={total}
-                    totalLabel={vitrinePrice ? totalLabel('PICKUP') : 'Total des portions'}
-                    empty={empty}
                     running={flow.running}
-                    onCheckout={flow.goCaisse}
                   />
                 </div>
               )}
+              </div>
+              </div>
               </>
               ) : (
               <ShopFrais
                 load={fraisLoad}
                 onRetry={fraisRetry}
                 lines={chariotPrice.lines}
+                boxes={chariotBoxes}
                 total={chariotPrice.items}
                 max={fraisLoad.state === 'ready' ? fraisLoad.data.maxItemsInCart : DEFAULT_MAX_CART}
                 onAdd={(meal) => {
@@ -694,7 +728,7 @@ export function App({ start = 'entree' }: AppProps) {
           boxes={boxes}
           total={total}
           totalLabel={vitrinePrice ? totalLabel('PICKUP') : 'Total des portions'}
-          empty={empty}
+          empty={empty && cartEmpty}
           onTake={take}
           onCheckout={() => {
             setTrayOpen(false);

@@ -13,6 +13,8 @@ export interface Box {
   id: number;
   name: string;
   lines: Line[];
+  /** Terminée et mise au chariot (chariot unique, Mouna 24 déc.). */
+  carted?: boolean;
 }
 
 export interface Tray {
@@ -30,6 +32,15 @@ export function emptyTray(): Tray {
 export function takeBox(tray: Tray): Tray {
   const box: Box = { id: tray.nextId, name: '', lines: [] };
   return { boxes: [...tray.boxes, box], activeId: box.id, nextId: tray.nextId + 1 };
+}
+
+/** Met la boîte (remplie) au chariot, puis prépare la suivante : une boîte vide existante, sinon une nouvelle. */
+export function cartBox(tray: Tray, boxId: number): Tray {
+  const box = tray.boxes.find((b) => b.id === boxId);
+  if (!box || box.lines.length === 0) return tray;
+  const marked: Tray = { ...tray, boxes: tray.boxes.map((b) => (b.id === boxId ? { ...b, carted: true } : b)) };
+  const empty = marked.boxes.find((b) => b.lines.length === 0);
+  return empty ? { ...marked, activeId: empty.id } : takeBox(marked);
 }
 
 export function selectBox(tray: Tray, boxId: number): Tray {

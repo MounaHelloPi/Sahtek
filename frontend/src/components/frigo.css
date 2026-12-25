@@ -268,3 +268,27 @@ dialog.mappick::backdrop { background: rgba(18, 41, 77, .5); }
   .cuites-layout .vitrine__bar { flex-wrap: wrap; row-gap: 6px; }
   .cuites-layout .tabs { flex-wrap: wrap; row-gap: 6px; overflow: visible; }
 }
+/* Boîte au chariot : la boîte kraft vole du tapis au chariot, s'ouvre dans le chariot et peut revenir. */
+.box-flight { position: fixed; left: 0; top: 0; z-index: 70; pointer-events: none; transform-origin: 50% 50%; filter: drop-shadow(0 14px 10px rgba(8, 20, 44, .4)); }
+.box-flight svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.kraft__lid { transform-origin: 60px 12px; }
+.kraft--open .kraft__lid { transform: scaleY(-.9); }
+.box-flight--cart .kraft__lid { animation: kraft-close .21s ease-in both; }
+@keyframes kraft-close { from { transform: scaleY(-.9); } to { transform: none; } }
+.kbox--waiting { visibility: hidden; }
+.trolley-box--pick { cursor: pointer; }
+.fz-lines li.cart-box { display: block; padding: 0; background: #F6ECD8; border: 2px solid #D9C19A; animation: fz-bump .5s cubic-bezier(.3, 1.6, .5, 1); }
+.fz-lines li.cart-box--open { border-color: #8e6a33; }
+.cart-box__head { display: flex; align-items: center; gap: 8px; width: 100%; min-height: 52px; padding: 5px 8px; border: 0; border-radius: 10px; background: transparent; color: inherit; font: inherit; font-size: 14px; text-align: left; cursor: pointer; }
+.cart-box__head > svg:first-child { flex: none; width: 48px; height: 34px; overflow: visible; }
+.cart-box__chevron { flex: none; width: 20px; height: 20px; color: var(--blue); transition: transform .2s; }
+.cart-box--open .cart-box__chevron { transform: rotate(180deg); }
+.cart-box__body { display: flex; flex-direction: column; gap: 7px; padding: 2px 8px 9px; }
+.cart-box__body input { width: 100%; min-height: 44px; box-sizing: border-box; padding: 0 12px; border: 1px solid rgba(142, 106, 51, .6); border-radius: 999px; background: #fff; text-align: center; font: inherit; font-size: 14px; font-weight: 700; color: var(--navy); }
+.cart-box__items { list-style: none; margin: 0; padding: 4px; display: grid; grid-template-columns: 1fr 1fr; gap: 4px; border: 1px dashed #cdbd9c; border-radius: 10px; background: rgba(255, 255, 255, .55); }
+.fz-lines .cart-box__items li.kbox__chip { display: flex; min-height: 28px; padding: 2px 5px; border-radius: 8px; background: #fff; font-size: 12px; line-height: 13px; }
+.cart-box__edit, .cart-box__back { min-height: 44px; border-radius: 10px; font: inherit; font-size: 14px; font-weight: 700; cursor: pointer; }
+.cart-box__edit { border: 0; background: var(--blue); color: #fff; }
+.cart-box__back { border: 2px solid var(--navy); background: #fff; color: var(--navy); }
+.cart-box button:focus-visible, .cart-box input:focus-visible { outline: 3px solid var(--navy); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) { .fz-lines li.cart-box { animation: none; } }

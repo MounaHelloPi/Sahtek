@@ -43,6 +43,13 @@ export function cartBox(tray: Tray, boxId: number): Tray {
   return empty ? { ...marked, activeId: empty.id } : takeBox(marked);
 }
 
+/** Reprend une boîte du chariot : elle revient sur le tapis, active, à la place de la boîte vide préparée d'avance. */
+export function uncartBox(tray: Tray, boxId: number): Tray {
+  if (!tray.boxes.some((b) => b.id === boxId)) return tray;
+  const back = updateBox(tray, boxId, (b) => ({ ...b, carted: false }));
+  return { ...back, boxes: back.boxes.filter((b) => b.lines.length > 0 || b.name.trim() !== ''), activeId: boxId };
+}
+
 export function selectBox(tray: Tray, boxId: number): Tray {
   return tray.boxes.some((b) => b.id === boxId) ? { ...tray, activeId: boxId } : tray;
 }
@@ -87,7 +94,7 @@ export function clearBox(tray: Tray, boxId: number): Tray {
 /** Supprime une boîte ; si c'était la boîte active, la plus récente des autres le devient. */
 export function deleteBox(tray: Tray, boxId: number): Tray {
   const boxes = tray.boxes.filter((b) => b.id !== boxId);
-  const activeId = tray.activeId === boxId ? (boxes.at(-1)?.id ?? null) : tray.activeId;
+  const activeId = tray.activeId === boxId ? (boxes.filter((b) => !b.carted).at(-1)?.id ?? null) : tray.activeId;
   return { ...tray, boxes, activeId };
 }
 

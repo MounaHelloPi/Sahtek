@@ -8,7 +8,8 @@ import { Caisse } from './components/Caisse';
 import { Confirmation } from './components/Confirmation';
 import { SamiSuggestion } from './components/SamiSuggestion';
 import { otherShopSuggestion } from './suggest';
-import { Chariot } from './components/Chariot';
+import { Chariot, type BoxActions } from './components/Chariot';
+import { BoxFlight, type Flight } from './components/BoxFlight';
 import { ShopFrais } from './components/ShopFrais';
 import { DragGhost } from './components/DragGhost';
 import { EdgeArrows } from './components/EdgeArrows';
@@ -33,7 +34,7 @@ import { useReadyMeals } from './hooks/useReadyMeals';
 import { DEFAULT_MAX_CART, addMeal, cartCount, decrementMeal, emptyCart, priceCart, removeMeal, type Cart, type ReadyMeal } from './readyMeals';
 import { useCheckoutFlow } from './hooks/useCheckoutFlow';
 import { useCheckoutSettings } from './hooks/useCheckoutSettings';
-import { useMobile } from './hooks/useMobile';
+import { useMobile, useWide } from './hooks/useMobile';
 import { usePortionDrag, type DropTarget } from './hooks/usePortionDrag';
 import { useTray } from './hooks/useTray';
 import { playHeelSteps } from './effects/audio';
@@ -54,7 +55,9 @@ import {
   selectBox,
   takeBox,
   cartBox,
+  uncartBox,
   type Box,
+  type Tray,
 } from './tray';
 
 type Motion = { boxId: number; kind: 'arrive' | 'land' } | null;
@@ -78,6 +81,12 @@ function iconOf(card: HTMLElement): { icon: Element | null; rect: DOMRect } {
 
 function boxElement(boxId: number): HTMLElement | null {
   return document.querySelector<HTMLElement>(`[data-drop="box:${boxId}"]`);
+}
+
+/** Nom écrit sur la boîte en vol : le sien, sinon « Boîte n ». */
+function shortLabel(tray: Tray, boxId: number): string {
+  const index = tray.boxes.findIndex((b) => b.id === boxId);
+  return tray.boxes[index]?.name.trim() || `Boîte ${index + 1}`;
 }
 
 interface AppProps {
@@ -117,6 +126,8 @@ export function App({ start = 'entree' }: AppProps) {
   const [zoomId, setZoomId] = useState<number | null>(null);
   const [motion, setMotion] = useState<Motion>(null);
   const [lifting, setLifting] = useState(false);
+  const [flight, setFlight] = useState<(Flight & { edit?: boolean }) | null>(null);
+  const wide = useWide();
   const [announce, setAnnounce] = useState('');
   const [missedId, setMissedId] = useState<string | null>(null);
   const [missShown, setMissShown] = useState(false);
@@ -174,11 +185,14 @@ export function App({ start = 'entree' }: AppProps) {
       (vitrinePrice?.boxes ?? []).map((b) => ({
         id: b.box.id,
         label: boxLabel(tray, b.box.id),
+        name: b.box.name,
+        number: tray.boxes.indexOf(b.box) + 1,
+        items: b.box.lines.map((l) => ({ id: l.portionId, name: nameOf(l.portionId), quantity: l.quantity })),
         portions: portionCount(b.box),
         subtotal: b.subtotal,
         carted: b.box.carted === true,
       })),
-    [vitrinePrice, tray],
+    [vitrinePrice, tray, nameOf],
   );
   const [sway, setSway] = useState(false);
   useEffect(() => {
@@ -412,7 +426,48 @@ export function App({ start = 'entree' }: AppProps) {
 
   const zoomBox = tray.boxes.find((b) => b.id === zoomId) ?? null;
 
-  const boxes = [...tray.boxes].reverse().map((box) => {
+  /** Une boîte mise au chariot quitte le tapis et vole jusqu'au chariot, comme un sachet du rayon frais. */
+  const sendToCart = (b: Box, from: DOMRect) => {
+    const label = boxLabel(tray, b.id);
+    apply((t) => cartBox(t, b.id));
+    setAnnounce(`${label} mise au chariot. Tu peux en commencer une autre.`);
+    if (wide && !prefersReducedMotion()) setFlight({ boxId: b.id, label: shortLabel(tray, b.id), from, to: 'cart' });
+  };
+  const boxActions: BoxActions = {
+    onRename: (id, name) => apply((t) => renameBox(t, id, name)),
+    onReturn: (id, from, edit) => {
+      const label = boxLabel(tray, id);
+      setShop('cuites');
+      apply((t) => uncartBox(t, id));
+      setAnnounce(`${label} remise sur le tapis. C’est la boîte active.`);
+      if (prefersReducedMotion()) {
+        if (edit) openZoom(id);
+        return;
+      }
+      setFlight({ boxId: id, label: shortLabel(tray, id), from, to: 'belt', edit });
+    },
+  };
+  const openZoom = (id: number) => {
+    zoomOpener.current = null;
+    zoomedBox.current = id;
+    setZoomId(id);
+  };
+  const landFlight = () => {
+    if (!flight) return;
+    setFlight(null);
+    playToc();
+    if (flight.to === 'cart') {
+      document.querySelector('.fz-basket')?.animate?.(
+        [{ transform: 'none' }, { transform: 'scale(1.08) rotate(-3deg)', offset: 0.4 }, { transform: 'none' }],
+        { duration: 500, easing: 'cubic-bezier(.3,1.6,.5,1)' },
+      );
+      return;
+    }
+    play({ boxId: flight.boxId, kind: 'land' });
+    if (flight.edit) openZoom(flight.boxId);
+  };
+
+  const boxes = [...tray.boxes].reverse().filter((box) => !(wide && box.carted)).map((box) => {
     const number = tray.boxes.indexOf(box) + 1;
     const label = boxLabel(tray, box.id);
     return (
@@ -434,10 +489,8 @@ export function App({ start = 'entree' }: AppProps) {
         onSelect={(b) => apply((t) => selectBox(t, b.id))}
         onRename={(b, name) => apply((t) => renameBox(t, b.id, name))}
         onDelete={(b) => applyUndoable((t) => deleteBox(t, b.id), `${label} supprimée`)}
-        onCart={(b) => {
-          apply((t) => cartBox(t, b.id));
-          setAnnounce(`${label} mise au chariot. Tu peux en commencer une autre.`);
-        }}
+        onCart={sendToCart}
+        hidden={flight?.to === 'belt' && flight.boxId === box.id}
       />
     );
   });
@@ -600,6 +653,8 @@ export function App({ start = 'entree' }: AppProps) {
                   boxes={chariotBoxes}
                   total={chariotPrice.items}
                   max={fraisLoad.state === 'ready' ? fraisLoad.data.maxItemsInCart : DEFAULT_MAX_CART}
+                  arrivingId={flight?.to === 'cart' ? flight.boxId : null}
+                  boxActions={wide ? boxActions : undefined}
                   open={false}
                   onClose={() => undefined}
                   onIncrement={(id) => setCart((c) => addMeal(c, id))}
@@ -626,6 +681,7 @@ export function App({ start = 'entree' }: AppProps) {
                 onDecrement={(id) => setCart((c) => decrementMeal(c, id))}
                 onCheckout={showCaisse}
                 active={zone === 'vitrine'}
+                boxActions={wide ? boxActions : undefined}
               />
               )}
               </div>
@@ -784,6 +840,7 @@ export function App({ start = 'entree' }: AppProps) {
         />
       )}
       {drag && <DragGhost drag={drag} />}
+      {flight && <BoxFlight flight={flight} onDone={landFlight} />}
       <p className="visually-hidden" role="status" aria-live="polite">
         {announce}
       </p>

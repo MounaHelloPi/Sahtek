@@ -167,9 +167,6 @@ body.fz-dragging,body.fz-dragging *{user-select:none!important;-webkit-user-sele
 .fz-sign.fz-shared h3{font-size:18px}
 
 /* Passer d'une vitrine à l'autre (conservé) */
-.shop-switch { position: relative; z-index: 2; display: flex; gap: 6px; justify-content: center; margin: 8px 0 4px; }
-.shop-switch button { min-height: 44px; border: 2px solid var(--line); background: #fff; border-radius: 12px; padding: 4px 16px; font-weight: 700; color: var(--ink); }
-.shop-switch button[aria-current='true'] { background: var(--accent); border-color: var(--accent); color: #fff; }
 
 .locate { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
 .locate .ghost-button { min-height: 44px; display: inline-flex; align-items: center; text-decoration: none; }
@@ -230,7 +227,6 @@ dialog.mappick::backdrop { background: rgba(18, 41, 77, .5); }
   .fz-lead { margin: 0 0 6px; font-size: 12.5px; }
   .fz-rays { margin-bottom: 6px; }
   .fz-wrap { padding: 4px 10px 96px; }
-  .shop-switch { margin: 4px 0 0; }
   .fz-bar-m { min-height: 48px; padding: 4px 14px; }
 }
 

@@ -1,39 +1,44 @@
 export type Zone = 'entree' | 'vitrine' | 'caisse';
+/** Les deux vitrines qui coexistent : portions cuites (boîtes) et prêt à cuisiner (rayon frais). */
+export type Shop = 'cuites' | 'frais';
 
-const ZONES: { zone: Zone; name: string; where: string }[] = [
+const ITEMS: { zone: Zone; shop?: Shop; name: string; where: string }[] = [
   { zone: 'entree', name: 'Entrée', where: 'L’entrée' },
-  { zone: 'vitrine', name: 'Vitrine', where: 'La vitrine' },
+  { zone: 'vitrine', shop: 'cuites', name: 'Portions cuites', where: 'La vitrine des portions cuites' },
+  { zone: 'vitrine', shop: 'frais', name: 'Prêt à cuisiner', where: 'La vitrine prêt à cuisiner' },
   { zone: 'caisse', name: 'Caisse', where: 'La caisse' },
 ];
 
 interface Props {
   zone: Zone;
+  shop: Shop;
   /** Zones inaccessibles pour l'instant (ex. la caisse tant que le plateau est vide). */
   disabled: Partial<Record<Zone, string>>;
-  onPick: (zone: Zone) => void;
+  onPick: (zone: Zone, shop?: Shop) => void;
 }
 
-/** Sélecteur de zone (pastille segmentée) et libellé « Tu regardes : … » (FR-1a). */
-export function ZoneBar({ zone, disabled, onPick }: Props) {
-  const current = ZONES.find((z) => z.zone === zone)!;
+/** Menu unique de l'en-tête (FR-1a) : les zones et les deux vitrines, et le libellé « Tu regardes : … » (lecteurs d'écran). */
+export function ZoneBar({ zone, shop, disabled, onPick }: Props) {
+  const isCurrent = (item: (typeof ITEMS)[number]) => item.zone === zone && (item.shop === undefined || item.shop === shop);
+  const current = ITEMS.find(isCurrent)!;
   return (
     <div className="zones">
       <div className="zones__pill" role="group" aria-label="Zone du resto">
-        {ZONES.map(({ zone: id, name }) => {
-          const reason = disabled[id];
+        {ITEMS.map((item) => {
+          const reason = disabled[item.zone];
           return (
             <button
-              key={id}
+              key={item.name}
               type="button"
               className="zones__btn"
-              aria-current={id === zone ? 'true' : undefined}
+              aria-current={isCurrent(item) ? 'true' : undefined}
               aria-disabled={reason ? 'true' : undefined}
               title={reason}
               onClick={() => {
-                if (!reason && id !== zone) onPick(id);
+                if (!reason && !isCurrent(item)) onPick(item.zone, item.shop);
               }}
             >
-              {name}
+              {item.name}
             </button>
           );
         })}

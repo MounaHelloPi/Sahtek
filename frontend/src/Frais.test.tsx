@@ -41,6 +41,20 @@ vi.mock('./components/MapPickerMap', () => ({
 }));
 
 describe('rayon frigo et chariot', () => {
+  it('le menu de l’en-tête mène aux deux vitrines, depuis l’une, depuis l’autre et depuis l’entrée', async () => {
+    const user = await ouvrir();
+    const menu = within(screen.getByRole('group', { name: 'Zone du resto' }));
+    expect(menu.getAllByRole('button').map((b) => b.textContent)).toEqual(['Entrée', 'Portions cuites', 'Prêt à cuisiner', 'Caisse']);
+    expect(menu.getByRole('button', { name: 'Prêt à cuisiner' })).toHaveAttribute('aria-current', 'true');
+    expect(menu.getByRole('button', { name: 'Portions cuites' })).not.toHaveAttribute('aria-current');
+    await user.click(menu.getByRole('button', { name: 'Portions cuites' }));
+    expect(menu.getByRole('button', { name: 'Portions cuites' })).toHaveAttribute('aria-current', 'true');
+    await user.click(menu.getByRole('button', { name: 'Entrée' }));
+    await user.click(menu.getByRole('button', { name: 'Prêt à cuisiner' }));
+    expect(await screen.findByRole('heading', { name: /Prêt à cuisiner/ })).toBeInTheDocument();
+    expect(menu.getByRole('button', { name: 'Prêt à cuisiner' })).toHaveAttribute('aria-current', 'true');
+  });
+
   it('écrit la conservation sur la fiche, marque « Bientôt de retour » et ne montre aucun stock', async () => {
     const user = await ouvrir();
     await user.click(await screen.findByRole('button', { name: 'Poulet mariné harissa-citron' }));

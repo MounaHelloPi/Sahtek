@@ -1,6 +1,5 @@
 import { useEffect, useState } from 'react';
-import type { Zone } from './ZoneBar';
-import type { Shop } from './ShopSwitch';
+import type { Shop, Zone } from './ZoneBar';
 
 const TABS: { zone: Zone; name: string; icon: string }[] = [
   {

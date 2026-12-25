@@ -3,13 +3,14 @@ import { createPortal } from 'react-dom';
 import { formatPrice } from '../catalog';
 import type { ReadyMeal, PricedLine } from '../readyMeals';
 import type { ReadyMealsLoad } from '../hooks/useReadyMeals';
-import { Chariot } from './Chariot';
+import { Chariot, type ChariotBox } from './Chariot';
 import { Frigo } from './Frigo';
 
 interface Props {
   load: ReadyMealsLoad;
   onRetry: () => void;
   lines: PricedLine[];
+  boxes?: ChariotBox[];
   total: number;
   /** Plafond de sachets par chariot. */
   max: number;
@@ -41,13 +42,14 @@ const useNarrow = () => {
  * Deuxième vitrine : rayon frigo + chariot. Sur écran étroit, le chariot devient un tiroir ouvert par une barre
  * fixe en bas (posée dans le <body> : la caméra de l'appli déplace les zones avec une transformation CSS).
  */
-export function ShopFrais({ load, onRetry, lines, total, max, onAdd, onIncrement, onDecrement, onCheckout, active = true }: Props) {
+export function ShopFrais({ load, onRetry, lines, boxes = [], total, max, onAdd, onIncrement, onDecrement, onCheckout, active = true }: Props) {
   const narrow = useNarrow();
   const [open, setOpen] = useState(false);
   const rootRef = useRef<HTMLDivElement>(null);
   const asideRef = useRef<HTMLElement>(null);
   const barRef = useRef<HTMLButtonElement>(null);
   const count = lines.reduce((n, l) => n + l.quantity, 0);
+  const grand = total + boxes.reduce((n, b) => n + b.subtotal, 0);
   const countRef = useRef(count);
   countRef.current = count;
 
@@ -71,6 +73,7 @@ export function ShopFrais({ load, onRetry, lines, total, max, onAdd, onIncrement
     <Chariot
       ref={asideRef}
       lines={lines}
+      boxes={boxes}
       total={total}
       max={max}
       open={open}
@@ -96,7 +99,7 @@ export function ShopFrais({ load, onRetry, lines, total, max, onAdd, onIncrement
             {chariot}
             <button type="button" className="fz-bar-m" ref={barRef} aria-label="Ouvrir mon chariot" onClick={() => setOpen(true)}>
               <span>{count ? `Mon chariot · ${count} sachet${count > 1 ? 's' : ''}` : 'Mon chariot · vide'}</span>
-              <b>{formatPrice(total)}</b>
+              <b>{formatPrice(grand)}</b>
             </button>
           </div>,
           document.body,

@@ -49,11 +49,11 @@ export async function fetchCheckoutSettings(signal?: AbortSignal): Promise<Check
 export async function fetchReadyMeals(signal?: AbortSignal): Promise<ReadyMeals> {
   const response = await fetch(apiUrl('/api/ready-meals'), { signal, headers: { Accept: 'application/json' } });
   if (!response.ok) {
-    throw new Error(`Repas préparés indisponibles (HTTP ${response.status})`);
+    throw new Error(`Prêt à cuisiner indisponibles (HTTP ${response.status})`);
   }
   const body = (await response.json()) as { aisles?: unknown; meals?: unknown; maxItemsInCart?: unknown };
   if (!Array.isArray(body.aisles) || !Array.isArray(body.meals)) {
-    throw new Error('Repas préparés illisibles');
+    throw new Error('Prêt à cuisiner illisibles');
   }
   const max = Number(body.maxItemsInCart);
   return {

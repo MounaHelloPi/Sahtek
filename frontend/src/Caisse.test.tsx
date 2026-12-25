@@ -43,8 +43,8 @@ async function toCaisse(order?: ApiOptions['order'], ordersOpen = true) {
   render(<App start="vitrine" />);
   await user.click(await screen.findByRole('button', { name: /Escalope grillée, 6,50 DT, ajouter/ }));
   await user.click(screen.getByRole('button', { name: /Escalope grillée/ }));
-  await screen.findByText('13,60 DT');
-  await user.click(screen.getByRole('button', { name: 'Aller à la caisse →' }));
+  (await screen.findAllByText('13,60 DT'))[0];
+  await user.click(screen.getByRole('button', { name: 'Commander ce chariot' }));
   return { user, fetchMock };
 }
 
@@ -118,7 +118,7 @@ describe('caisse', () => {
 
     await user.click(screen.getByRole('button', { name: 'Nouvelle commande' }));
     expect(screen.getByRole('group', { name: 'Boîte 1, active' })).toHaveTextContent('Clique sur une portion');
-    expect(screen.getByRole('button', { name: 'Aller à la caisse →' })).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'Commander ce chariot' })).toBeDisabled();
   });
 
   it('affiche « qui paie quoi » avec plusieurs boîtes', async () => {
@@ -128,7 +128,7 @@ describe('caisse', () => {
     await user.click(screen.getByRole('button', { name: 'Prendre une boîte vide sur la pile' }));
     await user.type(screen.getByRole('textbox', { name: 'Nom de la boîte 2' }), 'Karim');
     await user.click(screen.getByRole('button', { name: /Boulgour, 2,00 DT, ajouter/ }));
-    await user.click(screen.getByRole('button', { name: 'Aller à la caisse →' }));
+    await user.click(screen.getByRole('button', { name: 'Commander ce chariot' }));
 
     const receipt = await screen.findByLabelText('Reçu');
     // chaque boîte porte sa part : 4,00 DT en millimes, 2,00 DT chacune
@@ -160,7 +160,7 @@ describe('caisse', () => {
 
     expect(screen.getByText('Ton plateau et ton chariot sont vides. Retourne à la vitrine pour choisir.')).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: '← Retour à la vitrine' }));
-    expect(screen.getByRole('button', { name: 'Aller à la caisse →' })).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'Commander ce chariot' })).toBeDisabled();
   });
 
   it('supprime les boîtes vides en passant en caisse', async () => {
@@ -171,7 +171,7 @@ describe('caisse', () => {
     await user.click(screen.getByRole('button', { name: 'Prendre une boîte vide sur la pile' }));
     expect(screen.getByRole('group', { name: /^Boîte 2/ })).toBeInTheDocument();
 
-    await user.click(screen.getByRole('button', { name: 'Aller à la caisse →' }));
+    await user.click(screen.getByRole('button', { name: 'Commander ce chariot' }));
     await screen.findByLabelText('Reçu');
     expect(stub).toBeDefined();
     expect(screen.queryByText('Livraison · ta part')).not.toBeInTheDocument(); // une seule boîte facturée
@@ -190,8 +190,8 @@ describe('départ du tapis', () => {
     render(<App start="vitrine" />);
     await user.click(await screen.findByRole('button', { name: /Escalope grillée, 6,50 DT, ajouter/ }));
 
-    await user.click(screen.getByRole('button', { name: 'Aller à la caisse →' }));
-    expect(screen.getByRole('button', { name: 'Aller à la caisse →' })).toBeDisabled(); // déjà parti
+    await user.click(screen.getByRole('button', { name: 'Commander ce chariot' }));
+    expect(screen.getByRole('button', { name: 'Commander ce chariot' })).toBeDisabled(); // déjà parti
     expect(screen.queryByLabelText('Reçu')).not.toBeInTheDocument();
 
     await vi.advanceTimersByTimeAsync(BELT_MS);

@@ -94,7 +94,7 @@ describe('mobile : zones et vitrine', () => {
     }));
     const user = userEvent.setup();
     render(<App />);
-    expect(screen.getByRole('button', { name: /Repas préparés\s*prêts à cuire/ })).toBeEnabled();
+    expect(screen.getByRole('button', { name: /Prêt à cuisiner\s*prêts à cuire/ })).toBeEnabled();
     await user.click(screen.getByRole('button', { name: /compose ton plateau/ }));
     expect(
       await screen.findByRole('button', {

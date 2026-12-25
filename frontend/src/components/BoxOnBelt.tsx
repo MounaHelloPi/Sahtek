@@ -18,6 +18,7 @@ interface Props {
   onSelect: (box: Box) => void;
   onRename: (box: Box, name: string) => void;
   onDelete: (box: Box) => void;
+  onCart: (box: Box) => void;
 }
 
 /**
@@ -26,7 +27,7 @@ interface Props {
  * et le bouton « Modifier » ouvre le gros plan quand la boîte est remplie.
  */
 export function BoxOnBelt(props: Props) {
-  const { box, label, number, active, motion, drop, portionsById, onOpen, onSelect, onRename, onDelete } = props;
+  const { box, label, number, active, motion, drop, portionsById, onOpen, onSelect, onRename, onDelete, onCart } = props;
   const count = portionCount(box);
   const filled = count > 0;
   const classes = ['kbox', active ? 'kbox--active' : '', motion ? `kbox--${motion}` : '', drop !== 'off' ? `kbox--drop-${drop}` : '']
@@ -80,14 +81,23 @@ export function BoxOnBelt(props: Props) {
         </button>
       )}
       {filled && (
-        <button
-          type="button"
-          className="kbox__edit kbox__open"
-          aria-label={`Voir et modifier le contenu de ${label}`}
-          onClick={(e) => onOpen(box, e.currentTarget)}
-        >
-          Modifier
-        </button>
+        <div className="kbox__actions">
+          <button
+            type="button"
+            className="kbox__edit kbox__open"
+            aria-label={`Voir et modifier le contenu de ${label}`}
+            onClick={(e) => onOpen(box, e.currentTarget)}
+          >
+            Modifier
+          </button>
+          {box.carted ? (
+            <span className="kbox__carted" role="status">Au chariot ✓</span>
+          ) : (
+            <button type="button" className="kbox__cart" aria-label={`Mettre ${label} au chariot`} onClick={() => onCart(box)}>
+              Mettre dans le chariot
+            </button>
+          )}
+        </div>
       )}
       {drop !== 'off' && (
         <div className="kbox__veil" aria-hidden="true">

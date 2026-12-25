@@ -60,7 +60,7 @@ describe('boîtes et tapis', () => {
   it('commence avec une boîte vide et active, et un plateau vide', async () => {
     await ready();
     expect(box('Boîte 1, active')).toHaveTextContent('Clique sur une portion pour la mettre ici');
-    expect(screen.getByRole('button', { name: 'Aller à la caisse →' })).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'Commander ce chariot' })).toBeDisabled();
     expect(await screen.findByText('livraison estimée 30 min (exemple)', { exact: false })).toBeInTheDocument();
   });
 
@@ -73,9 +73,21 @@ describe('boîtes et tapis', () => {
     expect(within(box('Boîte 1')).getByText('Escalope grillée ×2')).toBeInTheDocument();
     expect(card(/déjà 2 dans ton plateau/)).toBeInTheDocument();
     // 2 escalopes (13,00) + emballage (0,60)
-    expect(await screen.findByText('13,60 DT')).toBeInTheDocument();
-    expect(screen.getByText('Total, emballage inclus')).toBeInTheDocument();
+    expect((await screen.findAllByText('13,60 DT'))[0]).toBeInTheDocument();
+    expect(screen.queryByText(/Total, emballage/)).not.toBeInTheDocument(); // plus de bloc total sur le tapis
+    expect(screen.getByRole('complementary')).toHaveTextContent('Boîte 1 · 2 portions (en préparation)');
     expect(screen.queryByText(/Boulgour ×/)).not.toBeInTheDocument();
+  });
+
+  it('met une boîte terminée au chariot, puis on en commence une autre', async () => {
+    const user = await ready();
+    await user.click(card(/Escalope grillée, 6,50/));
+    await user.click(screen.getByRole('button', { name: 'Mettre Boîte 1 au chariot' }));
+
+    expect(within(box('Boîte 1')).getByText('Au chariot ✓')).toBeInTheDocument();
+    expect(screen.getByRole('complementary')).toHaveTextContent('Boîte 1 · 1 portion');
+    expect(screen.getByRole('complementary')).not.toHaveTextContent('en préparation');
+    expect(box('Boîte 2, active')).toBeInTheDocument();
   });
 
   it('prend une boîte sur la pile, la nomme et la remplit', async () => {

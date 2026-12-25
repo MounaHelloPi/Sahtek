@@ -13,7 +13,7 @@ export function ShopSwitch({ shop, onPick }: Props) {
         Portions cuites
       </button>
       <button type="button" aria-current={shop === 'frais' ? 'true' : undefined} onClick={() => shop !== 'frais' && onPick('frais')}>
-        Repas préparés
+        Prêt à cuisiner
       </button>
     </nav>
   );

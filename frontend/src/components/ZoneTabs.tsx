@@ -19,7 +19,7 @@ interface Props {
   /** Portions dans le plateau : pastille sur « Caisse » (nombre, jamais de stock). */
   portions: number;
   onPick: (zone: Zone) => void;
-  /** Boutique affichée dans la vitrine, et choix d'une autre : « Vitrine » propose Portions cuites ou Repas préparés. */
+  /** Boutique affichée dans la vitrine, et choix d'une autre : « Vitrine » propose Portions cuites ou Prêt à cuisiner. */
   shop?: Shop;
   onPickShop?: (shop: Shop) => void;
 }
@@ -53,7 +53,7 @@ export function ZoneTabs({ zone, disabled, portions, onPick, shop, onPickShop }:
               {shop === 'cuites' && <i>Affichée</i>}
             </button>
             <button type="button" aria-current={shop === 'frais' ? 'true' : undefined} onClick={() => pickShop('frais')}>
-              <b>Repas préparés</b>
+              <b>Prêt à cuisiner</b>
               <span>Frais, prêts à cuire</span>
               {shop === 'frais' && <i>Affichée</i>}
             </button>

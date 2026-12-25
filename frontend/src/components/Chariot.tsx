@@ -3,8 +3,20 @@ import { formatPrice } from '../catalog';
 import type { PricedLine } from '../readyMeals';
 import { sachetLook } from '../sachet';
 
+export interface ChariotBox {
+  id: number;
+  label: string;
+  portions: number;
+  /** Terminée et mise au chariot ; sinon encore en préparation. */
+  carted?: boolean;
+  /** Sous-total de la boîte, emballage compris (sans livraison). */
+  subtotal: number;
+}
+
 interface Props {
   lines: PricedLine[];
+  /** Boîtes de portions cuites déjà composées : elles sont dans le même chariot (caisse unique). */
+  boxes?: ChariotBox[];
   /** Total des plats du chariot (sans livraison : elle se calcule à la caisse). */
   total: number;
   /** Plafond de sachets par chariot (réglage du serveur). */
@@ -12,6 +24,8 @@ interface Props {
   onIncrement: (mealId: string) => boolean | void;
   onDecrement: (mealId: string) => void;
   onCheckout: () => void;
+  /** Le tapis est déjà parti vers la caisse. */
+  busy?: boolean;
   /** Mobile : le chariot est un tiroir qui monte du bas. */
   open: boolean;
   onClose: () => void;
@@ -51,9 +65,12 @@ function Trolley({ lines, max }: { lines: PricedLine[]; max: number }) {
  * Chariot du rayon frais (maquette validée) : sachets choisis, quantités, total. Aucune quantité en stock n'est
  * connue ici. « Commander ce chariot » mène à la caisse unique, où le chariot s'ajoute aux boîtes (sans emballage).
  */
-export const Chariot = forwardRef<HTMLElement, Props>(function Chariot({ lines, total, max, onIncrement, onDecrement, onCheckout, open, onClose }, ref) {
+export const Chariot = forwardRef<HTMLElement, Props>(function Chariot({ lines, boxes = [], total, max, onIncrement, onDecrement, onCheckout, busy = false, open, onClose }, ref) {
   const count = lines.reduce((n, l) => n + l.quantity, 0);
   const full = count >= max;
+  const boxesTotal = boxes.reduce((n, b) => n + b.subtotal, 0);
+  const grand = total + boxesTotal;
+  const nothing = lines.length === 0 && boxes.length === 0;
   return (
     <aside className={`fz-cf${open ? ' fz-open' : ''}`} aria-labelledby="chariot-title" ref={ref} tabIndex={-1}>
       <h2 id="chariot-title">
@@ -62,10 +79,15 @@ export const Chariot = forwardRef<HTMLElement, Props>(function Chariot({ lines, 
       </h2>
       <div className="fz-basket"><Trolley lines={lines} max={max} /></div>
       <div className={`fz-cnt${full ? ' fz-full' : ''}`}>
-        {count ? `${count} sachet${count > 1 ? 's' : ''} sur ${max} dans ce chariot` : `Chariot vide · jusqu’à ${max} sachets`}
+        {count ? `${count} sachet${count > 1 ? 's' : ''} sur ${max} dans ce chariot` : nothing ? `Chariot vide · jusqu’à ${max} sachets` : `Aucun sachet · jusqu’à ${max}`}
       </div>
       <ul className="fz-lines">
-        {lines.length === 0 ? (
+        {boxes.map((b) => (
+          <li key={`box-${b.id}`} className="fz-boxline">
+            <span className="fz-n">{b.label} · {b.portions} portion{b.portions > 1 ? 's' : ''}{b.carted === false ? ' (en préparation)' : ''}<small>{formatPrice(b.subtotal)} · emballage compris</small></span>
+          </li>
+        ))}
+        {nothing ? (
           <li className="fz-empty">Touche « + » sur un plat : le sachet part dans le chariot.</li>
         ) : (
           lines.map(({ meal, quantity, total: lineTotal }) => (
@@ -81,11 +103,12 @@ export const Chariot = forwardRef<HTMLElement, Props>(function Chariot({ lines, 
         )}
       </ul>
       <div className="fz-tot">
+        {boxes.length > 0 && <div><span>Boîtes</span><span>{formatPrice(boxesTotal)}</span></div>}
         <div><span>Sachets</span><span>{formatPrice(total)}</span></div>
-        <div className="fz-mut"><span>Emballage</span><span>aucun frais</span></div>
-        <div className="fz-big"><span>Total des plats</span><span>{formatPrice(total)}</span></div>
+        <div className="fz-mut"><span>Emballage</span><span>{boxes.length > 0 ? 'compris dans les boîtes' : 'aucun frais'}</span></div>
+        <div className="fz-big"><span>Total</span><span>{formatPrice(grand)}</span></div>
       </div>
-      <button type="button" className="fz-go" disabled={lines.length === 0} onClick={onCheckout}>Commander ce chariot</button>
+      <button type="button" className="fz-go" disabled={nothing || busy} onClick={onCheckout}>Commander ce chariot</button>
       <p className="fz-fine">Sachets crus : conservation et durée indiquées sur chaque fiche. Le client ne voit jamais les quantités : un plat est disponible ou « Bientôt de retour ».</p>
     </aside>
   );

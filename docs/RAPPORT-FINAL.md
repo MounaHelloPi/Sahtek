@@ -1,10 +1,10 @@
 # Rapport final : Sahtek
 
-> **Toutes les données de ce projet sont simulées** : stock, ventes, clients, valeurs nutritionnelles, prix, délais, profils horaires. Aucune commande réelle, aucun paiement réel. Version rédigée le 23 décembre 2026, à partir de l'état de `main` ; à relire et compléter avant la livraison du 15 janvier 2027 (voir « Ce qui manque »).
+> **Toutes les données de ce projet sont simulées** : stock, ventes, clients, valeurs nutritionnelles, prix, délais, profils horaires. Aucune commande réelle, aucun paiement réel. Version rédigée le 23 décembre 2026, mise à jour le 25 décembre 2026 (deuxième boutique, démo en ligne), à partir de l'état de `main` ; à relire et compléter avant la livraison du 15 janvier 2027 (voir « Ce qui manque »).
 
 ## 1. Le projet en bref
 
-Sahtek est un resto healthy en ligne « paie ce que tu manges » : le client compose son repas portion par portion, voit les prix, commande pour le bureau. Côté cuisine, un moteur surveille le stock de la vitrine et dit quand lancer un lot avant la rupture pendant le rush de midi. Un assistant à règles, optionnel, peut proposer ; le moteur valide. Projet portfolio.
+Sahtek est un resto healthy en ligne « paie ce que tu manges » : le client compose son repas portion par portion, voit les prix, commande pour le bureau. Côté cuisine, un moteur surveille le stock de la vitrine et dit quand lancer un lot avant la rupture pendant le rush de midi. Un assistant à règles, optionnel, peut proposer ; le moteur valide. Une deuxième boutique vend des repas préparés **prêts à cuire** (rayon frais, chariot). Projet portfolio. **Démo en ligne : <https://sahtek-byv.pages.dev>** (données simulées).
 
 Contraintes de départ (`CLAUDE.md`) : le cœur marche sans LLM ; l'agent propose, le moteur dispose ; horloge injectable ; seuils métier en configuration ; aucun chiffre sans graine et configuration ; le client ne voit jamais le stock.
 
@@ -15,11 +15,12 @@ Contraintes de départ (`CLAUDE.md`) : le cœur marche sans LLM ; l'agent propos
 | Journal et stock | Journal d'événements en table PostgreSQL en ajout seul (ADR 0002) ; stock et métriques reconstruits depuis lui. |
 | Moteur | Politique « rythme » par défaut, « profil horaire + tendance » en option (ADR 0017), garde-fous `LaunchGuard`. |
 | Simulateur | Graines, baseline contre moteur, sensibilité fenêtre/marge, limite de lots du grill, gaspillage. |
-| Front client | Scène illustrée à hotspots, vitrine en direct (SSE), boîtes et tapis, caisse simulée avec reçu par boîte, mobile. |
+| Front client | Entrée « Le petit village » (choix de la boutique), vitrine en direct (SSE), boîtes et tapis, caisse simulée avec reçu par boîte, mobile. |
+| Boutique prête à cuire | 25 plats en 5 rayons (poulet, viandes, brik danouni et farces, végétarien, soupes), rayon frais ouvert, chariot, caisse unique avec les boîtes (livraison comptée une fois, téléphone et position), suggestion de Sami à la caisse, commandes en deux blocs en cuisine. Plats, prix et durées simulés, en configuration. Même règle de stock invisible. |
 | Cuisine | Écran « le passe » (3 colonnes), mode manuel annulable, rôles, paramétrage à chaud, réglages par portion. |
 | Assistant | `Recommender`, `RulesRecommender`, `AssistantRecommender` à règles (ADR 0013), désactivé par défaut. |
 | Sami | Chat à règles (français et un peu de darija), auto-apprentissage avec relecture admin (ADR 0019), backoffice d'entraînement, repli LLM branché à un **faux fournisseur** seulement. |
-| Infra | CI GitHub Actions, Docker Compose, procédure de déploiement gratuit **écrite, non exécutée**. |
+| Infra | CI GitHub Actions, Docker Compose, **démo en ligne** gratuite (Cloudflare Pages, Render, Neon) depuis le 24 déc. 2026, redéployée automatiquement après CI verte. Le serveur s'endort : premier chargement lent. |
 
 Les décisions structurantes sont dans [`docs/adr/`](adr/README.md) (25 ADR).
 
@@ -78,9 +79,10 @@ Limites : le faux fournisseur répond juste sur 80 % des formes éloignées, c'e
 
 ## 5. Ce qui manque ou reste à valider
 
+- **Boutique prête à cuire, à terminer** : mise en page mobile du rayon frais en cours de validation par Mouna ; « chariot unique côté cuit » codé mais non fusionné (à discuter) ; pas de rayon poissons, de glisser-déposer du frigo ni de réglage des plats en backoffice ; **pas essayée en vrai navigateur par un test automatique de bout en bout**. Les 25 plats, prix et durées sont des valeurs simulées.
 - **Valeurs des 27 portions ajoutées** (stock, seuils, lots, délais) : non validées. Le rapport actuel les inclut avec des valeurs par défaut ; à régénérer après validation.
-- **Non déployé** : comptes Neon, Render, Cloudflare Pages à créer, `SAHTEK_ADMIN_PIN` à choisir, profil `production`, HTTPS.
-- Numéro de téléphone fictif à remplacer avant mise en ligne ; fichier du son de la caisse à déposer.
+- **En ligne mais en démo** : comptes de démo à retirer (profil `production`), `SAHTEK_ADMIN_PIN` à choisir, offres gratuites avec veille du serveur.
+- Numéro de téléphone fictif à remplacer avant la livraison.
 - Validation à l'écran de la cuisine, du mobile et des points de la relecture QA.
 - Arabe (FR-40) reporté ; vitrine à 5 colonnes avec chat ouvert à valider ; caisse mobile à sections repliables non faite.
 - Aucun test avec de vrais utilisateurs ni de vrais chefs ; bêta prévue vers le 5 janvier.

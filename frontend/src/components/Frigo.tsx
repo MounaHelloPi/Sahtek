@@ -442,6 +442,15 @@ export function Frigo({ load, onRetry, onAdd, getTarget, onScrollX }: Props) {
     setDetail(null);
   };
 
+  // Téléphone : la barre des rayons glisse à gauche pour garder l'onglet courant visible.
+  const raysRef = useRef<HTMLElement>(null);
+  useEffect(() => {
+    const bar = raysRef.current;
+    const btn = bar?.querySelector<HTMLElement>('button[aria-current="true"]');
+    if (!mobile || !bar || !btn || typeof bar.scrollTo !== 'function') return;
+    bar.scrollTo({ left: Math.max(0, btn.offsetLeft - 12), behavior: prefersReducedMotion() ? 'auto' : 'smooth' });
+  }, [cur, mobile]);
+
   if (load.state === 'loading') {
     return (
       <section className="fz-frigo" aria-label="Repas préparés">
@@ -457,15 +466,6 @@ export function Frigo({ load, onRetry, onAdd, getTarget, onScrollX }: Props) {
       </section>
     );
   }
-
-  // Téléphone : la barre des rayons glisse à gauche pour garder l'onglet courant visible.
-  const raysRef = useRef<HTMLElement>(null);
-  useEffect(() => {
-    const bar = raysRef.current;
-    const btn = bar?.querySelector<HTMLElement>('button[aria-current="true"]');
-    if (!mobile || !bar || !btn || typeof bar.scrollTo !== 'function') return;
-    bar.scrollTo({ left: Math.max(0, btn.offsetLeft - 12), behavior: prefersReducedMotion() ? 'auto' : 'smooth' });
-  }, [cur, mobile]);
 
   const prevIndex = (() => {
     const a = aisleRef.current;

@@ -18,7 +18,7 @@ afterEach(() => {
 });
 
 describe('entrée', () => {
-  it('ouvre toujours sur le village, avec la promesse et deux maisons', () => {
+  it('ouvre toujours sur le village, avec la promesse et un souk à deux portes', () => {
     stubApi({ catalog });
     render(<App />);
     expect(screen.getByText('Tu regardes :', { exact: false })).toHaveTextContent('L’entrée');
@@ -76,7 +76,7 @@ describe('scène : caméra, flèches de bord, ambiance', () => {
   });
 
 
-  it('la maison verte mène au rayon frigo, au clavier aussi, sans toucher à la vitrine des portions cuites', async () => {
+  it('la porte bleue mène au rayon frigo, au clavier aussi, sans toucher à la vitrine des portions cuites', async () => {
     stubApi({ catalog, readyMeals: frais });
     vi.stubGlobal('matchMedia', (query: string) => ({ matches: query.includes('reduce'), addEventListener() {}, removeEventListener() {} }));
     const user = userEvent.setup();

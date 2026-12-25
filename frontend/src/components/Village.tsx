@@ -1,13 +1,20 @@
 import type { PointerEvent } from 'react';
 
+const TERRA = '#A9532F';
+const TERRA_DARK = '#7d3a1f';
+
+/** Arche en plein cintre : base y0, départ de la voûte ys, largeur w. */
+const arch = (cx: number, w: number, y0: number, ys: number) =>
+  `M${cx - w / 2} ${y0}V${ys}A${w / 2} ${w / 2} 0 0 1 ${cx + w / 2} ${ys}V${y0}Z`;
+
 interface Props {
-  /** Le client vient de cliquer : la caméra avance vers la maison bleue (FR-38). */
+  /** Le client vient de cliquer : la caméra avance vers la porte de gauche (FR-38). */
   walking: boolean;
-  /** Maison vers laquelle la caméra avance pendant la marche. */
+  /** Porte vers laquelle la caméra avance pendant la marche. */
   walkTo?: 'cuites' | 'frais';
-  /** Maison bleue : la vitrine des portions cuites. */
+  /** Porte en terre cuite : la vitrine des portions cuites. */
   onEnter: () => void;
-  /** Maison verte : le rayon frigo des repas préparés (prêts à cuire). */
+  /** Porte bleue : le rayon frigo des repas préparés (prêts à cuire). */
   onEnterFrais: () => void;
   /** Sous 600 px : deux gros boutons sous la scène, en plus des maisons. */
   compact?: boolean;
@@ -15,8 +22,8 @@ interface Props {
 
 /**
  * Entrée « Le petit village » (FR-38, maquette validée le 24 déc.) : une scène vivante en SVG avec
- * deux maisons de même poids. La maison bleue (portions cuites) mène à la vitrine ; la maison verte
- * (repas préparés, prêts à cuire) mène au rayon frigo. Les deux boutiques coexistent.
+ * un seul souk à coupole, deux portes de même poids. La porte en terre cuite (portions cuites) mène à
+ * la vitrine ; la porte bleue (prêt à cuisiner) mène au rayon frigo. Les deux boutiques coexistent.
  * Les noms sont écrits en permanence sur les enseignes (jamais la couleur seule) ; ce sont de vrais
  * boutons, atteints par Tab, activés par Entrée ou Espace (FR-1f).
  */
@@ -29,7 +36,7 @@ export function Village({ walking, walkTo = 'cuites', onEnter, onEnterFrais, com
   return (
     <section className="village" aria-label="Le petit village : choisis où aller">
       <div className={walking ? `village__stage village__stage--walking village__stage--to-${walkTo}` : 'village__stage'} onPointerMove={parallax}>
-        <svg className="village__art" viewBox="0 0 1000 600" preserveAspectRatio="xMidYMid slice" role="group" aria-label="Village au bord de la mer avec deux maisons">
+        <svg className="village__art" viewBox="0 0 1000 600" preserveAspectRatio="xMidYMid slice" role="group" aria-label="Village au bord de la mer avec un souk à deux portes">
           <defs>
             <linearGradient id="vil-sky" x1="0" y1="0" x2="0" y2="1">
               <stop offset="0" stopColor="#b9def2" />
@@ -39,10 +46,20 @@ export function Village({ walking, walkTo = 'cuites', onEnter, onEnterFrais, com
               <stop offset="0" stopColor="#5aa5d3" />
               <stop offset="1" stopColor="#2f78ad" />
             </linearGradient>
-            <pattern id="vil-stripe" width="40" height="40" patternUnits="userSpaceOnUse">
-              <rect width="20" height="40" fill="#5F8460" />
+            <pattern id="vil-stripe-terra" width="40" height="40" patternUnits="userSpaceOnUse">
+              <rect width="20" height="40" fill={TERRA} />
               <rect x="20" width="20" height="40" fill="#F6EBD3" />
             </pattern>
+            <pattern id="vil-stripe-blue" width="40" height="40" patternUnits="userSpaceOnUse">
+              <rect width="20" height="40" fill="#1F5FA8" />
+              <rect x="20" width="20" height="40" fill="#F6EBD3" />
+            </pattern>
+            <g id="vil-lantern">
+              <path d="M0 0V8" stroke="#8a6a3a" strokeWidth="2" />
+              <path d="M-9 8h18l-3 6h-12z" fill="#8a6a3a" />
+              <rect x="-8" y="14" width="16" height="22" rx="4" fill="#f6c85f" stroke="#8a6a3a" strokeWidth="2" />
+              <path d="M-6 36h12l-2 5h-8z" fill="#8a6a3a" />
+            </g>
             <pattern id="vil-cob" width="36" height="24" patternUnits="userSpaceOnUse">
               <rect width="36" height="24" fill="#F3E9D6" />
               <ellipse cx="9" cy="6" rx="8" ry="5" fill="#ebdfc8" />
@@ -63,7 +80,7 @@ export function Village({ walking, walkTo = 'cuites', onEnter, onEnterFrais, com
               <path d="M-26 18c0-26 52-26 52 0" fill="none" stroke="#a97d36" strokeWidth="4" />
               <path d="M-30 20h60l-7 30h-46z" fill="#D9B574" stroke="#a97d36" strokeWidth="2" />
               <path d="M-27 31h54M-25 41h50" stroke="#a97d36" />
-              <rect x="-10" y="6" width="20" height="18" rx="3" fill="#fff" stroke="#5F8460" strokeWidth="1.5" opacity=".95" />
+              <rect x="-10" y="6" width="20" height="18" rx="3" fill="#fff" stroke="#1F5FA8" strokeWidth="1.5" opacity=".95" />
             </g>
             <g id="vil-sachet">
               <path d="M0 0h34l-2 44H2z" fill="#fff" fillOpacity=".75" stroke="#7d9bb0" strokeWidth="1.5" />
@@ -115,16 +132,6 @@ export function Village({ walking, walkTo = 'cuites', onEnter, onEnterFrais, com
               <use href="#vil-dome" />
               <path d="M22 40v-16a6 6 0 0 1 12 0v16z" fill="#1F5FA8" />
             </g>
-            <g transform="translate(420 372)">
-              <rect width="50" height="36" fill="#fff" stroke="#d9e2e8" />
-              <rect x="8" y="10" width="12" height="14" fill="#1F5FA8" />
-              <rect x="30" y="10" width="12" height="14" fill="#1F5FA8" />
-            </g>
-            <g transform="translate(540 368)">
-              <rect width="56" height="40" fill="#fff" stroke="#d9e2e8" />
-              <use href="#vil-dome" />
-              <path d="M22 40v-16a6 6 0 0 1 12 0v16z" fill="#5F8460" />
-            </g>
             <g transform="translate(930 368)">
               <rect width="50" height="40" fill="#fff" stroke="#d9e2e8" />
               <path d="M0 0l25-18 25 18z" fill="#C98A3B" />
@@ -138,125 +145,169 @@ export function Village({ walking, walkTo = 'cuites', onEnter, onEnterFrais, com
             <path d="M440 470H560L640 600H360z" fill="#fffaf0" opacity=".8" />
             <path d="M-40 470H1040" stroke="#d9c9a8" strokeWidth="3" />
 
-            {/* Maison bleue : portions cuites → la vitrine */}
-            <g
-              className="v-dest"
-              role="button"
-              tabIndex={walking ? -1 : 0}
-              aria-label="Entrer : aller à la vitrine"
-              aria-disabled={walking || undefined}
-              onClick={onEnter}
-              onKeyDown={(e) => {
-                if (e.key === 'Enter' || e.key === ' ') {
-                  e.preventDefault();
-                  onEnter();
-                }
-              }}
-            >
-              <g transform="translate(95 0)">
-                <ellipse cx="140" cy="532" rx="160" ry="14" fill="#23303b" opacity=".22" />
-                <g className="v-bld v-raised">
-                  <rect className="v-focus" x="-10" y="170" width="300" height="370" rx="14" />
-                  <g className="v-steam"><circle cx="228" cy="236" r="9" fill="#fff" /></g>
-                  <g className="v-steam v-steam--2"><circle cx="232" cy="236" r="8" fill="#fff" /></g>
-                  <g className="v-steam v-steam--3"><circle cx="226" cy="236" r="9" fill="#fff" /></g>
-                  <rect x="214" y="236" width="26" height="60" fill="#fff" stroke="#d9e2e8" strokeWidth="2" />
-                  <rect x="210" y="230" width="34" height="9" fill="#1F5FA8" />
-                  <rect x="0" y="290" width="280" height="230" fill="#fff" stroke="#d9e2e8" strokeWidth="2" />
-                  <path d="M40 290A100 100 0 0 1 240 290Z" fill="#1F5FA8" />
-                  <path d="M60 290A80 80 0 0 1 130 212" fill="none" stroke="#5b95d1" strokeWidth="6" strokeLinecap="round" opacity=".7" />
-                  <rect x="136" y="170" width="8" height="26" fill="#1F5FA8" />
-                  <circle cx="140" cy="166" r="7" fill="#f2c14e" />
-                  <path d="M0 330h280" stroke="#1F5FA8" strokeWidth="6" />
-                  <rect x="25" y="395" width="62" height="62" rx="6" fill="#dcebf6" stroke="#1F5FA8" strokeWidth="4" />
-                  <rect x="193" y="395" width="62" height="62" rx="6" fill="#dcebf6" stroke="#1F5FA8" strokeWidth="4" />
-                  <rect className="v-glow" x="193" y="395" width="62" height="62" rx="6" fill="#f6c85f" />
-                  <g className="v-hop"><rect x="199" y="425" width="22" height="20" rx="3" fill="#E9D3AE" stroke="#b48a4a" /></g>
-                  <g className="v-hop v-hop--2"><rect x="227" y="425" width="22" height="20" rx="3" fill="#E9D3AE" stroke="#b48a4a" /></g>
-                  <rect x="187" y="455" width="74" height="7" fill="#1F5FA8" />
-                  <path className="v-inner" d="M103 520V440a37 37 0 0 1 74 0V520Z" />
-                  <g className="v-leaf">
-                    <path d="M103 520V440a37 37 0 0 1 74 0V520Z" fill="#1F5FA8" />
-                    <circle cx="162" cy="484" r="5" fill="#f2c14e" />
-                    <g fill="#174a86">
-                      <circle cx="124" cy="450" r="3.5" />
-                      <circle cx="124" cy="480" r="3.5" />
-                      <circle cx="124" cy="508" r="3.5" />
-                    </g>
+            <ellipse cx="500" cy="534" rx="440" ry="14" fill="#23303b" opacity=".22" />
+            <g className="v-raised">
+              {/* Cheminée de l'aile gauche */}
+              <rect x="170" y="206" width="28" height="70" fill="#fff" stroke="#d9e2e8" strokeWidth="2" />
+              <rect x="165" y="200" width="38" height="9" fill="#1F5FA8" />
+              <g className="v-steam"><circle cx="184" cy="190" r="9" fill="#fff" /></g>
+              <g className="v-steam v-steam--2"><circle cx="188" cy="190" r="8" fill="#fff" /></g>
+              <g className="v-steam v-steam--3"><circle cx="182" cy="190" r="9" fill="#fff" /></g>
+              {/* Ailes crénelées */}
+              {Array.from({ length: 23 }, (_, i) => (
+                <rect key={i} x={100 + i * 36} y="258" width="22" height="13" fill="#fff" stroke="#d9e2e8" strokeWidth="2" />
+              ))}
+              <rect x="100" y="270" width="800" height="250" fill="#fff" stroke="#d9e2e8" strokeWidth="2" />
+              <rect x="100" y="494" width="800" height="26" fill="#dcebf6" />
+              <path d="M100 494H900" stroke="#1F5FA8" strokeWidth="3" />
+              {/* Tour centrale à coupole */}
+              <rect x="400" y="210" width="200" height="310" fill="#fff" stroke="#d9e2e8" strokeWidth="2" />
+              <path d="M408 212A92 92 0 0 1 592 212Z" fill="#1F5FA8" />
+              <path d="M430 212A72 72 0 0 1 480 148" fill="none" stroke="#5b95d1" strokeWidth="6" strokeLinecap="round" opacity=".7" />
+              <rect x="496" y="84" width="8" height="36" fill="#1F5FA8" />
+              <circle cx="500" cy="80" r="7" fill="#f2c14e" />
+              <g className="v-flag"><path d="M504 88l34 8-34 10z" fill="#f2c14e" /></g>
+              <rect x="400" y="212" width="200" height="8" fill="#1F5FA8" />
+              <rect x="426" y="262" width="148" height="52" rx="10" fill="#fff" stroke="#c9a14a" strokeWidth="3" />
+              <text x="500" y="282" textAnchor="middle" fontSize="12" fontWeight="700" fill="#4a5a73" letterSpacing="2">SOUK</text>
+              <text x="500" y="304" textAnchor="middle" fontSize="22" fontWeight="700" fill="#12395f">Sahtek</text>
+              <path d={arch(500, 92, 520, 424)} fill="#dcebf6" stroke="#1F5FA8" strokeWidth="4" />
+              <g fill="#f2c14e" opacity=".85">
+                <path d="M500 440l6 8-6 8-6-8z" />
+                <path d="M500 470l6 8-6 8-6-8z" />
+                <path d="M500 500l6 8-6 8-6-8z" />
+              </g>
+              <g fill="#dcebf6" stroke="#1F5FA8" strokeWidth="3">
+                <rect x="350" y="380" width="40" height="64" rx="5" />
+                <rect x="610" y="380" width="40" height="64" rx="5" />
+              </g>
+              <path d="M370 380v64M350 412h40M630 380v64M610 412h40" stroke="#1F5FA8" strokeWidth="2" />
+
+              {/* Porte de gauche, en terre cuite : portions cuites → la vitrine */}
+              <g
+                className="v-dest"
+                role="button"
+                tabIndex={walking ? -1 : 0}
+                aria-label="Entrer : aller à la vitrine"
+                aria-disabled={walking || undefined}
+                onClick={onEnter}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    onEnter();
+                  }
+                }}
+              >
+                <rect x="140" y="280" width="220" height="250" fill="transparent" />
+                <rect className="v-focus" x="150" y="282" width="200" height="246" rx="14" />
+                <path d={arch(250, 164, 520, 432)} fill="#e9eef2" stroke="#d9e2e8" strokeWidth="2" />
+                <path className="v-inner" d={arch(250, 136, 520, 432)} />
+                <rect className="v-glow" x="182" y="432" width="136" height="88" fill="#f6c85f" />
+                <g className="v-hop"><rect x="220" y="490" width="26" height="22" rx="3" fill="#E9D3AE" stroke="#b48a4a" /></g>
+                <g className="v-hop v-hop--2"><rect x="250" y="490" width="26" height="22" rx="3" fill="#E9D3AE" stroke="#b48a4a" /></g>
+                <g className="v-leaf">
+                  <path d={arch(250, 136, 520, 432)} fill={TERRA} />
+                  <path d="M198 520V450a52 52 0 0 1 104 0V520" fill="none" stroke={TERRA_DARK} strokeWidth="3" />
+                  <circle cx="298" cy="484" r="5" fill="#f2c14e" />
+                  <g fill={TERRA_DARK}>
+                    {[226, 274].flatMap((x) => [452, 479, 506].map((y) => <circle key={`${x}-${y}`} cx={x} cy={y} r="3.5" />))}
                   </g>
-                  <rect x="100" y="520" width="80" height="8" fill="#e3d8c4" />
-                  <g className="v-sign">
-                    <path d="M70 340V362M210 340V362" stroke="#8a6a3a" strokeWidth="2" />
-                    <rect x="42" y="360" width="196" height="40" rx="9" fill="#fff" stroke="#1F5FA8" strokeWidth="3" />
-                    <text x="140" y="387" textAnchor="middle" fontSize="19" fontWeight="700" fill="#1F5FA8">Portions cuites</text>
-                  </g>
-                  <g className="v-cta">
-                    <rect x="80" y="540" width="120" height="34" rx="17" fill="#1F5FA8" stroke="#fff" strokeWidth="3" />
-                    <text x="140" y="563" textAnchor="middle" fontSize="16" fontWeight="700" fill="#fff">Entrer ›</text>
-                  </g>
-                  <use href="#vil-bush" x="-6" y="500" />
+                </g>
+                <rect x="166" y="520" width="168" height="8" fill="#e3d8c4" />
+                <g className="v-awn">
+                  <path d="M154 356H346L334 384H166Z" fill="url(#vil-stripe-terra)" stroke={TERRA_DARK} strokeWidth="2" />
+                  <path d="M166 384q9 9 18 0t18 0t18 0t18 0t18 0t18 0t18 0t18 0t18 0" fill="url(#vil-stripe-terra)" stroke={TERRA_DARK} strokeWidth="2" transform="translate(0 -1)" />
+                </g>
+                <g className="v-couf"><use href="#vil-lantern" x="142" y="372" /></g>
+                <g className="v-sign">
+                  <path d="M180 284V300M320 284V300" stroke="#8a6a3a" strokeWidth="2" />
+                  <rect x="152" y="298" width="196" height="40" rx="9" fill="#fff" stroke={TERRA} strokeWidth="3" />
+                  <text x="250" y="325" textAnchor="middle" fontSize="19" fontWeight="700" fill={TERRA}>Portions cuites</text>
+                </g>
+                <g className="v-cta">
+                  <rect x="190" y="540" width="120" height="34" rx="17" fill={TERRA} stroke="#fff" strokeWidth="3" />
+                  <text x="250" y="563" textAnchor="middle" fontSize="16" fontWeight="700" fill="#fff">Entrer ›</text>
                 </g>
               </g>
+
+              {/* Porte de droite, bleue : prêt à cuisiner → le rayon frigo */}
+              <g
+                className="v-dest"
+                role="button"
+                tabIndex={walking ? -1 : 0}
+                aria-label="Prêt à cuisiner, prêts à cuire : aller au rayon frais"
+                aria-disabled={walking || undefined}
+                onClick={onEnterFrais}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    onEnterFrais();
+                  }
+                }}
+              >
+                <rect x="640" y="280" width="220" height="250" fill="transparent" />
+                <rect className="v-focus" x="650" y="282" width="200" height="246" rx="14" />
+                <path d={arch(750, 164, 520, 432)} fill="#e9eef2" stroke="#d9e2e8" strokeWidth="2" />
+                <path className="v-inner" d={arch(750, 136, 520, 432)} />
+                <rect className="v-glow" x="682" y="432" width="136" height="88" fill="#f6c85f" />
+                <g className="v-sach"><use href="#vil-sachet" x="698" y="470" /></g>
+                <g className="v-sach v-sach--b"><use href="#vil-sachet" x="766" y="472" /></g>
+                <g className="v-leaf">
+                  <path d={arch(750, 136, 520, 432)} fill="#1F5FA8" />
+                  <path d="M698 520V450a52 52 0 0 1 104 0V520" fill="none" stroke="#174a86" strokeWidth="3" />
+                  <circle cx="798" cy="484" r="5" fill="#f2c14e" />
+                  <g fill="#174a86">
+                    {[726, 774].flatMap((x) => [452, 479, 506].map((y) => <circle key={`${x}-${y}`} cx={x} cy={y} r="3.5" />))}
+                  </g>
+                </g>
+                <rect x="666" y="520" width="168" height="8" fill="#e3d8c4" />
+                <g className="v-awn">
+                  <path d="M654 356H846L834 384H666Z" fill="url(#vil-stripe-blue)" stroke="#174a86" strokeWidth="2" />
+                  <path d="M666 384q9 9 18 0t18 0t18 0t18 0t18 0t18 0t18 0t18 0t18 0" fill="url(#vil-stripe-blue)" stroke="#174a86" strokeWidth="2" transform="translate(0 -1)" />
+                </g>
+                <g transform="translate(864 372) scale(.7)"><g className="v-couf"><use href="#vil-couffin" /></g></g>
+                <g className="v-sign">
+                  <path d="M680 284V300M820 284V300" stroke="#8a6a3a" strokeWidth="2" />
+                  <rect x="652" y="298" width="196" height="40" rx="9" fill="#fff" stroke="#1F5FA8" strokeWidth="3" />
+                  <text x="750" y="318" textAnchor="middle" fontSize="18" fontWeight="700" fill="#1F5FA8">Prêt à cuisiner</text>
+                  <text x="750" y="333" textAnchor="middle" fontSize="11.5" fill="#1F5FA8">prêts à cuire</text>
+                </g>
+                <g className="v-cta">
+                  <rect x="690" y="540" width="120" height="34" rx="17" fill="#1F5FA8" stroke="#fff" strokeWidth="3" />
+                  <text x="750" y="563" textAnchor="middle" fontSize="16" fontWeight="700" fill="#fff">Entrer ›</text>
+                </g>
+              </g>
+              <use href="#vil-bush" x="92" y="508" />
+              <use href="#vil-bush" x="906" y="508" />
             </g>
 
-            {/* Maison verte : repas préparés → le rayon frigo */}
-            <g
-              className="v-dest"
-              role="button"
-              tabIndex={walking ? -1 : 0}
-              aria-label="Prêt à cuisiner, prêts à cuire : aller au rayon frais"
-              aria-disabled={walking || undefined}
-              onClick={onEnterFrais}
-              onKeyDown={(e) => {
-                if (e.key === 'Enter' || e.key === ' ') {
-                  e.preventDefault();
-                  onEnterFrais();
-                }
-              }}
-            >
-              <g transform="translate(620 0)">
-                <ellipse cx="145" cy="532" rx="170" ry="14" fill="#23303b" opacity=".22" />
-                <g className="v-bld v-raised">
-                  <rect className="v-focus" x="-14" y="270" width="318" height="270" rx="14" />
-                  <rect x="0" y="312" width="290" height="208" fill="#fff" stroke="#d9e2e8" strokeWidth="2" />
-                  <rect x="-6" y="296" width="302" height="18" rx="3" fill="#5F8460" />
-                  <rect x="20" y="332" width="40" height="30" fill="#fff" stroke="#5F8460" strokeWidth="2" />
-                  <path d="M26 362c0 14 28 14 28 0" fill="#e5efdf" />
-                  <rect x="20" y="425" width="250" height="95" fill="#e5efdf" stroke="#5F8460" strokeWidth="2" />
-                  <rect className="v-glow" x="20" y="425" width="250" height="95" fill="#f6c85f" />
-                  <g>
-                    <rect x="34" y="478" width="96" height="42" rx="4" fill="#D8B98A" stroke="#a97d36" strokeWidth="2" />
-                    <rect x="160" y="478" width="96" height="42" rx="4" fill="#D8B98A" stroke="#a97d36" strokeWidth="2" />
-                    <g className="v-sach"><use href="#vil-sachet" x="44" y="448" /></g>
-                    <g className="v-sach v-sach--b"><use href="#vil-sachet" x="84" y="450" /></g>
-                    <g className="v-sach"><use href="#vil-sachet" x="172" y="449" /></g>
-                    <g className="v-sach v-sach--b"><use href="#vil-sachet" x="212" y="447" /></g>
-                    <rect x="34" y="492" width="96" height="28" rx="4" fill="#D8B98A" stroke="#a97d36" strokeWidth="2" />
-                    <rect x="160" y="492" width="96" height="28" rx="4" fill="#D8B98A" stroke="#a97d36" strokeWidth="2" />
-                  </g>
-                  <g className="v-awn">
-                    <path d="M-12 380H302L284 430H6Z" fill="url(#vil-stripe)" stroke="#476848" strokeWidth="2" />
-                    <path d="M6 430q11 10 22 0t22 0t22 0t22 0t22 0t22 0t22 0t22 0t22 0t22 0t22 0t22 0t22 0" fill="url(#vil-stripe)" stroke="#476848" strokeWidth="2" transform="translate(0 -1)" />
-                  </g>
-                  <g className="v-couf"><use href="#vil-couffin" x="62" y="426" /></g>
-                  <g className="v-couf v-couf--2"><use href="#vil-couffin" x="145" y="426" /></g>
-                  <g className="v-couf v-couf--3"><use href="#vil-couffin" x="228" y="426" /></g>
-                  <g className="v-sign">
-                    <rect x="46" y="318" width="198" height="40" rx="9" fill="#fff" stroke="#5F8460" strokeWidth="3" />
-                    <text x="145" y="338" textAnchor="middle" fontSize="18" fontWeight="700" fill="#476848">Prêt à cuisiner</text>
-                    <text x="145" y="353" textAnchor="middle" fontSize="11.5" fill="#476848">prêts à cuire</text>
-                  </g>
-                  <g className="v-cta">
-                    <rect x="85" y="540" width="120" height="34" rx="17" fill="#476848" stroke="#fff" strokeWidth="3" />
-                    <text x="145" y="563" textAnchor="middle" fontSize="16" fontWeight="700" fill="#fff">Entrer ›</text>
-                  </g>
-                  <use href="#vil-bush" x="300" y="506" />
-                </g>
-              </g>
+            {/* Deux pigeons sur les créneaux */}
+            <g className="v-pig" transform="translate(300 250)" aria-hidden="true">
+              <ellipse cx="0" cy="0" rx="9" ry="6" fill="#8d99a6" />
+              <circle cx="-8" cy="-4" r="4" fill="#8d99a6" />
+              <path d="M-12-4l-4 2 4 1z" fill="#f2c14e" />
+            </g>
+            <g className="v-pig v-pig--2" transform="translate(704 250)" aria-hidden="true">
+              <ellipse cx="0" cy="0" rx="9" ry="6" fill="#aab4bf" />
+              <circle cx="8" cy="-4" r="4" fill="#aab4bf" />
+              <path d="M12-4l4 2-4 1z" fill="#f2c14e" />
+            </g>
+
+            {/* Le chariot unique attend à l'entrée du village */}
+            <g transform="translate(52 556)" aria-hidden="true">
+              <ellipse cx="32" cy="38" rx="40" ry="6" fill="#23303b" opacity=".2" />
+              <path d="M-6 -22h14" stroke="#8a6a3a" strokeWidth="4" strokeLinecap="round" />
+              <path d="M6 -22l8 30" stroke="#8a6a3a" strokeWidth="4" strokeLinecap="round" />
+              <path d="M6 8h64l-8 20h-48z" fill="#D9B574" stroke="#a97d36" strokeWidth="2.5" />
+              <path d="M10 16h56M14 24h48M22 8v20M38 8v20M54 8v20" stroke="#a97d36" strokeWidth="1.5" />
+              <circle cx="22" cy="34" r="8" fill="#fff" stroke="#12295d" strokeWidth="3" />
+              <circle cx="56" cy="34" r="8" fill="#fff" stroke="#12295d" strokeWidth="3" />
+              <circle cx="22" cy="34" r="2.5" fill="#12295d" />
+              <circle cx="56" cy="34" r="2.5" fill="#12295d" />
             </g>
 
             {/* Chat au milieu du chemin */}
-            <g transform="translate(486 520)" aria-hidden="true">
+            <g transform="translate(486 560)" aria-hidden="true">
               <path className="v-tail" d="M34 6q22-6 18-30" fill="none" stroke="#3b4b58" strokeWidth="6" strokeLinecap="round" />
               <ellipse cx="14" cy="8" rx="26" ry="15" fill="#3b4b58" />
               <circle cx="-12" cy="-8" r="13" fill="#3b4b58" />
@@ -275,11 +326,11 @@ export function Village({ walking, walkTo = 'cuites', onEnter, onEnterFrais, com
 
       {compact && (
         <div className="village__choices">
-          <button type="button" className="village__choice village__choice--blue" onClick={onEnter} disabled={walking}>
+          <button type="button" className="village__choice village__choice--terra" onClick={onEnter} disabled={walking}>
             Portions cuites
             <small>compose ton plateau</small>
           </button>
-          <button type="button" className="village__choice village__choice--green" onClick={onEnterFrais} disabled={walking}>
+          <button type="button" className="village__choice village__choice--blue" onClick={onEnterFrais} disabled={walking}>
             Prêt à cuisiner
             <small>prêts à cuire</small>
           </button>

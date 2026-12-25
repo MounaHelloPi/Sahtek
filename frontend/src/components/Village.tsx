@@ -1,7 +1,8 @@
 import type { PointerEvent } from 'react';
 
-const TERRA = '#B65B35';
-const TERRA_DARK = '#8a4426';
+const TERRA = '#E3A72F'; // or chaud du thème
+const TERRA_DARK = '#A87912';
+const TERRA_TEXT = '#7a5200';
 
 /** Arche en plein cintre : base y0, départ de la voûte ys, largeur w. */
 const arch = (cx: number, w: number, y0: number, ys: number) =>
@@ -222,11 +223,11 @@ export function Village({ walking, walkTo = 'cuites', onEnter, onEnterFrais, com
                 <g className="v-sign">
                   <path d="M180 284V300M320 284V300" stroke="#8a6a3a" strokeWidth="2" />
                   <rect x="152" y="298" width="196" height="40" rx="9" fill="#fff" stroke={TERRA} strokeWidth="3" />
-                  <text x="250" y="325" textAnchor="middle" fontSize="19" fontWeight="700" fill={TERRA}>Portions cuites</text>
+                  <text x="250" y="325" textAnchor="middle" fontSize="19" fontWeight="700" fill={TERRA_TEXT}>Portions cuites</text>
                 </g>
                 <g className="v-cta">
                   <rect x="190" y="540" width="120" height="34" rx="17" fill={TERRA} stroke="#fff" strokeWidth="3" />
-                  <text x="250" y="563" textAnchor="middle" fontSize="16" fontWeight="700" fill="#fff">Entrer ›</text>
+                  <text x="250" y="563" textAnchor="middle" fontSize="16" fontWeight="700" fill="#12294d">Entrer ›</text>
                 </g>
               </g>
 

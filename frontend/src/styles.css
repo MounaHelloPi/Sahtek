@@ -2951,7 +2951,7 @@ body:has(.ghost) {
   font-weight: 500;
 }
 
-.village__choice--terra { background: #b65b35; }
+.village__choice--terra { background: #e3a72f; color: #12294d; }
 .village__choice--blue { background: #1f5fa8; }
 
 

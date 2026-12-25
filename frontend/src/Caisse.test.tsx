@@ -104,7 +104,7 @@ describe('caisse', () => {
     await user.type(screen.getByLabelText(/Ton téléphone/), '+216 20 123 456');
     await user.click(screen.getByRole('button', { name: 'Payer 17,60 DT (démo)' }));
 
-    expect(await screen.findByRole('heading', { name: 'Merci, c’est parti en cuisine' })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: 'Merci, ta commande est bien reçue' })).toBeInTheDocument();
     expect(order).toHaveBeenCalledWith({
       mode: 'DELIVERY',
       address: 'Bureau 3',

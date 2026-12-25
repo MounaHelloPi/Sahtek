@@ -122,7 +122,7 @@ describe('rayon frigo et chariot', () => {
     await user.type(screen.getByRole('textbox', { name: 'Où livrer ?' }), 'Bureau 3');
     await user.type(screen.getByLabelText(/Ton téléphone/), '20123456');
     await user.click(screen.getByRole('button', { name: 'Payer 25,50 DT (démo)' }));
-    expect(await screen.findByRole('heading', { name: 'Merci, c’est parti en cuisine' })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: 'Merci, ta commande est bien reçue' })).toBeInTheDocument();
     // Frais seulement : plats + livraison = total.
     const detail = screen.getByRole('group', { name: 'Détail du total' });
     expect(detail).toHaveTextContent('Prêt à cuisiner21,50 DTPoulet mariné ×112,50 DTMerguez ×19,00 DTLivraison4,00 DTTotal25,50 DT');

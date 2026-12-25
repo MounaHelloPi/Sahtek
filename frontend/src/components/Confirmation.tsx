@@ -10,7 +10,7 @@ export function Confirmation({ order, portions, articles = 0, onNew }: { order: 
   return (
     <section className="caisse" aria-labelledby="merci-title">
       <h2 id="merci-title" tabIndex={-1} ref={(node) => node?.focus()}>
-        Merci, c’est parti en cuisine
+        Merci, ta commande est bien reçue
       </h2>
       <p className="caisse__lead">
         Commande n° {order.orderId.slice(0, 8).toUpperCase()}

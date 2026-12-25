@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   addPortion,
   boxLabel,
+  cartBox,
   clearBox,
   countsByPortion,
   decrement,
@@ -10,10 +11,12 @@ import {
   movePortion,
   portionsTotal,
   quantityIn,
+  removeEmptyBoxes,
   removeLine,
   renameBox,
   selectBox,
   takeBox,
+  uncartBox,
 } from './tray';
 
 const prices: Record<string, number> = { escalope: 6.5, boulgour: 2, mechouia: 3 };
@@ -93,5 +96,26 @@ describe('plateau', () => {
     tray = addPortion(takeBox(tray), 'boulgour');
     expect(portionsTotal(tray, priceOf)).toBe(11.5);
     expect(portionsTotal(addPortion(emptyTray(), 'x'), () => 0.1 + 0.2)).toBe(0.3);
+  });
+});
+
+describe('boîte au chariot', () => {
+  const filled = addPortion(emptyTray(), 'poulet');
+
+  it('quitte le tapis sans ajouter de boîte vide', () => {
+    const tray = cartBox(filled, 1);
+    expect(tray.boxes).toHaveLength(1);
+    expect(tray.activeId).toBeNull();
+    expect(addPortion(tray, 'houmous').boxes.map((b) => b.lines.length)).toEqual([1, 1]);
+  });
+
+  it('prépare la suivante sur téléphone', () => {
+    expect(cartBox(filled, 1, true)).toMatchObject({ activeId: 2, boxes: [{ carted: true }, { lines: [] }] });
+  });
+
+  it('ne redevient active que si elle revient sur le tapis', () => {
+    const carted = cartBox(filled, 1);
+    expect(removeEmptyBoxes(takeBox(carted)).activeId).toBeNull();
+    expect(uncartBox(carted, 1)).toMatchObject({ activeId: 1, boxes: [{ carted: false }] });
   });
 });

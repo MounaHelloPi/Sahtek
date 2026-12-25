@@ -18,7 +18,9 @@ interface Props {
   onSelect: (box: Box) => void;
   onRename: (box: Box, name: string) => void;
   onDelete: (box: Box) => void;
-  onCart: (box: Box) => void;
+  onCart: (box: Box, from: DOMRect) => void;
+  /** La boîte revient du chariot : sa place est gardée, elle apparaît à l'arrivée du vol. */
+  hidden?: boolean;
 }
 
 /**
@@ -27,10 +29,10 @@ interface Props {
  * et le bouton « Modifier » ouvre le gros plan quand la boîte est remplie.
  */
 export function BoxOnBelt(props: Props) {
-  const { box, label, number, active, motion, drop, portionsById, onOpen, onSelect, onRename, onDelete, onCart } = props;
+  const { box, label, number, active, motion, drop, portionsById, onOpen, onSelect, onRename, onDelete, onCart, hidden = false } = props;
   const count = portionCount(box);
   const filled = count > 0;
-  const classes = ['kbox', active ? 'kbox--active' : '', motion ? `kbox--${motion}` : '', drop !== 'off' ? `kbox--drop-${drop}` : '']
+  const classes = ['kbox', hidden ? 'kbox--waiting' : '', active ? 'kbox--active' : '', motion ? `kbox--${motion}` : '', drop !== 'off' ? `kbox--drop-${drop}` : '']
     .filter(Boolean)
     .join(' ');
   const overflow = box.lines.length > VISIBLE_CELLS;
@@ -93,7 +95,7 @@ export function BoxOnBelt(props: Props) {
           {box.carted ? (
             <span className="kbox__carted" role="status">Au chariot ✓</span>
           ) : (
-            <button type="button" className="kbox__cart" aria-label={`Mettre ${label} au chariot`} onClick={() => onCart(box)}>
+            <button type="button" className="kbox__cart" aria-label={`Mettre ${label} au chariot`} onClick={(e) => onCart(box, e.currentTarget.closest('.kbox')!.getBoundingClientRect())}>
               Mettre dans le chariot
             </button>
           )}

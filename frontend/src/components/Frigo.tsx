@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useMobile } from '../hooks/useMobile';
 import { formatPrice } from '../catalog';
 import { prefersReducedMotion } from '../effects/motion';
 import { shelfLabel, type Aisle, type ReadyMeal } from '../readyMeals';
@@ -49,6 +50,7 @@ interface Drag {
  */
 export function Frigo({ load, onRetry, onAdd, getTarget, onScrollX }: Props) {
   const aisleRef = useRef<HTMLDivElement>(null);
+  const mobile = useMobile();
   const [cur, setCur] = useState(0);
   const [atStart, setAtStart] = useState(true);
   const [atEnd, setAtEnd] = useState(false);
@@ -73,15 +75,34 @@ export function Frigo({ load, onRetry, onAdd, getTarget, onScrollX }: Props) {
     const s = sections()[index];
     if (!a || !s) return;
     const behavior = prefersReducedMotion() ? 'auto' : 'smooth';
+    if (mobile) {
+      // Téléphone : les rayons se suivent à la verticale ; la barre des rayons est collée en haut.
+      if (typeof s.scrollIntoView === 'function') s.scrollIntoView({ behavior, block: 'start' });
+      setCur(index);
+      return;
+    }
     if (typeof a.scrollTo === 'function') a.scrollTo({ left: left(s), behavior });
     else a.scrollLeft = left(s);
     setCur(index);
-  }, []);
+  }, [mobile]);
 
   const update = useCallback(() => {
     const a = aisleRef.current;
     const secs = sections();
     if (!a || !secs.length || !a.clientWidth) return;
+    if (mobile) {
+      const sc = a.closest<HTMLElement>('.zone-panel__scroll');
+      const bar = a.closest('.fz-frigo')?.querySelector<HTMLElement>('.fz-rays');
+      if (!sc) return;
+      const line = sc.getBoundingClientRect().top + (bar?.offsetHeight ?? 0) + 40;
+      let b = 0;
+      secs.forEach((s, i) => {
+        if (s.getBoundingClientRect().top <= line) b = i;
+      });
+      if (sc.scrollTop + sc.clientHeight >= sc.scrollHeight - 4) b = secs.length - 1;
+      setCur(b);
+      return;
+    }
     const x = a.scrollLeft;
     const end = x >= a.scrollWidth - a.clientWidth - 4;
     let best = 0;
@@ -94,11 +115,12 @@ export function Frigo({ load, onRetry, onAdd, getTarget, onScrollX }: Props) {
     setAtEnd(end);
     a.style.setProperty('--sx', String(x));
     onScrollX(x);
-  }, [onScrollX]);
+  }, [onScrollX, mobile]);
 
   useEffect(() => {
     const a = aisleRef.current;
     if (!a) return;
+    const scroller: HTMLElement | Window = mobile ? (a.closest<HTMLElement>('.zone-panel__scroll') ?? a) : a;
     let raf = 0;
     const onScroll = () => {
       cancelAnimationFrame(raf);
@@ -107,18 +129,18 @@ export function Frigo({ load, onRetry, onAdd, getTarget, onScrollX }: Props) {
         setHint(false);
       });
     };
-    a.addEventListener('scroll', onScroll, { passive: true });
+    scroller.addEventListener('scroll', onScroll, { passive: true });
     window.addEventListener('resize', update);
     update();
     return () => {
       cancelAnimationFrame(raf);
-      a.removeEventListener('scroll', onScroll);
+      scroller.removeEventListener('scroll', onScroll);
       window.removeEventListener('resize', update);
     };
   }, [update, load.state, frigos.length]);
 
   // Les rayons apparaissent un à un quand on arrive devant (sauf animations réduites).
-  const animated = typeof IntersectionObserver !== 'undefined' && !prefersReducedMotion();
+  const animated = typeof IntersectionObserver !== 'undefined' && !prefersReducedMotion() && !mobile;
   useEffect(() => {
     const a = aisleRef.current;
     if (!a || !animated) return;
@@ -420,6 +442,15 @@ export function Frigo({ load, onRetry, onAdd, getTarget, onScrollX }: Props) {
     setDetail(null);
   };
 
+  // Téléphone : la barre des rayons glisse à gauche pour garder l'onglet courant visible.
+  const raysRef = useRef<HTMLElement>(null);
+  useEffect(() => {
+    const bar = raysRef.current;
+    const btn = bar?.querySelector<HTMLElement>('button[aria-current="true"]');
+    if (!mobile || !bar || !btn || typeof bar.scrollTo !== 'function') return;
+    bar.scrollTo({ left: Math.max(0, btn.offsetLeft - 12), behavior: prefersReducedMotion() ? 'auto' : 'smooth' });
+  }, [cur, mobile]);
+
   if (load.state === 'loading') {
     return (
       <section className="fz-frigo" aria-label="Repas préparés">
@@ -454,7 +485,7 @@ export function Frigo({ load, onRetry, onAdd, getTarget, onScrollX }: Props) {
         </p>
       </div>
 
-      <nav className="fz-rays" aria-label="Rayons du frigo">
+      <nav className="fz-rays" aria-label="Rayons du frigo" ref={raysRef}>
         {aisles.map((aisle) => (
           <button key={aisle.id} type="button" aria-current={frigoOf(aisle.id) === cur ? 'true' : undefined} onClick={() => goTo(frigoOf(aisle.id))}>
             {aisle.name}

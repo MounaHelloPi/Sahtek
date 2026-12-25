@@ -238,8 +238,8 @@ dialog.mappick::backdrop { background: rgba(18, 41, 77, .5); }
    pour ne pas confondre avec le balayage vers la caisse : on change de rayon par les onglets fixes en haut. */
 @media (max-width: 599px) {
   .fz-head { display: none; }
-  .fz-aisle { overflow-x: hidden; touch-action: pan-y; padding: 4px 0 6px; scroll-padding: 0; gap: 0; align-items: flex-start; }
-  .fz-ray { border-right: 0; flex: 0 0 100%; width: 100%; min-width: 0; max-width: 100%; box-sizing: border-box; }
+  .fz-aisle { display: block; overflow: visible; touch-action: pan-y; padding: 4px 0 6px; }
+  .fz-ray { display: block; border-right: 0; width: 100%; min-width: 0; max-width: 100%; box-sizing: border-box; scroll-margin-top: 64px; margin-bottom: 14px; }
   .fz-aisle.fz-anim .fz-it { opacity: 1; transform: none; }
   .fz-bay { grid-auto-flow: row !important; grid-template-rows: none !important; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-columns: auto; gap: 6px 8px; padding: 6px 4px 2px 4px !important; justify-content: stretch; }
   .fz-pz { width: 58px; height: 76px; }

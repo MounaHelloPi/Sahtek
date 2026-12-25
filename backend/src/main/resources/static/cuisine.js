@@ -341,8 +341,8 @@ function render() {
       root.append(shopSwitch(), viewSwitch(), ...detail);
     }
   }
-  const nav = document.querySelector('[data-tab="commandes"]');
-  if (nav) nav.textContent = 'Commandes (' + d.orders.length + ')';
+  const badge = document.getElementById('ordBadge');
+  if (badge) { badge.textContent = String(d.orders.length); badge.hidden = !d.orders.length; badge.setAttribute('aria-label', d.orders.length + ' commandes à préparer'); }
   if (focus) {
     const n = root.querySelector('[data-k="' + focus + '"]');
     if (n) n.focus({ preventScroll: true });

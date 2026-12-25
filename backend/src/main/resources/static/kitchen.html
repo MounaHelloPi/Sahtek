@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Sahtek · Cuisine</title>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;700&family=Outfit:wght@600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
 <style>
   :root { --navy: #12294D; --cream: #F6F1E6; --blue: #1F4E9C; --red: #8B1E1E; --orange: #7A4300; }
   * { box-sizing: border-box; }
@@ -175,17 +175,27 @@
 <link rel="stylesheet" href="theme.css">
 </head>
 <body>
-<header>
-  <div><h1>Cuisine · Sahtek</h1><small>Données simulées · mise à jour toutes les 5 s</small></div>
-  <div class="row" id="who"></div>
-</header>
-<nav id="nav" aria-label="Sections du backoffice" hidden></nav>
-<main id="login" hidden></main>
-<main id="cuisine" class="wide" hidden>
-  <p class="status" id="status" role="status" aria-live="polite"></p>
-  <div id="content"></div>
-</main>
-<main id="backoffice" class="wide" hidden></main>
+<div class="app" id="app">
+<aside class="side" id="side" aria-label="Navigation du backoffice">
+  <div class="brand"><span class="logo" aria-hidden="true">S</span><span><strong>Sahtek</strong><small>Backoffice</small></span></div>
+  <div id="shopnav" class="shopnav" hidden></div>
+  <nav id="nav" aria-label="Sections du backoffice" hidden></nav>
+  <div class="who" id="who"></div>
+</aside>
+<div class="content">
+  <div class="top">
+    <button type="button" class="menu" id="menuBtn" aria-controls="side" aria-expanded="false" onclick="toggleMenu()">☰ Menu</button>
+    <span class="sim">Données simulées · mise à jour toutes les 5 s</span>
+  </div>
+  <main id="login" hidden></main>
+  <main id="cuisine" class="wide" hidden>
+    <p class="status" id="status" role="status" aria-live="polite"></p>
+    <div id="content"></div>
+  </main>
+  <main id="backoffice" class="wide" hidden></main>
+</div>
+</div>
+<div class="scrim" id="scrim" onclick="toggleMenu(false)"></div>
 <div id="toastHost" role="status" aria-live="polite"></div>
 <dialog id="dlg"></dialog>
 <script src="cuisine.js"></script>

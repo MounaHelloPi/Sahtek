@@ -22,11 +22,16 @@ function setFocus(on) {
 const orderShop = (o) => (o.boxCount && o.cartCount ? 'both' : o.cartCount ? 'frigo' : 'cuites');
 const shopMatches = (shop) => kc.shop === 'all' || shop === 'both' || shop === kc.shop;
 
-function shopSwitch() {
+// Le choix de boutique vit dans la barre latérale (#shopnav) ; rien à dessiner dans la page.
+function shopSwitch() { return document.createDocumentFragment(); }
+function sideShop() {
+  const box = document.getElementById('shopnav');
+  if (!box) return;
   const b = (id, label) => h('button', { type: 'button', 'data-k': 'shop-' + id, 'aria-pressed': String(kc.shop === id),
-    onclick: () => { kc.shop = id; kc.pin = null; render(); } }, label);
-  return h('div', { class: 'toolbar left' }, h('strong', {}, 'Boutique'),
-    h('span', { class: 'view-switch', role: 'group', 'aria-label': 'Boutique' }, b('all', 'Les deux'), b('cuites', 'Portions cuites'), b('frigo', 'Prêt à cuire')));
+    onclick: () => { kc.shop = id; kc.pin = null; sideShop(); if (kc.data) render(); } }, label);
+  box.replaceChildren(h('b', {}, 'Boutique'), h('div', { class: 'seg3', role: 'group', 'aria-label': 'Boutique' },
+    b('all', 'Les deux'), b('cuites', 'Portions cuites'), b('frigo', 'Prêt à cuire')));
+  box.hidden = !(bo.tab === 'cuisine' || bo.tab === 'commandes');
 }
 
 function viewSwitch() {
@@ -64,11 +69,22 @@ function focusTasks(d, comp, alerting, cooking) {
   }).map((x) => x.t);
 }
 
+// Quatre indicateurs lus sur les données du jour (simulées) : rien n'est calculé ici qui ne vienne de l'API.
+function kpiRow(d, T) {
+  const urgent = T.filter((t) => t.rank <= 1).length;
+  const k = (n, label, cls) => h('li', { class: cls || '' }, h('b', {}, String(n)), h('span', {}, label));
+  return h('ul', { class: 'kpis', 'aria-label': 'Indicateurs du jour' },
+    k(urgent, urgent > 1 ? 'urgences' : 'urgence', urgent ? 'alert' : ''),
+    k(d.alerts.length, d.alerts.length > 1 ? 'portions à lancer' : 'portion à lancer'),
+    k(d.batches.length, d.batches.length > 1 ? 'lots en cuisson' : 'lot en cuisson'),
+    k(d.orders.length, d.orders.length > 1 ? 'commandes à préparer' : 'commande à préparer'));
+}
+
 // Renvoie les éléments à ajouter sous la barre de service : la prochaine action, « Ensuite », puis le détail replié.
 function kcFocusView(d, comp, alerting, cooking, detail) {
   const T = focusTasks(d, comp, alerting, cooking);
   kc.snz = kc.snz.filter((k) => T.some((t) => t.key === k));
-  const out = [];
+  const out = [kpiRow(d, T)];
   if (!T.length) {
     out.push(h('section', { class: 'hero calm', 'aria-label': 'Prochaine action' }, h('h2', {}, 'Rien à faire pour l’instant.'),
       h('p', { class: 'hint' }, 'Tout est à jour. Une action apparaît ici dès qu’elle est utile ; le détail reste plus bas.')));

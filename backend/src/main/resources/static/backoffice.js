@@ -83,7 +83,7 @@ function sessionLost() {
 window.onSessionLost = sessionLost;
 
 function hideAll() {
-  for (const id of ['login', 'cuisine', 'backoffice', 'nav']) $(id).hidden = true;
+  for (const id of ['login', 'cuisine', 'backoffice', 'nav', 'shopnav']) $(id).hidden = true;
   $('who').replaceChildren();
 }
 
@@ -130,26 +130,52 @@ async function logout() {
 
 /* ---------- Cadre ---------- */
 function tabs() {
-  const t = [['cuisine', 'Cuisine'], ['commandes', 'Commandes'], ['params', 'Paramétrage']];
+  const t = [['cuisine', 'Aujourd’hui'], ['commandes', 'Commandes'], ['params', 'Paramétrage']];
   if (can('operateur')) t.push(['journal', 'Journal des changements']);
   if (can('admin')) t.push(['comptes', 'Comptes et rôles'], ['sami', 'Sami : mots appris'], ['entrainement', 'Sami : entraînement']);
   return t;
 }
 
+// Icônes de la barre latérale (traits fins, décoratives : le libellé porte le sens).
+const NAV_ICON = {
+  cuisine: 'M3 11l9-8 9 8M5 10v10h14V10', commandes: 'M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6',
+  params: 'M4 7h10M18 7h2M4 17h2M10 17h10M14 5v4M6 15v4', journal: 'M5 4h14v16H5zM9 9h6M9 13h6',
+  comptes: 'M16 11a4 4 0 10-8 0 4 4 0 008 0zM4 21c0-4 4-6 8-6s8 2 8 6', sami: 'M4 5h16v11H9l-5 4zM8 9h8',
+  entrainement: 'M12 3l2.5 5 5.5.8-4 3.9 1 5.5-5-2.7-5 2.7 1-5.5-4-3.9 5.5-.8z',
+};
+function navIcon(id) {
+  const ns = 'http://www.w3.org/2000/svg';
+  const svg = document.createElementNS(ns, 'svg');
+  svg.setAttribute('viewBox', '0 0 24 24'); svg.setAttribute('aria-hidden', 'true');
+  const p = document.createElementNS(ns, 'path'); p.setAttribute('d', NAV_ICON[id] || NAV_ICON.cuisine);
+  svg.append(p);
+  return svg;
+}
+
+function toggleMenu(open) {
+  const on = open === undefined ? !document.body.classList.contains('menu-open') : open;
+  document.body.classList.toggle('menu-open', on);
+  const b = $('menuBtn'); if (b) b.setAttribute('aria-expanded', String(on));
+}
+window.toggleMenu = toggleMenu;
+
 function showApp() {
   hideAll();
+  toggleMenu(false);
   $('who').append(h('span', {}, h('strong', {}, bo.me.name), ' · ' + bo.me.roleLabel),
     h('button', { class: 'secondary', onclick: logout }, 'Se déconnecter'));
-  // Revue d'homogénéité, point 8 : Cuisine, Commandes, Paramétrage d'abord ; le reste (administration) après un séparateur.
+  // Pilotage d'abord (Aujourd'hui, Commandes, Paramétrage) ; l'administration dans son propre groupe.
   const main3 = ['cuisine', 'commandes', 'params'];
-  const items = [];
+  const items = [h('div', { class: 'grp' }, 'Pilotage')];
   tabs().forEach(([id, label], i, all) => {
     const adm = !main3.includes(id);
-    if (adm && (i === 0 || main3.includes(all[i - 1][0]))) items.push(h('span', { class: 'nav-sep', 'aria-hidden': 'true' }));
-    items.push(h('button', { class: adm ? 'adm' : '', 'aria-current': bo.tab === id ? 'page' : false, 'data-tab': id, onclick: () => go(id) }, label));
+    if (adm && (i === 0 || main3.includes(all[i - 1][0]))) items.push(h('div', { class: 'grp' }, 'Administration'));
+    items.push(h('button', { 'aria-current': bo.tab === id ? 'page' : false, 'data-tab': id, onclick: () => go(id) },
+      navIcon(id), h('span', {}, label), id === 'commandes' ? h('span', { class: 'badge', id: 'ordBadge', hidden: true }) : null));
   });
   $('nav').replaceChildren(...items);
   $('nav').hidden = false;
+  if (typeof sideShop === 'function') sideShop();
   clearInterval(bo.timer);
   if (bo.tab === 'cuisine' || bo.tab === 'commandes') {
     $('cuisine').hidden = false;

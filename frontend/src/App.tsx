@@ -506,7 +506,7 @@ export function App({ start = 'entree' }: AppProps) {
         </div>
       </header>
       )}
-      <main className={arrived ? 'wall wall--arrive' : 'wall'}>
+      <main className={arrived ? 'wall wall--arrive' : 'wall'} data-zone={zone}>
         <ActivityBanner portions={portions} />
         <div
           className="camera-view"
@@ -786,10 +786,11 @@ export function App({ start = 'entree' }: AppProps) {
 
 /** Lampes et vases bleus au mur, comme dans la scène de la maquette. Décoratif. */
 function Decor({ sway }: { sway: boolean }) {
-  const vases = [110, 230, 490, 790, 1050, 1170];
-  const lamps = [350, 640, 930];
+  // Bande basse (56 px) : les objets laissent libres le sélecteur de vitrine, au centre, et « Caisse », à droite.
+  const vases = [120, 215, 405];
+  const lamps = [310, 875];
   return (
-    <svg className="decor" viewBox="0 0 1280 120" preserveAspectRatio="xMidYMin slice" aria-hidden="true">
+    <svg className="decor" viewBox="0 0 1280 56" preserveAspectRatio="xMidYMin meet" aria-hidden="true">
       <defs>
         <radialGradient id="glow" cx=".5" cy=".5" r=".5">
           <stop offset="0" stopColor="#FFF1C9" stopOpacity=".9" />
@@ -797,13 +798,13 @@ function Decor({ sway }: { sway: boolean }) {
         </radialGradient>
       </defs>
       {vases.map((x) => (
-        <g key={x} transform={`translate(${x} 84) scale(1.1)`}>
+        <g key={x} transform={`translate(${x} 48) scale(.8)`}>
           <path d="M-12 0 C-22 -14 -16 -30 -6 -36 V-44 H6 V-36 C16 -30 22 -14 12 0Z" fill="#1F4E9C" />
           <path d="M-15 -16 H15" stroke="#FFFFFF" strokeWidth="3" opacity=".7" />
         </g>
       ))}
       {lamps.map((x) => (
-        <g key={x} transform={`translate(${x} 26)`}>
+        <g key={x} className={x > 640 ? 'decor__right' : undefined} transform={`translate(${x} 12) scale(.8)`}>
           <g className={sway ? 'lamp lamp--sway' : 'lamp'}>
             <line x1="0" y1="-40" x2="0" y2="0" stroke="#7A5A2E" strokeWidth="2" />
             <circle cx="0" cy="40" r="96" fill="url(#glow)" />

@@ -3002,7 +3002,33 @@ body:has(.ghost) {
 .shop-pop button[aria-current='true'] { border-color: var(--accent); background: #eaf0fb; }
 .shop-pop button i { position: absolute; right: 12px; top: 50%; transform: translateY(-50%); font-style: normal; font-size: 12px; font-weight: 700; color: var(--accent); }
 
-/* Vitrines (grand écran) : les flèches de bord se posent entre les lampes et le chariot, pour ne pas le toucher. */
-@media (min-width: 900px) {
-  .edge-arrow[data-zone='vitrine'] { top: 92px; }
+/* Grand écran : bandeau compact au-dessus des vitrines (Mouna, 25 déc. 2026). L'en-tête tient sur une ligne ; lampes,
+   sélecteur de vitrine, « Caisse » et flèches partagent une seule bande de 56 px ; la hauteur gagnée va à la grille. */
+@media (min-width: 600px) {
+  .zone-panel--entree { padding-top: 14px; }
+  .zone-panel--vitrine { padding-top: 6px; }
+  .zone-panel--caisse { padding-top: 60px; }
+  .zone-panel--vitrine .shop-switch { margin: 0 0 6px; }
+  .decor { height: 56px; }
+  .hotspot--zone { top: 6px; }
+  .hotspot--to-caisse { right: 60px; }
+  .hotspot--to-vitrine { left: 60px; }
+  .edge-arrow[data-zone='vitrine'] { top: 28px; }
+
+  /* L'annonce « de retour en vitrine » se pose sur la bande, sans réserver de hauteur ni couvrir un bouton. */
+  .activity { position: absolute; z-index: 4; top: 6px; left: 0; right: 0; min-height: 44px; padding: 0 16px; pointer-events: none; }
+  .wall[data-zone='vitrine'] .activity { left: 60px; right: calc(50% + 150px); justify-content: flex-start; padding: 0; }
+
+  .vitrine .grid { max-height: max(352px, calc(100dvh - 440px)); }
+}
+
+@media (min-width: 600px) and (max-width: 1150px) {
+  .decor__right { display: none; }
+}
+
+@media (min-width: 1000px) {
+  .topbar { min-height: 60px; padding: 4px 24px; }
+  .topbar__info { display: grid; grid-template-columns: auto auto; gap: 4px 10px; justify-items: start; }
+  .topbar__info .phone { grid-row: 1 / span 2; }
+  .topbar .eta, .topbar .simulated { padding: 3px 10px; border-radius: 10px; font-size: 12px; white-space: nowrap; }
 }

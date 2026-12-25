@@ -33,8 +33,7 @@ export function ZoneHotspot({ target, disabled, onPick }: Props) {
     >
       <span className="hotspot__label">
         <b>{spot.title}</b>
-        <span>· {spot.hint}</span>
-        {disabled && <span className="hotspot__lock">({disabled})</span>}
+        {disabled ? <span className="hotspot__lock">· {disabled}</span> : <span>· {spot.hint}</span>}
       </span>
     </button>
   );

@@ -5,6 +5,7 @@ import { prefersReducedMotion } from '../effects/motion';
 import { shelfLabel, type Aisle, type ReadyMeal } from '../readyMeals';
 import { groupAisles } from '../sachet';
 import type { ReadyMealsLoad } from '../hooks/useReadyMeals';
+import { useSlowLoading } from '../hooks/useSlowLoading';
 import { Sachet } from './Sachet';
 import './frigo.css';
 
@@ -49,6 +50,7 @@ interface Drag {
  * Plats, prix et durées : valeurs d'exemple (démo, données simulées).
  */
 export function Frigo({ load, onRetry, onAdd, getTarget, onScrollX }: Props) {
+  const waking = useSlowLoading(load.state === 'loading');
   const aisleRef = useRef<HTMLDivElement>(null);
   const mobile = useMobile();
   const [cur, setCur] = useState(0);
@@ -454,7 +456,7 @@ export function Frigo({ load, onRetry, onAdd, getTarget, onScrollX }: Props) {
   if (load.state === 'loading') {
     return (
       <section className="fz-frigo" aria-label="Prêt à cuisiner">
-        <p className="fz-status" role="status">Ouverture du rayon frais…</p>
+        <p className="fz-status" role="status">Ouverture du rayon frais…{waking && ' Le serveur se réveille, ça peut prendre une minute.'}</p>
       </section>
     );
   }

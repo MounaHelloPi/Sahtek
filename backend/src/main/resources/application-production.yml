@@ -16,7 +16,11 @@ spring:
   datasource:
     hikari:
       maximum-pool-size: 5      # petite base gratuite
-      minimum-idle: 1
+      # Aucune connexion maintenue : avec minimum-idle 1 et max-lifetime 4 min, le serveur éveillé rouvrait une
+      # connexion toutes les ~4 min et empêchait la base Neon de s'endormir (100 h de calcul par mois seulement).
+      # Les connexions inactives se ferment après 1 min ; la première requête suivante en rouvre une.
+      minimum-idle: 0
+      idle-timeout: 60000
       max-lifetime: 240000      # 4 min : sous le délai de fermeture des connexions inactives du service de base
   lifecycle:
     timeout-per-shutdown-phase: 20s

@@ -39,6 +39,7 @@ import { usePortionDrag, type DropTarget } from './hooks/usePortionDrag';
 import { useTray } from './hooks/useTray';
 import { playHeelSteps } from './effects/audio';
 import { flyIcon, prefersReducedMotion } from './effects/motion';
+import { measureBelt, rollBelt } from './effects/belt';
 import { playToc } from './effects/toc';
 import {
   addPortion,
@@ -128,6 +129,7 @@ export function App({ start = 'entree' }: AppProps) {
   const [lifting, setLifting] = useState(false);
   const [flight, setFlight] = useState<(Flight & { edit?: boolean }) | null>(null);
   const wide = useWide();
+  const beltBefore = useRef<ReturnType<typeof measureBelt> | null>(null);
   const [announce, setAnnounce] = useState('');
   const [missedId, setMissedId] = useState<string | null>(null);
   const [missShown, setMissShown] = useState(false);
@@ -191,6 +193,7 @@ export function App({ start = 'entree' }: AppProps) {
         portions: portionCount(b.box),
         subtotal: b.subtotal,
         carted: b.box.carted === true,
+        cartOrder: b.box.cartOrder,
       })),
     [vitrinePrice, tray, nameOf],
   );
@@ -426,10 +429,18 @@ export function App({ start = 'entree' }: AppProps) {
 
   const zoomBox = tray.boxes.find((b) => b.id === zoomId) ?? null;
 
+  // Une boîte vient de quitter le tapis : il roule un peu, avant que le navigateur ne redessine.
+  useLayoutEffect(() => {
+    if (!beltBefore.current) return;
+    rollBelt(beltBefore.current);
+    beltBefore.current = null;
+  }, [tray]);
+
   /** Une boîte mise au chariot quitte le tapis et vole jusqu'au chariot, comme un sachet du rayon frais. */
   const sendToCart = (b: Box, from: DOMRect) => {
     const label = boxLabel(tray, b.id);
-    apply((t) => cartBox(t, b.id));
+    if (wide) beltBefore.current = measureBelt();
+    apply((t) => cartBox(t, b.id, !wide));
     setAnnounce(`${label} mise au chariot. Tu peux en commencer une autre.`);
     if (wide && !prefersReducedMotion()) setFlight({ boxId: b.id, label: shortLabel(tray, b.id), from, to: 'cart' });
   };

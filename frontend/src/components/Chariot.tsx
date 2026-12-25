@@ -16,6 +16,8 @@ export interface ChariotBox {
   portions: number;
   /** Terminée et mise au chariot ; sinon encore en préparation. */
   carted?: boolean;
+  /** Ordre d'arrivée au chariot. */
+  cartOrder?: number;
   /** Sous-total de la boîte, emballage compris (sans livraison). */
   subtotal: number;
 }
@@ -116,7 +118,7 @@ export const Chariot = forwardRef<HTMLElement, Props>(function Chariot({ lines, 
   const full = count >= max;
   const boxesTotal = boxes.reduce((n, b) => n + b.subtotal, 0);
   const grand = total + boxesTotal;
-  const inCart = boxActions ? boxes.filter((b) => b.carted) : [];
+  const inCart = boxActions ? boxes.filter((b) => b.carted).sort((a, b) => (a.cartOrder ?? 0) - (b.cartOrder ?? 0)) : [];
   const settled = inCart.filter((b) => b.id !== arrivingId);
   const listed = boxActions ? boxes.filter((b) => !b.carted) : boxes;
   const [openId, setOpenId] = useState<number | null>(null);

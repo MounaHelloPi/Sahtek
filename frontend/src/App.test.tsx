@@ -75,19 +75,46 @@ describe('boîtes et tapis', () => {
     // 2 escalopes (13,00) + emballage (0,60)
     expect((await screen.findAllByText('13,60 DT'))[0]).toBeInTheDocument();
     expect(screen.queryByText(/Total, emballage/)).not.toBeInTheDocument(); // plus de bloc total sur le tapis
-    expect(screen.getByRole('complementary')).toHaveTextContent('Boîte 1 · 2 portions (en préparation)');
+    expect(screen.getByRole('complementary')).toHaveTextContent('Boîte 1 · 2 portions · encore sur le tapis');
     expect(screen.queryByText(/Boulgour ×/)).not.toBeInTheDocument();
   });
 
-  it('met une boîte terminée au chariot, puis on en commence une autre', async () => {
+  it('met une boîte terminée au chariot sans ajouter de boîte vide, puis on en commence une autre', async () => {
     const user = await ready();
     await user.click(card(/Escalope grillée, 6,50/));
     await user.click(screen.getByRole('button', { name: 'Mettre Boîte 1 au chariot' }));
 
-    expect(within(box('Boîte 1')).getByText('Au chariot ✓')).toBeInTheDocument();
-    expect(screen.getByRole('complementary')).toHaveTextContent('Boîte 1 · 1 portion');
-    expect(screen.getByRole('complementary')).not.toHaveTextContent('en préparation');
-    expect(box('Boîte 2, active')).toBeInTheDocument();
+    expect(screen.queryByRole('group', { name: /^Boîte \d/ })).not.toBeInTheDocument(); // le tapis est vide
+    expect(screen.getByRole('button', { name: 'Ouvrir Boîte 1' })).toHaveTextContent('1 portion');
+    expect(screen.getByRole('complementary')).not.toHaveTextContent('encore sur le tapis');
+
+    // Le premier ajout prend une boîte ; la boîte du chariot n'est pas touchée.
+    await user.click(card(/Salade méchouia, 3,00/));
+    expect(within(box('Boîte 2, active')).getByText('Salade méchouia ×1')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Ouvrir Boîte 1' })).toHaveTextContent('1 portion');
+  });
+
+  it('ouvre une boîte du chariot, la renomme, puis la remet sur le tapis', async () => {
+    const user = await ready();
+    await user.click(card(/Escalope grillée, 6,50/));
+    await user.click(screen.getByRole('button', { name: 'Mettre Boîte 1 au chariot' }));
+    await user.click(screen.getByRole('button', { name: 'Ouvrir Boîte 1' }));
+    await user.type(within(screen.getByRole('complementary')).getByRole('textbox'), 'Sonia');
+    await user.click(screen.getByRole('button', { name: 'Remettre sur le tapis' }));
+
+    expect(within(box('Sonia \\(boîte 1\\), active')).getByText('Escalope grillée ×1')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Ouvrir Sonia' })).not.toBeInTheDocument();
+  });
+
+  it('« Modifier le contenu » ramène la boîte et ouvre son gros plan', async () => {
+    const user = await ready();
+    await user.click(card(/Escalope grillée, 6,50/));
+    await user.click(screen.getByRole('button', { name: 'Mettre Boîte 1 au chariot' }));
+    await user.click(screen.getByRole('button', { name: 'Ouvrir Boîte 1' }));
+    await user.click(screen.getByRole('button', { name: 'Modifier le contenu' }));
+
+    expect(await screen.findByRole('dialog', { name: 'Boîte 1' })).toBeInTheDocument();
+    expect(box('Boîte 1, active')).toBeInTheDocument();
   });
 
   it('prend une boîte sur la pile, la nomme et la remplit', async () => {

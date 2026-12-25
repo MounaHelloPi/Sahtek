@@ -15,6 +15,8 @@ export interface Box {
   lines: Line[];
   /** Terminée et mise au chariot (chariot unique, Mouna 24 déc.). */
   carted?: boolean;
+  /** Ordre d'arrivée au chariot : la dernière boîte posée se range après les autres. */
+  cartOrder?: number;
 }
 
 export interface Tray {
@@ -34,20 +36,28 @@ export function takeBox(tray: Tray): Tray {
   return { boxes: [...tray.boxes, box], activeId: box.id, nextId: tray.nextId + 1 };
 }
 
-/** Met la boîte (remplie) au chariot, puis prépare la suivante : une boîte vide existante, sinon une nouvelle. */
-export function cartBox(tray: Tray, boxId: number): Tray {
-  const box = tray.boxes.find((b) => b.id === boxId);
-  if (!box || box.lines.length === 0) return tray;
-  const marked: Tray = { ...tray, boxes: tray.boxes.map((b) => (b.id === boxId ? { ...b, carted: true } : b)) };
-  const empty = marked.boxes.find((b) => b.lines.length === 0);
-  return empty ? { ...marked, activeId: empty.id } : takeBox(marked);
+/** La boîte la plus récente encore sur le tapis (pas au chariot), ou aucune. */
+function latestOnBelt(boxes: Box[]): number | null {
+  return boxes.filter((b) => !b.carted).at(-1)?.id ?? null;
 }
 
-/** Reprend une boîte du chariot : elle revient sur le tapis, active, à la place de la boîte vide préparée d'avance. */
+/**
+ * Met la boîte (remplie) au chariot. Aucune boîte vide n'est ajoutée (Mouna, 25 déc. 2026) : la suivante vient de la
+ * pile ou du premier « + Ajouter ». Sur téléphone, `prepareNext` garde l'ancien enchaînement : une boîte vide est prête.
+ */
+export function cartBox(tray: Tray, boxId: number, prepareNext = false): Tray {
+  const box = tray.boxes.find((b) => b.id === boxId);
+  if (!box || box.lines.length === 0) return tray;
+  const cartOrder = Math.max(0, ...tray.boxes.map((b) => (b.carted ? (b.cartOrder ?? 0) : 0))) + 1;
+  const marked = updateBox(tray, boxId, (b) => ({ ...b, carted: true, cartOrder }));
+  const empty = marked.boxes.find((b) => b.lines.length === 0);
+  if (empty) return { ...marked, activeId: empty.id };
+  return prepareNext ? takeBox(marked) : { ...marked, activeId: latestOnBelt(marked.boxes) };
+}
+
+/** Reprend une boîte du chariot : elle revient sur le tapis et redevient la boîte active. */
 export function uncartBox(tray: Tray, boxId: number): Tray {
-  if (!tray.boxes.some((b) => b.id === boxId)) return tray;
-  const back = updateBox(tray, boxId, (b) => ({ ...b, carted: false }));
-  return { ...back, boxes: back.boxes.filter((b) => b.lines.length > 0 || b.name.trim() !== ''), activeId: boxId };
+  return selectBox(updateBox(tray, boxId, (b) => ({ ...b, carted: false })), boxId);
 }
 
 export function selectBox(tray: Tray, boxId: number): Tray {
@@ -94,7 +104,7 @@ export function clearBox(tray: Tray, boxId: number): Tray {
 /** Supprime une boîte ; si c'était la boîte active, la plus récente des autres le devient. */
 export function deleteBox(tray: Tray, boxId: number): Tray {
   const boxes = tray.boxes.filter((b) => b.id !== boxId);
-  const activeId = tray.activeId === boxId ? (boxes.filter((b) => !b.carted).at(-1)?.id ?? null) : tray.activeId;
+  const activeId = tray.activeId === boxId ? latestOnBelt(boxes) : tray.activeId;
   return { ...tray, boxes, activeId };
 }
 
@@ -102,7 +112,7 @@ export function deleteBox(tray: Tray, boxId: number): Tray {
 export function removeEmptyBoxes(tray: Tray): Tray {
   const boxes = tray.boxes.filter((b) => b.lines.length > 0);
   if (boxes.length === tray.boxes.length) return tray;
-  const activeId = boxes.some((b) => b.id === tray.activeId) ? tray.activeId : (boxes.at(-1)?.id ?? null);
+  const activeId = boxes.some((b) => b.id === tray.activeId) ? tray.activeId : latestOnBelt(boxes);
   return { ...tray, boxes, activeId };
 }
 

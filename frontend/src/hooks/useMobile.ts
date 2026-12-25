@@ -31,7 +31,8 @@ const WIDE = '(min-width: 901px)';
 
 /** Vrai quand le chariot est affiché à côté de la vitrine : les boîtes peuvent alors quitter le tapis pour le chariot. */
 export function useWide(): boolean {
-  const get = () => typeof window !== 'undefined' && typeof window.matchMedia === 'function' && window.matchMedia(WIDE).matches === true;
+  // Sans `matchMedia` (tests), la version bureau s'applique, comme pour useMobile.
+  const get = () => typeof window.matchMedia !== 'function' || window.matchMedia(WIDE).matches === true;
   const [wide, setWide] = useState(get);
   useEffect(() => {
     if (typeof window.matchMedia !== 'function') return;

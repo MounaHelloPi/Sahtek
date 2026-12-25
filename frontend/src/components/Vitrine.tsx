@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type PointerEvent } from 'react';
 import { ALL, BEST_SELLERS, tabs, visiblePortions, type Portion } from '../catalog';
 import type { CatalogLoad } from '../hooks/useCatalog';
+import { useSlowLoading } from '../hooks/useSlowLoading';
 import { PortionCard } from './PortionCard';
 
 interface Props {
@@ -24,6 +25,7 @@ interface Props {
  * à la souris ou au stylet, on peut aussi glisser une carte sur la boîte de son choix (FR-46c).
  */
 export function Vitrine({ load, onRetry, counts, onAdd, onDragStart, draggingId, missedId, destination, compact = false }: Props) {
+  const waking = useSlowLoading(load.state === 'loading');
   const [tab, setTab] = useState(BEST_SELLERS);
   const [query, setQuery] = useState('');
   const [searchOpen, setSearchOpen] = useState(false);
@@ -185,6 +187,12 @@ export function Vitrine({ load, onRetry, counts, onAdd, onDragStart, draggingId,
       {load.state === 'loading' && (
         <p className="vitrine__message" role="status">
           La vitrine se prépare…
+          {waking && (
+            <>
+              <br />
+              Le serveur se réveille, ça peut prendre une minute.
+            </>
+          )}
         </p>
       )}
       {load.state === 'error' && (

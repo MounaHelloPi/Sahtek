@@ -1,5 +1,6 @@
 import { forwardRef, useEffect, useRef, useState } from 'react';
 import { formatPrice } from '../catalog';
+import { ON_DEMAND_LABEL, variantText } from '../variants';
 import type { PricedLine } from '../readyMeals';
 import { sachetLook } from '../sachet';
 import { KraftBox } from './KraftBox';
@@ -151,13 +152,13 @@ export const Chariot = forwardRef<HTMLElement, Props>(function Chariot({ lines, 
         {nothing ? (
           <li className="fz-empty">Choisis un plat : il arrive ici, dans le chariot.</li>
         ) : (
-          lines.map(({ meal, quantity, total: lineTotal }) => (
-            <li key={meal.id}>
-              <span className="fz-n">{meal.name}<small>{formatPrice(lineTotal)}</small></span>
+          lines.map(({ meal, key, variant, quantity, total: lineTotal }) => (
+            <li key={key}>
+              <span className="fz-n">{variant ? `${meal.name} · ${variantText(variant)}` : meal.name}<small>{formatPrice(lineTotal)}{variant?.onDemand && <> · <span className="ondemand">{ON_DEMAND_LABEL}</span></>}</small></span>
               <span className="fz-q">
-                <button type="button" aria-label={`Un de moins : ${meal.name}`} onClick={() => onDecrement(meal.id)}>−</button>
+                <button type="button" aria-label={`Un de moins : ${meal.name}`} onClick={() => onDecrement(key)}>−</button>
                 <span aria-live="polite">{quantity}</span>
-                <button type="button" aria-label={`Un de plus : ${meal.name}`} disabled={!meal.available || full} onClick={() => onIncrement(meal.id)}>+</button>
+                <button type="button" aria-label={`Un de plus : ${meal.name}`} disabled={!meal.available || full} onClick={() => onIncrement(key)}>+</button>
               </span>
             </li>
           ))
@@ -169,6 +170,9 @@ export const Chariot = forwardRef<HTMLElement, Props>(function Chariot({ lines, 
         <div className="fz-mut"><span>Emballage</span><span>{boxes.length > 0 ? 'compris dans les boîtes' : 'aucun frais'}</span></div>
         <div className="fz-big"><span>Total</span><span>{formatPrice(grand)}</span></div>
       </div>
+      {lines.some((l) => l.variant?.onDemand) && (
+        <p className="vs__note" role="status"><b>Prêt demain.</b> Un article est sur commande : toute ta commande sera prête demain.</p>
+      )}
       <button type="button" className="fz-go" disabled={nothing || busy} onClick={onCheckout}>Commander ce chariot</button>
       {otherShop && <button type="button" className="fz-other" disabled={busy} onClick={otherShop.onGo}>{otherShop.label}</button>}
       <p className="fz-fine">Conservation et durée indiquées sur chaque fiche. Le client ne voit jamais les quantités : un plat est disponible ou « Bientôt de retour ».</p>

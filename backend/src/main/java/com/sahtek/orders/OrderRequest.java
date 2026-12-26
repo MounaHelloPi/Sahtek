@@ -31,10 +31,19 @@ public record OrderRequest(List<@Valid Item> items, List<@Valid BoxRequest> boxe
 
     public enum Mode { DELIVERY, PICKUP }
 
-    public record Item(@NotBlank String portionId, @Min(1) int quantity) {}
+    /** {@code variantId} : variante choisie (taille, format) ; absent pour un produit sans variante ou la variante principale. */
+    public record Item(@NotBlank String portionId, @Min(1) int quantity, @Size(max = 40) String variantId) {
+        public Item(String portionId, int quantity) {
+            this(portionId, quantity, null);
+        }
+    }
 
     /** Plat prêt à cuire du chariot (2e vitrine). */
-    public record CartItem(@NotBlank String mealId, @Min(1) int quantity) {}
+    public record CartItem(@NotBlank String mealId, @Min(1) int quantity, @Size(max = 40) String variantId) {
+        public CartItem(String mealId, int quantity) {
+            this(mealId, quantity, null);
+        }
+    }
 
     public record BoxRequest(@Size(max = 18) String name, List<@Valid Item> items) {}
 }

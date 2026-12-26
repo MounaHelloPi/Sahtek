@@ -3,6 +3,8 @@
  * L'API ne donne que la disponibilité, jamais de quantité de stock (CLAUDE.md règle 8).
  */
 
+import type { Variant } from './variants';
+
 export interface Portion {
   id: string;
   name: string;
@@ -18,11 +20,15 @@ export interface Portion {
   proteinGrams?: number | null;
   /** IG approximatif, féculents et pains seulement (FR-27). */
   glycemicIndex?: number | null;
+  /** Tailles ou formats proposés (absent ou vide : un seul choix). */
+  variants?: Variant[];
 }
 
 /** Quantité d'une portion : « 120 g » ou « 3 pièces ». Absente si la configuration ne la donne pas. */
 export function quantityLabel(portion: Portion): string | null {
   if (!portion.quantity) return null;
+  // Avec plusieurs variantes, la quantité dépend de la taille choisie : elle s'affiche dans la feuille de choix.
+  if ((portion.variants?.length ?? 0) > 1) return null;
   if (portion.unit === 'PIECE') return `${portion.quantity} ${portion.quantity > 1 ? 'pièces' : 'pièce'}`;
   return `${portion.quantity} g`;
 }

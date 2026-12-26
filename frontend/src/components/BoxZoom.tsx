@@ -1,6 +1,7 @@
 import { useEffect, useRef, type KeyboardEvent } from 'react';
 import { formatPrice, type Portion } from '../catalog';
 import { boxTotal, portionCount, type Box } from '../tray';
+import { describeKey, keyLabel, splitKey } from '../variants';
 
 interface Destination {
   id: number;
@@ -30,7 +31,7 @@ const FOCUSABLE = 'button:not([disabled]), select, input, [tabindex]:not([tabind
 export function BoxZoom(props: Props) {
   const { box, label, portionsById, destinations, onIncrement, onDecrement, onRemove, onMove, onClear, onClose } = props;
   const dialog = useRef<HTMLDivElement>(null);
-  const priceOf = (id: string) => portionsById.get(id)?.price ?? 0;
+  const priceOf = (key: string) => describeKey(portionsById, key).price;
   const count = portionCount(box);
 
   useEffect(() => {
@@ -94,8 +95,8 @@ export function BoxZoom(props: Props) {
             <p className="zoom__empty">La boîte est vide. Clique sur une portion de la vitrine pour la remplir.</p>
           )}
           {box.lines.map((line) => {
-            const portion = portionsById.get(line.portionId);
-            const name = portion?.name ?? line.portionId;
+            const name = keyLabel(portionsById, line.portionId);
+            const portion = portionsById.get(splitKey(line.portionId).id);
             return (
               <div key={line.portionId} className="zoom__row">
                 <span className="zoom__name">

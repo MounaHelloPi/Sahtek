@@ -3,6 +3,7 @@ import { formatPrice } from '../catalog';
 import type { ReadyMeal } from '../readyMeals';
 import type { ReadyMealsLoad } from '../hooks/useReadyMeals';
 import { flyIcon, prefersReducedMotion } from '../effects/motion';
+import { needsChoice } from '../variants';
 import './etal.css';
 
 interface Props {
@@ -11,6 +12,8 @@ interface Props {
   onAdd: (meal: ReadyMeal) => boolean;
   /** Quantité de ce plat dans le chariot (pour le chevalet). */
   quantityOf: (mealId: string) => number;
+  /** Plat à variantes : l'appli ouvre le choix avant l'ajout. */
+  onChoose: (meal: ReadyMeal) => void;
   /** Retire un exemplaire du chariot. */
   onRemove: (mealId: string) => void;
   /** Élément où le plat arrive : le chariot (bureau) ou la barre du bas (téléphone). */
@@ -169,7 +172,7 @@ function Dish({ kind }: { kind: Kind }) {
  * plat pour se servir : il part dans le chariot. Fiche détaillée par le nom, au clavier comme au toucher.
  * Produits et prix : valeurs d'exemple (démo, données simulées).
  */
-export function Etal({ load, onAdd, quantityOf, onRemove, getTarget, max }: Props) {
+export function Etal({ load, onAdd, onChoose, quantityOf, onRemove, getTarget, max }: Props) {
   const [detail, setDetail] = useState<ReadyMeal | null>(null);
   const [full, setFull] = useState(false);
   const [pop, setPop] = useState<{ id: string; n: number } | null>(null);
@@ -204,6 +207,10 @@ export function Etal({ load, onAdd, quantityOf, onRemove, getTarget, max }: Prop
   if (load.state !== 'ready') return <p className="fz-status" role="status">Ouverture du buffet…</p>;
   const { meals } = load.data;
   const add = (meal: ReadyMeal, from?: HTMLElement | null) => {
+    if (needsChoice(meal.variants)) {
+      onChoose(meal);
+      return;
+    }
     const ok = onAdd(meal);
     setFull(!ok);
     if (!ok) {

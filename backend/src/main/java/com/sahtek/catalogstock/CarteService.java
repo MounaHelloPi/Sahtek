@@ -142,6 +142,57 @@ public class CarteService {
                 || publicCarte(GOUTERS).items().stream().anyMatch(i -> i.id().equals(id) && i.available());
     }
 
+    /** Variante telle que le client la voit : sans référence, allergènes ni stock. */
+    public record PublicVariant(String id, String label, String format, BigDecimal price, BigDecimal pricePerKg, boolean onDemand) {}
+
+    /** Variantes visibles par le client (en vente ou sur commande), dans l'ordre du catalogue. */
+    public static List<PublicVariant> publicVariants(Item i) {
+        return i.variants().stream().filter(v -> !MASQUEE.equals(v.state()))
+                .map(v -> new PublicVariant(v.id(), v.label() == null || v.label().isBlank() ? v.format() : v.label().strip(), v.format() == null ? "" : v.format().strip(), v.price(), v.pricePerKg(), SUR_COMMANDE.equals(v.state())))
+                .toList();
+    }
+
+    /** Boutique d'un article du chariot (frigo ou goûters), {@code null} s'il est inconnu. */
+    public String shopOfMeal(String id) {
+        if (carte(FRIGO).items().stream().anyMatch(i -> i.id().equals(id))) {
+            return FRIGO;
+        }
+        return carte(GOUTERS).items().stream().anyMatch(i -> i.id().equals(id)) ? GOUTERS : null;
+    }
+
+    /** Variante choisie pour une ligne de commande : prix et libellé à facturer ; {@code onDemand} = sur commande (prêt demain). */
+    public record Chosen(String variantId, String label, BigDecimal price, boolean onDemand) {}
+
+    /**
+     * Résout le choix du client. Produit sans variante : le prix du produit (un {@code variantId} est alors refusé).
+     * Produit à variantes : celle demandée, ou à défaut la première en vente. {@code null} si la variante est inconnue
+     * ou masquée, ou si le produit n'a aucune variante commandable.
+     */
+    public Chosen choose(String shop, String itemId, String variantId) {
+        Item item = carte(shop).items().stream().filter(i -> i.id().equals(itemId)).findFirst().orElse(null);
+        if (item == null) {
+            return null;
+        }
+        boolean none = variantId == null || variantId.isBlank();
+        if (item.variants().isEmpty()) {
+            return none ? new Chosen(null, null, item.price(), false) : null;
+        }
+        Variant v = none
+                ? item.variants().stream().filter(x -> EN_VENTE.equals(x.state())).findFirst().orElse(null)
+                : item.variants().stream().filter(x -> x.id().equals(variantId) && !MASQUEE.equals(x.state())).findFirst().orElse(null);
+        return v == null ? null : new Chosen(v.id(), variantLabel(v), v.price(), SUR_COMMANDE.equals(v.state()));
+    }
+
+    /** Libellé court d'une variante : « Sachet 400 g » (libellé et format, sans doublon). */
+    public static String variantLabel(Variant v) {
+        String l = v.label() == null ? "" : v.label().strip();
+        String f = v.format() == null ? "" : v.format().strip();
+        if (l.isEmpty()) {
+            return f;
+        }
+        return f.isEmpty() || l.contains(f) ? l : l + " " + f;
+    }
+
     private Carte base(String shop) {
         return switch (shop) {
             case CUITES -> baseCuites();
@@ -278,7 +329,8 @@ public class CarteService {
 
     /**
      * Ce que voit le client d'un produit à variantes : prix de la première variante en vente (sinon de la première
-     * visible), disponible si une variante est en vente ; sans variante visible, le produit n'est pas affiché.
+     * visible), commandable si une variante est visible (en vente ou sur commande) ; sans variante visible, le produit
+     * n'est pas affiché.
      */
     private static Item effective(Item i) {
         if (i.variants().isEmpty()) {
@@ -292,7 +344,7 @@ public class CarteService {
                     i.storage(), i.shelfLifeDays(), i.cookMinutes(), i.custom(), i.variants());
         }
         return new Item(i.id(), i.category(), i.name(), i.hidden(), i.retired(), main.price(),
-                shown.stream().anyMatch(v -> EN_VENTE.equals(v.state())), i.description(), i.storage(), i.shelfLifeDays(),
+                true, i.description(), i.storage(), i.shelfLifeDays(),
                 i.cookMinutes(), i.custom(), i.variants());
     }
 

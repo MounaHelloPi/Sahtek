@@ -80,7 +80,7 @@ public class OrderService {
             throw new InvalidOrderException("Indique un numéro de téléphone : le livreur t’appelle à l’arrivée");
         }
         List<Pricing.Box> boxes = filledBoxes(request);
-        Map<String, Integer> cart = mergedCart(request);
+        Map<Key, Integer> cart = mergedCart(request);
         if (boxes.isEmpty() && cart.isEmpty()) {
             throw new InvalidOrderException("La commande ne contient aucune portion");
         }
@@ -88,14 +88,20 @@ public class OrderService {
             throw new InvalidOrderException("Un chariot est limité à " + readyMeals.maxItemsInCart()
                     + " articles. Pour plus, appelle le restaurant.");
         }
-        for (String mealId : cart.keySet()) {
-            var meal = carte.readyMeal(mealId);
+        boolean readyTomorrow = false;
+        for (Key key : cart.keySet()) {
+            var meal = carte.readyMeal(key.id());
             if (meal == null) {
-                throw new InvalidOrderException("Plat inconnu : " + mealId);
+                throw new InvalidOrderException("Plat inconnu : " + key.id());
             }
-            if (!carte.orderable(mealId)) {
-                throw new PortionUnavailableException(mealId);
+            if (!carte.orderable(key.id())) {
+                throw new PortionUnavailableException(key.id());
             }
+            var chosen = carte.choose(carte.shopOfMeal(key.id()), key.id(), key.variantId());
+            if (chosen == null) {
+                throw new InvalidOrderException("Choix indisponible pour : " + meal.name());
+            }
+            readyTomorrow |= chosen.onDemand();
         }
 
         if (boxes.size() > checkout.maxBoxesPerOrder()) {
@@ -120,8 +126,20 @@ public class OrderService {
                 throw new PortionUnavailableException(portion.id());
             }
         }
+        for (var box : boxes) {
+            for (var line : box.lines()) {
+                var chosen = carte.choose(CarteService.CUITES, line.portionId(), line.variantId());
+                if (chosen == null) {
+                    throw new InvalidOrderException("Choix indisponible pour : " + catalog.require(line.portionId()).name());
+                }
+                readyTomorrow |= chosen.onDemand();
+            }
+        }
 
-        Pricing.Result price = Pricing.price(boxes, id -> catalog.require(id).price(), checkout.packagingPerBox(),
+        Pricing.Result price = Pricing.price(boxes, line -> {
+            var chosen = carte.choose(CarteService.CUITES, line.portionId(), line.variantId());
+            return chosen.price() != null ? chosen.price() : catalog.require(line.portionId()).price();
+        }, checkout.packagingPerBox(),
                 checkout.deliveryFee(), mode == Mode.DELIVERY);
         // Livraison facturée une seule fois : portée par les boîtes, ou par le chariot s'il n'y a aucune boîte.
         boolean cartCarriesDelivery = boxes.isEmpty() && mode == Mode.DELIVERY;
@@ -139,46 +157,66 @@ public class OrderService {
 
         String orderId = UUID.randomUUID().toString();
         // « items » (total par portion) reste la seule donnée lue pour reconstruire le stock.
-        journal.append(EventTypes.ORDER_PLACED, 1, Map.of(
-                "orderId", orderId,
-                "items", wanted.entrySet().stream()
-                        .map(e -> Map.<String, Object>of("portionId", e.getKey(), "quantity", e.getValue())).toList(),
-                "boxes", journalBoxes,
-                "mode", mode.name(),
-                "address", address,
-                "cart", cart.entrySet().stream()
-                        .map(e -> Map.<String, Object>of("mealId", e.getKey(), "quantity", e.getValue())).toList(),
-                // Données personnelles : numéro masqué. Position : quartier (~1 km) et position exacte, pour la livraison
-                // (Mouna, 24 déc.) ; le journal est interne, la position n'est lue que par la cuisine et l'admin.
-                "phoneMasked", mask(phone),
-                "areaPosition", hasPosition ? coarse(request.latitude(), request.longitude()) : "",
-                "position", hasPosition ? exact(request.latitude(), request.longitude()) : "",
-                "total", total));
+        Map<String, Object> placed = new LinkedHashMap<>();
+        placed.put("orderId", orderId);
+        placed.put("items", wanted.entrySet().stream()
+                .map(e -> Map.<String, Object>of("portionId", e.getKey(), "quantity", e.getValue())).toList());
+        placed.put("boxes", journalBoxes);
+        placed.put("mode", mode.name());
+        placed.put("address", address);
+        placed.put("cart", cart.entrySet().stream().map(e -> cartLine(e.getKey(), e.getValue())).toList());
+        // Une ligne sur commande rend toute la commande « prête demain » (affiché au client avant de valider).
+        placed.put("readyTomorrow", readyTomorrow);
+        // Données personnelles : numéro masqué. Position : quartier (~1 km) et position exacte, pour la livraison
+        // (Mouna, 24 déc.) ; le journal est interne, la position n'est lue que par la cuisine et l'admin.
+        placed.put("phoneMasked", mask(phone));
+        placed.put("areaPosition", hasPosition ? coarse(request.latitude(), request.longitude()) : "");
+        placed.put("position", hasPosition ? exact(request.latitude(), request.longitude()) : "");
+        placed.put("total", total);
+        journal.append(EventTypes.ORDER_PLACED, 1, placed);
         int minutes = mode == Mode.DELIVERY ? checkout.deliveryEstimateMinutes() : checkout.pickupEstimateMinutes();
         return new OrderConfirmation(orderId, total, clock.instant(), mode, address, minutes,
-                deliveryTotal, summaries, cartSummary);
+                deliveryTotal, summaries, cartSummary, readyTomorrow);
     }
 
+    /** Ligne de chariot du journal : la variante n'y figure que si le client en a choisi une. */
+    private Map<String, Object> cartLine(Key key, int quantity) {
+        Map<String, Object> line = new LinkedHashMap<>();
+        line.put("mealId", key.id());
+        line.put("quantity", quantity);
+        var chosen = carte.choose(carte.shopOfMeal(key.id()), key.id(), key.variantId());
+        if (chosen != null && chosen.variantId() != null) {
+            line.put("variantId", chosen.variantId());
+            line.put("variantLabel", chosen.label());
+            line.put("onDemand", chosen.onDemand());
+        }
+        return line;
+    }
+
+    /** Un produit et, s'il en a, la variante choisie (vide = la variante principale). */
+    private record Key(String id, String variantId) {}
+
     /** Plats du chariot, fusionnés par identifiant. */
-    private static Map<String, Integer> mergedCart(OrderRequest request) {
-        Map<String, Integer> merged = new LinkedHashMap<>();
+    private static Map<Key, Integer> mergedCart(OrderRequest request) {
+        Map<Key, Integer> merged = new LinkedHashMap<>();
         if (request.cart() != null) {
-            request.cart().forEach(i -> merged.merge(i.mealId(), i.quantity(), Integer::sum));
+            request.cart().forEach(i -> merged.merge(new Key(i.mealId(), blankToNull(i.variantId())), i.quantity(), Integer::sum));
         }
         return merged;
     }
 
     /** Prix du chariot en millimes, comme {@link Pricing} : pas d'emballage, livraison éventuelle une fois. */
-    private OrderConfirmation.CartSummary priceCart(Map<String, Integer> cart, BigDecimal delivery) {
+    private OrderConfirmation.CartSummary priceCart(Map<Key, Integer> cart, BigDecimal delivery) {
         List<OrderConfirmation.CartLine> lines = new ArrayList<>();
         long items = 0;
         for (var entry : cart.entrySet()) {
-            var meal = carte.readyMeal(entry.getKey());
-            long line = meal.price().movePointRight(3).setScale(0, java.math.RoundingMode.HALF_UP).longValueExact()
+            var meal = carte.readyMeal(entry.getKey().id());
+            var chosen = carte.choose(carte.shopOfMeal(meal.id()), meal.id(), entry.getKey().variantId());
+            long line = chosen.price().movePointRight(3).setScale(0, java.math.RoundingMode.HALF_UP).longValueExact()
                     * entry.getValue();
             items += line;
             lines.add(new OrderConfirmation.CartLine(meal.id(), meal.name(), entry.getValue(),
-                    BigDecimal.valueOf(line, 3)));
+                    BigDecimal.valueOf(line, 3), chosen.label()));
         }
         long deliveryMillimes = delivery.movePointRight(3).setScale(0, java.math.RoundingMode.HALF_UP).longValueExact();
         return new OrderConfirmation.CartSummary(List.copyOf(lines), BigDecimal.valueOf(items, 3),
@@ -221,20 +259,34 @@ public class OrderService {
                 : List.of(new OrderRequest.BoxRequest("", request.items()));
         List<Pricing.Box> boxes = new ArrayList<>();
         for (var box : requested) {
-            Map<String, Integer> merged = new LinkedHashMap<>();
+            Map<Key, Integer> merged = new LinkedHashMap<>();
             if (box.items() != null) {
-                box.items().forEach(i -> merged.merge(i.portionId(), i.quantity(), Integer::sum));
+                box.items().forEach(i -> merged.merge(new Key(i.portionId(), blankToNull(i.variantId())), i.quantity(), Integer::sum));
             }
             if (!merged.isEmpty()) {
                 boxes.add(new Pricing.Box(box.name() == null ? "" : box.name().trim(),
-                        merged.entrySet().stream().map(e -> new Pricing.Line(e.getKey(), e.getValue())).toList()));
+                        merged.entrySet().stream().map(e -> new Pricing.Line(e.getKey().id(), e.getValue(), e.getKey().variantId())).toList()));
             }
         }
         return boxes;
     }
 
-    private static List<Map<String, Object>> itemsOf(Pricing.Box box) {
-        return box.lines().stream()
-                .map(l -> Map.<String, Object>of("portionId", l.portionId(), "quantity", l.quantity())).toList();
+    private static String blankToNull(String s) {
+        return s == null || s.isBlank() ? null : s.strip();
+    }
+
+    private List<Map<String, Object>> itemsOf(Pricing.Box box) {
+        return box.lines().stream().map(l -> {
+            Map<String, Object> m = new LinkedHashMap<>();
+            m.put("portionId", l.portionId());
+            m.put("quantity", l.quantity());
+            var chosen = carte.choose(CarteService.CUITES, l.portionId(), l.variantId());
+            if (chosen != null && chosen.variantId() != null) {
+                m.put("variantId", chosen.variantId());
+                m.put("variantLabel", chosen.label());
+                m.put("onDemand", chosen.onDemand());
+            }
+            return m;
+        }).toList();
     }
 }

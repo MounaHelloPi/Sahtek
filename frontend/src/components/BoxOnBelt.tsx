@@ -1,5 +1,6 @@
 import type { Portion } from '../catalog';
 import { portionCount, type Box } from '../tray';
+import { keyLabel } from '../variants';
 
 /** Compartiments visibles dans une boîte (2 × 2) ; au-delà, le dernier résume le reste, le gros plan montre tout. */
 const VISIBLE_CELLS = 4;
@@ -67,7 +68,7 @@ export function BoxOnBelt(props: Props) {
         <div className="kbox__inside">
           {cells.map((line) => (
             <span key={line.portionId} className="kbox__chip">
-              {portionsById.get(line.portionId)?.name ?? line.portionId} ×{line.quantity}
+              {keyLabel(portionsById, line.portionId)} ×{line.quantity}
             </span>
           ))}
           {overflow && <span className="kbox__chip kbox__chip--more">+{rest} {rest > 1 ? 'autres' : 'autre'}</span>}

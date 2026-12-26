@@ -5,6 +5,8 @@
  * Aucun stock n'existe côté client : un plat est disponible ou « Bientôt de retour » (CLAUDE.md règle 8).
  */
 
+import { describeKey, splitKey, type Variant } from './variants';
+
 export type Storage = 'FRAIS' | 'SURGELE';
 
 export interface Aisle {
@@ -24,6 +26,8 @@ export interface ReadyMeal {
   available: boolean;
   /** Allergènes déclarés (vitrine goûters), gardés pour plus tard : le site client ne les affiche pas pour l'instant. */
   allergens?: string[];
+  /** Tailles ou formats proposés (absent ou vide : un seul choix). */
+  variants?: Variant[];
 }
 
 /** Plafond de sachets par chariot si le serveur ne le dit pas (même valeur que la configuration d'exemple). */
@@ -37,6 +41,7 @@ export interface ReadyMeals {
 }
 
 export interface CartLine {
+  /** Clé de la ligne : identifiant du plat, suivi de « #variante » si le client en a choisi une (voir variants.ts). */
   mealId: string;
   quantity: number;
 }
@@ -75,6 +80,12 @@ export function cartCount(cart: Cart): number {
 
 export interface PricedLine {
   meal: ReadyMeal;
+  /** Clé de la ligne du chariot (plat + variante). */
+  key: string;
+  /** Variante choisie, s'il y en a une. */
+  variant?: Variant;
+  /** Prix d'une unité (celui de la variante choisie). */
+  unit: number;
   quantity: number;
   total: number;
 }
@@ -93,11 +104,12 @@ export function priceCart(cart: Cart, mealsById: Map<string, ReadyMeal>, deliver
   let items = 0;
   const lines: PricedLine[] = [];
   for (const line of cart.lines) {
-    const meal = mealsById.get(line.mealId);
+    const meal = mealsById.get(splitKey(line.mealId).id);
     if (!meal) continue;
-    const total = toMillimes(meal.price) * line.quantity;
+    const { price, variant } = describeKey(mealsById, line.mealId);
+    const total = toMillimes(price) * line.quantity;
     items += total;
-    lines.push({ meal, quantity: line.quantity, total: total / 1000 });
+    lines.push({ meal, key: line.mealId, variant, unit: price, quantity: line.quantity, total: total / 1000 });
   }
   const deliveryMillimes = lines.length > 0 ? toMillimes(delivery) : 0;
   return {

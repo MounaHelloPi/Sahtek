@@ -5,6 +5,7 @@ import type { Position } from '../location';
 import type { CartPrice } from '../readyMeals';
 import { CaisseContact } from './CaisseContact';
 import { boxLabel, quantityIn, type Tray } from '../tray';
+import { ON_DEMAND_LABEL, describeKey, keyLabel, splitKey, variantText } from '../variants';
 
 interface Props {
   tray: Tray;
@@ -49,6 +50,10 @@ export function Caisse(props: Props) {
   const needsPlace = delivery && address.trim() === '' && !position;
   const needsPhone = delivery && normalizePhone(phone) === null;
   const total = formatPrice(price.total + chariot.subtotal);
+  // Une ligne sur commande rend toute la commande prête demain : le client le lit avant de payer.
+  const readyTomorrow =
+    chariot.lines.some((l) => l.variant?.onDemand) ||
+    tray.boxes.some((b) => b.lines.some((l) => describeKey(portionsById, l.portionId).variant?.onDemand));
   const hasChariot = chariot.lines.length > 0;
   const deliveryShown = price.deliveryTotal + chariot.delivery;
 
@@ -104,9 +109,9 @@ export function Caisse(props: Props) {
                 </div>
 
                 {box.lines.map((line) => {
-                  const portion = portionsById.get(line.portionId);
-                  const name = portion?.name ?? line.portionId;
-                  const unit = portion?.price ?? 0;
+                  const name = keyLabel(portionsById, line.portionId);
+                  const portion = portionsById.get(splitKey(line.portionId).id);
+                  const unit = describeKey(portionsById, line.portionId).price;
                   return (
                     <div key={line.portionId} className="receipt__row">
                       <span className="receipt__name">
@@ -172,13 +177,14 @@ export function Caisse(props: Props) {
               <div className="receipt__title">
                 <b>Chariot</b>
               </div>
-              {chariot.lines.map(({ meal, quantity, total: lineTotal }) => (
-                <div key={meal.id} className="receipt__row">
+              {chariot.lines.map(({ meal, key, variant, unit, quantity, total: lineTotal }) => (
+                <div key={key} className="receipt__row">
                   <span className="receipt__name">
-                    {meal.name}
-                    <span>{formatPrice(meal.price)} l’unité</span>
+                    {variant ? `${meal.name} · ${variantText(variant)}` : meal.name}
+                    <span>{formatPrice(unit)} l’unité</span>
+                    {variant?.onDemand && <span className="ondemand">{ON_DEMAND_LABEL}</span>}
                   </span>
-                  <button type="button" className="square" aria-label={`Un de moins : ${meal.name}`} onClick={() => props.onCartDecrement(meal.id)}>
+                  <button type="button" className="square" aria-label={`Un de moins : ${meal.name}`} onClick={() => props.onCartDecrement(key)}>
                     −
                   </button>
                   <b className="receipt__qty">{quantity}</b>
@@ -188,12 +194,12 @@ export function Caisse(props: Props) {
                     aria-label={`Un de plus : ${meal.name}`}
                     disabled={!meal.available}
                     title={meal.available ? undefined : 'Bientôt de retour'}
-                    onClick={() => props.onCartIncrement(meal.id)}
+                    onClick={() => props.onCartIncrement(key)}
                   >
                     +
                   </button>
                   <b className="receipt__line">{formatPrice(lineTotal)}</b>
-                  <button type="button" className="ghost-button" aria-label={`Retirer ${meal.name} du chariot`} onClick={() => props.onCartRemove(meal.id)}>
+                  <button type="button" className="ghost-button" aria-label={`Retirer ${meal.name} du chariot`} onClick={() => props.onCartRemove(key)}>
                     Retirer
                   </button>
                 </div>
@@ -207,6 +213,11 @@ export function Caisse(props: Props) {
                 <b>{formatPrice(chariot.items)}</b>
               </div>
             </div>
+          )}
+          {readyTomorrow && (
+            <p className="vs__note" role="status">
+              <b>Prête demain.</b> Ta commande contient un article sur commande : elle sera prête demain pour tout le contenu. Tu peux le retirer avant de payer.
+            </p>
           )}
 
         </div>

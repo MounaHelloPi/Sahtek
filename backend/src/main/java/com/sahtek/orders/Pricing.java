@@ -14,7 +14,12 @@ final class Pricing {
 
     record Box(String name, List<Line> lines) {}
 
-    record Line(String portionId, int quantity) {}
+    /** Ligne d'une boîte ; {@code variantId} est vide pour un produit sans variante. */
+    record Line(String portionId, int quantity, String variantId) {
+        Line(String portionId, int quantity) {
+            this(portionId, quantity, null);
+        }
+    }
 
     record BoxPrice(String name, BigDecimal portions, BigDecimal packaging, BigDecimal delivery, BigDecimal subtotal) {}
 
@@ -23,7 +28,7 @@ final class Pricing {
     private Pricing() {}
 
     /** Les boîtes vides ne sont pas facturées : l'appelant les a déjà écartées. */
-    static Result price(List<Box> boxes, Function<String, BigDecimal> priceOf, BigDecimal packaging,
+    static Result price(List<Box> boxes, Function<Line, BigDecimal> priceOf, BigDecimal packaging,
                         BigDecimal deliveryFee, boolean delivery) {
         long packagingMillimes = millimes(packaging);
         long deliveryMillimes = delivery && !boxes.isEmpty() ? millimes(deliveryFee) : 0;
@@ -36,7 +41,7 @@ final class Pricing {
         for (int i = 0; i < boxes.size(); i++) {
             long portions = 0;
             for (Line line : boxes.get(i).lines()) {
-                portions += millimes(priceOf.apply(line.portionId())) * line.quantity();
+                portions += millimes(priceOf.apply(line)) * line.quantity();
             }
             long share = baseShare + (i < remainder ? 1 : 0);
             long subtotal = portions + packagingMillimes + share;

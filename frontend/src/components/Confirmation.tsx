@@ -3,8 +3,11 @@ import type { OrderConfirmation } from '../api';
 
 /** Fin de parcours (FR-42) : n° de commande, total, lieu et délai, et le détail du total (boîtes, plats prêts à cuire, livraison). */
 export function Confirmation({ order, portions, articles = 0, onNew }: { order: OrderConfirmation; portions: number; articles?: number; onNew: () => void }) {
-  const where =
-    order.mode === 'DELIVERY'
+  const where = order.readyTomorrow
+    ? order.mode === 'DELIVERY'
+      ? `Livraison à : ${order.address} · prête demain (commande sur commande)`
+      : 'À emporter · prête demain (commande sur commande)'
+    : order.mode === 'DELIVERY'
       ? `Livraison à : ${order.address} · environ ${order.estimatedMinutes} min`
       : `À emporter · prête dans environ ${order.estimatedMinutes} min`;
   return (
@@ -39,7 +42,7 @@ export function Confirmation({ order, portions, articles = 0, onNew }: { order: 
               </div>
               {order.cart.lines.map((line, index) => (
                 <div key={index} className="receipt__note who-pays__meal">
-                  <span>{line.name} ×{line.quantity}</span>
+                  <span>{line.name}{line.variant ? ` · ${line.variant}` : ''} ×{line.quantity}</span>
                   <span>{formatPrice(line.total)}</span>
                 </div>
               ))}

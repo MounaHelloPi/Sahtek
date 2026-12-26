@@ -1,9 +1,10 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react';
-import { type Portion } from './catalog';
+import { categoryLabel, proteinLabel, type Portion } from './catalog';
 import { ActivityBanner } from './components/ActivityBanner';
 import { Belt } from './components/Belt';
 import { BoxOnBelt } from './components/BoxOnBelt';
 import { BoxZoom } from './components/BoxZoom';
+import { VariantSheet } from './components/VariantSheet';
 import { Caisse } from './components/Caisse';
 import { Confirmation } from './components/Confirmation';
 import { SamiSuggestion } from './components/SamiSuggestion';
@@ -31,6 +32,7 @@ import { ZoneHotspot } from './components/ZoneHotspot';
 import { etaLabel, priceTray, totalLabel } from './checkout';
 import { useCatalog } from './hooks/useCatalog';
 import { useReadyMeals } from './hooks/useReadyMeals';
+import { describeKey, keyLabel, lineKey, needsChoice } from './variants';
 import { DEFAULT_MAX_CART, addMeal, cartCount, decrementMeal, emptyCart, priceCart, removeMeal, type Cart, type ReadyMeal } from './readyMeals';
 import { useCheckoutFlow } from './hooks/useCheckoutFlow';
 import { useCheckoutSettings } from './hooks/useCheckoutSettings';
@@ -117,6 +119,13 @@ export function App({ start = 'entree' }: AppProps) {
   // Suggestion de Sami à la caisse : une seule fois par visite (idle → shown → done).
   const [suggestState, setSuggestState] = useState<'idle' | 'shown' | 'done'>('idle');
   const [cart, setCart] = useState<Cart>(emptyCart);
+  /** Choix de variante en cours (feuille ouverte avant l'ajout) ; la portion ou le plat attend la réponse du client. */
+  const [choice, setChoice] = useState<
+    | { kind: 'portion'; portion: Portion; card?: HTMLElement; target?: DropTarget }
+    | { kind: 'meal'; meal: ReadyMeal }
+    | null
+  >(null);
+  const [choiceError, setChoiceError] = useState<string | null>(null);
   const { load: fraisLoad, retry: fraisRetry } = useReadyMeals();
   // Les goûters ne se chargent qu'à l'ouverture de leur vitrine (le serveur gratuit se réveille lentement).
   const { load: goutersLoad, retry: goutersRetry } = useReadyMeals('gouters', shop === 'gouters');
@@ -152,8 +161,8 @@ export function App({ start = 'entree' }: AppProps) {
     () => [...portionsById.values()].map((p) => ({ id: p.id, name: p.name })),
     [portionsById],
   );
-  const nameOf = useCallback((id: string) => portionsById.get(id)?.name ?? id, [portionsById]);
-  const priceOf = useCallback((id: string) => portionsById.get(id)?.price ?? 0, [portionsById]);
+  const nameOf = useCallback((key: string) => keyLabel(portionsById, key), [portionsById]);
+  const priceOf = useCallback((key: string) => describeKey(portionsById, key).price, [portionsById]);
   const counts = useMemo(() => countsByPortion(tray), [tray]);
   const settings = useCheckoutSettings();
   const phone = useMemo(() => resolvePhone(settings?.restaurantPhone), [settings?.restaurantPhone]);
@@ -331,24 +340,37 @@ export function App({ start = 'entree' }: AppProps) {
   );
 
   /** Portion lâchée sur une boîte (elle devient active) ou sur la pile (nouvelle boîte qui la contient). */
-  const dropOn = useCallback(
-    (portion: Portion, target: DropTarget) => {
+  const dropKey = useCallback(
+    (key: string, target: DropTarget) => {
+      const label = keyLabel(portionsById, key);
       if (target.kind === 'pile') {
         const withBox = takeBox(tray);
-        const next = addPortion(withBox, portion.id);
+        const next = addPortion(withBox, key);
         apply(() => next);
         setLifting(true);
         play({ boxId: next.activeId!, kind: 'arrive' });
         playToc();
-        setAnnounce(`Nouvelle boîte : ${boxLabel(next, next.activeId!)}, avec ${portion.name}.`);
+        setAnnounce(`Nouvelle boîte : ${boxLabel(next, next.activeId!)}, avec ${label}.`);
         return;
       }
-      const next = selectBox(addPortion(tray, portion.id, target.boxId), target.boxId);
+      const next = selectBox(addPortion(tray, key, target.boxId), target.boxId);
       apply(() => next);
       landIn(target.boxId);
-      setAnnounce(`Ajouté dans ${boxLabel(next, target.boxId)} : ${portion.name}.`);
+      setAnnounce(`Ajouté dans ${boxLabel(next, target.boxId)} : ${label}.`);
     },
-    [tray, apply, play, landIn],
+    [tray, apply, play, landIn, portionsById],
+  );
+
+  /** Portion lâchée sur une boîte ou la pile : si elle a des variantes, on demande laquelle avant de la poser. */
+  const dropOn = useCallback(
+    (portion: Portion, target: DropTarget) => {
+      if (needsChoice(portion.variants)) {
+        setChoice({ kind: 'portion', portion, target });
+        return;
+      }
+      dropKey(portion.id, target);
+    },
+    [dropKey],
   );
 
   /** Lâchée hors d'une boîte : la portion revole vers sa carte, qui tremble (FR-46c). */
@@ -367,10 +389,10 @@ export function App({ start = 'entree' }: AppProps) {
   const { drag, startDrag, isClickAfterDrag } = usePortionDrag({ onDrop: dropOn, onMiss: miss });
 
   /** « + Ajouter » : la portion vole de sa carte jusqu'à la boîte active (FR-36). */
-  const add = useCallback(
-    (portion: Portion, card: HTMLElement) => {
-      if (isClickAfterDrag()) return;
-      const next = addPortion(tray, portion.id);
+  const addKey = useCallback(
+    (key: string, card: HTMLElement | null) => {
+      const label = keyLabel(portionsById, key);
+      const next = addPortion(tray, key);
       const target = next.activeId!;
       const newBox = next.boxes.length > tray.boxes.length;
       // Mobile : tant que rien n'est posé, il n'y a pas encore de boîte ; le premier ajout crée la Boîte 1 et l'annonce.
@@ -378,9 +400,16 @@ export function App({ start = 'entree' }: AppProps) {
       apply(() => next);
       setAnnounce(
         firstBox
-          ? `${boxLabel(next, target)} créée : ${portion.name} dedans.`
-          : `Ajouté dans ${boxLabel(next, target)} : ${portion.name}.`,
+          ? `${boxLabel(next, target)} créée : ${label} dedans.`
+          : `Ajouté dans ${boxLabel(next, target)} : ${label}.`,
       );
+      if (!card) {
+        // Posé depuis la feuille de choix : pas de carte d'où faire voler la portion.
+        if (newBox) play({ boxId: target, kind: 'arrive' });
+        else landIn(target);
+        playToc();
+        return;
+      }
       if (mobile) {
         const { icon, rect } = iconOf(card);
         requestAnimationFrame(() => {
@@ -402,7 +431,20 @@ export function App({ start = 'entree' }: AppProps) {
         void flyIcon(icon, rect, box.getBoundingClientRect()).then(() => landIn(target));
       });
     },
-    [tray, apply, play, landIn, isClickAfterDrag, mobile],
+    [tray, apply, play, landIn, mobile, portionsById],
+  );
+
+  /** « + Ajouter » : tout de suite si la portion n'a qu'un choix ; sinon la feuille de choix s'ouvre d'abord. */
+  const add = useCallback(
+    (portion: Portion, card: HTMLElement) => {
+      if (isClickAfterDrag()) return;
+      if (needsChoice(portion.variants)) {
+        setChoice({ kind: 'portion', portion, card });
+        return;
+      }
+      addKey(portion.id, card);
+    },
+    [addKey, isClickAfterDrag],
   );
 
   const dropState = (target: DropTarget): 'off' | 'ready' | 'over' => {
@@ -696,6 +738,10 @@ export function App({ start = 'entree' }: AppProps) {
                   setCart((c) => addMeal(c, meal.id));
                   setAnnounce(`Ajouté au chariot : ${meal.name}.`);
                 }}
+                onChoose={(meal) => {
+                  setChoiceError(null);
+                  setChoice({ kind: 'meal', meal });
+                }}
                 onIncrement={(id) => setCart((c) => addMeal(c, id))}
                 onDecrement={(id) => setCart((c) => decrementMeal(c, id))}
                 onCheckout={showCaisse}
@@ -835,6 +881,40 @@ export function App({ start = 'entree' }: AppProps) {
             onAvailability={(up) => setSamiDown(!up)}
           />
         </>
+      )}
+      {choice && (
+        <VariantSheet
+          category={choice.kind === 'portion' ? categoryLabel(choice.portion.category) : undefined}
+          name={choice.kind === 'portion' ? choice.portion.name : choice.meal.name}
+          detail={choice.kind === 'portion' ? (proteinLabel(choice.portion) ?? undefined) : undefined}
+          question={choice.kind === 'portion' ? 'Choisis ta taille' : 'Choisis ton format'}
+          variants={(choice.kind === 'portion' ? choice.portion.variants : choice.meal.variants) ?? []}
+          addLabel={choice.kind === 'portion' ? `Ajouter à ${boxLabel(tray, tray.activeId ?? tray.boxes[0].id)}` : 'Ajouter au chariot'}
+          error={choiceError}
+          sheet={mobile}
+          onClose={() => {
+            setChoice(null);
+            setChoiceError(null);
+          }}
+          onConfirm={(variantId) => {
+            if (choice.kind === 'portion') {
+              const key = lineKey(choice.portion.id, variantId);
+              if (choice.target) dropKey(key, choice.target);
+              else addKey(key, choice.card ?? null);
+            } else {
+              const max = fraisLoad.state === 'ready' ? fraisLoad.data.maxItemsInCart : DEFAULT_MAX_CART;
+              if (cartCount(cart) >= max) {
+                setChoiceError(`Le chariot est plein, ${max} articles. Retire un article pour en ajouter un autre.`);
+                return;
+              }
+              const key = lineKey(choice.meal.id, variantId);
+              setCart((c) => addMeal(c, key));
+              setAnnounce(`Ajouté au chariot : ${keyLabel(mealsById, key)}.`);
+            }
+            setChoice(null);
+            setChoiceError(null);
+          }}
+        />
       )}
       {zoomBox && (
         <BoxZoom

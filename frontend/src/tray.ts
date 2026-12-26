@@ -4,7 +4,10 @@
  * Les quantités ne concernent que le plateau du client, jamais le stock (CLAUDE.md règle 8).
  */
 
+import { splitKey } from './variants';
+
 export interface Line {
+  /** Clé de la ligne : identifiant de la portion, suivi de « #variante » si le client en a choisi une (voir variants.ts). */
   portionId: string;
   quantity: number;
 }
@@ -129,7 +132,8 @@ export function countsByPortion(tray: Tray): Record<string, number> {
   const counts: Record<string, number> = {};
   for (const box of tray.boxes) {
     for (const line of box.lines) {
-      counts[line.portionId] = (counts[line.portionId] ?? 0) + line.quantity;
+      const id = splitKey(line.portionId).id;
+      counts[id] = (counts[id] ?? 0) + line.quantity;
     }
   }
   return counts;

@@ -7,6 +7,13 @@ import type { Cart, ReadyMeal } from '../readyMeals';
 import { playCashRegister } from '../effects/audio';
 import { prefersReducedMotion } from '../effects/motion';
 import { emptyTray, portionCount, removeEmptyBoxes, type Tray } from '../tray';
+import { splitKey } from '../variants';
+
+/** « variantId » seulement quand la ligne en porte un. */
+const variantPart = (key: string) => {
+  const { variantId } = splitKey(key);
+  return variantId ? { variantId } : {};
+};
 
 export type View = 'vitrine' | 'caisse' | 'done';
 
@@ -88,9 +95,9 @@ export function useCheckoutFlow({ tray, apply, portionsById, cart, mealsById, on
         address: address.trim(),
         boxes: boxes.map((b) => ({
           name: b.name.trim(),
-          items: b.lines.map((l) => ({ portionId: l.portionId, quantity: l.quantity })),
+          items: b.lines.map((l) => ({ portionId: splitKey(l.portionId).id, quantity: l.quantity, ...variantPart(l.portionId) })),
         })),
-        ...(cart.lines.length > 0 ? { cart: cart.lines.map((l) => ({ mealId: l.mealId, quantity: l.quantity })) } : {}),
+        ...(cart.lines.length > 0 ? { cart: cart.lines.map((l) => ({ mealId: splitKey(l.mealId).id, quantity: l.quantity, ...variantPart(l.mealId) })) } : {}),
         ...(mode === 'DELIVERY' && digits ? { phone: digits } : {}),
         ...(mode === 'DELIVERY' && position ? { latitude: position.latitude, longitude: position.longitude } : {}),
       });

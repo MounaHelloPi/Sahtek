@@ -1,5 +1,6 @@
 import { apiUrl } from './config';
 import type { Portion } from './catalog';
+import type { Variant } from './variants';
 import type { CheckoutSettings, Mode } from './checkout';
 import { DEFAULT_MAX_CART, type ReadyMeals, type Storage } from './readyMeals';
 
@@ -24,6 +25,7 @@ export async function fetchCatalog(signal?: AbortSignal): Promise<Portion[]> {
     quantity: entry.quantity == null ? undefined : Number(entry.quantity),
     proteinGrams: entry.proteinGrams == null ? null : Number(entry.proteinGrams),
     glycemicIndex: entry.glycemicIndex == null ? null : Number(entry.glycemicIndex),
+    variants: readVariants(entry.variants),
   }));
 }
 
@@ -43,6 +45,19 @@ export async function fetchCheckoutSettings(signal?: AbortSignal): Promise<Check
     ordersOpen: body.ordersOpen !== false,
     restaurantPhone: typeof body.restaurantPhone === 'string' && body.restaurantPhone.trim() ? body.restaurantPhone : undefined,
   };
+}
+
+/** Variantes d'un produit telles que l'API les donne (aucune référence, aucun stock) ; absentes : liste vide. */
+function readVariants(raw: unknown): Variant[] {
+  if (!Array.isArray(raw)) return [];
+  return raw.map((v) => ({
+    id: String(v.id),
+    label: String(v.label ?? ''),
+    format: String(v.format ?? ''),
+    price: Number(v.price),
+    pricePerKg: v.pricePerKg == null ? null : Number(v.pricePerKg),
+    onDemand: Boolean(v.onDemand),
+  }));
 }
 
 /** GET /api/ready-meals : rayons et plats prêts à cuire, avec la seule disponibilité (jamais de stock). */
@@ -70,6 +85,7 @@ export async function fetchReadyMeals(signal?: AbortSignal, path = '/api/ready-m
       cookMinutes: Number(m.cookMinutes),
       available: Boolean(m.available),
       ...(Array.isArray(m.allergens) ? { allergens: m.allergens.map(String) } : {}),
+      variants: readVariants(m.variants),
     })),
   };
 }
@@ -80,9 +96,9 @@ export const fetchGouters = (signal?: AbortSignal) => fetchReadyMeals(signal, '/
 export interface OrderPayload {
   mode: Mode;
   address: string;
-  boxes: { name: string; items: { portionId: string; quantity: number }[] }[];
+  boxes: { name: string; items: { portionId: string; quantity: number; variantId?: string }[] }[];
   /** Chariot de repas prêts à cuire (absent s'il est vide). */
-  cart?: { mealId: string; quantity: number }[];
+  cart?: { mealId: string; quantity: number; variantId?: string }[];
   /** Obligatoire en livraison : 8 chiffres. Jamais affiché ni journalisé en clair côté serveur. */
   phone?: string;
   latitude?: number;
@@ -98,8 +114,10 @@ export interface OrderConfirmation {
   deliveryFee: number;
   /** Sous-total de chaque boîte, emballage et part de livraison compris. */
   boxes: { name: string; delivery: number; subtotal: number }[];
+  /** Vrai si une ligne est sur commande : toute la commande est prête demain. */
+  readyTomorrow?: boolean;
   /** Plats prêts à cuire de la commande (absent s'il n'y en a pas) ; `delivery` : la livraison si aucune boîte ne la porte. */
-  cart?: { lines: { name: string; quantity: number; total: number }[]; items: number; delivery: number };
+  cart?: { lines: { name: string; quantity: number; total: number; variant?: string | null }[]; items: number; delivery: number };
 }
 
 /** Échec d'une commande : `portionId` est renseigné quand une portion vient de s'épuiser (409). */
@@ -148,6 +166,7 @@ export async function placeOrder(payload: OrderPayload): Promise<OrderConfirmati
       ? body.boxes.map((b: Record<string, unknown>) => ({ name: String(b.name ?? ''), delivery: Number(b.delivery ?? 0), subtotal: Number(b.subtotal) }))
       : [],
     cart: orderedCart(body.cart),
+    readyTomorrow: body.readyTomorrow === true,
   };
 }
 
@@ -155,7 +174,7 @@ function orderedCart(raw: unknown): OrderConfirmation['cart'] {
   const cart = raw as { lines?: Record<string, unknown>[]; items?: unknown; delivery?: unknown } | null | undefined;
   if (!cart || !Array.isArray(cart.lines) || cart.lines.length === 0) return undefined;
   return {
-    lines: cart.lines.map((l) => ({ name: String(l.name ?? ''), quantity: Number(l.quantity ?? 0), total: Number(l.total ?? 0) })),
+    lines: cart.lines.map((l) => ({ name: String(l.name ?? ''), quantity: Number(l.quantity ?? 0), total: Number(l.total ?? 0), variant: l.variant == null ? null : String(l.variant) })),
     items: Number(cart.items ?? 0),
     delivery: Number(cart.delivery ?? 0),
   };

@@ -165,9 +165,9 @@ function Dish({ kind }: { kind: Kind }) {
 
 /**
  * Vitrine « Goûters healthy » : un open buffet. Une longue table à nappe tombante, les plats posés ensemble,
- * en quantité, à des hauteurs différentes ; un chevalet devant chaque plat (nom, prix, allergènes). On touche le
+ * en quantité, à des hauteurs différentes ; un chevalet devant chaque plat (nom, prix). On touche le
  * plat pour se servir : il part dans le chariot. Fiche détaillée par le nom, au clavier comme au toucher.
- * Produits, prix et allergènes : valeurs d'exemple (démo, données simulées).
+ * Produits et prix : valeurs d'exemple (démo, données simulées).
  */
 export function Etal({ load, onAdd, quantityOf, onRemove, getTarget, max }: Props) {
   const [detail, setDetail] = useState<ReadyMeal | null>(null);
@@ -253,7 +253,6 @@ export function Etal({ load, onAdd, quantityOf, onRemove, getTarget, max }: Prop
           <div className="et-tent">
             <button type="button" className="et-name" onClick={() => setDetail(m)} aria-label={`Voir la fiche : ${m.name}`}>{m.name}</button>
             <span className="et-pr">{m.available ? `${num(m.price)} DT` : 'Bientôt de retour'}</span>
-            <span className="et-alg">{m.allergens && m.allergens.length > 0 ? m.allergens.join(' · ') : 'sans allergène majeur'}</span>
             {quantityOf(m.id) > 0 && (
               <span className="et-qty" role="group" aria-label={`Dans le chariot : ${m.name}`}>
                 <button type="button" aria-label={`Remettre un : ${m.name}`} onClick={() => remove(m)}>−</button>
@@ -273,7 +272,7 @@ export function Etal({ load, onAdd, quantityOf, onRemove, getTarget, max }: Prop
         <div className="et-garland" aria-hidden="true">{Array.from({ length: 16 }, (_, i) => <i key={i} />)}</div>
         <div className="et-sign">
           <h2 id="et-title">Open buffet</h2>
-          <p>Touche un plat pour te servir. Toutes nos recettes sont peu sucrées. Prix et allergènes d’exemple (démo, données simulées).</p>
+          <p>Touche un plat pour te servir. Toutes nos recettes sont peu sucrées. Prix d’exemple (démo, données simulées).</p>
         </div>
         <div className="et-status">
         {full && <p className="et-full" role="alert">Le chariot est plein ({max} articles). Retire un article pour en servir un autre.</p>}
@@ -304,7 +303,6 @@ export function Etal({ load, onAdd, quantityOf, onRemove, getTarget, max }: Prop
             </div>
           </div>
           <p>{detail.description}</p>
-          <p className="fz-allergens"><b>Allergènes :</b> {detail.allergens && detail.allergens.length ? detail.allergens.join(', ') : 'aucun des 14 allergènes majeurs déclarés'}</p>
           <p><b>{formatPrice(detail.price)}</b> l’article</p>
           <div className="fz-actions">
             <button type="button" onClick={() => dialogRef.current?.close()}>Fermer</button>

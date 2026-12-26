@@ -33,12 +33,12 @@ async function ouvrir(order?: (body: Record<string, unknown>) => Response) {
 }
 
 describe('buffet des goûters healthy', () => {
-  it('montre la table, chaque produit avec ses allergènes, sans rayon ni stock', async () => {
+  it('montre la table, chaque produit, sans allergène affiché, sans rayon ni stock', async () => {
     await ouvrir();
     expect(await screen.findByRole('heading', { name: 'Open buffet' })).toBeInTheDocument();
     expect(screen.getByText(/Toutes nos recettes sont peu sucrées/)).toBeInTheDocument();
-    expect(screen.getByText('gluten · œufs · lait')).toBeInTheDocument();
-    expect(screen.getByText('arachide · fruits à coque')).toBeInTheDocument();
+    expect(screen.getByText('Barre datte, cacao et cacahuète')).toBeInTheDocument();
+    expect(screen.queryByText(/allerg/i)).not.toBeInTheDocument(); // aucune mention d'allergène côté client
     expect(screen.getByText('Bientôt de retour')).toBeInTheDocument(); // jamais de quantité
     expect(screen.queryByRole('group', { name: /Rayon/ })).not.toBeInTheDocument();
   });

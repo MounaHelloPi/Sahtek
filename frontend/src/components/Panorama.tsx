@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import type { PointerEvent } from 'react';
 import { LAYER_MIN_X, LAYER_SPEEDS, LAYER_W, STOPS, cartMarkup, layerMarkups, samiMarkup } from './panoramaArt';
 import { lightAt, progressAt } from './panoramaLight';
-import { createAmbience, soundSupported, type Ambience } from './panoramaSound';
+import { createAmbience, soundFilesPresent, soundSupported, type Ambience } from './panoramaSound';
 
 type Shop = 'cuites' | 'frais';
 
@@ -52,6 +52,15 @@ export function Panorama({ walking, walkTo = 'cuites', onEnter, onEnterGouters, 
       return false;
     }
   });
+  const [hasSound, setHasSound] = useState(false);
+  useEffect(() => {
+    if (!soundSupported()) return;
+    let alive = true;
+    void soundFilesPresent().then((ok) => alive && setHasSound(ok));
+    return () => {
+      alive = false;
+    };
+  }, []);
   const audible = active && !muted;
   const audibleRef = useRef(audible);
 
@@ -131,7 +140,7 @@ export function Panorama({ walking, walkTo = 'cuites', onEnter, onEnterGouters, 
   }, [audible]);
 
   useEffect(() => {
-    if (!soundSupported()) return;
+    if (!hasSound) return;
     const begin = () => {
       if (!ambience.current) {
         ambience.current = createAmbience();
@@ -150,7 +159,7 @@ export function Panorama({ walking, walkTo = 'cuites', onEnter, onEnterGouters, 
       ambience.current?.dispose();
       ambience.current = null;
     };
-  }, []);
+  }, [hasSound]);
 
   const toggleSound = () => {
     const next = !muted;
@@ -253,7 +262,7 @@ export function Panorama({ walking, walkTo = 'cuites', onEnter, onEnterGouters, 
         <button type="button" className="pano__arrow pano__arrow--next" disabled={!next && here.arrived} onClick={() => goTo(here.index + 1)} aria-label={next ? `Lieu suivant : ${next.label}` : 'Lieu suivant'}>
           ›
         </button>
-        {soundSupported() && (
+        {hasSound && (
           <button type="button" className="pano__sound" aria-pressed={muted} aria-label={muted ? 'Remettre le son' : 'Couper le son'} onClick={toggleSound}>
             <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
               <path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor" />

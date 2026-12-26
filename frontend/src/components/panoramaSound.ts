@@ -32,6 +32,16 @@ const GULL_LEVEL = 0.7;
 const CICADA_LEVEL = 0.5;
 const base = () => (import.meta.env.BASE_URL ?? './');
 
+/** Vrai si l'enregistrement des mouettes est bien présent (un hébergeur peut répondre 200 avec une page HTML à la place). */
+export async function soundFilesPresent(): Promise<boolean> {
+  try {
+    const res = await fetch(`${base()}sounds/mouettes.mp3`, { method: 'HEAD' });
+    return res.ok && (res.headers.get('content-type') ?? '').startsWith('audio');
+  } catch {
+    return false;
+  }
+}
+
 export const soundSupported = () => typeof AudioContext === 'function';
 
 export function createAmbience(): Ambience | null {

@@ -11,6 +11,10 @@ public final class EventTypes {
     public static final String STOCK_DISCARDED = "STOCK_DISCARDED";
     /** Commande préparée en cuisine (« Prête » : remise au livreur ou appel du client). Ne touche pas le stock. */
     public static final String ORDER_READY = "ORDER_READY";
+    /** Préparation d'une commande commencée en cuisine (étape « En préparation »). */
+    public static final String ORDER_STARTED = "ORDER_STARTED";
+    /** Commande remise au livreur ou au client (dernière étape). */
+    public static final String ORDER_HANDED = "ORDER_HANDED";
 
     /** Lot lancé annulé dans les secondes qui suivent (événement compensatoire ; {@code undoes} = id de l'événement annulé). */
     public static final String BATCH_CANCELLED = "BATCH_CANCELLED";

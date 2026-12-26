@@ -23,6 +23,7 @@ import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestAttribute;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
@@ -183,8 +184,15 @@ public class KitchenController {
 
     /** Commandes à préparer, de la plus ancienne à la plus récente (FR-43). */
     @GetMapping("/orders")
-    public List<OrderView> orders() {
-        return kitchen.orders();
+    public List<OrderView> orders(@RequestParam(defaultValue = "todo") String scope) {
+        return "all".equals(scope) ? kitchen.allOrders(true) : kitchen.orders();
+    }
+
+    /** Étape suivante d'une commande : {@code start} (en préparation) ou {@code handed} (remise). {@code ready} : voir ci-dessous. */
+    @PostMapping("/orders/{orderId}/{step:start|handed}")
+    @ResponseStatus(HttpStatus.CREATED)
+    public void orderStep(@PathVariable String orderId, @PathVariable String step) {
+        kitchen.orderStep(orderId, step);
     }
 
     /** « Prête » : remise au livreur ou appel du client. La commande quitte la liste. */

@@ -4,7 +4,7 @@
 // Dépend de backoffice.js (h, api, bo, can, pill), chargé après ce fichier : rien n'y est appelé au chargement.
 'use strict';
 
-const kc = { shop: 'all', data: null, state: null, lastKey: '', qty: {}, col: 'lancer', timer: 0 };
+const kc = { step: 'RECEIVED', shop: 'all', data: null, state: null, lastKey: '', qty: {}, col: 'lancer', timer: 0 };
 const SYMBOL = { OUT: '■ ', URGENT: '▲ ', SOON: '● ' };
 const REASONS = ['Rush', 'Assistant peu fiable', 'Test', 'Autre'];
 const FR = (n) => String(n).replace('.', ',');
@@ -190,12 +190,16 @@ function vitrineRow(c) {
   return r;
 }
 
+const STEP_CLASS = { RECEIVED: 'soon', PREPARING: 'urgent', READY: 'ok', HANDED: 'neutral' };
+const STEP_SYMBOL = { RECEIVED: '● ', PREPARING: '▲ ', READY: '✓ ', HANDED: '' };
+const STEPS = [['RECEIVED', 'Reçues'], ['PREPARING', 'En préparation'], ['READY', 'Prêtes'], ['HANDED', 'Remises aujourd’hui']];
+
 function orderCard(o) {
   const c = h('article', { class: 'card' });
   const parts = [];
   if (o.boxCount) parts.push(o.boxCount + (o.boxCount > 1 ? ' boîtes' : ' boîte') + ' · ' + o.portionCount + (o.portionCount > 1 ? ' portions' : ' portion') + ' à emballer');
   if (o.cartCount) parts.push(o.cartCount + (o.cartCount > 1 ? ' articles' : ' article') + ' du chariot');
-  c.append(h('div', { class: 'row' }, h('strong', {}, clock(o.placedAt)), pill('neutral', o.modeLabel),
+  c.append(h('div', { class: 'row' }, h('strong', {}, clock(o.placedAt)), pill(STEP_CLASS[o.step] || 'neutral', (STEP_SYMBOL[o.step] || '') + o.stepLabel), pill('neutral', o.modeLabel),
     o.boxCount && o.cartCount ? pill('neutral', 'Mixte') : o.cartCount ? pill('neutral', 'Chariot seul') : null,
     h('span', { class: 'muted' }, 'n° ' + o.orderId.slice(0, 8).toUpperCase())),
   h('p', { class: 'muted' }, parts.join(' + ')));
@@ -219,13 +223,20 @@ function orderCard(o) {
         h('span', { class: 'tag neutral' }, l.storage === 'SURGELE' ? 'Surgelé' : 'Frais')))),
       null));
   }
-  c.append(h('button', { 'data-k': 'order-' + o.orderId, onclick: async () => {
-    try {
-      await kcCall('POST', '/api/kitchen/orders/' + o.orderId + '/ready', null);
-      say('Commande prête : ' + o.action.replace('Prête · ', '') + '.');
-      await load(true);
-    } catch (e) { /* message déjà affiché */ }
-  } }, o.action));
+  // Une action par étape : reçue → commencer ; en préparation → prête ; prête → remise ; remise → rien.
+  const NEXT = { RECEIVED: ['start', 'Commencer la préparation', 'Préparation commencée.'],
+    PREPARING: ['ready', o.action, 'Commande prête : ' + o.action.replace('Prête · ', '') + '.'],
+    READY: ['handed', o.mode === 'DELIVERY' ? 'Remise au livreur' : 'Remise au client', 'Commande remise.'] };
+  const nx = NEXT[o.step];
+  if (nx) {
+    c.append(h('button', { 'data-k': 'order-' + o.orderId, onclick: async () => {
+      try {
+        await kcCall('POST', '/api/kitchen/orders/' + o.orderId + '/' + nx[0], null);
+        say(nx[2]);
+        await load(true);
+      } catch (e) { /* message déjà affiché */ }
+    } }, nx[1]));
+  }
   return c;
 }
 
@@ -305,9 +316,15 @@ function render() {
   const focus = document.activeElement && document.activeElement.dataset ? document.activeElement.dataset.k : null;
   root.replaceChildren();
   if (bo.tab === 'commandes') {
-    const shown = d.orders.filter((o) => shopMatches(orderShop(o)));
-    root.append(h('h1', {}, 'Commandes à préparer'), shopSwitch(),
-      shown.length ? h('div', { class: 'list' }, shown.map(orderCard)) : h('div', { class: 'empty' }, 'Rien à préparer pour l’instant.'));
+    const all = (d.allOrders || d.orders).filter((o) => shopMatches(orderShop(o)));
+    const by = (k) => all.filter((o) => o.step === k);
+    const bar = h('div', { class: 'row', role: 'group', 'aria-label': 'Étape des commandes', style: 'margin:8px 0 12px' },
+      STEPS.map(([k, label]) => h('button', { type: 'button', class: 'secondary', 'data-k': 'step-' + k, 'aria-pressed': String(kc.step === k),
+        onclick: () => { kc.step = k; render(); } }, label + ' ' + by(k).length)));
+    const shown = by(kc.step);
+    root.append(h('h1', {}, 'Commandes à préparer'),
+      h('p', { class: 'hint' }, 'Quatre étapes : reçue, en préparation, prête, remise. Cocher ou annoter n’est jamais obligatoire.'), bar,
+      shown.length ? h('div', { class: 'list' }, shown.map(orderCard)) : h('div', { class: 'empty' }, 'Aucune commande à cette étape.'));
   } else {
     const comp = Object.fromEntries(d.components.map((c) => [c.portionId, c]));
     const alerting = new Set(d.alerts.filter((a) => !comp[a.portionId] || !comp[a.portionId].closed).map((a) => a.portionId));
@@ -351,13 +368,13 @@ function render() {
 
 async function load(force) {
   try {
-    const [alerts, batches, components, orders, state] = await Promise.all([
+    const [alerts, batches, components, orders, state, allOrders] = await Promise.all([
       api('GET', '/api/kitchen/alerts'), api('GET', '/api/kitchen/batches'), api('GET', '/api/kitchen/components'),
-      api('GET', '/api/kitchen/orders'), api('GET', '/api/kitchen/state')]);
-    const key = JSON.stringify([alerts, batches, components, orders, state, bo.tab]);
+      api('GET', '/api/kitchen/orders'), api('GET', '/api/kitchen/state'), api('GET', '/api/kitchen/orders?scope=all')]);
+    const key = JSON.stringify([alerts, batches, components, orders, state, allOrders, bo.tab]);
     if (!force && key === kc.lastKey) return;   // rien n’a changé : pas de redessin, le focus reste
     kc.lastKey = key;
-    kc.data = { alerts, batches, components, orders };
+    kc.data = { alerts, batches, components, orders, allOrders };
     kc.state = state;
     render();
   } catch (e) {

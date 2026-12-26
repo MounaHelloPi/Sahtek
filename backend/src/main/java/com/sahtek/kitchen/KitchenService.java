@@ -193,23 +193,43 @@ public class KitchenService {
         return new BacView(bac.bacId(), bac.remaining(), bac.readyAt(), age, maxQuality, f.name(), f.label());
     }
 
-    /** Commandes pas encore prêtes, de la plus ancienne à la plus récente (FR-43). */
+    /** Commandes pas encore prêtes (reçues ou en préparation), de la plus ancienne à la plus récente (FR-43). */
     public List<OrderView> orders() {
+        return allOrders(false).stream().filter(o -> "RECEIVED".equals(o.step()) || "PREPARING".equals(o.step())).toList();
+    }
+
+    /**
+     * Toutes les commandes avec leur étape (reçue, en préparation, prête, remise) : les non remises, puis les remises
+     * des dernières 24 h si {@code withHanded}.
+     */
+    public List<OrderView> allOrders(boolean withHanded) {
         List<JournalEvent> events = journal.readAll();
-        Set<String> done = new HashSet<>();
-        events.stream().filter(e -> EventTypes.ORDER_READY.equals(e.type()))
-                .forEach(e -> done.add(e.payload().get("orderId").asText()));
+        Map<String, String> step = new HashMap<>();
+        for (JournalEvent e : events) {
+            String id = e.payload().path("orderId").asText();
+            switch (e.type()) {
+                case EventTypes.ORDER_STARTED -> step.merge(id, "PREPARING", (old, n) -> "RECEIVED".equals(old) || old == null ? n : old);
+                case EventTypes.ORDER_READY -> step.put(id, "READY");
+                case EventTypes.ORDER_HANDED -> step.put(id, "HANDED");
+                default -> { }
+            }
+        }
         Map<String, String> names = new HashMap<>();
         catalog.catalog().forEach(p -> names.put(p.id(), p.name()));
+        Instant since = clock.instant().minus(Duration.ofHours(24));
         return events.stream()
                 .filter(e -> EventTypes.ORDER_PLACED.equals(e.type()))
-                .filter(e -> !done.contains(e.payload().get("orderId").asText()))
+                .filter(e -> withHanded ? e.occurredAt().isAfter(since) || !"HANDED".equals(step.get(e.payload().get("orderId").asText()))
+                        : !"HANDED".equals(step.get(e.payload().get("orderId").asText())))
                 .sorted(Comparator.comparing(JournalEvent::occurredAt))
-                .map(e -> orderView(e, names, readyMeals))
+                .map(e -> orderView(e, names, readyMeals, step.getOrDefault(e.payload().get("orderId").asText(), "RECEIVED")))
                 .toList();
     }
 
-    private static OrderView orderView(JournalEvent e, Map<String, String> names, CarteService readyMeals) {
+    private static final Map<String, String> STEP_LABEL = Map.of("RECEIVED", "Reçue", "PREPARING", "En préparation",
+            "READY", "Prête", "HANDED", "Remise");
+
+    private static OrderView orderView(JournalEvent e, Map<String, String> names, CarteService readyMeals, String step) {
         JsonNode p = e.payload();
         String mode = p.hasNonNull("mode") ? p.get("mode").asText() : "PICKUP";
         boolean delivery = "DELIVERY".equals(mode);
@@ -242,7 +262,7 @@ public class KitchenService {
                 delivery ? "Prête · remettre au livreur" : "Prête · appeler le client",
                 cart, cartCount, p.hasNonNull("phoneMasked") ? p.get("phoneMasked").asText() : "",
                 p.hasNonNull("areaPosition") ? p.get("areaPosition").asText() : "",
-                p.hasNonNull("position") ? p.get("position").asText() : "");
+                p.hasNonNull("position") ? p.get("position").asText() : "", step, STEP_LABEL.get(step));
     }
 
     private static List<ItemView> items(JsonNode array, Map<String, String> names) {
@@ -256,13 +276,33 @@ public class KitchenService {
         return items;
     }
 
+    /** Fait avancer une commande d'une étape : {@code start} (reçue → en préparation), {@code ready}, {@code handed}. */
+    @Transactional
+    public void orderStep(String orderId, String to) {
+        journal.lockForWrite();
+        String current = allOrders(false).stream().filter(o -> o.orderId().equals(orderId)).map(OrderView::step).findFirst()
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Commande inconnue ou déjà remise"));
+        switch (to) {
+            case "start" -> {
+                if (!"RECEIVED".equals(current)) {
+                    throw new ResponseStatusException(HttpStatus.CONFLICT, "Commande déjà commencée");
+                }
+                journal.append(EventTypes.ORDER_STARTED, 1, Map.of("orderId", orderId));
+            }
+            case "ready" -> {
+                if ("READY".equals(current)) {
+                    throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Commande inconnue ou déjà prête");
+                }
+                journal.append(EventTypes.ORDER_READY, 1, Map.of("orderId", orderId));
+            }
+            case "handed" -> journal.append(EventTypes.ORDER_HANDED, 1, Map.of("orderId", orderId));
+            default -> throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Étape inconnue");
+        }
+    }
+
     @Transactional
     public void orderReady(String orderId) {
-        journal.lockForWrite();
-        if (orders().stream().noneMatch(o -> o.orderId().equals(orderId))) {
-            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Commande inconnue ou déjà prête");
-        }
-        journal.append(EventTypes.ORDER_READY, 1, Map.of("orderId", orderId));
+        orderStep(orderId, "ready");
     }
 
     /** Retrait ou casse d'une quantité de portions prêtes (FR-15). Consomme les bacs les plus anciens d'abord. */

@@ -75,4 +75,21 @@ class KitchenCartOrderTest extends PostgresTestBase {
                 .andExpect(jsonPath("$[0].cartCount").value(1))
                 .andExpect(jsonPath("$[0].cart[0].mealId").value("poulet-harissa"));
     }
+
+    @Test
+    void uneCommandeAvanceDeRecueAEnPreparationAPreteAFinalementRemise() throws Exception {
+        commander("{\"mode\":\"PICKUP\",\"items\":[{\"portionId\":\"escalope\",\"quantity\":1}]}");
+        String id = com.jayway.jsonpath.JsonPath.read(mvc.perform(get("/api/kitchen/orders").session(staff)).andReturn()
+                .getResponse().getContentAsString(), "$[0].orderId");
+        mvc.perform(get("/api/kitchen/orders").session(staff)).andExpect(jsonPath("$[0].step").value("RECEIVED"));
+        mvc.perform(post("/api/kitchen/orders/" + id + "/start").session(staff)).andExpect(status().isCreated());
+        mvc.perform(post("/api/kitchen/orders/" + id + "/start").session(staff)).andExpect(status().isConflict());
+        mvc.perform(get("/api/kitchen/orders").session(staff)).andExpect(jsonPath("$[0].step").value("PREPARING"));
+        mvc.perform(post("/api/kitchen/orders/" + id + "/ready").session(staff)).andExpect(status().isCreated());
+        mvc.perform(get("/api/kitchen/orders").session(staff)).andExpect(jsonPath("$.length()").value(0));
+        mvc.perform(get("/api/kitchen/orders?scope=all").session(staff)).andExpect(jsonPath("$[0].step").value("READY"))
+                .andExpect(jsonPath("$[0].stepLabel").value("Prête"));
+        mvc.perform(post("/api/kitchen/orders/" + id + "/handed").session(staff)).andExpect(status().isCreated());
+        mvc.perform(get("/api/kitchen/orders?scope=all").session(staff)).andExpect(jsonPath("$[0].step").value("HANDED"));
+    }
 }

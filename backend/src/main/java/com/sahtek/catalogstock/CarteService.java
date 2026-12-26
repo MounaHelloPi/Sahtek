@@ -207,7 +207,7 @@ public class CarteService {
             String id = i.id();
             if (known == null) {
                 if (cuites) {
-                    throw new InvalidCarteException("Ajouter une portion cuite demande un stock et un profil horaire : pas encore possible ici (« " + name + " »).");
+                    throw new InvalidCarteException("Ajouter une portion cuite n’est pas encore possible ici (« " + name + " »).");
                 }
                 if (gouters) {
                     throw new InvalidCarteException("Ajouter un goûter demande ses allergènes : pas encore possible ici (« " + name + " »).");

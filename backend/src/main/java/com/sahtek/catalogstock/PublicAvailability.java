@@ -21,24 +21,20 @@ public class PublicAvailability {
     public record AvailabilityChanged(List<PortionAvailability> portions) {}
 
     private final CarteService carte;
-    private final PortionClosures closures;
     private final EffectiveCatalog catalog;
     private final ApplicationEventPublisher events;
     private List<PortionAvailability> last;
 
-    public PublicAvailability(CarteService carte, PortionClosures closures, EffectiveCatalog catalog,
-                              ApplicationEventPublisher events) {
+    public PublicAvailability(CarteService carte, EffectiveCatalog catalog, ApplicationEventPublisher events) {
         this.carte = carte;
-        this.closures = closures;
         this.catalog = catalog;
         this.events = events;
     }
 
     public List<PortionAvailability> current() {
         // Disponibilité réglée à la main dans le catalogue (en vente / sur commande / masquée), jamais lue dans le stock.
-        var closed = closures.current();
         return catalog.catalog().stream()
-                .map(p -> new PortionAvailability(p.id(), carte.cuitesOrderable(p.id()) && !closed.containsKey(p.id())))
+                .map(p -> new PortionAvailability(p.id(), carte.cuitesOrderable(p.id())))
                 .toList();
     }
 

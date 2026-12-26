@@ -11,18 +11,16 @@ const FILE_ONLY = [
     'Désactivé (NONE). Les clés restent en variables d’environnement, jamais ici (NFR-6).'],
   ['Catalogue : identifiants, catégories, profils horaires, grammages',
     'Structure du produit : modifiée par le code et revue (règle 4).'],
-  ['Par portion : prix, grammage, profil horaire, capacité du grill, stock minimal du profil horaire',
-    'Fichier. Stock, seuil bas, taille de lot, délai et durée en vitrine se règlent dans « Portions » (ADR 0025).'],
+  ['Prix, formats et états des produits', 'Réglés dans le Catalogue (journalisés), plus dans le fichier.'],
   ['Fuseau horaire', 'Africa/Tunis : changer le fuseau fausserait les profils et l’heure limite.'],
   ['Scénario du simulateur (graine, volumes)',
     'Jamais modifié à chaud : les chiffres doivent rester reproductibles (règle 5).'],
 ];
 const RIGHTS = [
-  ['Voir les alertes, lancer, marquer prêt, retirer / jeter', 'Oui', 'Oui', 'Oui'],
-  ['Voir le stock (chiffres)', 'Oui', 'Oui', 'Oui'],
+  ['Voir les commandes et les faire avancer (reçue, en préparation, prête, remise)', 'Oui', 'Oui', 'Oui'],
+  ['Modifier le catalogue (carte, variantes, prix, états)', 'Non', 'Oui', 'Oui'],
   ['Consulter le paramétrage', 'Oui (lecture)', 'Oui', 'Oui'],
-  ['Modifier marge, fenêtre, qualité, caisse, téléphone', 'Non', 'Oui', 'Oui'],
-  ['Changer la politique du moteur', 'Non', 'Non', 'Oui'],
+  ['Modifier la caisse (tarifs, heure limite, plafonds) et le téléphone', 'Non', 'Oui', 'Oui'],
   ['Journal des changements', 'Non', 'Oui', 'Oui'],
   ['Comptes et rôles', 'Non', 'Non', 'Oui'],
   ['Relire le lexique appris de Sami', 'Non', 'Non', 'Oui'],
@@ -30,7 +28,7 @@ const RIGHTS = [
 ];
 
 const MODE_LABEL = { MANUAL: 'Mode manuel', ASSISTANT: 'Assistant' };
-const bo = { me: null, tab: 'cuisine', settings: [], draft: {}, timer: null, names: {} };
+const bo = { me: null, tab: 'commandes', settings: [], draft: {}, timer: null, names: {} };
 
 const $ = (id) => document.getElementById(id);
 function h(tag, attrs, ...children) {
@@ -101,7 +99,7 @@ function showLogin(message) {
       try {
         bo.me = await api('POST', '/api/auth/login', { name: name.value, pin: pin.value });
         pin.value = '';
-        bo.tab = 'cuisine';
+        bo.tab = 'commandes';
         showApp();
       } catch (e) {
         pin.value = '';
@@ -130,7 +128,7 @@ async function logout() {
 
 /* ---------- Cadre ---------- */
 function tabs() {
-  const t = [['cuisine', 'Aujourd’hui'], ['commandes', 'Commandes']];
+  const t = [['commandes', 'Commandes']];
   if (can('operateur')) t.push(['carte', 'Carte']);
   t.push(['params', 'Paramétrage']);
   if (can('operateur')) t.push(['journal', 'Journal des changements']);
@@ -140,7 +138,7 @@ function tabs() {
 
 // Icônes de la barre latérale (traits fins, décoratives : le libellé porte le sens).
 const NAV_ICON = {
-  cuisine: 'M3 11l9-8 9 8M5 10v10h14V10', commandes: 'M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6',
+  commandes: 'M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6',
   carte: 'M4 5h16M4 12h16M4 19h10M18 17v4M16 19h4',
   params: 'M4 7h10M18 7h2M4 17h2M10 17h10M14 5v4M6 15v4', journal: 'M5 4h14v16H5zM9 9h6M9 13h6',
   comptes: 'M16 11a4 4 0 10-8 0 4 4 0 008 0zM4 21c0-4 4-6 8-6s8 2 8 6', sami: 'M4 5h16v11H9l-5 4zM8 9h8',
@@ -168,7 +166,7 @@ function showApp() {
   $('who').append(h('span', {}, h('strong', {}, bo.me.name), ' · ' + bo.me.roleLabel),
     h('button', { class: 'secondary', onclick: logout }, 'Se déconnecter'));
   // Pilotage d'abord (Aujourd'hui, Commandes, Paramétrage) ; l'administration dans son propre groupe.
-  const main3 = ['cuisine', 'commandes', 'carte', 'params'];
+  const main3 = ['commandes', 'carte', 'params'];
   const items = [h('div', { class: 'grp' }, 'Pilotage')];
   tabs().forEach(([id, label], i, all) => {
     const adm = !main3.includes(id);
@@ -180,7 +178,7 @@ function showApp() {
   $('nav').hidden = false;
   if (typeof sideShop === 'function') sideShop();
   clearInterval(bo.timer);
-  if (bo.tab === 'cuisine' || bo.tab === 'commandes') {
+  if (bo.tab === 'commandes') {
     $('cuisine').hidden = false;
     load(true);
     bo.timer = setInterval(() => load(false), 5000);
@@ -193,9 +191,9 @@ function showApp() {
 function go(tab) {
   if (bo.tab === 'carte' && tab !== 'carte' && typeof carteDirty === 'function' && carteDirty() &&
       !confirm('Des modifications de la carte ne sont pas enregistrées. Quitter quand même ?')) return;
-  if (bo.tab === 'params' && tab !== 'params' && (Object.keys(bo.draft).length || portionsDirty()) &&
+  if (bo.tab === 'params' && tab !== 'params' && Object.keys(bo.draft).length &&
       !confirm('Des modifications ne sont pas enregistrées. Quitter quand même ?')) return;
-  if (tab !== 'params') { bo.draft = {}; pp.draft = {}; pp.sel.clear(); }
+  if (tab !== 'params') { bo.draft = {}; }
   bo.tab = tab;
   showApp();
 }
@@ -216,23 +214,11 @@ function validate(s, v) {
 const norm = (s, v) => (s.type === 'INT' || s.type === 'DECIMAL' ? String(Number(String(v).replace(',', '.'))) : v);
 const hasErrors = () => bo.settings.some((s) => s.key in bo.draft && validate(s, bo.draft[s.key]));
 
-function paramNav() {
-  const part = bo.part || 'general';
-  const go2 = (p) => {
-    if ((Object.keys(bo.draft).length || portionsDirty()) && !confirm('Des modifications ne sont pas enregistrées. Quitter quand même ?')) return;
-    bo.draft = {}; pp.draft = {}; bo.part = p; viewParams();
-  };
-  return h('div', { class: 'row', role: 'group', 'aria-label': 'Parties du paramétrage' },
-    h('button', { class: 'secondary', 'data-k': 'part-general', 'aria-pressed': String(part === 'general'), onclick: () => go2('general') }, 'Réglages généraux'),
-    h('button', { class: 'secondary', 'data-k': 'part-portions', 'aria-pressed': String(part === 'portions'), onclick: () => go2('portions') }, 'Portions'));
-}
-
 async function viewParams() {
   const main = $('backoffice');
-  if (bo.part === 'portions') { await viewPortions(main, paramNav()); return; }
   try { bo.settings = await api('GET', '/api/settings'); } catch (e) { return; }
   const readOnly = !can('operateur');
-  const out = [paramNav(), h('h1', {}, 'Paramétrage de l’application'),
+  const out = [h('h1', {}, 'Paramétrage de l’application'),
     h('p', { class: 'muted' }, readOnly
       ? 'Lecture seule pour ton rôle. Un opérateur ou l’administrateur peut modifier.'
       : 'Tu modifies à chaud ce que ton rôle permet ; chaque changement est enregistré dans le journal, avec sa raison si tu en donnes une.'),
@@ -383,7 +369,7 @@ function logRow(e) {
     } else if (e.type === 'PORTION_VALIDATED') {
       what = 'Valeurs relues : ' + portion; to = 'validées telles quelles'; why = d.reason || '—';
     } else if (e.type === 'CARTE_SAVED') {
-      what = 'Carte enregistrée : ' + (d.shop === 'frigo' ? 'prêt à cuire' : 'portions cuites'); to = 'catégories, éléments et ordre'; why = d.reason || '—';
+      what = 'Carte enregistrée : ' + ({ frigo: 'prêt à cuisiner', gouters: 'goûters healthy' }[d.shop] || 'portions cuites'); to = 'catégories, éléments et ordre'; why = d.reason || '—';
       who = d.account + ' (' + (ROLE_LABEL[d.role] || d.role) + ')';
     } else if (e.type === 'DECISION_REASON_ADDED') {
       what = 'Raison ajoutée au geste n° ' + d.eventId; why = d.reason;

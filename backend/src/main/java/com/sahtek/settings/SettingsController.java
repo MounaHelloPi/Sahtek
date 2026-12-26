@@ -87,7 +87,9 @@ public class SettingsController {
         events.sort(Comparator.comparingLong(JournalEvent::id).reversed());
         return events.stream().limit(LOG_LIMIT).map(e -> {
             Map<String, Object> details = new java.util.LinkedHashMap<>();
-            e.payload().properties().forEach(en -> details.put(en.getKey(), en.getValue().asText()));
+            // Listes (carte enregistrée : catégories, éléments) : on n'affiche que leur taille, pas leur contenu.
+            e.payload().properties().forEach(en -> details.put(en.getKey(),
+                    en.getValue().isContainer() ? String.valueOf(en.getValue().size()) : en.getValue().asText()));
             return new LogEntry(e.id(), e.occurredAt().toString(), e.type(), details);
         }).toList();
     }

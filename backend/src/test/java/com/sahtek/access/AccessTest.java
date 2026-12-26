@@ -67,8 +67,8 @@ class AccessTest extends PostgresTestBase {
 
     @Test
     void sansConnexionLeBackofficeEstFerme() throws Exception {
-        mvc.perform(get("/api/kitchen/alerts")).andExpect(status().isUnauthorized());
-        mvc.perform(get("/api/kitchen/stock")).andExpect(status().isUnauthorized());
+        mvc.perform(get("/api/kitchen/orders")).andExpect(status().isUnauthorized());
+        mvc.perform(get("/api/kitchen/orders?scope=all")).andExpect(status().isUnauthorized());
         mvc.perform(get("/api/settings")).andExpect(status().isUnauthorized());
         mvc.perform(get("/api/admin/accounts")).andExpect(status().isUnauthorized());
     }
@@ -84,7 +84,7 @@ class AccessTest extends PostgresTestBase {
         MockHttpSession s = loggedIn("Salma", "2222");
         mvc.perform(get("/api/auth/me").session(s)).andExpect(status().isOk())
                 .andExpect(jsonPath("$.name").value("Salma")).andExpect(jsonPath("$.role").value("operateur"));
-        mvc.perform(get("/api/kitchen/alerts").session(s)).andExpect(status().isOk());
+        mvc.perform(get("/api/kitchen/orders").session(s)).andExpect(status().isOk());
         mvc.perform(post("/api/auth/logout").session(s)).andExpect(status().isNoContent());
         mvc.perform(get("/api/auth/me").session(s)).andExpect(status().isUnauthorized());
     }
@@ -122,9 +122,9 @@ class AccessTest extends PostgresTestBase {
     void laSessionExpireApresHuitHeures() throws Exception {
         MockHttpSession s = loggedIn("Karim", "1111");
         clock.advance(Duration.ofHours(7));
-        mvc.perform(get("/api/kitchen/alerts").session(s)).andExpect(status().isOk());
+        mvc.perform(get("/api/kitchen/orders").session(s)).andExpect(status().isOk());
         clock.advance(Duration.ofHours(1));
-        mvc.perform(get("/api/kitchen/alerts").session(s)).andExpect(status().isUnauthorized());
+        mvc.perform(get("/api/kitchen/orders").session(s)).andExpect(status().isUnauthorized());
     }
 
     @Test
@@ -132,7 +132,7 @@ class AccessTest extends PostgresTestBase {
         MockHttpSession cuisine = loggedIn("Karim", "1111");
         MockHttpSession operateur = loggedIn("Salma", "2222");
         MockHttpSession admin = loggedIn("Mouna", "3333");
-        String change = "{\"changes\":{\"sahtek.engine.safety-margin-minutes\":\"12\"},\"reason\":\"Rush plus long\"}";
+        String change = "{\"changes\":{\"sahtek.checkout.max-items-per-box\":\"12\"},\"reason\":\"Rush plus long\"}";
 
         mvc.perform(get("/api/settings").session(cuisine)).andExpect(status().isOk());
         mvc.perform(put("/api/settings").session(cuisine).contentType(MediaType.APPLICATION_JSON).content(change))
@@ -156,7 +156,7 @@ class AccessTest extends PostgresTestBase {
         accounts.setRole("mouna", "nour", Role.CUISINE);
         mvc.perform(get("/api/admin/journal").session(nour)).andExpect(status().isForbidden());
         accounts.setActive("mouna", "nour", false);
-        mvc.perform(get("/api/kitchen/alerts").session(nour)).andExpect(status().isUnauthorized());
+        mvc.perform(get("/api/kitchen/orders").session(nour)).andExpect(status().isUnauthorized());
     }
 
     @Test

@@ -2389,9 +2389,13 @@ body:has(.ghost) {
   min-height: var(--nav-h);
   border: 0;
   background: none;
-  color: var(--ink-soft);
+  color: var(--ink);
   font-size: 13px;
-  font-weight: 500;
+  font-weight: 600;
+}
+
+.tabs-bottom button:not([aria-disabled='true']):not([aria-current='page']):active {
+  background: rgba(31, 78, 156, 0.1);
 }
 
 .tabs-bottom button[aria-current='page'] {
@@ -2411,6 +2415,8 @@ body:has(.ghost) {
 }
 
 .tabs-bottom button[aria-disabled='true'] {
+  color: var(--ink-soft);
+  font-weight: 500;
   opacity: 0.55;
   cursor: not-allowed;
 }

@@ -1,4 +1,4 @@
-import { act, render, screen } from '@testing-library/react';
+import { act, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { App, WALK_MS } from './App';
@@ -12,18 +12,25 @@ const frais = {
   ],
 };
 
+/** Les boutons de lieu, sous la scène du panorama (le menu de l'en-tête porte les mêmes noms). */
+const lieux = () => within(screen.getByRole('group', { name: 'Aller à' }));
+const reduire = () => vi.stubGlobal('matchMedia', (query: string) => ({ matches: query.includes('reduce'), addEventListener() {}, removeEventListener() {} }));
+
 afterEach(() => {
   vi.useRealTimers();
   vi.unstubAllGlobals();
 });
 
 describe('entrée', () => {
-  it('ouvre toujours sur le village, avec la promesse et un souk à deux portes', () => {
+  it('ouvre toujours sur la place du panorama, avec la promesse et les lieux', () => {
     stubApi({ catalog });
     render(<App />);
     expect(screen.getByText('Tu regardes :', { exact: false })).toHaveTextContent('L’entrée');
-    expect(screen.getByRole('button', { name: 'Entrer : aller à la vitrine' })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Prêt à cuisiner, prêts à cuire : aller au rayon frais' })).not.toHaveAttribute('aria-disabled');
+    expect(screen.getByText('Marhba ! Suis le chemin, ou glisse l’écran')).toBeInTheDocument();
+    for (const lieu of ['La place', 'Goûters healthy', 'Portions cuites', 'Prêt à cuisiner']) {
+      expect(lieux().getByRole('button', { name: lieu })).toBeEnabled();
+    }
+    expect(screen.queryByRole('button', { name: /^Entrer :/ })).not.toBeInTheDocument();
     expect(screen.getByText('Ici, tu paies ce que tu manges')).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: /Escalope grillée/ })).not.toBeInTheDocument();
   });
@@ -33,8 +40,12 @@ describe('entrée', () => {
     vi.useFakeTimers({ shouldAdvanceTime: true });
     const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
     render(<App />);
-    await user.click(screen.getByRole('button', { name: 'Entrer : aller à la vitrine' }));
-    expect(screen.getByRole('button', { name: 'Entrer : aller à la vitrine' })).toHaveAttribute('aria-disabled', 'true');
+    await user.click(lieux().getByRole('button', { name: 'Portions cuites' }));
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(2500);
+    });
+    await user.click(screen.getByRole('button', { name: 'Entrer : Portions cuites ›' }));
+    expect(screen.getByRole('button', { name: 'Entrer : Portions cuites ›' })).toBeDisabled();
     await act(async () => {
       await vi.advanceTimersByTimeAsync(WALK_MS + 50);
     });
@@ -44,10 +55,11 @@ describe('entrée', () => {
 
   it('entre tout de suite si le système demande de réduire les animations', async () => {
     stubApi({ catalog });
-    vi.stubGlobal('matchMedia', (query: string) => ({ matches: query.includes('reduce') }));
+    reduire();
     const user = userEvent.setup();
     render(<App />);
-    await user.click(screen.getByRole('button', { name: 'Entrer : aller à la vitrine' }));
+    await user.click(lieux().getByRole('button', { name: 'Portions cuites' }));
+    await user.click(screen.getByRole('button', { name: 'Entrer : Portions cuites ›' }));
     expect(await screen.findByRole('button', { name: /Escalope grillée, 6,50 DT, ajouter/ })).toBeInTheDocument();
   });
 
@@ -68,26 +80,50 @@ describe('scène : caméra, flèches de bord, ambiance', () => {
     const user = userEvent.setup();
     const { container } = render(<App start="vitrine" />);
     expect(container.querySelector('.camera')).toHaveStyle({ transform: 'translateX(-33.33333333333333%)' });
-    expect(screen.queryByRole('button', { name: 'Entrer : aller à la vitrine' })).not.toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: 'Zone précédente : Entrée' }));
     expect(container.querySelector('.camera')).toHaveStyle({ transform: 'translateX(0%)' });
-    expect(screen.getByRole('button', { name: 'Entrer : aller à la vitrine' })).toBeInTheDocument();
+    expect(screen.getByText('Marhba ! Suis le chemin, ou glisse l’écran')).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Zone précédente : Entrée' })).not.toBeInTheDocument();
   });
 
 
-  it('la porte bleue mène au rayon frigo, au clavier aussi, sans toucher à la vitrine des portions cuites', async () => {
+  it('le lieu « Prêt à cuisiner » mène au rayon frigo, au clavier aussi, sans toucher à la vitrine des portions cuites', async () => {
     stubApi({ catalog, readyMeals: frais });
-    vi.stubGlobal('matchMedia', (query: string) => ({ matches: query.includes('reduce'), addEventListener() {}, removeEventListener() {} }));
+    reduire();
     const user = userEvent.setup();
     render(<App />);
-    const maison = screen.getByRole('button', { name: 'Prêt à cuisiner, prêts à cuire : aller au rayon frais' });
-    maison.focus();
+    await user.click(lieux().getByRole('button', { name: 'Prêt à cuisiner' }));
+    const entrer = screen.getByRole('button', { name: 'Entrer : Prêt à cuisiner ›' });
+    entrer.focus();
     await user.keyboard('{Enter}');
     expect(await screen.findByRole('heading', { name: /Prêt à cuisiner/ })).toBeInTheDocument();
     expect(screen.getByText('Tu regardes :', { exact: false })).toHaveTextContent('La vitrine');
     expect(screen.getByRole('button', { name: /Ajouter au chariot : Poulet mariné/ })).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: /Escalope grillée, 6,50 DT, ajouter/ })).not.toBeInTheDocument();
+  });
+
+  it('le lieu « Goûters healthy » ne mène nulle part tant que le buffet n’est pas branché', async () => {
+    stubApi({ catalog });
+    reduire();
+    const user = userEvent.setup();
+    render(<App />);
+    await user.click(lieux().getByRole('button', { name: 'Goûters healthy' }));
+    expect(screen.getByRole('button', { name: 'Goûters healthy : bientôt' })).toHaveAttribute('aria-disabled', 'true');
+    expect(screen.getByText('Tu regardes :', { exact: false })).toHaveTextContent('L’entrée');
+  });
+
+  it('les flèches avancent d’un lieu, dans l’ordre goûters, portions cuites, prêt à cuisiner', async () => {
+    stubApi({ catalog });
+    reduire();
+    const user = userEvent.setup();
+    render(<App />);
+    await user.click(screen.getByRole('button', { name: 'Lieu suivant : Goûters healthy' }));
+    await user.click(screen.getByRole('button', { name: 'Lieu suivant : Portions cuites' }));
+    await user.click(screen.getByRole('button', { name: 'Lieu suivant : Prêt à cuisiner' }));
+    expect(screen.getByText('Tu es arrivé·e : Prêt à cuisiner')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Lieu suivant' })).toBeDisabled();
+    await user.click(screen.getByRole('button', { name: 'Lieu précédent : Portions cuites' }));
+    expect(screen.getByText('Tu es arrivé·e : Portions cuites')).toBeInTheDocument();
   });
 
   it('n’a plus de bouton d’ambiance sonore ni de mention « nom provisoire »', () => {

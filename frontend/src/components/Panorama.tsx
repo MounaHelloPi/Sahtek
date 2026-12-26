@@ -1,0 +1,209 @@
+import { useCallback, useEffect, useRef, useState } from 'react';
+import type { PointerEvent } from 'react';
+import { LAYER_MIN_X, LAYER_SPEEDS, LAYER_W, STOPS, cartMarkup, layerMarkups, samiMarkup } from './panoramaArt';
+import { lightAt } from './panoramaLight';
+
+type Shop = 'cuites' | 'frais';
+
+interface Props {
+  /** Le client vient d'entrer dans un lieu : la caméra avance (FR-38). */
+  walking: boolean;
+  /** Lieu vers lequel la caméra avance pendant la marche. */
+  walkTo?: Shop | 'gouters';
+  /** Entrer dans la vitrine des portions cuites ou dans le rayon prêt à cuisiner. */
+  onEnter: (shop: Shop) => void;
+  /** Entrer dans le buffet des goûters healthy. Absent : le lieu est signalé « bientôt » et ne mène nulle part. */
+  onEnterGouters?: () => void;
+  /** Sous 600 px : libellés courts sur les boutons du bas. */
+  compact?: boolean;
+}
+
+const reducedMotion = () => typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+const WORLD_VIEW = 600;
+const ARRIVED_PX = 60;
+
+/**
+ * Entrée « panorama de la journée » (maquette D validée le 26 déc.) : un chemin au bord de la mer avec la
+ * place, puis trois lieux (goûters healthy, portions cuites, prêt à cuisiner). Sami pousse l'unique chariot.
+ * Seule l'ambiance change en avançant : ciel, soleil, ombres, fenêtres, guirlande du soir. Rien ne dépend du
+ * client ni ne pousse à acheter. On va à un lieu par les boutons, les flèches ou en glissant la scène.
+ */
+export function Panorama({ walking, walkTo = 'cuites', onEnter, onEnterGouters, compact = false }: Props) {
+  const stageRef = useRef<HTMLDivElement>(null);
+  const layerRefs = useRef<(HTMLDivElement | null)[]>([]);
+  const sunRef = useRef<HTMLDivElement>(null);
+  const walkerRef = useRef<HTMLDivElement>(null);
+  const cx = useRef(STOPS[0].x);
+  const target = useRef(STOPS[0].x);
+  const dragging = useRef<{ lastX: number; vel: number } | null>(null);
+  const raf = useRef(0);
+  const [here, setHere] = useState<{ index: number; arrived: boolean }>({ index: 0, arrived: true });
+  const hereRef = useRef(here);
+
+  const draw = useCallback(() => {
+    const stage = stageRef.current;
+    if (!stage) return;
+    const h = stage.clientHeight;
+    const w = stage.clientWidth;
+    const s = h / WORLD_VIEW;
+    layerRefs.current.forEach((layer, i) => {
+      if (layer) layer.style.transform = `translateX(${(w / 2 - (cx.current * LAYER_SPEEDS[i] - LAYER_MIN_X) * s).toFixed(1)}px)`;
+    });
+    const light = lightAt(cx.current);
+    for (const [name, value] of Object.entries(light.vars)) stage.style.setProperty(name, value);
+    if (sunRef.current) {
+      sunRef.current.style.left = `${light.sunX}%`;
+      sunRef.current.style.top = `${light.sunY}%`;
+    }
+    const moving = Math.abs(target.current - cx.current) > 3 || dragging.current !== null;
+    walkerRef.current?.classList.toggle('pano__walker--moving', moving);
+    let index = 0;
+    let best = Infinity;
+    STOPS.forEach((stop, i) => {
+      const d = Math.abs(cx.current - stop.x);
+      if (d < best) {
+        best = d;
+        index = i;
+      }
+    });
+    const next = { index, arrived: best < ARRIVED_PX && !moving };
+    if (next.index !== hereRef.current.index || next.arrived !== hereRef.current.arrived) {
+      hereRef.current = next;
+      setHere(next);
+    }
+  }, []);
+
+  const tick = useCallback(() => {
+    if (dragging.current === null) {
+      const d = target.current - cx.current;
+      if (Math.abs(d) > 0.5) cx.current += d * 0.07;
+      else cx.current = target.current;
+      draw();
+      if (cx.current !== target.current) raf.current = requestAnimationFrame(tick);
+    }
+  }, [draw]);
+
+  const goTo = useCallback(
+    (index: number) => {
+      target.current = STOPS[Math.max(0, Math.min(STOPS.length - 1, index))].x;
+      cancelAnimationFrame(raf.current);
+      if (reducedMotion() || typeof requestAnimationFrame !== 'function') {
+        cx.current = target.current;
+        draw();
+      } else {
+        raf.current = requestAnimationFrame(tick);
+      }
+    },
+    [draw, tick],
+  );
+
+  useEffect(() => {
+    draw();
+    const stage = stageRef.current;
+    const observer = typeof ResizeObserver === 'function' && stage ? new ResizeObserver(draw) : null;
+    if (observer && stage) observer.observe(stage);
+    return () => {
+      observer?.disconnect();
+      cancelAnimationFrame(raf.current);
+    };
+  }, [draw]);
+
+  const onDown = (e: PointerEvent<HTMLDivElement>) => {
+    dragging.current = { lastX: e.clientX, vel: 0 };
+    e.currentTarget.setPointerCapture?.(e.pointerId);
+  };
+  const onMove = (e: PointerEvent<HTMLDivElement>) => {
+    const drag = dragging.current;
+    const stage = stageRef.current;
+    if (!drag || !stage) return;
+    const s = stage.clientHeight / WORLD_VIEW;
+    const dx = e.clientX - drag.lastX;
+    drag.lastX = e.clientX;
+    drag.vel = -dx / s;
+    cx.current = Math.max(STOPS[0].x - 150, Math.min(STOPS[STOPS.length - 1].x + 150, cx.current - dx / s));
+    target.current = cx.current;
+    draw();
+  };
+  const onUp = () => {
+    const drag = dragging.current;
+    if (!drag) return;
+    dragging.current = null;
+    const guess = cx.current + drag.vel * 8;
+    let best = 0;
+    STOPS.forEach((stop, i) => {
+      if (Math.abs(guess - stop.x) < Math.abs(guess - STOPS[best].x)) best = i;
+    });
+    goTo(best);
+  };
+
+  const stop = STOPS[here.index];
+  const atPlace = here.index === 0;
+  const prev = STOPS[here.index - 1];
+  const next = STOPS[here.index + 1];
+  const cta = (() => {
+    if (!here.arrived || atPlace) return null;
+    if (stop.id === 'gouters') {
+      return onEnterGouters ? (
+        <button type="button" className="cta cta--green" onClick={onEnterGouters} disabled={walking}>
+          Entrer : Goûters healthy ›
+        </button>
+      ) : (
+        <button type="button" className="cta cta--green" aria-disabled="true">
+          Goûters healthy : bientôt
+        </button>
+      );
+    }
+    const label = stop.id === 'cuites' ? 'Portions cuites' : 'Prêt à cuisiner';
+    return (
+      <button type="button" className={stop.id === 'cuites' ? 'cta cta--gold' : 'cta cta--blue'} onClick={() => onEnter(stop.id as Shop)} disabled={walking}>
+        Entrer : {label} ›
+      </button>
+    );
+  })();
+
+  const bubble = atPlace && here.arrived ? 'Marhba ! Suis le chemin, ou glisse l’écran' : here.arrived ? `Tu es arrivé·e : ${stop.label}` : 'En route…';
+
+  return (
+    <section className="pano" aria-label="Le chemin au bord de la mer : choisis où aller">
+      <div ref={stageRef} className={walking ? `pano__stage pano__stage--walking pano__stage--to-${walkTo}` : 'pano__stage'}>
+        <div ref={sunRef} className="pano__sun" aria-hidden="true" />
+        {layerMarkups().map((markup, i) => (
+          <div
+            key={i}
+            ref={(el) => {
+              layerRefs.current[i] = el;
+            }}
+            className="pano__layer"
+            aria-hidden="true"
+          >
+            {/* Dessins constants (panoramaArt.ts), sans donnée du client. */}
+            <svg viewBox={`${LAYER_MIN_X} 0 ${LAYER_W} 600`} preserveAspectRatio="xMinYMin slice" dangerouslySetInnerHTML={{ __html: markup }} />
+          </div>
+        ))}
+        <div className="pano__drag" onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={onUp} />
+        <div ref={walkerRef} className="pano__walker" aria-hidden="true">
+          <svg className="pano__sami" viewBox="0 0 84 90" dangerouslySetInnerHTML={{ __html: samiMarkup() }} />
+          <svg className="pano__cart" viewBox="-60 -110 140 130" dangerouslySetInnerHTML={{ __html: cartMarkup() }} />
+        </div>
+        <div className="pano__hello">
+          <b role="status">{bubble}</b>
+          <span className="visually-hidden">Ici, tu paies ce que tu manges</span>
+        </div>
+        <button type="button" className="pano__arrow pano__arrow--prev" disabled={!prev && here.arrived} onClick={() => goTo(here.index - 1)} aria-label={prev ? `Lieu précédent : ${prev.label}` : 'Lieu précédent'}>
+          ‹
+        </button>
+        <button type="button" className="pano__arrow pano__arrow--next" disabled={!next && here.arrived} onClick={() => goTo(here.index + 1)} aria-label={next ? `Lieu suivant : ${next.label}` : 'Lieu suivant'}>
+          ›
+        </button>
+        {cta && <div className="pano__cta">{cta}</div>}
+        <div className="pano__dots" role="group" aria-label="Aller à">
+          {STOPS.map((s, i) => (
+            <button key={s.id} type="button" aria-label={s.label} aria-current={here.arrived && i === here.index ? 'true' : undefined} onClick={() => goTo(i)}>
+              {compact ? s.short : s.label}
+            </button>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}

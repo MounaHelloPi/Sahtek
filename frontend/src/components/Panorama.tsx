@@ -21,6 +21,7 @@ interface Props {
 const reducedMotion = () => typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 const WORLD_VIEW = 600;
 const ARRIVED_PX = 60;
+const SWIPE_UNITS = 80;
 
 /**
  * Entrée « panorama de la journée » (maquette D validée le 26 déc.) : un chemin au bord de la mer avec la
@@ -35,7 +36,7 @@ export function Panorama({ walking, walkTo = 'cuites', onEnter, onEnterGouters, 
   const walkerRef = useRef<HTMLDivElement>(null);
   const cx = useRef(STOPS[0].x);
   const target = useRef(STOPS[0].x);
-  const dragging = useRef<{ lastX: number; vel: number } | null>(null);
+  const dragging = useRef<{ lastX: number; startX: number } | null>(null);
   const raf = useRef(0);
   const [here, setHere] = useState<{ index: number; arrived: boolean }>({ index: 0, arrived: true });
   const hereRef = useRef(here);
@@ -109,7 +110,7 @@ export function Panorama({ walking, walkTo = 'cuites', onEnter, onEnterGouters, 
   }, [draw]);
 
   const onDown = (e: PointerEvent<HTMLDivElement>) => {
-    dragging.current = { lastX: e.clientX, vel: 0 };
+    dragging.current = { lastX: e.clientX, startX: cx.current };
     try {
       e.currentTarget.setPointerCapture(e.pointerId);
     } catch {
@@ -123,7 +124,6 @@ export function Panorama({ walking, walkTo = 'cuites', onEnter, onEnterGouters, 
     const s = stage.clientHeight / WORLD_VIEW;
     const dx = e.clientX - drag.lastX;
     drag.lastX = e.clientX;
-    drag.vel = -dx / s;
     cx.current = Math.max(STOPS[0].x - 150, Math.min(STOPS[STOPS.length - 1].x + 150, cx.current - dx / s));
     target.current = cx.current;
     draw();
@@ -132,11 +132,12 @@ export function Panorama({ walking, walkTo = 'cuites', onEnter, onEnterGouters, 
     const drag = dragging.current;
     if (!drag) return;
     dragging.current = null;
-    const guess = cx.current + drag.vel * 8;
-    let best = 0;
-    STOPS.forEach((stop, i) => {
-      if (Math.abs(guess - stop.x) < Math.abs(guess - STOPS[best].x)) best = i;
-    });
+    // Un vrai glissement (≥ 80 unités du monde, soit environ 70 px sur téléphone) avance d'un lieu dans son sens ;
+    // un petit geste revient au lieu le plus proche.
+    const nearest = (x: number) => STOPS.reduce((best, stop, i) => (Math.abs(x - stop.x) < Math.abs(x - STOPS[best].x) ? i : best), 0);
+    const moved = cx.current - drag.startX;
+    const from = nearest(drag.startX);
+    const best = Math.abs(moved) >= SWIPE_UNITS ? Math.max(0, Math.min(STOPS.length - 1, from + (moved > 0 ? 1 : -1))) : nearest(cx.current);
     goTo(best);
   };
 

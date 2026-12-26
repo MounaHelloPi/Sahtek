@@ -127,6 +127,31 @@ describe('scène : caméra, flèches de bord, ambiance', () => {
     expect(screen.getByText('Tu es arrivé·e : Portions cuites')).toBeInTheDocument();
   });
 
+  it('un glissement avance d’un lieu dans son sens, un petit geste revient au lieu le plus proche', async () => {
+    stubApi({ catalog });
+    reduire();
+    const { container } = render(<App />);
+    const stage = container.querySelector('.pano__stage') as HTMLElement;
+    Object.defineProperty(stage, 'clientHeight', { value: 600 }); // 1 px = 1 unité du monde
+    const scene = container.querySelector('.pano__drag') as HTMLElement;
+    // jsdom n'a pas PointerEvent : un MouseEvent de type « pointer… » porte les coordonnées.
+    const glisser = (de: number, vers: number) => {
+      for (const [type, x] of [['pointerdown', de], ['pointermove', vers], ['pointerup', vers]] as const) {
+        act(() => {
+          scene.dispatchEvent(new MouseEvent(type, { bubbles: true, clientX: x, clientY: 300 }));
+        });
+      }
+    };
+    glisser(300, 240); // 60 unités vers la gauche : trop court, on reste sur la place
+    expect(screen.getByText('Marhba ! Suis le chemin, ou glisse l’écran')).toBeInTheDocument();
+    glisser(300, 200); // 100 unités : on avance aux goûters
+    expect(screen.getByText('Tu es arrivé·e : Goûters healthy')).toBeInTheDocument();
+    glisser(300, 200); // encore : aux portions cuites
+    expect(screen.getByText('Tu es arrivé·e : Portions cuites')).toBeInTheDocument();
+    glisser(200, 300); // dans l'autre sens : on revient aux goûters
+    expect(screen.getByText('Tu es arrivé·e : Goûters healthy')).toBeInTheDocument();
+  });
+
   it('n’a plus de bouton d’ambiance sonore ni de mention « nom provisoire »', () => {
     stubApi({ catalog });
     render(<App />);

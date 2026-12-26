@@ -22,7 +22,7 @@ export interface ReadyMeal {
   shelfLifeDays: number;
   cookMinutes: number;
   available: boolean;
-  /** Allergènes déclarés (vitrine goûters) ; absent pour les plats prêts à cuire. */
+  /** Allergènes déclarés (vitrine goûters), gardés pour plus tard : le site client ne les affiche pas pour l'instant. */
   allergens?: string[];
 }
 

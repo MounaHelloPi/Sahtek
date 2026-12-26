@@ -32,7 +32,6 @@
 .et-name{border:0;background:none;font:inherit;font-weight:800;font-size:15px;line-height:1.2;color:#12294d;cursor:pointer;min-height:24px;padding:0}
 .et-name:hover{text-decoration:underline}.et-name:focus-visible{outline:3px solid var(--g);outline-offset:2px}
 .et-pr{font-weight:800;color:var(--gd);font-size:15px}
-.et-alg{font-size:12px;font-weight:600;color:#6a4a10}
 @media (max-width:640px){
  .et-sign h2{font-size:22px}
  .et-table{margin:10px 2% 0}

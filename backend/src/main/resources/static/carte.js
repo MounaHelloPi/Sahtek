@@ -55,7 +55,7 @@ function caMoveItem(item, delta) {
 function caStatus(i, c) {
   if (i.retired) return pill('neutral', '▬ Retiré');
   if (i.hidden || (c && c.hidden)) return pill('neutral', '◌ Masqué pour le client');
-  if (ca.shop !== 'cuites' && !i.available) return pill('urgent', '▲ ' + FRIGO_UNAVAILABLE_LABEL);
+  if (!i.available) return pill('urgent', '▲ ' + FRIGO_UNAVAILABLE_LABEL);
   return pill('ok', '● Visible pour le client');
 }
 
@@ -121,7 +121,7 @@ function caRender() {
   const clientView = h('details', { class: 'all' }, h('summary', {}, 'Voir la vue du client'),
     h('div', {}, d.categories.filter((k) => !k.hidden).map((k) => {
       const shown = d.items.filter((i) => i.category === k.id && !i.hidden && !i.retired);
-      return shown.length ? h('div', {}, h('h3', {}, k.name), h('p', {}, shown.map((i) => i.name + (ca.shop !== 'cuites' && !i.available ? ' (' + FRIGO_UNAVAILABLE_LABEL + ')' : '')).join(' · '))) : null;
+      return shown.length ? h('div', {}, h('h3', {}, k.name), h('p', {}, shown.map((i) => i.name + (!i.available ? ' (' + FRIGO_UNAVAILABLE_LABEL + ')' : '')).join(' · '))) : null;
     })));
 
   const dirty = caDirty();
@@ -149,8 +149,8 @@ function caItemRow(i, cat, siblings) {
         h('button', { type: 'button', class: 'secondary', 'aria-label': 'Monter ' + i.name, disabled: pos <= 0, onclick: () => caMoveItem(i, -1) }, '↑'),
         h('button', { type: 'button', class: 'secondary', 'aria-label': 'Descendre ' + i.name, disabled: pos >= last, onclick: () => caMoveItem(i, 1) }, '↓'),
         h('button', { type: 'button', class: 'secondary', 'aria-pressed': String(i.hidden), onclick: () => { i.hidden = !i.hidden; caRender(); } }, i.hidden ? 'Afficher' : 'Masquer'),
-        ca.shop !== 'cuites' ? h('button', { type: 'button', class: 'secondary', 'aria-pressed': String(!i.available), onclick: () => { i.available = !i.available; caRender(); } },
-          i.available ? 'Passer en « ' + FRIGO_UNAVAILABLE_LABEL + ' »' : 'Remettre disponible') : null,
+        h('button', { type: 'button', class: 'secondary', 'aria-pressed': String(!i.available), onclick: () => { i.available = !i.available; caRender(); } },
+          i.available ? 'Passer en « ' + FRIGO_UNAVAILABLE_LABEL + ' »' : 'Remettre disponible'),
         move],
       h('button', { type: 'button', class: i.retired ? 'secondary' : 'danger', onclick: () => { i.retired = !i.retired; caRender(); } }, i.retired ? 'Restaurer' : 'Retirer')));
   if (ca.shop !== 'cuites' && !i.retired) {

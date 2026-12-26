@@ -2960,6 +2960,23 @@ body:has(.ghost) {
 .pano__arrow--next { right: 10px; }
 .pano__arrow:disabled { opacity: 0.35; cursor: default; }
 
+.pano__sound {
+  position: absolute;
+  right: 10px;
+  top: 64px;
+  z-index: 6;
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.92);
+  color: var(--ink);
+  box-shadow: 0 2px 8px rgba(18, 41, 77, 0.2);
+  cursor: pointer;
+}
+
 .pano__cta {
   position: absolute;
   left: 0;

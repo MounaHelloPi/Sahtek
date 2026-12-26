@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { PointerEvent } from 'react';
 import { LAYER_MIN_X, LAYER_SPEEDS, LAYER_W, STOPS, cartMarkup, layerMarkups, samiMarkup } from './panoramaArt';
-import { lightAt } from './panoramaLight';
+import { lightAt, progressAt } from './panoramaLight';
+import { createAmbience, soundSupported, type Ambience } from './panoramaSound';
 
 type Shop = 'cuites' | 'frais';
 
@@ -16,12 +17,15 @@ interface Props {
   onEnterGouters?: () => void;
   /** Sous 600 px : libellés courts sur les boutons du bas. */
   compact?: boolean;
+  /** L'entrée est à l'écran : sinon le son se coupe (la scène reste montée sous la vitrine). */
+  active?: boolean;
 }
 
 const reducedMotion = () => typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 const WORLD_VIEW = 600;
 const ARRIVED_PX = 60;
 const SWIPE_UNITS = 80;
+const MUTED_KEY = 'sahtek-entree-son-coupe';
 
 /**
  * Entrée « panorama de la journée » (maquette D validée le 26 déc.) : un chemin au bord de la mer avec la
@@ -29,7 +33,7 @@ const SWIPE_UNITS = 80;
  * Seule l'ambiance change en avançant : ciel, soleil, ombres, fenêtres, guirlande du soir. Rien ne dépend du
  * client ni ne pousse à acheter. On va à un lieu par les boutons, les flèches ou en glissant la scène.
  */
-export function Panorama({ walking, walkTo = 'cuites', onEnter, onEnterGouters, compact = false }: Props) {
+export function Panorama({ walking, walkTo = 'cuites', onEnter, onEnterGouters, compact = false, active = true }: Props) {
   const stageRef = useRef<HTMLDivElement>(null);
   const layerRefs = useRef<(HTMLDivElement | null)[]>([]);
   const sunRef = useRef<HTMLDivElement>(null);
@@ -40,6 +44,16 @@ export function Panorama({ walking, walkTo = 'cuites', onEnter, onEnterGouters, 
   const raf = useRef(0);
   const [here, setHere] = useState<{ index: number; arrived: boolean }>({ index: 0, arrived: true });
   const hereRef = useRef(here);
+  const ambience = useRef<Ambience | null>(null);
+  const [muted, setMuted] = useState(() => {
+    try {
+      return localStorage.getItem(MUTED_KEY) === '1';
+    } catch {
+      return false;
+    }
+  });
+  const audible = active && !muted;
+  const audibleRef = useRef(audible);
 
   const draw = useCallback(() => {
     const stage = stageRef.current;
@@ -50,6 +64,7 @@ export function Panorama({ walking, walkTo = 'cuites', onEnter, onEnterGouters, 
     layerRefs.current.forEach((layer, i) => {
       if (layer) layer.style.transform = `translateX(${(w / 2 - (cx.current * LAYER_SPEEDS[i] - LAYER_MIN_X) * s).toFixed(1)}px)`;
     });
+    ambience.current?.setProgress(progressAt(cx.current));
     const light = lightAt(cx.current);
     for (const [name, value] of Object.entries(light.vars)) stage.style.setProperty(name, value);
     if (sunRef.current) {
@@ -108,6 +123,44 @@ export function Panorama({ walking, walkTo = 'cuites', onEnter, onEnterGouters, 
       cancelAnimationFrame(raf.current);
     };
   }, [draw]);
+
+  // Le son démarre au premier geste du visiteur (les navigateurs l'exigent) ; il se coupe quand l'entrée n'est plus à l'écran.
+  useEffect(() => {
+    audibleRef.current = audible;
+    ambience.current?.setActive(audible);
+  }, [audible]);
+
+  useEffect(() => {
+    if (!soundSupported()) return;
+    const begin = () => {
+      if (!ambience.current) {
+        ambience.current = createAmbience();
+        ambience.current?.setProgress(progressAt(cx.current));
+        ambience.current?.setActive(audibleRef.current);
+      }
+      ambience.current?.start();
+    };
+    const hide = () => ambience.current?.setActive(!document.hidden && audibleRef.current);
+    const events = ['pointerup', 'keydown', 'click'] as const;
+    for (const type of events) document.addEventListener(type, begin);
+    document.addEventListener('visibilitychange', hide);
+    return () => {
+      for (const type of events) document.removeEventListener(type, begin);
+      document.removeEventListener('visibilitychange', hide);
+      ambience.current?.dispose();
+      ambience.current = null;
+    };
+  }, []);
+
+  const toggleSound = () => {
+    const next = !muted;
+    setMuted(next);
+    try {
+      localStorage.setItem(MUTED_KEY, next ? '1' : '0');
+    } catch {
+      // la préférence ne sera pas gardée, le bouton marche quand même
+    }
+  };
 
   const onDown = (e: PointerEvent<HTMLDivElement>) => {
     dragging.current = { lastX: e.clientX, startX: cx.current };
@@ -190,7 +243,7 @@ export function Panorama({ walking, walkTo = 'cuites', onEnter, onEnterGouters, 
           <svg className="pano__sami" viewBox="0 0 84 90" dangerouslySetInnerHTML={{ __html: samiMarkup() }} />
           <svg className="pano__cart" viewBox="-60 -110 140 130" dangerouslySetInnerHTML={{ __html: cartMarkup() }} />
         </div>
-        <div className="pano__hello">
+        <div className={atPlace || !here.arrived ? 'pano__hello' : 'pano__hello visually-hidden'}>
           <b role="status">{bubble}</b>
           <span className="visually-hidden">Ici, tu paies ce que tu manges</span>
         </div>
@@ -200,8 +253,20 @@ export function Panorama({ walking, walkTo = 'cuites', onEnter, onEnterGouters, 
         <button type="button" className="pano__arrow pano__arrow--next" disabled={!next && here.arrived} onClick={() => goTo(here.index + 1)} aria-label={next ? `Lieu suivant : ${next.label}` : 'Lieu suivant'}>
           ›
         </button>
+        {soundSupported() && (
+          <button type="button" className="pano__sound" aria-pressed={muted} aria-label={muted ? 'Remettre le son' : 'Couper le son'} onClick={toggleSound}>
+            <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
+              <path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor" />
+              {muted ? (
+                <path d="M16 9l5 6M21 9l-5 6" stroke="currentColor" strokeWidth="2" strokeLinecap="round" fill="none" />
+              ) : (
+                <path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" stroke="currentColor" strokeWidth="2" strokeLinecap="round" fill="none" />
+              )}
+            </svg>
+          </button>
+        )}
         {cta && <div className="pano__cta">{cta}</div>}
-        <div className="pano__dots" role="group" aria-label="Aller à">
+        <div className={compact ? 'pano__dots visually-hidden' : 'pano__dots'} role="group" aria-label="Aller à">
           {STOPS.map((s, i) => (
             <button key={s.id} type="button" aria-label={s.label} aria-current={here.arrived && i === here.index ? 'true' : undefined} onClick={() => goTo(i)}>
               {compact ? s.short : s.label}

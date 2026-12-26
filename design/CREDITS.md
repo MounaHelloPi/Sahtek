@@ -15,3 +15,7 @@
 - Choix : Mouna, 18 déc. 2026 (le son « Cash Register Kaching » de DRAGON-STUDIO, 1 s, n'est pas retenu).
 - Usage : `playCashRegister()` (`frontend/src/effects/audio.ts`), une fois après la confirmation de la commande ; charge `frontend/public/sounds/cash-register.mp3`. Sans ce fichier, aucun son : la commande n'en dépend pas.
 - Fichier : **à déposer par Mouna** à `frontend/public/sounds/cash-register.mp3` (téléchargement depuis le conteneur cloud impossible : Cloudflare et `cdn.pixabay.com` bloqués).
+
+## Fond sonore de l'entrée
+
+Cris de mouettes et chant de cigales : sons **générés par le code** (Web Audio, `frontend/src/components/panoramaSound.ts`). Aucun fichier audio, aucune source externe, aucune licence à citer.

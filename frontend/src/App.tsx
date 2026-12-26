@@ -13,7 +13,7 @@ import { BoxFlight, type Flight } from './components/BoxFlight';
 import { ShopFrais } from './components/ShopFrais';
 import { DragGhost } from './components/DragGhost';
 import { EdgeArrows } from './components/EdgeArrows';
-import { Village } from './components/Village';
+import { Panorama } from './components/Panorama';
 import { MobileDock } from './components/MobileDock';
 import { PhoneLink } from './components/PhoneLink';
 import { resolvePhone } from './config';
@@ -605,7 +605,7 @@ export function App({ start = 'entree' }: AppProps) {
               inert={zoneIndex !== 0}
             >
               <div className="zone-panel__scroll">
-                <Village walking={walking} walkTo={shop} onEnter={() => enter('cuites')} onEnterFrais={() => enter('frais')} compact={mobile} />
+                <Panorama walking={walking} walkTo={shop} onEnter={enter} onEnterGouters={() => enter('gouters')} compact={mobile} />
               </div>
             </section>
             <div

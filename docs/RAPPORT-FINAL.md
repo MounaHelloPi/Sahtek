@@ -15,7 +15,7 @@ Contraintes de départ (`CLAUDE.md`) : le cœur marche sans LLM ; l'agent propos
 | Journal et stock | Journal d'événements en table PostgreSQL en ajout seul (ADR 0002) ; stock et métriques reconstruits depuis lui. |
 | Moteur | Politique « rythme » par défaut, « profil horaire + tendance » en option (ADR 0017), garde-fous `LaunchGuard`. |
 | Simulateur | Graines, baseline contre moteur, sensibilité fenêtre/marge, limite de lots du grill, gaspillage. |
-| Front client | Entrée « Le petit village » (choix de la boutique), vitrine en direct (SSE), boîtes et tapis, caisse simulée avec reçu par boîte, mobile. |
+| Front client | Entrée « panorama de la journée » (choix de la boutique), vitrine en direct (SSE), boîtes et tapis, caisse simulée avec reçu par boîte, mobile. |
 | Boutique prête à cuire | 25 plats en 5 rayons (poulet, viandes, brik danouni et farces, végétarien, soupes), rayon frais ouvert, chariot, caisse unique avec les boîtes (livraison comptée une fois, téléphone et position), suggestion de Sami à la caisse, commandes en deux blocs en cuisine. Plats, prix et durées simulés, en configuration. Même règle de stock invisible. |
 | Cuisine | Écran « le passe » (3 colonnes), mode manuel annulable, rôles, paramétrage à chaud, réglages par portion. |
 | Assistant | `Recommender`, `RulesRecommender`, `AssistantRecommender` à règles (ADR 0013), désactivé par défaut. |

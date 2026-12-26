@@ -36,7 +36,7 @@ Côté cuisine, un moteur pilote le rush de midi ; un assistant à règles **opt
 
 | | Étape | Ce qui se passe |
 |:-:|---|---|
-| 1 | **Entrée** | « Le petit village » : le client choisit où aller, la maison des portions cuites ou celle des repas prêts à cuire. |
+| 1 | **Entrée** | Panorama de la journée : un chemin au bord de la mer où le client choisit où aller (goûters, portions cuites, prêt à cuisiner), la lumière passant du matin au soir. |
 | 2 | **Vitrine** | Portions présentées comme en pâtisserie, recherche, quantités en grammes ou en pièces, protéines et IG indicatifs. |
 | 3 | **Tapis roulant** | Les portions vont dans des boîtes (une par personne, nommables), glisser-déposer possible. |
 | 4 | **Sami** *(optionnel)* | Commande en texte libre, en français avec un peu de darija (« zouz merguez »). Il propose, le client confirme. |
@@ -44,7 +44,7 @@ Côté cuisine, un moteur pilote le rush de midi ; un assistant à règles **opt
 
 ## La deuxième boutique : repas prêts à cuire
 
-Depuis la maison « repas préparés » du village, le client entre dans un **rayon frais ouvert**, comme au supermarché, et remplit un **chariot** (la boîte reste réservée aux portions cuites).
+Depuis le lieu « Prêt à cuisiner » du panorama, le client entre dans un **rayon frais ouvert**, comme au supermarché, et remplit un **chariot** (la boîte reste réservée aux portions cuites).
 
 - **25 plats** répartis en rayons, un rayon par écran : poulet, viandes, brik danouni et farces, végétarien, soupes. Chaque plat indique sa conservation (frais ou surgelé), sa durée et sa cuisson. Merguez, kefta et farces à base de viande hachée sont **surgelées**.
 - **Caisse unique** pour les boîtes et le chariot : la livraison est comptée une seule fois, le téléphone est demandé en livraison, la position se donne sur une carte ou à la main. À la caisse, Sami peut suggérer un complément.

@@ -560,10 +560,10 @@ export function App({ start = 'entree' }: AppProps) {
   const destination = mobile && tray.boxes.length >= 2 && activeBox ? boxLabel(tray, activeBox.id) : undefined;
   const sheetOpen = mobile && (trayOpen || samiOpen || zoomBox !== null);
 
-  /** Balayage horizontal au doigt : zone voisine (≥ 60 px, surtout horizontal, hors rangées défilantes et champs). */
+  /** Balayage horizontal au doigt : zone voisine (≥ 60 px, surtout horizontal, hors rangées défilantes, champs et panorama de l'entrée, qui garde ses glissements pour faire défiler les lieux). */
   const swipeStart = (e: ReactPointerEvent) => {
     const t = e.target as HTMLElement;
-    swipe.current = e.pointerType === 'mouse' || t.closest('.tabs, .dock__pills, .sheet, input, textarea, select') ? null : { x: e.clientX, y: e.clientY };
+    swipe.current = e.pointerType === 'mouse' || t.closest('.tabs, .dock__pills, .sheet, .pano, input, textarea, select') ? null : { x: e.clientX, y: e.clientY };
   };
   const swipeEnd = (e: ReactPointerEvent) => {
     const from = swipe.current;

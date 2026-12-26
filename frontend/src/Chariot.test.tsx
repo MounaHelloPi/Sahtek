@@ -7,7 +7,7 @@ describe('chariot unique', () => {
     const meal = { id: 'm1', aisle: 'poulet', name: 'Émincés de poulet marinés', description: '', price: 11, storage: 'FRAIS' as const, shelfLifeDays: 2, cookMinutes: 12, available: true };
     render(
       <Chariot
-        lines={[{ meal, quantity: 2, total: 22 }]}
+        lines={[{ meal, key: 'm1', unit: 11, quantity: 2, total: 22 }]}
         boxes={[{ id: 1, label: 'Boîte 1', portions: 3, subtotal: 9.6 }]}
         total={22}
         max={12}

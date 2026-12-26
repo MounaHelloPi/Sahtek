@@ -17,7 +17,8 @@ public class GouterController {
     public record AisleView(String id, String name) {}
 
     public record MealView(String id, String aisle, String name, String description, BigDecimal price, String storage,
-                           int shelfLifeDays, int cookMinutes, boolean available, List<String> allergens) {}
+                           int shelfLifeDays, int cookMinutes, boolean available, List<String> allergens,
+                           List<CarteService.PublicVariant> variants) {}
 
     /** {@code maxItemsInCart} : plafond d'articles du chariot (le même que le prêt à cuire, un seul chariot). */
     public record Gouters(int maxItemsInCart, List<AisleView> aisles, List<MealView> meals) {}
@@ -39,6 +40,7 @@ public class GouterController {
                 shown.categories().stream().map(a -> new AisleView(a.id(), a.name())).toList(),
                 shown.items().stream().map(m -> new MealView(m.id(), m.category(), m.name(), m.description(), m.price(),
                         m.storage(), m.shelfLifeDays(), m.cookMinutes(), m.available(),
-                        config.allergensOf(m.id()) == null ? List.of() : config.allergensOf(m.id()))).toList());
+                        config.allergensOf(m.id()) == null ? List.of() : config.allergensOf(m.id()),
+                        CarteService.publicVariants(m))).toList());
     }
 }

@@ -102,7 +102,8 @@ public class KitchenService {
                 String id = c.get("mealId").asText();
                 ReadyMealProperties.Meal meal = readyMeals.readyMeal(id);
                 cart.add(new CartLineView(id, meal == null ? id : meal.name(), c.get("quantity").asInt(),
-                        meal == null ? "FRAIS" : meal.storage()));
+                        meal == null ? "FRAIS" : meal.storage(), c.path("variantLabel").asText(""),
+                        c.path("onDemand").asBoolean(false)));
             }
         }
         int cartCount = cart.stream().mapToInt(CartLineView::quantity).sum();
@@ -112,7 +113,8 @@ public class KitchenService {
                 delivery ? "Prête · remettre au livreur" : "Prête · appeler le client",
                 cart, cartCount, p.hasNonNull("phoneMasked") ? p.get("phoneMasked").asText() : "",
                 p.hasNonNull("areaPosition") ? p.get("areaPosition").asText() : "",
-                p.hasNonNull("position") ? p.get("position").asText() : "", step, STEP_LABEL.get(step));
+                p.hasNonNull("position") ? p.get("position").asText() : "", step, STEP_LABEL.get(step),
+                p.path("readyTomorrow").asBoolean(false));
     }
 
     private static List<ItemView> items(JsonNode array, Map<String, String> names) {
@@ -120,7 +122,7 @@ public class KitchenService {
         if (array != null) {
             for (JsonNode it : array) {
                 String id = it.get("portionId").asText();
-                items.add(new ItemView(id, names.getOrDefault(id, id), it.get("quantity").asInt()));
+                items.add(new ItemView(id, names.getOrDefault(id, id), it.get("quantity").asInt(), it.path("variantLabel").asText("")));
             }
         }
         return items;

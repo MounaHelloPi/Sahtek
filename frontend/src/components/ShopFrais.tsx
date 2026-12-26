@@ -16,6 +16,8 @@ interface Props {
   /** Plafond de sachets par chariot. */
   max: number;
   onAdd: (meal: ReadyMeal) => void;
+  /** Plat à plusieurs variantes (ou sur commande) : l'appli ouvre le choix avant l'ajout. */
+  onChoose: (meal: ReadyMeal) => void;
   onIncrement: (mealId: string) => void;
   onDecrement: (mealId: string) => void;
   onCheckout: () => void;
@@ -46,7 +48,7 @@ const useNarrow = () => {
  * Deuxième vitrine : rayon frigo + chariot. Sur écran étroit, le chariot devient un tiroir ouvert par une barre
  * fixe en bas (posée dans le <body> : la caméra de l'appli déplace les zones avec une transformation CSS).
  */
-export function ShopFrais({ load, onRetry, lines, boxes = [], total, max, onAdd, onIncrement, onDecrement, onCheckout, active = true, boxActions, onOtherShop, variant = 'frais' }: Props) {
+export function ShopFrais({ load, onRetry, lines, boxes = [], total, max, onAdd, onChoose, onIncrement, onDecrement, onCheckout, active = true, boxActions, onOtherShop, variant = 'frais' }: Props) {
   const narrow = useNarrow();
   const [open, setOpen] = useState(false);
   const rootRef = useRef<HTMLDivElement>(null);
@@ -102,7 +104,7 @@ export function ShopFrais({ load, onRetry, lines, boxes = [], total, max, onAdd,
   return (
     <div className="shop-frais fz-wrap" ref={rootRef}>
       <div className="fz-main">
-        {variant === 'gouters' ? <Etal load={load} onAdd={add} quantityOf={(id) => lines.find((l) => l.meal.id === id)?.quantity ?? 0} onRemove={onDecrement} getTarget={getTarget} max={max} /> : <Frigo load={load} onRetry={onRetry} onAdd={add} getTarget={getTarget} onScrollX={onScrollX} />}
+        {variant === 'gouters' ? <Etal load={load} onAdd={add} quantityOf={(id) => lines.filter((l) => l.meal.id === id).reduce((n, l) => n + l.quantity, 0)} onRemove={(id) => { const last = [...lines].reverse().find((l) => l.meal.id === id); if (last) onDecrement(last.key); }} onChoose={onChoose} getTarget={getTarget} max={max} /> : <Frigo load={load} onRetry={onRetry} onAdd={add} onChoose={onChoose} getTarget={getTarget} onScrollX={onScrollX} />}
       </div>
       {narrow ? (
         !active ? null : createPortal(

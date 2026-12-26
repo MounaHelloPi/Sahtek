@@ -16,7 +16,8 @@ public class ReadyMealController {
     public record AisleView(String id, String name) {}
 
     public record MealView(String id, String aisle, String name, String description, BigDecimal price,
-                           String storage, int shelfLifeDays, int cookMinutes, boolean available) {}
+                           String storage, int shelfLifeDays, int cookMinutes, boolean available,
+                           List<CarteService.PublicVariant> variants) {}
 
     /** {@code maxItemsInCart} : plafond de sachets par chariot (configuration, pas un stock). */
     public record ReadyMeals(int maxItemsInCart, List<AisleView> aisles, List<MealView> meals) {}
@@ -36,6 +37,7 @@ public class ReadyMealController {
         return new ReadyMeals(config.maxItemsInCart(),
                 shown.categories().stream().map(a -> new AisleView(a.id(), a.name())).toList(),
                 shown.items().stream().map(m -> new MealView(m.id(), m.category(), m.name(), m.description(),
-                        m.price(), m.storage(), m.shelfLifeDays(), m.cookMinutes(), m.available())).toList());
+                        m.price(), m.storage(), m.shelfLifeDays(), m.cookMinutes(), m.available(),
+                        CarteService.publicVariants(m))).toList());
     }
 }

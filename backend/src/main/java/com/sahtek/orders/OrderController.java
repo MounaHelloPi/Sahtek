@@ -29,7 +29,7 @@ public class OrderController {
     /** Grammage ou nombre de pièces, protéines et IG : valeurs de la configuration, jamais de stock (FR-24, FR-25). */
     public record CatalogEntry(String id, String name, String category, BigDecimal price, boolean available,
                                Integer bestSellerRank, String unit, int quantity, Integer proteinGrams,
-                               Integer glycemicIndex) {}
+                               Integer glycemicIndex, List<CarteService.PublicVariant> variants) {}
 
     private final OrderService orders;
     private final EffectiveCatalog catalog;
@@ -63,8 +63,11 @@ public class OrderController {
         return shown.items().stream().filter(i -> byId.containsKey(i.id()))
                 .map(i -> {
                     var p = byId.get(i.id());
-                    return new CatalogEntry(p.id(), i.name(), catLabel.get(i.category()), p.price(), available.get(p.id()),
-                            ranks.get(p.id()), p.unit(), p.quantity(), p.proteinGrams(), p.glycemicIndex());
+                    var variants = CarteService.publicVariants(i);
+                    // Avec variantes : le prix affiché est celui de la variante principale (le catalogue du backoffice fait foi).
+                    return new CatalogEntry(p.id(), i.name(), catLabel.get(i.category()),
+                            variants.isEmpty() ? p.price() : i.price(), available.get(p.id()),
+                            ranks.get(p.id()), p.unit(), p.quantity(), p.proteinGrams(), p.glycemicIndex(), variants);
                 })
                 .toList();
     }

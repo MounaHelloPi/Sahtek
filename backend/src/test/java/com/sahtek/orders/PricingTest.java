@@ -22,7 +22,7 @@ class PricingTest {
     }
 
     private static Pricing.Result price(boolean delivery, Box... boxes) {
-        return Pricing.price(List.of(boxes), PRICES::get, PACKAGING, DELIVERY, delivery);
+        return Pricing.price(List.of(boxes), l -> PRICES.get(l.portionId()), PACKAGING, DELIVERY, delivery);
     }
 
     @Test

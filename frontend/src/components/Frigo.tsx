@@ -7,6 +7,7 @@ import { groupAisles } from '../sachet';
 import type { ReadyMealsLoad } from '../hooks/useReadyMeals';
 import { useSlowLoading } from '../hooks/useSlowLoading';
 import { Sachet } from './Sachet';
+import { needsChoice } from '../variants';
 import './frigo.css';
 
 interface Props {
@@ -14,6 +15,8 @@ interface Props {
   onRetry: () => void;
   /** Ajoute un plat au chariot ; renvoie faux si le chariot est plein (rien n'est ajouté). */
   onAdd: (meal: ReadyMeal) => boolean;
+  /** Plat à variantes (ou sur commande) : l'appli ouvre le choix avant l'ajout. */
+  onChoose: (meal: ReadyMeal) => void;
   /** Élément qui reçoit les sachets glissés : le chariot (bureau) ou la barre du bas (mobile). */
   getTarget: () => HTMLElement | null;
   /** Défilement horizontal du frigo (fait tourner les roues du chariot). */
@@ -49,7 +52,7 @@ interface Drag {
  * glisser-déposer dans le chariot. Un plat indisponible affiche « Bientôt de retour », jamais un stock.
  * Plats, prix et durées : valeurs d'exemple (démo, données simulées).
  */
-export function Frigo({ load, onRetry, onAdd, getTarget, onScrollX }: Props) {
+export function Frigo({ load, onRetry, onAdd, onChoose, getTarget, onScrollX }: Props) {
   const waking = useSlowLoading(load.state === 'loading');
   const aisleRef = useRef<HTMLDivElement>(null);
   const mobile = useMobile();
@@ -230,6 +233,11 @@ export function Frigo({ load, onRetry, onAdd, getTarget, onScrollX }: Props) {
 
   const add = useCallback(
     (meal: ReadyMeal, noFly = false) => {
+      if (needsChoice(meal.variants)) {
+        onChoose(meal);
+        setLive(`Choisis une variante : ${meal.name}`);
+        return false;
+      }
       const ok = onAdd(meal);
       if (!ok) {
         setLive('Chariot plein');
@@ -239,7 +247,7 @@ export function Frigo({ load, onRetry, onAdd, getTarget, onScrollX }: Props) {
       setLive(`${meal.name} ajouté au chariot`);
       return true;
     },
-    [onAdd, fly],
+    [onAdd, onChoose, fly],
   );
 
   // ---- glisser-déposer (souris ; au doigt : appui long puis glisser) et double clic / double toucher ----

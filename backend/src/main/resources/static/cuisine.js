@@ -31,6 +31,7 @@ function orderCard(o) {
   if (o.boxCount) parts.push(o.boxCount + (o.boxCount > 1 ? ' boîtes' : ' boîte') + ' · ' + o.portionCount + (o.portionCount > 1 ? ' portions' : ' portion') + ' à emballer');
   if (o.cartCount) parts.push(o.cartCount + (o.cartCount > 1 ? ' articles' : ' article') + ' du chariot');
   c.append(h('div', { class: 'row' }, h('strong', {}, clock(o.placedAt)), pill(STEP_CLASS[o.step] || 'neutral', (STEP_SYMBOL[o.step] || '') + o.stepLabel), pill('neutral', o.modeLabel),
+    o.readyTomorrow ? pill('urgent', '⏱ Prête demain') : null,
     o.boxCount && o.cartCount ? pill('neutral', 'Mixte') : o.cartCount ? pill('neutral', 'Chariot seul') : null,
     h('span', { class: 'muted' }, 'n° ' + o.orderId.slice(0, 8).toUpperCase())),
   h('p', { class: 'muted' }, parts.join(' + ')));
@@ -44,13 +45,14 @@ function orderCard(o) {
   if (o.boxCount) {
     const bl = h('div', { class: 'part' }, h('p', { class: 'strong' }, '▣ Boîtes · à emballer en cuisine'));
     for (const box of o.boxes) {
-      bl.append(h('p', { class: 'strong' }, box.name), h('ul', { class: 'lines' }, box.items.map((it) => h('li', {}, it.quantity + ' × ' + it.name))));
+      bl.append(h('p', { class: 'strong' }, box.name), h('ul', { class: 'lines' }, box.items.map((it) => h('li', {}, it.quantity + ' × ' + it.name + (it.variant ? ' · ' + it.variant : '')))));
     }
     c.append(bl);
   }
   if (o.cartCount) {
     c.append(h('div', { class: 'part chariot' }, h('p', { class: 'strong' }, '🛒 Chariot · à sortir du frigo'),
-      h('ul', { class: 'lines' }, o.cart.map((l) => h('li', {}, l.quantity + ' × ' + l.name + ' ',
+      h('ul', { class: 'lines' }, o.cart.map((l) => h('li', {}, l.quantity + ' × ' + l.name + (l.variant ? ' · ' + l.variant : '') + ' ',
+        l.onDemand ? h('span', { class: 'tag urgent' }, 'Sur commande') : null,
         h('span', { class: 'tag neutral' }, l.storage === 'SURGELE' ? 'Surgelé' : 'Frais')))),
       null));
   }

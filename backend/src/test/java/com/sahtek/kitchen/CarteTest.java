@@ -176,7 +176,7 @@ class CarteTest extends PostgresTestBase {
                 .put("price", 12.5).put("state", "SUR_COMMANDE");
         save("frigo", c, 200);
         mvc.perform(get("/api/ready-meals")).andExpect(jsonPath("$.meals[?(@.id=='" + id + "')].price").value(12.5))
-                .andExpect(jsonPath("$.meals[?(@.id=='" + id + "')].available").value(false));
+                .andExpect(jsonPath("$.meals[?(@.id=='" + id + "')].available").value(true));
         // Une variante en vente rend le produit disponible ; toutes masquées : produit absent.
         JsonNode saved = carte("frigo");
         tools.jackson.databind.node.ObjectNode c2 = (tools.jackson.databind.node.ObjectNode) saved;
@@ -192,5 +192,50 @@ class CarteTest extends PostgresTestBase {
         // Référence en double refusée.
         ((tools.jackson.databind.node.ObjectNode) v2.get(1)).put("reference", "REF-A");
         save("frigo", c2, 400);
+    }
+
+    @Test
+    void leClientCommandeUneVarianteAuPrixDeLaVarianteEtUnFormatSurCommandeRendLaCommandePreteDemain() throws Exception {
+        tools.jackson.databind.node.ObjectNode c = (tools.jackson.databind.node.ObjectNode) carte("frigo");
+        var item = (tools.jackson.databind.node.ObjectNode) c.get("items").get(0);
+        String id = item.get("id").asText();
+        var vars = item.putArray("variants");
+        vars.addObject().put("id", "new").put("reference", "V-400").put("label", "Sachet").put("format", "400 g")
+                .put("price", 12).put("state", "EN_VENTE");
+        vars.addObject().put("id", "new").put("reference", "V-800").put("label", "Sachet").put("format", "800 g")
+                .put("price", 22).put("state", "SUR_COMMANDE");
+        save("frigo", c, 200);
+        // Le client voit les variantes, sans référence ni stock.
+        mvc.perform(get("/api/ready-meals"))
+                .andExpect(jsonPath("$.meals[?(@.id=='" + id + "')].variants[1].onDemand").value(true))
+                .andExpect(jsonPath("$.meals[?(@.id=='" + id + "')].variants[0].label").value("Sachet"))
+                .andExpect(jsonPath("$.meals[?(@.id=='" + id + "')].variants[0].reference").doesNotExist());
+        JsonNode saved = carte("frigo");
+        JsonNode v = null;
+        for (JsonNode it : saved.get("items")) {
+            if (it.get("id").asText().equals(id)) {
+                v = it.get("variants");
+            }
+        }
+        String enVente = v.get(0).get("id").asText();
+        String surCommande = v.get(1).get("id").asText();
+        mvc.perform(post("/api/orders").contentType(MediaType.APPLICATION_JSON).content(
+                        "{\"mode\":\"PICKUP\",\"cart\":[{\"mealId\":\"" + id + "\",\"quantity\":1,\"variantId\":\"" + enVente + "\"}]}"))
+                .andExpect(status().isCreated()).andExpect(jsonPath("$.total").value(12.0))
+                .andExpect(jsonPath("$.readyTomorrow").value(false));
+        mvc.perform(post("/api/orders").contentType(MediaType.APPLICATION_JSON).content(
+                        "{\"mode\":\"PICKUP\",\"cart\":[{\"mealId\":\"" + id + "\",\"quantity\":2,\"variantId\":\"" + surCommande + "\"}]}"))
+                .andExpect(status().isCreated()).andExpect(jsonPath("$.total").value(44.0))
+                .andExpect(jsonPath("$.readyTomorrow").value(true))
+                .andExpect(jsonPath("$.cart.lines[0].variant").value("Sachet 800 g"));
+        // Variante inconnue ou masquée : refusée.
+        mvc.perform(post("/api/orders").contentType(MediaType.APPLICATION_JSON).content(
+                        "{\"mode\":\"PICKUP\",\"cart\":[{\"mealId\":\"" + id + "\",\"quantity\":1,\"variantId\":\"inconnue\"}]}"))
+                .andExpect(status().isBadRequest());
+        // La cuisine voit la variante et « prêt demain ».
+        mvc.perform(get("/api/kitchen/orders").session(com.sahtek.access.Sessions.cuisine(clock)))
+                .andExpect(jsonPath("$[1].readyTomorrow").value(true))
+                .andExpect(jsonPath("$[1].cart[0].variant").value("Sachet 800 g"))
+                .andExpect(jsonPath("$[1].cart[0].onDemand").value(true));
     }
 }

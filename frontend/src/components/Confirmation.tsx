@@ -15,7 +15,7 @@ export function Confirmation({ order, portions, articles = 0, onNew }: { order: 
       <p className="caisse__lead">
         Commande n° {order.orderId.slice(0, 8).toUpperCase()}
         {portions > 0 && ` · ${portions} ${portions > 1 ? 'portions' : 'portion'}`}
-        {articles > 0 && ` · ${articles} ${articles > 1 ? 'plats prêts à cuire' : 'plat prêt à cuire'}`} · {formatPrice(order.total)}
+        {articles > 0 && ` · ${articles} ${articles > 1 ? 'articles du chariot' : 'article du chariot'}`} · {formatPrice(order.total)}
         <br />
         {where}
       </p>
@@ -34,7 +34,7 @@ export function Confirmation({ order, portions, articles = 0, onNew }: { order: 
           {order.cart && (
             <>
               <div className="receipt__note receipt__note--strong">
-                <span>Prêt à cuisiner</span>
+                <span>Chariot</span>
                 <b>{formatPrice(order.cart.items)}</b>
               </div>
               {order.cart.lines.map((line, index) => (

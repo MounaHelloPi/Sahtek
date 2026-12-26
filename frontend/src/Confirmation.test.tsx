@@ -2,7 +2,7 @@ import { render, screen } from '@testing-library/react';
 import { expect, it, vi } from 'vitest';
 import { Confirmation } from './components/Confirmation';
 
-it('le détail compte les boîtes et les plats prêts à cuire : la somme donne le total', () => {
+it('le détail compte les boîtes et les articles du chariot : la somme donne le total', () => {
   render(
     <Confirmation
       portions={4}
@@ -18,7 +18,7 @@ it('le détail compte les boîtes et les plats prêts à cuire : la somme donne 
   const detail = screen.getByRole('group', { name: 'Détail du total' });
   expect(detail).toHaveTextContent('Qui paie quoi');
   expect(detail).toHaveTextContent('Boîte 1dont livraison 2,00 DT7,10 DT');
-  expect(detail).toHaveTextContent('Prêt à cuisiner41,50 DT');
+  expect(detail).toHaveTextContent('Chariot41,50 DT');
   expect(detail).toHaveTextContent('Total56,20 DT');
   expect(screen.queryByText('Livraison')).not.toBeInTheDocument(); // déjà dans les boîtes
 });

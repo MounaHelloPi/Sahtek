@@ -113,7 +113,7 @@ describe('rayon frigo et chariot', () => {
 
     await user.click(within(chariot).getByRole('button', { name: 'Commander ce chariot' }));
     const receipt = await screen.findByLabelText('Reçu');
-    expect(within(receipt).getByText('Chariot · prêts à cuire')).toBeInTheDocument();
+    expect(within(receipt).getByText('Chariot')).toBeInTheDocument();
     expect(within(receipt).getByText('aucun frais')).toBeInTheDocument();
     const recap = screen.getByRole('group', { name: 'Récapitulatif' });
     expect(within(recap).getByText('Frais de livraison')).toBeInTheDocument(); // portée par le chariot : aucune boîte
@@ -125,7 +125,7 @@ describe('rayon frigo et chariot', () => {
     expect(await screen.findByRole('heading', { name: 'Merci, ta commande est bien reçue' })).toBeInTheDocument();
     // Frais seulement : plats + livraison = total.
     const detail = screen.getByRole('group', { name: 'Détail du total' });
-    expect(detail).toHaveTextContent('Prêt à cuisiner21,50 DTPoulet mariné ×112,50 DTMerguez ×19,00 DTLivraison4,00 DTTotal25,50 DT');
+    expect(detail).toHaveTextContent('Chariot21,50 DTPoulet mariné ×112,50 DTMerguez ×19,00 DTLivraison4,00 DTTotal25,50 DT');
     expect(order).toHaveBeenCalledWith({
       mode: 'DELIVERY',
       address: 'Bureau 3',

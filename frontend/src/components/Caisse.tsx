@@ -168,9 +168,9 @@ export function Caisse(props: Props) {
           })}
 
           {hasChariot && (
-            <div className="receipt__box" role="group" aria-label="Chariot de repas prêts à cuire">
+            <div className="receipt__box" role="group" aria-label="Chariot">
               <div className="receipt__title">
-                <b>Chariot · prêts à cuire</b>
+                <b>Chariot</b>
               </div>
               {chariot.lines.map(({ meal, quantity, total: lineTotal }) => (
                 <div key={meal.id} className="receipt__row">

@@ -48,7 +48,7 @@ Tranches 1 à 3 de `docs/sami-auto-apprentissage.md` codées (voir son § 11, av
 
 ## Ce qui reste ouvert
 
-Voir **`docs/PRIORITES.md`** : liste unique et ordonnée (à faire par Mouna, à coder dans l'ordre, petits écarts, après le 15 janvier). Elle remplace les anciennes sections « Ce qui reste ouvert » et « Prochaine étape recommandée » de ce fichier.
+Voir **`docs/PRIORITES.md`** : liste unique et ordonnée (à faire par Mouna, à coder dans l'ordre, petits écarts, plus tard). Elle remplace les anciennes sections « Ce qui reste ouvert » et « Prochaine étape recommandée » de ce fichier.
 
 Rappels qui restent utiles ici : le son « Cash Register Purchase » est branché mais le fichier `frontend/public/sounds/cash-register.mp3` manque (sans lui, la commande se passe sans son ; source et licence dans `design/CREDITS.md`). Les 31 portions ajoutées à la maquette ont des valeurs opérationnelles par défaut SIMULÉES (stock 20, seuil 5, lot 10, délai 8 min, capacité 5, max 30, min 3, profil plat), à valider ; le rapport `docs/simulation/` n'a pas été regénéré depuis. Le simulateur ne tire que les 3 portions d'origine.
 
@@ -75,4 +75,4 @@ Le rapport du simulateur est commité dans `docs/simulation/`. La CI est dans `.
 
 ## Prochaine étape
 
-Voir `docs/PRIORITES.md`. Échéances : gel des fonctionnalités le 11 janvier, livraison le 15 janvier 2027. Au moindre doute sur un seuil métier, un prix ou le contenu d'une ADR : demander à Mouna.
+Voir `docs/PRIORITES.md`. Aucune échéance fixée : le gel du 11 janvier et la livraison du 15 janvier 2027 sont abandonnés (Mouna, 26 déc. 2026). Au moindre doute sur un seuil métier, un prix ou le contenu d'une ADR : demander à Mouna.

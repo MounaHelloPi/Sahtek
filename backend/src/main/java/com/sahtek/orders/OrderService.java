@@ -117,14 +117,12 @@ public class OrderService {
 
         journal.lockForWrite();
 
-        // Le stock se joue sur le total par portion, toutes boîtes confondues.
+        // La disponibilité se joue sur le catalogue (état réglé à la main), plus sur un stock de lots.
         Map<String, Integer> wanted = new LinkedHashMap<>();
         boxes.forEach(b -> b.lines().forEach(l -> wanted.merge(l.portionId(), l.quantity(), Integer::sum)));
-        Map<String, Integer> available = stock.currentStock();
-        var closed = closures.current();
         for (var entry : wanted.entrySet()) {
             var portion = catalog.require(entry.getKey());
-            if (closed.containsKey(portion.id()) || available.getOrDefault(portion.id(), 0) < entry.getValue()) {
+            if (!carte.cuitesOrderable(portion.id()) || closures.current().containsKey(portion.id())) {
                 throw new PortionUnavailableException(portion.id());
             }
         }

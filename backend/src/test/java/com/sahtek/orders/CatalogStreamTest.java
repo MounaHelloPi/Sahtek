@@ -40,6 +40,7 @@ class CatalogStreamTest extends PostgresTestBase {
 
     @Autowired MockMvc mvc;
     @Autowired JdbcTemplate jdbc;
+    @Autowired Clock clockBean;
 
     @BeforeEach
     void viderLeJournal() {
@@ -59,17 +60,17 @@ class CatalogStreamTest extends PostgresTestBase {
     }
 
     @Test
-    void lAbonneRecoitLEtatPuisLaPortionEpuiseeSansAucuneQuantite() throws Exception {
+    void lAbonneRecoitLEtatPuisLaPortionIndisponibleSansAucuneQuantite() throws Exception {
         MockHttpServletResponse flux = abonner();
         assertThat(flux.getContentAsString())
                 .startsWith("event:availability")
                 .contains("{\"id\":\"boulgour\",\"available\":true}");
 
-        commander("boulgour", 40); // tout le stock initial simulé du boulgour
+        CarteSupport.setAvailable(mvc, clockBean, "boulgour", false); // état réglé à la main dans le catalogue
 
         String contenu = flux.getContentAsString();
         assertThat(contenu).contains("{\"id\":\"boulgour\",\"available\":false}");
-        assertThat(contenu).doesNotContain("quantity").doesNotContain("ready").doesNotContain("stock").doesNotContain("40");
+        assertThat(contenu).doesNotContain("quantity").doesNotContain("ready").doesNotContain("stock");
     }
 
     @Test

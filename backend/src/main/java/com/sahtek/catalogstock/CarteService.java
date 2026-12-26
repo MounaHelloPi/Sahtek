@@ -128,6 +128,14 @@ public class CarteService {
                 .orElse(null);
     }
 
+    /**
+     * Une portion cuite est-elle en vente ? Réglé à la main dans le catalogue (état du produit ou de ses variantes) :
+     * plus aucun lien avec le stock des lots. Absente, masquée ou retirée : non.
+     */
+    public boolean cuitesOrderable(String portionId) {
+        return publicCarte(CUITES).items().stream().anyMatch(i -> i.id().equals(portionId) && i.available());
+    }
+
     /** Un article est-il commandable aujourd'hui ? Faux s'il est retiré, masqué, dans une catégorie masquée ou indisponible. */
     public boolean orderable(String id) {
         return publicCarte(FRIGO).items().stream().anyMatch(i -> i.id().equals(id) && i.available())
@@ -227,7 +235,7 @@ public class CarteService {
             boolean retired = i.retired();
             List<Variant> variants = cleanVariants(i.variants(), name);
             items.add(cuites
-                    ? new Item(id, cat, name, i.hidden(), retired, null, true, null, null, 0, 0, false, variants)
+                    ? new Item(id, cat, name, i.hidden(), retired, null, i.available(), null, null, 0, 0, false, variants)
                     : new Item(id, cat, name, i.hidden(), retired, known == null ? i.price() : i.price() == null ? known.price() : i.price(),
                     i.available(), i.description() == null ? "" : i.description().strip(),
                     known == null ? i.storage() : known.storage(), known == null ? i.shelfLifeDays() : known.shelfLifeDays(),

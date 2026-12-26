@@ -135,20 +135,21 @@ class OrderToAlertScenarioTest extends PostgresTestBase {
     }
 
     @Test
-    void commandeAuDelaDuStockRefuseeSansReveler(/* règle 8 */) throws Exception {
-        commander("escalope", 30);
+    void commandeSurUnePortionIndisponibleRefuseeSansReveler(/* règle 8 */) throws Exception {
+        com.sahtek.orders.CarteSupport.setAvailable(mvc, clock, "escalope", false);
+        commander("boulgour", 1);
         var result = mvc.perform(post("/api/orders").contentType(MediaType.APPLICATION_JSON)
                         .content("{\"items\":[{\"portionId\":\"escalope\",\"quantity\":1}]}"))
                 .andExpect(status().isConflict())
                 .andExpect(jsonPath("$.message").value("Bientôt de retour"))
                 .andReturn();
         assertThat(result.getResponse().getContentAsString()).doesNotContainPattern("\\d");
-        assertThat(journal.readAll()).hasSize(1); // la commande refusée n'a rien écrit
+        assertThat(journal.readAll().stream().filter(e -> "ORDER_PLACED".equals(e.type()))).hasSize(1); // la commande refusée n'a rien écrit
     }
 
     @Test
     void lApiPubliqueNExposeAucuneQuantite() throws Exception {
-        commander("escalope", 30);
+        com.sahtek.orders.CarteSupport.setAvailable(mvc, clock, "escalope", false);
         var body = mvc.perform(get("/api/catalog")).andExpect(status().isOk())
                 .andExpect(jsonPath("$[0].id").value("escalope"))
                 .andExpect(jsonPath("$[0].available").value(false))

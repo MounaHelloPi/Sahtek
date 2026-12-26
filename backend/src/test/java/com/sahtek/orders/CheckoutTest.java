@@ -39,6 +39,7 @@ class CheckoutTest extends PostgresTestBase {
 
     @Autowired MockMvc mvc;
     @Autowired JdbcTemplate jdbc;
+    @Autowired Clock clockBean;
 
     @BeforeEach
     void viderLeJournal() {
@@ -109,12 +110,13 @@ class CheckoutTest extends PostgresTestBase {
     }
 
     @Test
-    void leStockEstRetireSurLeTotalDesBoitesEtLaCommandeSeRefuseSansRevelerLeStock() throws Exception {
-        // 40 boulgour au départ : 5 boîtes de 10 dépassent le stock, aucune ne passe seule.
-        commander(boites(5, 10))
+    void uneCommandeSurUnePortionMiseIndisponibleSeRefuseSansRevelerDeStock() throws Exception {
+        // Disponibilité réglée à la main dans le catalogue : plus aucun lien avec un stock de lots.
+        commander(boites(4, 10)).andExpect(status().isCreated());
+        CarteSupport.setAvailable(mvc, clockBean, "boulgour", false);
+        commander(boites(1, 1))
                 .andExpect(status().isConflict())
                 .andExpect(jsonPath("$.message").value("Bientôt de retour"));
-        commander(boites(4, 10)).andExpect(status().isCreated());
         mvc.perform(get("/api/catalog")).andExpect(jsonPath("$[?(@.id=='boulgour')].available").value(false));
     }
 

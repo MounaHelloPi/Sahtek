@@ -1,8 +1,9 @@
 import { STOPS } from './panoramaArt';
+import { gullsAt } from './panoramaSound';
 
-/** L'ambiance aux trois moments : matin aux goûters, plein jour aux portions cuites, soir au prêt à cuisiner. */
+/** L'ambiance aux trois moments : matin aux goûters (ciel clair et doux, soleil pâle, moins intense qu'à midi), plein jour aux portions cuites, soir au prêt à cuisiner. */
 const KEYS = [
-  { s1: '#f4b98c', s2: '#fde6c2', sea: '#7db2d6', wall: '#fff3e2', floor: '#f1dfbd', sun: '#ffb25a', lamp: 0, stars: 0 },
+  { s1: '#cfe3f4', s2: '#fff3dc', sea: '#8dbde0', wall: '#fffaf0', floor: '#f3e7ca', sun: '#fff0c2', lamp: 0, stars: 0 },
   { s1: '#8ccbef', s2: '#e4f4fb', sea: '#3f8fc9', wall: '#ffffff', floor: '#eadcbb', sun: '#ffe08a', lamp: 0, stars: 0 },
   { s1: '#2a3566', s2: '#f08a4b', sea: '#27508a', wall: '#f3d9c6', floor: '#d9c29a', sun: '#ff6f3c', lamp: 1, stars: 0.9 },
 ];
@@ -39,6 +40,7 @@ export function lightAt(x: number): Light {
       '--pa-sun': color('sun'),
       '--pa-lamp': num('lamp').toFixed(3),
       '--pa-stars': num('stars').toFixed(3),
+      '--pa-gulls': gullsAt(f).toFixed(3),
       // le soleil monte puis descend : les ombres vont de droite à gauche et sont courtes à midi
       '--pa-shx': String(50 * (1 - 2 * f)),
       '--pa-shs': (1.25 - 0.5 * Math.sin(Math.PI * f)).toFixed(3),

@@ -2389,9 +2389,13 @@ body:has(.ghost) {
   min-height: var(--nav-h);
   border: 0;
   background: none;
-  color: var(--ink-soft);
+  color: var(--ink);
   font-size: 13px;
-  font-weight: 500;
+  font-weight: 600;
+}
+
+.tabs-bottom button:not([aria-disabled='true']):not([aria-current='page']):active {
+  background: rgba(31, 78, 156, 0.1);
 }
 
 .tabs-bottom button[aria-current='page'] {
@@ -2411,6 +2415,8 @@ body:has(.ghost) {
 }
 
 .tabs-bottom button[aria-disabled='true'] {
+  color: var(--ink-soft);
+  font-weight: 500;
   opacity: 0.55;
   cursor: not-allowed;
 }
@@ -2883,6 +2889,7 @@ body:has(.ghost) {
 .pano__layer .pa-floor { fill: var(--pa-floor); }
 .pano__layer .pa-window { fill: #ffd978; opacity: var(--pa-lamp); }
 .pano__layer .pa-stars { opacity: var(--pa-stars); }
+.pano__layer .pa-gulls { opacity: var(--pa-gulls, 1); }
 .pano__layer .pa-shadow {
   transform-box: fill-box;
   transform-origin: 50% 50%;
@@ -2959,6 +2966,23 @@ body:has(.ghost) {
 .pano__arrow--next { right: 10px; }
 .pano__arrow:disabled { opacity: 0.35; cursor: default; }
 
+.pano__sound {
+  position: absolute;
+  right: 10px;
+  top: 64px;
+  z-index: 6;
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.92);
+  color: var(--ink);
+  box-shadow: 0 2px 8px rgba(18, 41, 77, 0.2);
+  cursor: pointer;
+}
+
 .pano__cta {
   position: absolute;
   left: 0;
@@ -2968,7 +2992,7 @@ body:has(.ghost) {
   display: flex;
   justify-content: center;
 }
-.page--mobile .pano__cta { bottom: 120px; }
+.page--mobile .pano__cta { bottom: 14px; }
 .pano__cta .cta {
   min-height: 48px;
   padding: 10px 26px;
@@ -3019,6 +3043,8 @@ body:has(.ghost) {
   .pano__layer .pa-s3 { animation-delay: 2.6s; }
   .pano__layer .pa-flame { animation: paFlame 0.5s ease-in-out infinite alternate; transform-box: fill-box; transform-origin: 50% 100%; }
   .pano__layer .pa-cloud { animation: paDrift 60s linear infinite alternate; }
+  .pano__layer .pa-gull { animation: paGlide 40s ease-in-out infinite alternate; }
+  .pano__layer .pa-wings { animation: paFlap 1.6s ease-in-out infinite; transform-box: fill-box; transform-origin: 50% 100%; }
   .pano__layer .pa-blink { animation: paBlink 6s infinite; transform-box: fill-box; transform-origin: center; }
   .pano__sami .pa-blink { animation: paBlink 6s infinite; transform-box: fill-box; transform-origin: center; }
   .pano__layer .pa-sway { animation: paSway 5s ease-in-out infinite; transform-box: fill-box; transform-origin: 50% 0; }
@@ -3031,6 +3057,8 @@ body:has(.ghost) {
 }
 @keyframes paFlame { to { transform: scale(0.85, 1.18); } }
 @keyframes paDrift { to { transform: translateX(40px); } }
+@keyframes paGlide { from { transform: translateX(-60px); } to { transform: translateX(90px); } }
+@keyframes paFlap { 50% { transform: scaleY(0.55); } }
 @keyframes paBlink { 0%, 94%, 100% { transform: scaleY(1); } 96% { transform: scaleY(0.1); } }
 @keyframes paSway { 50% { transform: rotate(2.5deg); } }
 @keyframes paTwinkle { 50% { filter: brightness(1.15); } }

@@ -647,7 +647,7 @@ export function App({ start = 'entree' }: AppProps) {
               inert={zoneIndex !== 0}
             >
               <div className="zone-panel__scroll">
-                <Panorama walking={walking} walkTo={shop} onEnter={enter} onEnterGouters={() => enter('gouters')} compact={mobile} />
+                <Panorama walking={walking} walkTo={shop} onEnter={enter} onEnterGouters={() => enter('gouters')} compact={mobile} active={zoneIndex === 0} />
               </div>
             </section>
             <div

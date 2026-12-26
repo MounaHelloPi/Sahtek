@@ -87,9 +87,6 @@ export const cartMarkup = () => `<g><ellipse cx="20" cy="14" rx="70" ry="5" fill
   <path d="M-4 -74 L0 -16 M22 -74 V-16 M44 -74 L40 -16 M-27 -50 H63 M-24 -32 H60" stroke="#1f4e9c" stroke-width="2" opacity=".6"/>
   <circle cx="-8" cy="4" r="10" fill="#12294d"/><circle cx="44" cy="4" r="10" fill="#12294d"/><path d="M-8 -1 v10 M-13 4 h10 M44 -1 v10 M39 4 h10" stroke="#f2c14e" stroke-width="3"/></g>`;
 
-const sign = (x: number, y: number, label: string, col: string, txt: string) =>
-  `<g><rect x="${x - 120}" y="${y}" width="240" height="46" rx="12" fill="#fff" stroke="${col}" stroke-width="4"/><text x="${x}" y="${y + 31}" font-size="23" text-anchor="middle" fill="${txt}" class="pa-sign">${label}</text></g>`;
-
 const bunting = (x1: number, x2: number, y: number, n: number) => {
   let out = `<path d="M${x1} ${y} Q${(x1 + x2) / 2} ${y + 36} ${x2} ${y}" fill="none" stroke="#12294d" stroke-width="2" opacity=".6"/>`;
   const cols = ['#2e6b3f', '#E3A72F', '#1f5fa8'];
@@ -137,7 +134,6 @@ const place = (x: number) => `<g aria-hidden="true">
   <g transform="translate(${x - 330} 470)"><rect x="-30" y="-20" width="60" height="20" fill="#c99a5b"/><rect x="-24" y="-26" width="48" height="6" fill="#b78b50"/></g></g>`;
 
 const cuites = (x: number) => `<g aria-hidden="true">
-  ${sign(x, 110, 'Portions cuites', '#E3A72F', '#7a5200')}
   <path d="M${x - 250} 220 H${x + 250} V268 ${Array.from({ length: 10 }, () => 'q-25 18 -50 0').join(' ')}z" fill="#E3A72F"/>
   <path d="M${x - 250} 220 H${x + 250}" stroke="#fff" stroke-width="6" stroke-dasharray="25 25" opacity=".8"/>
   <rect x="${x - 240}" y="268" width="480" height="206" fill="#fff4dc" stroke="#c7d3e6" stroke-width="2"/>
@@ -148,7 +144,6 @@ const cuites = (x: number) => `<g aria-hidden="true">
   <g transform="translate(${x + 150} 388) scale(.6)">${box()}</g></g>`;
 
 const frais = (x: number) => `<g aria-hidden="true">
-  ${sign(x, 110, 'Prêt à cuisiner', '#1f4e9c', '#1f4e9c')}
   <path d="M${x - 250} 220 H${x + 250} L${x + 230} 276 H${x - 230}Z" fill="#1f4e9c"/>
   ${Array.from({ length: 10 }, (_, i) => `<rect x="${x - 250 + i * 50}" y="220" width="25" height="${56 - Math.abs(i - 4.5) * 4}" fill="#fbf3df" opacity=".9"/>`).join('')}
   <rect x="${x - 230}" y="276" width="460" height="198" fill="#e4eefb" stroke="#c7d3e6" stroke-width="2"/>
@@ -161,7 +156,6 @@ const frais = (x: number) => `<g aria-hidden="true">
  </g>`;
 
 const gouters = (x: number) => `<g aria-hidden="true">
-  ${sign(x, 110, 'Goûters healthy', '#2e6b3f', '#2e6b3f')}
   ${bunting(x - 280, x + 280, 170, 14)}
   <g transform="translate(${x - 205} 474)"><rect x="-4" y="-176" width="8" height="176" fill="#a9733a"/><path d="M-110 -176 Q0 -250 110 -176Z" fill="#2e6b3f"/>${[-70, -35, 0, 35, 70].map((d) => `<path d="M${d} -176 Q${d * 0.8} -214 0 -232" fill="none" stroke="#fff" stroke-width="7" opacity=".75"/>`).join('')}</g>
   <rect x="${x - 240}" y="402" width="480" height="14" rx="5" fill="#fff" stroke="#c7d3e6" stroke-width="2"/><rect x="${x - 240}" y="416" width="480" height="58" fill="#f0e2c2"/>
@@ -195,5 +189,23 @@ export function layerMarkups(): string[] {
   const shadows = [1, 2, 3].map((i) => `<ellipse class="pa-shadow" cx="${STOPS[i].x}" cy="480" rx="270" ry="14" fill="#12294d" opacity=".18"/>`).join('');
   const mid = defs + ground + shadows + place(STOPS[0].x) + gouters(STOPS[1].x) + cuites(STOPS[2].x) + frais(STOPS[3].x);
   const front = Array.from({ length: 18 }, (_, i) => `<g transform="translate(${-450 + i * 270} 580)"><path d="M0 20 q-4 -30 -14 -40 M0 20 q2 -34 4 -50 M0 20 q8 -26 20 -34" stroke="#5f8a36" stroke-width="5" fill="none" stroke-linecap="round"/>${i % 3 === 0 ? '<circle cx="4" cy="-32" r="6" fill="#d4533b"/>' : ''}</g>`).join('');
-  return [stars + clouds, sea, hills, mid, front];
+  // Mouettes du port : deux ailes en « M » qui battent doucement, elles disparaissent la nuit. Les proches vont dans le
+  // calque de la mer (elles défilent avec le chemin), les lointaines, plus petites et plus pâles, dans le calque du ciel.
+  const gull = (x: number, y: number, k: number, delay: number, far: boolean) => {
+    const ink = far ? '#a9b8cb' : '#6b7c93';
+    const white = far ? '#f4f8fc' : '#fff';
+    const wing = 'M-22 4 Q-11 -10 0 2 Q11 -10 22 4';
+    const wings = `<path d="${wing}" fill="none" stroke="${white}" stroke-width="${far ? 4 : 5}" stroke-linecap="round" stroke-linejoin="round"/><path d="${wing}" fill="none" stroke="${ink}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" opacity="${far ? 0.7 : 0.85}"/>`;
+    return `<g transform="translate(${x} ${y}) scale(${k.toFixed(2)})"><g class="pa-gull" style="animation-delay:-${delay}s;animation-duration:${34 + k * 7}s"><g class="pa-wings" style="animation-delay:-${delay / 3}s">${wings}</g></g></g>`;
+  };
+  const gullGroup = (list: number[][], far: boolean) => `<g class="pa-gulls">${list.map(([x, y, k, d]) => gull(x, y, k * (far ? 1 : 1.35), d, far)).join('')}</g>`;
+  const farGulls = gullGroup(
+    [[-170, 120, 0.5, 2], [-110, 190, 0.42, 8], [-40, 95, 0.55, 13], [20, 165, 0.45, 5], [75, 230, 0.4, 17], [140, 110, 0.5, 21], [190, 175, 0.42, 10], [260, 100, 0.48, 3], [320, 210, 0.4, 14], [380, 135, 0.45, 19], [470, 185, 0.4, 6]],
+    true,
+  );
+  const nearGulls = gullGroup(
+    [[-100, 170, 1.0, 0], [40, 110, 1.2, 9], [170, 205, 0.8, 4], [300, 140, 1.1, 15], [430, 235, 0.75, 7], [560, 120, 1.1, 20], [700, 195, 0.9, 11], [830, 130, 1.0, 16], [980, 215, 0.8, 2]],
+    false,
+  );
+  return [stars + clouds + farGulls, nearGulls + sea, hills, mid, front];
 }

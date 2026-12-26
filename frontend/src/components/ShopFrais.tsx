@@ -5,6 +5,7 @@ import type { ReadyMeal, PricedLine } from '../readyMeals';
 import type { ReadyMealsLoad } from '../hooks/useReadyMeals';
 import { Chariot, type BoxActions, type ChariotBox } from './Chariot';
 import { Frigo } from './Frigo';
+import { Etal } from './Etal';
 
 interface Props {
   load: ReadyMealsLoad;
@@ -22,6 +23,7 @@ interface Props {
   active?: boolean;
   boxActions?: BoxActions;
   onOtherShop?: () => void;
+  variant?: 'frais' | 'gouters';
 }
 
 const NARROW = '(max-width: 900px)';
@@ -44,7 +46,7 @@ const useNarrow = () => {
  * Deuxième vitrine : rayon frigo + chariot. Sur écran étroit, le chariot devient un tiroir ouvert par une barre
  * fixe en bas (posée dans le <body> : la caméra de l'appli déplace les zones avec une transformation CSS).
  */
-export function ShopFrais({ load, onRetry, lines, boxes = [], total, max, onAdd, onIncrement, onDecrement, onCheckout, active = true, boxActions, onOtherShop }: Props) {
+export function ShopFrais({ load, onRetry, lines, boxes = [], total, max, onAdd, onIncrement, onDecrement, onCheckout, active = true, boxActions, onOtherShop, variant = 'frais' }: Props) {
   const narrow = useNarrow();
   const [open, setOpen] = useState(false);
   const rootRef = useRef<HTMLDivElement>(null);
@@ -100,7 +102,7 @@ export function ShopFrais({ load, onRetry, lines, boxes = [], total, max, onAdd,
   return (
     <div className="shop-frais fz-wrap" ref={rootRef}>
       <div className="fz-main">
-        <Frigo load={load} onRetry={onRetry} onAdd={add} getTarget={getTarget} onScrollX={onScrollX} />
+        {variant === 'gouters' ? <Etal load={load} onAdd={add} quantityOf={(id) => lines.find((l) => l.meal.id === id)?.quantity ?? 0} onRemove={onDecrement} getTarget={getTarget} max={max} /> : <Frigo load={load} onRetry={onRetry} onAdd={add} getTarget={getTarget} onScrollX={onScrollX} />}
       </div>
       {narrow ? (
         !active ? null : createPortal(
@@ -108,7 +110,7 @@ export function ShopFrais({ load, onRetry, lines, boxes = [], total, max, onAdd,
             <div className={`fz-scrim${open ? ' fz-on' : ''}`} onClick={() => setOpen(false)} />
             {chariot}
             <button type="button" className="fz-bar-m" ref={barRef} aria-label="Ouvrir mon chariot" onClick={() => setOpen(true)}>
-              <span>{count ? `Mon chariot · ${count} sachet${count > 1 ? 's' : ''}` : 'Mon chariot · vide'}</span>
+              <span>{count ? `Mon chariot · ${count} article${count > 1 ? 's' : ''}` : 'Mon chariot · vide'}</span>
               <b>{formatPrice(grand)}</b>
             </button>
           </div>,

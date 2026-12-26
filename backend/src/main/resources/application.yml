@@ -98,6 +98,17 @@ sahtek:
       - { id: farce-tajine-poulet, aisle: bricks, name: "Farce tajine poulet", description: "Farce au poulet précuite, surgelée. À décongeler puis à cuire en tajine.", price: 8.500, storage: SURGELE, shelf-life-days: 90, cook-minutes: 20, available: true }
       - { id: legumes-kafteji, aisle: vegetarien, name: "Légumes kafteji", description: "Légumes crus coupés pour le kafteji, à frire chez toi.", price: 4.500, storage: FRAIS, shelf-life-days: 3, cook-minutes: 15, available: true }
       - { id: jambon-poulet, aisle: poulet, name: "Jambon de poulet fait maison", description: "Jambon de poulet déjà cuit, à manger froid en tranches.", price: 10.000, storage: FRAIS, shelf-life-days: 4, cook-minutes: 0, available: true }
+  gouters:                          # 3e boutique : l'open buffet (valeurs SIMULÉES, allergènes à confirmer)
+    aisles:
+      - { id: buffet, name: Buffet }
+    meals:
+      - { id: g-bsissa, aisle: buffet, name: "Bsissa (hwar)", description: "Crème de farine grillée à l'huile d'olive, garnie d'amandes, noix, noisettes, cajou et pistaches. Peu sucrée.", price: 4.500, shelf-life-days: 4, available: true, allergens: [gluten, fruits à coque] }
+      - { id: g-boule-dattes, aisle: buffet, name: "Boules de dattes et fruits secs (4)", description: "Dattes, amandes et noix mixées, roulées en boules. Peu sucrées.", price: 4.500, shelf-life-days: 10, available: true, allergens: [fruits à coque] }
+      - { id: g-barre-granola, aisle: buffet, name: "Barre de granola", description: "Flocons d'avoine, miel et raisins secs, en barre. Peu sucrée.", price: 2.000, shelf-life-days: 10, available: true, allergens: [gluten, fruits à coque] }
+      - { id: g-barre-datte-cacao, aisle: buffet, name: "Barre datte, cacao et cacahuète", description: "Dattes, cacao et cacahuètes, en barre. Peu sucrée.", price: 2.500, shelf-life-days: 10, available: true, allergens: [arachide, fruits à coque] }
+      - { id: g-donuts, aisle: buffet, name: "Donuts (2)", description: "Deux donuts moelleux, glaçage léger au miel. Peu sucrés.", price: 3.500, shelf-life-days: 2, available: true, allergens: [gluten, œufs, lait] }
+      - { id: g-muffin-banane, aisle: buffet, name: "Muffin banane-dattes (2)", description: "Deux muffins à la banane mûre et aux dattes. Peu sucrés.", price: 4.000, shelf-life-days: 3, available: true, allergens: [gluten, œufs, lait] }
+      - { id: g-cookies-avoine, aisle: buffet, name: "Cookies avoine-raisins (3)", description: "Trois cookies à l'avoine et aux raisins secs. Peu sucrés.", price: 3.500, shelf-life-days: 4, available: true, allergens: [gluten, œufs] }
   engine:
     # Politique de lancement active en cuisine : rate (rythme récent) ou trend (profil horaire + tendance).
     policy: rate

@@ -1,0 +1,68 @@
+.et{--g:#2F8F5B;--gd:#1E6B41;--wood:#B9824A;--woodd:#8A5A2E;max-width:900px}
+.et-scene{position:relative;border-radius:18px;overflow:hidden;background:linear-gradient(#F6E9D0 0 72%,#D9C193 72%);padding:0 0 0;box-shadow:0 2px 8px #0002}
+.et-garland{display:flex;justify-content:space-around;height:40px;border-top:3px solid var(--woodd)}
+.et-garland i{width:0;height:0;border-left:13px solid transparent;border-right:13px solid transparent;border-top:30px solid var(--g)}
+.et-garland i:nth-child(3n+2){border-top-color:#E3A72F}.et-garland i:nth-child(3n){border-top-color:#1F5FA8}
+.et-sign{text-align:center;padding:8px 16px 0}
+.et-sign h2{display:inline-block;margin:0;font-size:28px;color:#fff;background:var(--g);padding:4px 26px;border-radius:999px;box-shadow:0 3px 0 var(--gd)}
+.et-sign p{margin:8px auto 0;max-width:640px;font-size:14px;color:#4a4a3a}
+.et-full{margin:8px 16px 0;background:#FDE2DF;color:#8A1F14;border-radius:10px;padding:8px 12px;font-weight:700;text-align:center}
+.et-table{position:relative;margin:14px 4% 0}
+.et-row{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,1fr);gap:0 6px;align-items:end}
+.et-back{background:linear-gradient(#FFFDF6,#F1E9D2);border-radius:14px 14px 0 0;padding:14px 8px 0;margin:0 3%;grid-template-columns:repeat(var(--n,4),1fr);box-shadow:inset 0 -8px 10px #0000000d;position:relative;z-index:1}
+.et-back::after{content:"";position:absolute;left:0;right:0;bottom:-10px;height:10px;background:linear-gradient(#E4D9BC,#F7EFD8)}
+.et-top{background:linear-gradient(#FFFFFF,#FBF5E4);border-radius:6px 6px 0 0;padding:20px 10px 4px;box-shadow:0 -2px 0 #fff,inset 0 10px 14px #0000000a;position:relative;z-index:2;margin:0 -2%}
+.et-cloth{height:92px;margin:0 -2%;background:
+ repeating-linear-gradient(90deg,#0000 0 46px,#0000000f 46px 50px,#ffffff80 50px 56px,#0000 56px 96px),
+ linear-gradient(#FFFFFF,#EFE6CF);
+ border-bottom:6px solid var(--g);box-shadow:0 8px 10px #0003;position:relative;z-index:2}
+.et-cloth::before{content:"";position:absolute;left:0;right:0;top:0;height:8px;background:var(--g)}
+.et-floor{height:22px}
+.et-item{display:flex;flex-direction:column;align-items:center;position:relative}
+.et-take{border:0;background:none;padding:0;cursor:pointer;position:relative;display:block;width:100%;max-width:230px;min-height:44px;border-radius:14px;transition:transform .15s}
+.et-take:hover{transform:translateY(-4px)}
+.et-take:active{transform:scale(.97)}
+.et-take:focus-visible{outline:4px solid var(--g);outline-offset:2px}
+.et-dish{width:100%;height:auto;display:block;filter:drop-shadow(0 3px 2px #0002)}
+.et-off{opacity:.5;filter:grayscale(.6);cursor:default}
+.et-pop{position:absolute;left:50%;top:6px;transform:translateX(-50%);background:var(--g);color:#fff;font-weight:800;border-radius:999px;padding:4px 12px;animation:et-pop .9s ease-out forwards;pointer-events:none}
+@keyframes et-pop{from{opacity:1;transform:translate(-50%,0)}to{opacity:0;transform:translate(-50%,-34px)}}
+@media (prefers-reduced-motion:reduce){.et-pop{animation:none}.et-take{transition:none}}
+.et-tent{margin:-4px 0 14px;background:#F6E8C8;border:2px solid #C9A86A;border-bottom-width:4px;border-radius:6px 6px 3px 3px;padding:5px 10px 6px;text-align:center;box-shadow:0 3px 3px #0002;max-width:210px;display:flex;flex-direction:column;gap:1px;position:relative;z-index:1}
+.et-name{border:0;background:none;font:inherit;font-weight:800;font-size:15px;line-height:1.2;color:#12294d;cursor:pointer;min-height:24px;padding:0}
+.et-name:hover{text-decoration:underline}.et-name:focus-visible{outline:3px solid var(--g);outline-offset:2px}
+.et-pr{font-weight:800;color:var(--gd);font-size:15px}
+.et-alg{font-size:12px;font-weight:600;color:#6a4a10}
+@media (max-width:640px){
+ .et-sign h2{font-size:22px}
+ .et-table{margin:10px 2% 0}
+ .et-row,.et-back,.et-top{grid-template-columns:1fr 1fr}
+ .et-back{margin:0;border-radius:10px}
+ .et-back .et-item:last-child:nth-child(odd){grid-column:1/-1;width:50%;justify-self:center}
+ .et-top{margin:0}
+ .et-take{max-width:170px}
+ .et-tent{max-width:170px}
+ .et-name{font-size:14px}
+ .et-garland i{border-left-width:10px;border-right-width:10px;border-top-width:24px}.et-garland{height:32px}
+ .et-cloth{height:70px}
+}
+
+/* ---- Geste de service ---- */
+.et-serve{position:absolute;right:4%;top:2%;width:34%;pointer-events:none;transform-origin:80% 10%;animation:et-serve .7s ease-in-out}
+.et-ut{width:100%;height:auto;filter:drop-shadow(0 3px 2px #0003)}
+@keyframes et-serve{0%{transform:rotate(25deg) translateY(-10px);opacity:0}25%{opacity:1}50%{transform:rotate(-20deg) translateY(30px)}80%{transform:rotate(10deg) translateY(0);opacity:1}100%{transform:rotate(25deg) translateY(-10px);opacity:0}}
+.et-shake{animation:et-shake .45s}
+@keyframes et-shake{20%{transform:translateX(-7px)}40%{transform:translateX(7px)}60%{transform:translateX(-5px)}80%{transform:translateX(5px)}}
+.et-item[data-in] .et-tent{border-color:var(--g);box-shadow:0 3px 3px #0002,0 0 0 2px #2F8F5B55}
+.et-qty{display:flex;align-items:center;justify-content:center;gap:6px;margin-top:4px}
+.et-qty b{font-size:12px;color:var(--gd);min-width:70px}
+.et-qty button{min-width:44px;min-height:44px;border-radius:999px;border:2px solid var(--g);background:#fff;color:var(--gd);font-size:20px;font-weight:800;cursor:pointer}
+.et-qty button:focus-visible{outline:3px solid #12294d;outline-offset:2px}
+.et-toast{display:flex;align-items:center;justify-content:center;gap:12px;margin:8px 16px 0;background:#12294d;color:#fff;border-radius:999px;padding:4px 6px 4px 16px;font-weight:700}
+.et-toast button{min-height:44px;border:0;border-radius:999px;background:#FFF1C9;color:#12294d;font-weight:800;padding:0 16px;cursor:pointer}
+.et-bump{animation:et-bump .5s ease-out}
+@keyframes et-bump{30%{transform:scale(1.05);box-shadow:0 0 0 6px #2F8F5B66}100%{transform:none}}
+.et-bump-still{outline:4px solid #2F8F5B;outline-offset:2px}
+@media (prefers-reduced-motion:reduce){.et-serve,.et-shake,.et-bump{animation:none}}
+
+.et-status{min-height:58px;display:flex;flex-direction:column;justify-content:center;gap:4px}.et-status p{margin:0 16px}

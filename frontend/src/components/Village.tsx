@@ -12,7 +12,7 @@ interface Props {
   /** Le client vient de cliquer : la caméra avance vers la porte de gauche (FR-38). */
   walking: boolean;
   /** Porte vers laquelle la caméra avance pendant la marche. */
-  walkTo?: 'cuites' | 'frais';
+  walkTo?: 'cuites' | 'frais' | 'gouters';
   /** Porte en terre cuite : la vitrine des portions cuites. */
   onEnter: () => void;
   /** Porte bleue : le rayon frigo des repas préparés (prêts à cuire). */

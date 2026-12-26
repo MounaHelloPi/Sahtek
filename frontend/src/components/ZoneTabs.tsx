@@ -56,6 +56,11 @@ export function ZoneTabs({ zone, disabled, portions, onPick, shop, onPickShop }:
               <span>Frais, prêts à cuire</span>
               {shop === 'frais' && <i>Affichée</i>}
             </button>
+            <button type="button" aria-current={shop === 'gouters' ? 'true' : undefined} onClick={() => pickShop('gouters')}>
+              <b>Goûters healthy</b>
+              <span>Petit déj, goûter, garderie</span>
+              {shop === 'gouters' && <i>Affichée</i>}
+            </button>
           </div>
         </>
       )}

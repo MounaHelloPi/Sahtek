@@ -30,7 +30,7 @@ function orderCard(o) {
   const parts = [];
   if (o.boxCount) parts.push(o.boxCount + (o.boxCount > 1 ? ' boîtes' : ' boîte') + ' · ' + o.portionCount + (o.portionCount > 1 ? ' portions' : ' portion') + ' à emballer');
   if (o.cartCount) parts.push(o.cartCount + (o.cartCount > 1 ? ' articles' : ' article') + ' du chariot');
-  c.append(h('div', { class: 'row' }, h('strong', {}, clock(o.placedAt)), pill(STEP_CLASS[o.step] || 'neutral', (STEP_SYMBOL[o.step] || '') + o.stepLabel), pill('neutral', o.modeLabel),
+  c.append(h('div', { class: 'row' }, h('strong', {}, clock(o.placedAt)), pill(STEP_CLASS[o.step] || 'neutral', (STEP_SYMBOL[o.step] || '') + o.stepLabel), pill('neutral', o.modeLabel), pill(o.source === 'PHONE' ? 'soon' : 'neutral', o.source === 'PHONE' ? '☎ Téléphone' : '🌐 Site'),
     o.readyTomorrow ? pill('urgent', '⏱ Prête demain') : null,
     o.boxCount && o.cartCount ? pill('neutral', 'Mixte') : o.cartCount ? pill('neutral', 'Chariot seul') : null,
     h('span', { class: 'muted' }, 'n° ' + o.orderId.slice(0, 8).toUpperCase())),

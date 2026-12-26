@@ -31,5 +31,6 @@ Les ADR 0001 à 0009 reprennent la liste du § 9 de `SPEC.md` ; 0010 à 0012 con
 | [0023](0023-optimisation-tokens-sami.md) | Optimisation des tokens de Sami : éviter l'appel, réduire l'appel, réduire le prix du token |
 | [0024](0024-mode-manuel-et-gestes-annulables.md) | Mode manuel de la cuisine : événements compensatoires, rythme qui expire seul, raison facultative |
 | [0025](0025-reglages-par-portion.md) | Réglages par portion saisis à chaud : événements du journal, catalogue en vigueur, portion « validée » |
+| [0026](0026-saisie-vocale-des-commandes-telephone.md) | Saisie des commandes par téléphone : voix, moteur remplaçable, données sur l'appareil |
 
 Les données du projet sont **simulées** ; les ADR n'y changent rien.

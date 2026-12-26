@@ -44,7 +44,29 @@ public class CarteService {
     /** Élément de la carte. Pour « cuites », seuls nom, catégorie et état comptent ; le reste vient du catalogue. */
     public record Item(String id, String category, String name, boolean hidden, boolean retired, BigDecimal price,
                        boolean available, String description, String storage, int shelfLifeDays, int cookMinutes,
-                       boolean custom) {}
+                       boolean custom, List<Variant> variants) {
+        public Item {
+            variants = variants == null ? List.of() : List.copyOf(variants);
+        }
+
+        public Item(String id, String category, String name, boolean hidden, boolean retired, BigDecimal price,
+                    boolean available, String description, String storage, int shelfLifeDays, int cookMinutes,
+                    boolean custom) {
+            this(id, category, name, hidden, retired, price, available, description, storage, shelfLifeDays, cookMinutes,
+                    custom, List.of());
+        }
+    }
+
+    public static final String EN_VENTE = "EN_VENTE";
+    public static final String SUR_COMMANDE = "SUR_COMMANDE";
+    public static final String MASQUEE = "MASQUEE";
+
+    /**
+     * Version d'un produit que le client choisit (poids, marinade, nombre de pièces) : référence, format, prix, prix au
+     * kilo quand il a un sens, allergènes, état. Valeurs SIMULÉES. Aucun stock (règle 8).
+     */
+    public record Variant(String id, String reference, String label, String format, BigDecimal price,
+                          BigDecimal pricePerKg, String allergens, String state) {}
 
     public record Carte(String shop, List<Category> categories, List<Item> items) {}
 
@@ -90,7 +112,7 @@ public class CarteService {
                 shown.add(k.id());
             }
         }
-        List<Item> items = c.items().stream().filter(i -> !i.hidden() && !i.retired() && shown.contains(i.category())).toList();
+        List<Item> items = c.items().stream().map(CarteService::effective).filter(i -> !i.hidden() && !i.retired() && shown.contains(i.category())).toList();
         Set<String> used = new LinkedHashSet<>();
         items.forEach(i -> used.add(i.category()));
         return new Carte(shop, c.categories().stream().filter(k -> used.contains(k.id())).toList(), items);
@@ -101,8 +123,8 @@ public class CarteService {
      * nom), ou {@code null}. Les deux boutiques partagent le même chariot.
      */
     public ReadyMealProperties.Meal readyMeal(String id) {
-        return carte(FRIGO).items().stream().filter(i -> i.id().equals(id)).findFirst().map(this::toMeal)
-                .or(() -> carte(GOUTERS).items().stream().filter(i -> i.id().equals(id)).findFirst().map(this::toMeal))
+        return carte(FRIGO).items().stream().filter(i -> i.id().equals(id)).findFirst().map(CarteService::effective).map(this::toMeal)
+                .or(() -> carte(GOUTERS).items().stream().filter(i -> i.id().equals(id)).findFirst().map(CarteService::effective).map(this::toMeal))
                 .orElse(null);
     }
 
@@ -203,12 +225,13 @@ public class CarteService {
                 throw new InvalidCarteException("Élément en double : " + name);
             }
             boolean retired = i.retired();
+            List<Variant> variants = cleanVariants(i.variants(), name);
             items.add(cuites
-                    ? new Item(id, cat, name, i.hidden(), retired, null, true, null, null, 0, 0, false)
+                    ? new Item(id, cat, name, i.hidden(), retired, null, true, null, null, 0, 0, false, variants)
                     : new Item(id, cat, name, i.hidden(), retired, known == null ? i.price() : i.price() == null ? known.price() : i.price(),
                     i.available(), i.description() == null ? "" : i.description().strip(),
                     known == null ? i.storage() : known.storage(), known == null ? i.shelfLifeDays() : known.shelfLifeDays(),
-                    known == null ? i.cookMinutes() : known.cookMinutes(), known == null));
+                    known == null ? i.cookMinutes() : known.cookMinutes(), known == null, variants));
         }
         for (String id : baseItems.keySet()) {
             if (!ids.contains(id)) {
@@ -216,6 +239,53 @@ public class CarteService {
             }
         }
         return new Carte(w.shop(), cats, items);
+    }
+
+    private static List<Variant> cleanVariants(List<Variant> given, String product) {
+        List<Variant> out = new ArrayList<>();
+        Set<String> ids = new LinkedHashSet<>();
+        Set<String> refs = new LinkedHashSet<>();
+        for (Variant v : given) {
+            String label = cleanName(v.label(), "variante de « " + product + " »");
+            if (v.price() == null || v.price().signum() <= 0 || v.price().compareTo(new BigDecimal("999")) > 0) {
+                throw new InvalidCarteException("Prix à renseigner pour la variante « " + label + " » de « " + product + " ».");
+            }
+            if (!List.of(EN_VENTE, SUR_COMMANDE, MASQUEE).contains(v.state())) {
+                throw new InvalidCarteException("État de la variante « " + label + " » : en vente, sur commande ou masquée.");
+            }
+            String ref = v.reference() == null ? "" : v.reference().strip();
+            if (ref.length() > 30 || (!ref.isEmpty() && !refs.add(ref.toLowerCase()))) {
+                throw new InvalidCarteException("Référence en double ou trop longue : « " + ref + " ».");
+            }
+            String id = v.id() == null || v.id().isBlank() || v.id().startsWith("new")
+                    ? "var-" + java.util.UUID.randomUUID().toString().substring(0, 8) : v.id();
+            if (!ids.add(id)) {
+                throw new InvalidCarteException("Variante en double : " + label);
+            }
+            out.add(new Variant(id, ref, label, v.format() == null ? "" : v.format().strip(), v.price(), v.pricePerKg(),
+                    v.allergens() == null ? "" : v.allergens().strip(), v.state()));
+        }
+        return out;
+    }
+
+    /**
+     * Ce que voit le client d'un produit à variantes : prix de la première variante en vente (sinon de la première
+     * visible), disponible si une variante est en vente ; sans variante visible, le produit n'est pas affiché.
+     */
+    private static Item effective(Item i) {
+        if (i.variants().isEmpty()) {
+            return i;
+        }
+        List<Variant> shown = i.variants().stream().filter(v -> !MASQUEE.equals(v.state())).toList();
+        Variant main = shown.stream().filter(v -> EN_VENTE.equals(v.state())).findFirst()
+                .orElse(shown.isEmpty() ? null : shown.get(0));
+        if (main == null) {
+            return new Item(i.id(), i.category(), i.name(), true, i.retired(), i.price(), false, i.description(),
+                    i.storage(), i.shelfLifeDays(), i.cookMinutes(), i.custom(), i.variants());
+        }
+        return new Item(i.id(), i.category(), i.name(), i.hidden(), i.retired(), main.price(),
+                shown.stream().anyMatch(v -> EN_VENTE.equals(v.state())), i.description(), i.storage(), i.shelfLifeDays(),
+                i.cookMinutes(), i.custom(), i.variants());
     }
 
     private static String cleanName(String name, String what) {

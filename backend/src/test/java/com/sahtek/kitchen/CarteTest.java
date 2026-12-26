@@ -156,4 +156,34 @@ class CarteTest extends PostgresTestBase {
                 .put("storage", "FRAIS").put("shelfLifeDays", 2).put("cookMinutes", 0).put("hidden", false).put("retired", false).put("custom", true).put("description", "");
         save("gouters", c, 400);
     }
+
+    @Test
+    void lesVariantesDonnentLePrixEtLaDisponibiliteDuProduitCoteClient() throws Exception {
+        tools.jackson.databind.node.ObjectNode c = (tools.jackson.databind.node.ObjectNode) carte("frigo");
+        var item = (tools.jackson.databind.node.ObjectNode) c.get("items").get(0);
+        String id = item.get("id").asText();
+        var vars = item.putArray("variants");
+        vars.addObject().put("id", "new").put("reference", "REF-A").put("label", "Citron").put("format", "500 g")
+                .put("price", 7.5).put("state", "MASQUEE");
+        vars.addObject().put("id", "new").put("reference", "REF-B").put("label", "Citron").put("format", "1 kg")
+                .put("price", 12.5).put("state", "SUR_COMMANDE");
+        save("frigo", c, 200);
+        mvc.perform(get("/api/ready-meals")).andExpect(jsonPath("$.meals[?(@.id=='" + id + "')].price").value(12.5))
+                .andExpect(jsonPath("$.meals[?(@.id=='" + id + "')].available").value(false));
+        // Une variante en vente rend le produit disponible ; toutes masquées : produit absent.
+        JsonNode saved = carte("frigo");
+        tools.jackson.databind.node.ObjectNode c2 = (tools.jackson.databind.node.ObjectNode) saved;
+        var v2 = (tools.jackson.databind.node.ArrayNode) c2.get("items").get(0).get("variants");
+        ((tools.jackson.databind.node.ObjectNode) v2.get(0)).put("state", "EN_VENTE");
+        save("frigo", c2, 200);
+        mvc.perform(get("/api/ready-meals")).andExpect(jsonPath("$.meals[?(@.id=='" + id + "')].price").value(7.5))
+                .andExpect(jsonPath("$.meals[?(@.id=='" + id + "')].available").value(true));
+        ((tools.jackson.databind.node.ObjectNode) v2.get(0)).put("state", "MASQUEE");
+        ((tools.jackson.databind.node.ObjectNode) v2.get(1)).put("state", "MASQUEE");
+        save("frigo", c2, 200);
+        mvc.perform(get("/api/ready-meals")).andExpect(jsonPath("$.meals[?(@.id=='" + id + "')]").isEmpty());
+        // Référence en double refusée.
+        ((tools.jackson.databind.node.ObjectNode) v2.get(1)).put("reference", "REF-A");
+        save("frigo", c2, 400);
+    }
 }

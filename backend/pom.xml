@@ -93,7 +93,7 @@
         <artifactId>exec-maven-plugin</artifactId>
         <version>3.5.0</version>
         <configuration>
-          <mainClass>com.sahtek.simulator.SimulatorMain</mainClass>
+          <mainClass>com.sahtek.simulator.SamiSimulatorMain</mainClass>
         </configuration>
         <executions>
           <!-- Simulateur de Sami (ADR 0019, 0023) : exec:java@sami, arguments seed, runs et out -->

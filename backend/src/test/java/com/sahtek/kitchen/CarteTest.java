@@ -61,6 +61,13 @@ class CarteTest extends PostgresTestBase {
     }
 
     @Test
+    void leJournalDesChangementsSAfficheApresUneCarteEnregistree() throws Exception {
+        save("frigo", carte("frigo"), 200);
+        mvc.perform(get("/api/admin/journal").session(com.sahtek.access.Sessions.operateur(clock))).andExpect(status().isOk())
+                .andExpect(jsonPath("$[0].type").value("CARTE_SAVED"));
+    }
+
+    @Test
     void lacuisineNaPasLeDroitDeModifierLaCarte() throws Exception {
         mvc.perform(get("/api/carte/frigo").session(com.sahtek.access.Sessions.cuisine(clock))).andExpect(status().isForbidden());
     }

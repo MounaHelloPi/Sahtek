@@ -3,36 +3,10 @@ package com.sahtek.kitchen;
 import java.time.Instant;
 import java.util.List;
 
-/** Vues renvoyées à l'écran cuisine. Elles contiennent des quantités : réservées au chef (CLAUDE.md règle 8). */
+/** Vues des commandes à préparer, réservées au personnel (CLAUDE.md règle 8 : le client ne voit jamais de stock). */
 public final class KitchenViews {
 
     private KitchenViews() {}
-
-    /**
-     * Alerte « à lancer ». {@code unconfirmedMinutes} : minutes depuis la première apparition sans lot lancé ;
-     * {@code escalated} : vrai au-delà de {@code sahtek.kitchen.escalation-minutes} (FR-14).
-     */
-    public record Alert(String portionId, String name, int remaining, String level, String levelLabel,
-                        Long minutesUntilRupture, int suggestedBatch, String action,
-                        long unconfirmedMinutes, boolean escalated, String explanation) {}
-
-
-    public record BatchView(String batchId, String portionId, String name, int quantity, Instant startedAt,
-                            Instant expectedReadyAt) {}
-
-    /** Un bac en vitrine : quantité, âge et fraîcheur. {@code ageMinutes} vaut {@code null} si le moment de prêt est inconnu. */
-    public record BacView(String bacId, int remaining, Instant readyAt, Long ageMinutes, int maxQualityMinutes,
-                          String freshness, String freshnessLabel) {}
-
-    /**
-     * Une portion dans l'écran « vitrine » cuisine. {@code reasons} : libellés de ce qui demande l'attention,
-     * dans l'ordre de priorité ; vide si rien à surveiller. {@code priority} : 0 = le plus urgent, 9 = rien.
-     * {@code closed} : fermée au client (« Bientôt de retour »), {@code substituteName} : portion recommandée à la place
-     * ({@code null} si aucune), {@code maxBatch} : taille maximale d'un lot (FR-20).
-     */
-    public record ComponentView(String portionId, String name, int ready, int inProgress, int alertThreshold,
-                                List<BacView> bacs, List<String> reasons, int priority, boolean closed,
-                                String substituteName, int maxBatch) {}
 
     public record ItemView(String portionId, String name, int quantity) {}
 

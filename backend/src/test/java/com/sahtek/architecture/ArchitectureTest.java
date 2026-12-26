@@ -13,12 +13,6 @@ import java.time.LocalDateTime;
 class ArchitectureTest {
 
     @ArchTest
-    static final ArchRule engineNeDependDAucunAutreModule = noClasses().that().resideInAPackage("..engine..")
-            .should().dependOnClassesThat().resideInAnyPackage(
-                    "..orders..", "..catalogstock..", "..kitchen..", "..journal..", "..config..", "..access..",
-                    "..settings..");
-
-    @ArchTest
     static final ArchRule ordersNeDependPasDeKitchen = noClasses().that().resideInAPackage("..orders..")
             .should().dependOnClassesThat().resideInAPackage("..kitchen..");
 
@@ -32,7 +26,7 @@ class ArchitectureTest {
             .should().dependOnClassesThat().resideInAnyPackage("..orders..", "..kitchen..", "..journal..", "..access..", "..settings..");
 
     @ArchTest
-    static final ArchRule recommendationNeDependQueDeLEngine = noClasses().that()
+    static final ArchRule recommendationNeDependDAucunModuleMetier = noClasses().that()
             .resideInAPackage("..recommendation..")
             .should().dependOnClassesThat().resideInAnyPackage(
                     "..orders..", "..catalogstock..", "..kitchen..", "..journal..", "..config..", "..simulator..", "..access..",

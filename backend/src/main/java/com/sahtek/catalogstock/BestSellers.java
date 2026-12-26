@@ -1,7 +1,8 @@
 package com.sahtek.catalogstock;
 
 import com.sahtek.catalogstock.CatalogProperties.PortionConfig;
-import com.sahtek.catalogstock.StockSnapshot.SalesSample;
+import com.sahtek.journal.EventJournal;
+import com.sahtek.journal.EventTypes;
 import java.util.Comparator;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -15,12 +16,12 @@ import org.springframework.stereotype.Service;
 @Service
 public class BestSellers {
 
-    private final StockService stock;
+    private final EventJournal journal;
     private final EffectiveCatalog catalog;
     private final StorefrontProperties storefront;
 
-    public BestSellers(StockService stock, EffectiveCatalog catalog, StorefrontProperties storefront) {
-        this.stock = stock;
+    public BestSellers(EventJournal journal, EffectiveCatalog catalog, StorefrontProperties storefront) {
+        this.journal = journal;
         this.catalog = catalog;
         this.storefront = storefront;
     }
@@ -31,12 +32,12 @@ public class BestSellers {
      */
     public Map<String, Integer> ranks() {
         Map<String, Integer> sold = new LinkedHashMap<>();
-        stock.snapshot().sales().forEach((id, samples) -> {
-            int total = samples.stream().mapToInt(SalesSample::quantity).sum();
-            if (total > 0) {
-                sold.put(id, total);
+        for (var e : journal.readByTypes(List.of(EventTypes.ORDER_PLACED))) {
+            for (var it : e.payload().path("items")) {
+                sold.merge(it.path("portionId").asText(), it.path("quantity").asInt(), Integer::sum);
             }
-        });
+        }
+        sold.values().removeIf(q -> q <= 0);
         List<String> order = catalog.catalog().stream().map(PortionConfig::id).toList();
         return rank(sold, order, storefront.bestSellerCount());
     }

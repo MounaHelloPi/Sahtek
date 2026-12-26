@@ -165,7 +165,7 @@ function caItemRow(i, cat, siblings) {
 function caAddItem(cat) {
   if (ca.shop === 'gouters') return h('p', { class: 'hint' }, 'Ajouter un goûter demande ses allergènes : pas encore possible ici. Tu peux ordonner, masquer, retirer et gérer les variantes.');
   if (ca.shop === 'cuites') {
-    return h('p', { class: 'hint' }, 'Ajouter une portion cuite demande un stock et un profil horaire : pas encore possible ici. Tu peux renommer, ordonner, masquer ou retirer.');
+    return h('p', { class: 'hint' }, 'Ajouter une portion cuite n’est pas encore possible ici (grammage et prix de départ à définir). Tu peux renommer, ordonner, masquer ou retirer.');
   }
   if (!ca.adding) return h('p', {}, h('button', { type: 'button', class: 'secondary', onclick: () => { ca.adding = true; caRender(); } }, '+ Ajouter un plat dans « ' + cat.name + ' »'));
   const f = {

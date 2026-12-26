@@ -1,10 +1,8 @@
 package com.sahtek.orders;
 
 import com.sahtek.catalogstock.EffectiveCatalog;
-import com.sahtek.catalogstock.PortionClosures;
 import com.sahtek.catalogstock.CarteService;
 import com.sahtek.catalogstock.ReadyMealProperties;
-import com.sahtek.catalogstock.StockService;
 import com.sahtek.journal.EventJournal;
 import com.sahtek.journal.EventTypes;
 import com.sahtek.orders.OrderConfirmation.BoxSummary;
@@ -26,8 +24,6 @@ import org.springframework.transaction.annotation.Transactional;
 public class OrderService {
 
     private final EventJournal journal;
-    private final StockService stock;
-    private final PortionClosures closures;
     private final EffectiveCatalog catalog;
     private final CheckoutProperties checkoutFile;
     private final SettingsService settings;
@@ -36,15 +32,13 @@ public class OrderService {
     private final Clock clock;
     private final boolean cutoffEnabled;
 
-    public OrderService(EventJournal journal, StockService stock, PortionClosures closures, EffectiveCatalog catalog,
+    public OrderService(EventJournal journal, EffectiveCatalog catalog,
                         CheckoutProperties checkoutFile, SettingsService settings, ReadyMealProperties readyMeals,
                         CarteService carte, Clock clock, @Value("${sahtek.checkout.order-cutoff-enabled:false}") boolean cutoffEnabled) {
         this.cutoffEnabled = cutoffEnabled;
         this.readyMeals = readyMeals;
         this.carte = carte;
         this.journal = journal;
-        this.stock = stock;
-        this.closures = closures;
         this.catalog = catalog;
         this.checkoutFile = checkoutFile;
         this.settings = settings;
@@ -122,7 +116,7 @@ public class OrderService {
         boxes.forEach(b -> b.lines().forEach(l -> wanted.merge(l.portionId(), l.quantity(), Integer::sum)));
         for (var entry : wanted.entrySet()) {
             var portion = catalog.require(entry.getKey());
-            if (!carte.cuitesOrderable(portion.id()) || closures.current().containsKey(portion.id())) {
+            if (!carte.cuitesOrderable(portion.id())) {
                 throw new PortionUnavailableException(portion.id());
             }
         }

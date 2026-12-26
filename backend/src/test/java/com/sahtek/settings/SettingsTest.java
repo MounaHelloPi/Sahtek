@@ -67,15 +67,15 @@ class SettingsTest extends PostgresTestBase {
     void sansChangementLaValeurDuFichierFaitFoi() {
         assertThat(settings.value(SettingKeys.CHECKOUT_CUTOFF)).isEqualTo("13:30");
         assertThat(settings.decimalValue(SettingKeys.CHECKOUT_PACKAGING)).isEqualByComparingTo("0.6");
-        assertThat(settings.value(SettingKeys.ENGINE_POLICY)).isEqualTo("rate");
+        assertThat(settings.intValue(SettingKeys.CHECKOUT_MAX_ITEMS)).isEqualTo(10);
     }
 
     @Test
     void laRaisonEstFacultativeEtRienNEstPerduSansElle() throws Exception {
         mvc.perform(put("/api/settings").session(operateur).contentType(MediaType.APPLICATION_JSON)
-                .content(body(SettingKeys.ENGINE_SAFETY_MARGIN, "12", "  ")))
+                .content(body(SettingKeys.CHECKOUT_MAX_ITEMS, "12", "  ")))
                 .andExpect(status().isOk());
-        assertThat(settings.intValue(SettingKeys.ENGINE_SAFETY_MARGIN)).isEqualTo(12);
+        assertThat(settings.intValue(SettingKeys.CHECKOUT_MAX_ITEMS)).isEqualTo(12);
         assertThat(jdbc.queryForObject("SELECT count(*) FROM events WHERE type = 'SETTING_CHANGED'", Integer.class))
                 .isEqualTo(1);
     }
@@ -83,18 +83,18 @@ class SettingsTest extends PostgresTestBase {
     @Test
     void uneRaisonDePlusDe200CaracteresEstRefusee() throws Exception {
         mvc.perform(put("/api/settings").session(operateur).contentType(MediaType.APPLICATION_JSON)
-                .content(body(SettingKeys.ENGINE_SAFETY_MARGIN, "12", "x".repeat(201))))
+                .content(body(SettingKeys.CHECKOUT_MAX_ITEMS, "12", "x".repeat(201))))
                 .andExpect(status().isBadRequest()).andExpect(jsonPath("$.errors.reason").exists());
-        assertThat(settings.intValue(SettingKeys.ENGINE_SAFETY_MARGIN)).isEqualTo(10);
+        assertThat(settings.intValue(SettingKeys.CHECKOUT_MAX_ITEMS)).isEqualTo(10);
     }
 
     @Test
     void lesBornesSontVerifieesCoteServeur() throws Exception {
         for (String[] bad : new String[][] {
-                {SettingKeys.ENGINE_SAFETY_MARGIN, "31"}, {SettingKeys.ENGINE_SAFETY_MARGIN, "-1"},
-                {SettingKeys.ENGINE_SAFETY_MARGIN, "abc"}, {SettingKeys.CHECKOUT_CUTOFF, "25:00"},
+                {SettingKeys.CHECKOUT_MAX_ITEMS, "31"}, {SettingKeys.CHECKOUT_MAX_ITEMS, "0"},
+                {SettingKeys.CHECKOUT_MAX_ITEMS, "abc"}, {SettingKeys.CHECKOUT_CUTOFF, "25:00"},
                 {SettingKeys.CHECKOUT_DELIVERY_FEE, "16"}, {SettingKeys.RESTAURANT_PHONE, "71 000 000"},
-                {SettingKeys.ENGINE_POLICY, "magie"}, {"sahtek.database.url", "x"}}) {
+                {SettingKeys.SAMI_ACCEPT, "magie"}, {"sahtek.database.url", "x"}}) {
             mvc.perform(put("/api/settings").session(admin).contentType(MediaType.APPLICATION_JSON)
                     .content(body(bad[0], bad[1], "Essai"))).andExpect(status().isBadRequest());
         }
@@ -103,20 +103,19 @@ class SettingsTest extends PostgresTestBase {
     }
 
     @Test
-    void laPolitiqueDuMoteurEstReserveeALAdministrateur() throws Exception {
+    void unSeuilDeSamiEstReserveALAdministrateur() throws Exception {
         mvc.perform(put("/api/settings").session(operateur).contentType(MediaType.APPLICATION_JSON)
-                .content(body(SettingKeys.ENGINE_POLICY, "trend", "Essai"))).andExpect(status().isForbidden());
-        assertThat(settings.value(SettingKeys.ENGINE_POLICY)).isEqualTo("rate");
-        change(admin, SettingKeys.ENGINE_POLICY, "trend");
-        assertThat(settings.value(SettingKeys.ENGINE_POLICY)).isEqualTo("trend");
+                .content(body(SettingKeys.SAMI_ACCEPT, "0.9", "Essai"))).andExpect(status().isForbidden());
+        change(admin, SettingKeys.SAMI_ACCEPT, "0.9");
+        assertThat(settings.decimalValue(SettingKeys.SAMI_ACCEPT)).isEqualByComparingTo("0.9");
     }
 
     @Test
     void unChangementEstToutOuRien() throws Exception {
         mvc.perform(put("/api/settings").session(operateur).contentType(MediaType.APPLICATION_JSON)
-                .content("{\"changes\":{\"sahtek.engine.safety-margin-minutes\":\"12\","
-                        + "\"sahtek.engine.policy\":\"trend\"},\"reason\":\"Essai\"}")).andExpect(status().isForbidden());
-        assertThat(settings.intValue(SettingKeys.ENGINE_SAFETY_MARGIN)).isEqualTo(10);
+                .content("{\"changes\":{\"sahtek.checkout.max-items-per-box\":\"12\","
+                        + "\"sahtek.recommendation.sami.learning.accept-threshold\":\"0.9\"},\"reason\":\"Essai\"}")).andExpect(status().isForbidden());
+        assertThat(settings.intValue(SettingKeys.CHECKOUT_MAX_ITEMS)).isEqualTo(10);
     }
 
     @Test
@@ -158,12 +157,12 @@ class SettingsTest extends PostgresTestBase {
 
     @Test
     void retablirLaValeurDuFichierEstUnChangementJournalise() throws Exception {
-        change(operateur, SettingKeys.ENGINE_RATE_WINDOW, "45");
+        change(operateur, SettingKeys.CHECKOUT_MAX_BOXES, "25");
         mvc.perform(get("/api/settings").session(operateur))
-                .andExpect(jsonPath("$[?(@.key=='sahtek.engine.rate-window-minutes')].differsFromFile").value(true));
-        change(operateur, SettingKeys.ENGINE_RATE_WINDOW, "30");
+                .andExpect(jsonPath("$[?(@.key=='sahtek.checkout.max-boxes-per-order')].differsFromFile").value(true));
+        change(operateur, SettingKeys.CHECKOUT_MAX_BOXES, "20");
         mvc.perform(get("/api/settings").session(operateur))
-                .andExpect(jsonPath("$[?(@.key=='sahtek.engine.rate-window-minutes')].differsFromFile").value(false));
+                .andExpect(jsonPath("$[?(@.key=='sahtek.checkout.max-boxes-per-order')].differsFromFile").value(false));
         assertThat(jdbc.queryForObject("SELECT count(*) FROM events WHERE type = 'SETTING_CHANGED'", Integer.class))
                 .isEqualTo(2);
     }
@@ -171,16 +170,16 @@ class SettingsTest extends PostgresTestBase {
     @Test
     void laCuisineConsulteSansPouvoirModifier() throws Exception {
         mvc.perform(get("/api/settings").session(Sessions.cuisine(clock)))
-                .andExpect(jsonPath("$[?(@.key=='sahtek.engine.safety-margin-minutes')].editable").value(false));
+                .andExpect(jsonPath("$[?(@.key=='sahtek.checkout.max-items-per-box')].editable").value(false));
         mvc.perform(get("/api/settings").session(admin))
-                .andExpect(jsonPath("$[?(@.key=='sahtek.engine.policy')].editable").value(true));
+                .andExpect(jsonPath("$[?(@.key=='sahtek.recommendation.sami.learning.accept-threshold')].editable").value(true));
     }
 
     @Test
     void laValeurEnVigueurSeRejoueDepuisLeJournal() throws Exception {
-        change(operateur, SettingKeys.KITCHEN_ESCALATION, "7");
-        assertThat(settings.intValue(SettingKeys.KITCHEN_ESCALATION)).isEqualTo(7);
+        change(operateur, SettingKeys.CHECKOUT_MAX_ITEMS, "7");
+        assertThat(settings.intValue(SettingKeys.CHECKOUT_MAX_ITEMS)).isEqualTo(7);
         jdbc.execute("TRUNCATE events RESTART IDENTITY"); // journal vide : retour à la valeur du fichier
-        assertThat(settings.intValue(SettingKeys.KITCHEN_ESCALATION)).isEqualTo(5);
+        assertThat(settings.intValue(SettingKeys.CHECKOUT_MAX_ITEMS)).isEqualTo(10);
     }
 }

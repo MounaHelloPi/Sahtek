@@ -37,18 +37,6 @@ sahtek:
   # Vitrine (FR-30) : taille de « Les plus vendus ». Le classement vient des ventes du journal, jamais saisi.
   storefront:
     best-seller-count: 12
-  # Cuisine (FR-10, FR-14, FR-43). Hypothèses SIMULÉES, à valider avec un chef.
-  kitchen:
-    escalation-minutes: 5        # alerte non confirmée (aucun lot lancé) depuis ce délai : escalade
-    max-quality-minutes: 120     # durée max de qualité d'un bac en vitrine, par défaut
-    quality-warning-percent: 75  # à partir de ce pourcentage de la durée max : « fraîcheur avancée »
-    quality-overrides: {}        # durée max propre à une portion, ex. { escalope: 90 }
-  # Mode manuel (FR-20) : bornes du rythme attendu et délai d'annulation. Hypothèses SIMULÉES.
-  kitchen-control:
-    demand-min: 0.5
-    demand-max: 2.0
-    demand-max-minutes: 120
-    undo-seconds: 10
   # Caisse (FR-32, FR-41, FR-42) : tarifs et délais d'EXEMPLE, à confirmer.
   checkout:
     packaging-per-box: 0.600        # emballage facturé par boîte remplie (boîte + sac individuel)
@@ -109,34 +97,7 @@ sahtek:
       - { id: g-donuts, aisle: buffet, name: "Donuts (2)", description: "Deux donuts moelleux, glaçage léger au miel. Peu sucrés.", price: 3.500, shelf-life-days: 2, available: true, allergens: [gluten, œufs, lait] }
       - { id: g-muffin-banane, aisle: buffet, name: "Muffin banane-dattes (2)", description: "Deux muffins à la banane mûre et aux dattes. Peu sucrés.", price: 4.000, shelf-life-days: 3, available: true, allergens: [gluten, œufs, lait] }
       - { id: g-cookies-avoine, aisle: buffet, name: "Cookies avoine-raisins (3)", description: "Trois cookies à l'avoine et aux raisins secs. Peu sucrés.", price: 3.500, shelf-life-days: 4, available: true, allergens: [gluten, œufs] }
-  engine:
-    # Politique de lancement active en cuisine : rate (rythme récent) ou trend (profil horaire + tendance).
-    policy: rate
-    # Politique « rate »
-    rate-window-minutes: 30
-    rate-min-window-minutes: 10   # début de service : on divise par le temps écoulé, jamais sous ce plancher
-    safety-margin-minutes: 10
-    batch-horizon-minutes: 30
-    # Politique « trend » : demande = (v + pente × T/2) × T avec T = cuisson du plat + margin-minutes.
-    trend:
-      time-zone: Africa/Tunis          # fuseau des profils horaires
-      margin-minutes: 5                # marge ajoutée à la cuisson
-      rate-window-minutes: 30          # fenêtre de lissage de la vitesse de vente
-      observation-weight: 0.5          # 0 = profil seul, 1 = ventes observées seules
-      slope-weight: 1.0                # 0 = ignorer la pente
-      neutral-zone: 2                  # portions : pas de nouveau lot si un lot est en route et le manque est dans cette zone
-      batch-steps: [4, 6, 8, 12]       # paliers de lot
-      batch-min: 4
-      batch-max: 12
-      profile-scale: 1.0               # 1 = profils tels que configurés
-  # Assistant à règles (ADR 0013). Valeur SIMULÉE, hypothèse à valider : écart relatif au-delà duquel
-  # l'assistant se fie aux ventes observées plutôt qu'au profil horaire (0.5 = 50 %).
   recommendation:
-    assistant:
-      # Désactivé par défaut (Mouna, 23 déc.) : en simulation il manque plus de portions que le moteur « rythme »
-      # (voir docs/simulation/rapport.md). true = le mode Assistant de la cuisine utilise l'assistant à règles.
-      enabled: false
-      divergence-ratio: 0.5
     # Chat de Sami (FR-35, docs/sami-regles-proposition.md) : plafonds validés par Mouna.
     sami:
       max-boxes: 10
@@ -296,58 +257,3 @@ sahtek:
       runs: 30
       seed: 42
     service-start: 2027-01-04T10:00:00Z   # 11 h à Tunis (Africa/Tunis, UTC+1)
-    duration-minutes: 180
-    base-orders-per-hour: 20
-    rush-orders-per-hour: 50
-    rush-start-minute: 60
-    rush-end-minute: 120
-    items-per-order: 3
-    kitchen-reaction-minutes: 2
-    # Grill (HYPOTHÈSES simulées, à valider avec un chef) : portions qui y passent, et nombre de lots cuits en même temps.
-    # 0 = pas de limite (comportement d'origine, utilisé pour les tableaux principaux du rapport).
-    grill-portions: [escalope, mechouia]
-    grill-max-concurrent-batches: 0
-    popularity:
-      escalope: 0.40
-      boulgour: 0.35
-      mechouia: 0.25
-      # Portions de la maquette sans popularité : 0 (pas de ventes dans le scénario ; la simulation ne les tire jamais)
-      poulet: 0
-      thon: 0
-      saute: 0
-      vapeur: 0
-      chak: 0
-      complet: 0
-      normal: 0
-      sans: 0
-      riz: 0
-      patate: 0
-      merguez: 0
-      donut: 0
-      kefta: 0
-      crevettes: 0
-      oeufs: 0
-      poisson: 0
-      falafel: 0
-      brochpoulet: 0
-      boulettes: 0
-      grecque: 0
-      houmous: 0
-      lentilles: 0
-      harico: 0
-      saltun: 0
-      salrouge: 0
-      sallentilles: 0
-      omek: 0
-    seed: 42
-    runs: 30
-    # Test de robustesse du profil horaire : on le fausse (× ces facteurs) pour voir si la politique tendance tient.
-    robustness-profile-scales: [0.5, 1.5]
-    # Sensibilité de la politique « rythme » : fenêtres et marges testées, puis planchers de début de service.
-    sensitivity-windows: [10, 20, 30, 45, 60]
-    sensitivity-margins: [0, 5, 10]
-    sensitivity-min-windows: [1, 5, 10, 30]   # 30 = pas de correction (la fenêtre entière)
-    # Sensibilité de l'assistant au seuil d'écart (hypothèses à valider ; 2.0 = règle quasi jamais déclenchée).
-    sensitivity-divergence-ratios: [0.1, 0.25, 0.5, 1.0, 2.0]
-    # Limites de lots simultanés au grill balayées dans le rapport (0 = illimité).
-    sensitivity-grill-limits: [0, 3, 2, 1]

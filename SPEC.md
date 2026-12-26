@@ -174,23 +174,14 @@ Toujours rapportées avec graine, scénario et configuration.
 | 3 | Scène illustrée à hotspots, vitrine en direct, caisse | FR-1 à FR-3, FR-5 | Code fait ; validation visuelle par Mouna en attente |
 | 4 | Mode manuel et écran cuisine « le passe » | FR-20, bascule sans assistant, imprévus | Fait (backend ADR 0024, écran « le passe » ; reste à valider à l'écran par Mouna) |
 | 5 | Assistant optionnel (règles ; coupe-circuit seulement si un fournisseur externe est branché) + comparaison 3 modes | FR-16 à FR-19, FR-22 | Codée le 23 déc. : interface `Recommender`, `RulesRecommender`, assistant à règles branché sur le mode « Assistant » de la cuisine, garde-fou `LaunchGuard`, comparaison 3 modes dans `docs/simulation/rapport.md` (chat de Sami par règles déjà livré) |
-| 6 | Bonus après livraison : scène 3D (React Three Fiber) | Hors échéance du 15 janvier | Bonus |
+| 6 | Bonus après livraison : scène 3D (React Three Fiber) | Plus tard | Bonus |
 | 7 | Déploiement gratuit sans carte (Cloudflare Pages, Render, Neon ; ADR 0022), README, rapport, vidéo | Démo publique | Préparée (ADR 0022, `docs/deploiement-gratuit.md`) ; comptes à créer |
 
-## 10b. Calendrier (livraison le 15 janvier 2027)
+## 10b. Calendrier
 
-| Période | Tranche |
-|---|---|
-| 15-21 déc | 1. Squelette |
-| 22-28 déc | 2. Moteur + simulateur (point de contrôle le 28 déc) |
-| 29 déc-4 jan | 3. Scène illustrée, vitrine en direct, caisse |
-| 5-8 jan | 4. Mode manuel |
-| 8-11 jan | 5. Assistant optionnel (coupe-circuit seulement avec un fournisseur externe) (gel des fonctionnalités le 11 jan) |
-| 12-15 jan | 7. Déploiement, README, rapport, vidéo |
+Le calendrier d'origine (livraison le 15 janvier 2027, gel des fonctionnalités le 11 janvier, règles de coupe) est **abandonné** (Mouna, 26 déc. 2026) : plus d'échéance fixée, l'ordre de `docs/PRIORITES.md` fait foi. La tranche 6 (3D) reste un bonus.
 
-Calendrier d'origine. Depuis, Sami (auto-apprentissage, étapes 1 à 4), les rôles du backoffice et la version mobile se sont ajoutés (FR-46g, FR-48 à FR-53) ; les tranches 4 et 5 se resserrent d'autant avant le gel du 11 janvier, voir `docs/PRIORITES.md`.
-
-Règles de coupe : sans chiffres du simulateur au 28 déc, rien d'autre ne commence ; sans vitrine en direct au 4 jan, le déploiement gratuit se réduit à Docker Compose local + vidéo. La tranche 6 (3D) est hors échéance.
+Historique des périodes prévues : tranche 1 (squelette), 2 (moteur et simulateur, retirés depuis), 3 (scène, vitrine en direct, caisse), 4 (mode manuel, retiré), 5 (assistant optionnel), 7 (déploiement, README, rapport, vidéo).
 
 ## 11. Risques
 

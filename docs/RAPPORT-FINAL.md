@@ -88,7 +88,7 @@ Limites : le faux fournisseur répond juste sur 80 % des formes éloignées, c'e
 - Validation à l'écran de la cuisine, du mobile et des points de la relecture QA.
 - Arabe (FR-40) reporté ; vitrine à 5 colonnes avec chat ouvert à valider ; caisse mobile à sections repliables non faite.
 - Aucun test avec de vrais utilisateurs ni de vrais chefs ; bêta prévue vers le 5 janvier.
-- Hors périmètre : livraison réelle, paiement réel, caisse physique, design et stock d'emballage. Après le 15 janvier : scène 3D, cache sémantique, pgvector (écarté, ADR 0020).
+- Hors périmètre : livraison réelle, paiement réel, caisse physique, design et stock d'emballage. Plus tard : scène 3D, cache sémantique, pgvector (écarté, ADR 0020).
 - Tous les seuils métier sont des hypothèses en configuration (règle 4), à ajuster avec un professionnel.
 
 ## 6. Reproduire

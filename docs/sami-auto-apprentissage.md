@@ -142,7 +142,7 @@ Chaque ligne = test automatisé, sans réseau ni LLM réel.
 
 ## 8. Plan par tranches (si validé)
 
-Priorité : haute (décision de Mouna, 21 déc. 2026). Les tranches 1 à 3 sont à finir avant le gel du 11 janvier ; la tranche 4 doit livrer le scénario de simulateur avant, pour que les chiffres existent à la livraison du 15 janvier 2027. Les décisions 1 et 4 de la section 9 (relecture, table de candidates) sont prises : la tranche 2 peut démarrer.
+Priorité : haute (décision de Mouna, 21 déc. 2026). (Échéances du 11 et du 15 janvier abandonnées le 26 déc. 2026.) Les décisions 1 et 4 de la section 9 (relecture, table de candidates) sont prises : la tranche 2 peut démarrer.
 
 1. Classification des mots inconnus + score de confiance, sans stockage ; questions et boutons côté chat.
 2. Journal : événements de vote, table de candidates, validation de forme, politique de promotion.
@@ -158,7 +158,7 @@ Priorité : haute (décision de Mouna, 21 déc. 2026). Les tranches 1 à 3 sont 
 5. **Vie privée** : mots isolés validés et identifiant de session haché, rétention de 30 jours des candidates, jamais de phrase entière.
 6. **LLM dans cette version** : interface `ProviderClient` et faux adaptateur seulement ; aucun fournisseur réel.
 7. **Formulations darija** : on garde l'existant (Ahla, Behi, Samahni, Saha, Mrigel, Ma famma hatta mochkla), aucune expression nouvelle.
-8. **Calendrier** : fonctionnalité prioritaire, exception à la règle de coupe du 28 décembre (§ 8) ; gel du 11 janvier maintenu.
+8. **Calendrier** : fonctionnalité prioritaire, exception à la règle de coupe du 28 décembre (§ 8) ; gel du 11 janvier abandonné (26 déc. 2026).
 
 ### Pour démarrer le code
 - Relecteur : Mouna, dans un écran du backoffice (§ 5) — confirmé le 21 déc. 2026.

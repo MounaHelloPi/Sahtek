@@ -1,4 +1,5 @@
 import { STOPS } from './panoramaArt';
+import { gullsAt } from './panoramaSound';
 
 /** L'ambiance aux trois moments : matin aux goûters (ciel clair et doux, soleil pâle, moins intense qu'à midi), plein jour aux portions cuites, soir au prêt à cuisiner. */
 const KEYS = [
@@ -39,6 +40,7 @@ export function lightAt(x: number): Light {
       '--pa-sun': color('sun'),
       '--pa-lamp': num('lamp').toFixed(3),
       '--pa-stars': num('stars').toFixed(3),
+      '--pa-gulls': gullsAt(f).toFixed(3),
       // le soleil monte puis descend : les ombres vont de droite à gauche et sont courtes à midi
       '--pa-shx': String(50 * (1 - 2 * f)),
       '--pa-shs': (1.25 - 0.5 * Math.sin(Math.PI * f)).toFixed(3),

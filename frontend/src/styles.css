@@ -2889,7 +2889,7 @@ body:has(.ghost) {
 .pano__layer .pa-floor { fill: var(--pa-floor); }
 .pano__layer .pa-window { fill: #ffd978; opacity: var(--pa-lamp); }
 .pano__layer .pa-stars { opacity: var(--pa-stars); }
-.pano__layer .pa-gulls { opacity: calc(1 - var(--pa-stars)); }
+.pano__layer .pa-gulls { opacity: var(--pa-gulls, 1); }
 .pano__layer .pa-shadow {
   transform-box: fill-box;
   transform-origin: 50% 50%;
@@ -2992,7 +2992,7 @@ body:has(.ghost) {
   display: flex;
   justify-content: center;
 }
-.page--mobile .pano__cta { bottom: 120px; }
+.page--mobile .pano__cta { bottom: 14px; }
 .pano__cta .cta {
   min-height: 48px;
   padding: 10px 26px;

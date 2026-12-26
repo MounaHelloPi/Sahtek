@@ -18,4 +18,7 @@
 
 ## Fond sonore de l'entrée
 
-Cris de mouettes et chant de cigales : sons **générés par le code** (Web Audio, `frontend/src/components/panoramaSound.ts`). Aucun fichier audio, aucune source externe, aucune licence à citer.
+Deux enregistrements bouclés, à déposer dans `frontend/public/sounds/` : `mouettes.mp3` (matin, goûters) et `cigales.mp3` (soir, prêt à cuisiner). Tant qu'ils sont absents, l'entrée reste silencieuse. À renseigner ici au dépôt : titre, auteur, page source et licence (Pixabay : utilisation commerciale permise, sans attribution obligatoire).
+
+- Mouettes : à choisir sur https://pixabay.com/sound-effects/search/seagull/ — source : _à compléter_
+- Cigales : à choisir sur https://pixabay.com/sound-effects/search/cicada/ — source : _à compléter_

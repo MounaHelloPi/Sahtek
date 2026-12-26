@@ -1,5 +1,7 @@
 # Priorités (état au 25 décembre 2026)
 
+> **26 déc. 2026 : le moteur, « Lancer un lot » et le simulateur de lots ont été retirés** (backoffice centré sur commandes et catalogue à variantes). Les points ci-dessous sur le moteur, le mode manuel, l'assistant du moteur et le rapport du simulateur de lots sont **abandonnés** ; reste : choix d'une variante côté client, « Sur commande », README et vidéo à jour. Retour possible : commit `1d8abcf`.
+
 Liste unique et ordonnée de ce qui reste à faire. Elle remplace les listes dispersées dans `docs/REPRISE.md` (« Ce qui reste ouvert », « Prochaine étape ») et dans les notes de tranche. Ordre de Mouna (21 déc.), mis à jour avec ce qui est fusionné. Toutes les données du projet sont **simulées**. Échéances : gel des fonctionnalités le **11 janvier 2027**, livraison le **15 janvier 2027**.
 
 Vocabulaire : « tranche N » = les tranches de `SPEC.md` § 10. L'auto-apprentissage de Sami a ses propres étapes (`docs/sami-auto-apprentissage.md`), appelées ici **Sami, étape 1 à 4**, pour ne pas les confondre avec la tranche 4 (mode manuel).

@@ -1,14 +1,14 @@
 # CLAUDE.md — resto-healthy
 
-Projet portfolio : commande en ligne d'un resto healthy « paie ce que tu manges », avec un moteur de pilotage du rush et un assistant à règles **optionnel**. Toutes les données sont **simulées**. Voir `SPEC.md` pour le détail fonctionnel. **Pour reprendre le travail, lis d'abord `docs/REPRISE.md`** (état, décisions) puis `docs/PRIORITES.md` (liste unique et ordonnée de ce qui reste). Échéance de livraison : 15 janvier 2027.
+Projet portfolio : commande en ligne d'un resto healthy « paie ce que tu manges », avec un backoffice centré sur les commandes et un catalogue à variantes, et Sami, un assistant à règles **optionnel**. Le moteur de pilotage du rush, « Lancer un lot » et le simulateur de lots ont été retirés le 26 déc. 2026 (point de retour : commit `1d8abcf`). Toutes les données sont **simulées**. Voir `SPEC.md` pour le détail fonctionnel. **Pour reprendre le travail, lis d'abord `docs/REPRISE.md`** (état, décisions) puis `docs/PRIORITES.md` (liste unique et ordonnée de ce qui reste). Échéance de livraison : 15 janvier 2027.
 
 ## Règles non négociables
 
 1. **Le cœur fonctionne sans LLM.** Aucun module hors `recommendation` n'importe le client LLM.
-2. **L'agent propose, le moteur dispose.** L'agent n'écrit que dans la table `proposals`. Le moteur valide (garde-fous) avant toute action.
+2. **Sami propose, le client dispose.** Sami ne fait que proposer des portions ; rien n'est ajouté sans confirmation du client, et le serveur valide chaque commande. (Ancienne règle « l'agent propose, le moteur dispose » : sans objet depuis le retrait du moteur.)
 3. **Horloge injectable.** Jamais de `Instant.now()` / `LocalDateTime.now()` direct : toujours `java.time.Clock` injectée. Sans cela, tests et simulateur sont faux.
 4. **Seuils métier = configuration**, jamais en dur (durée max en vitrine, délai de production, marge, capacité des lots).
-5. **Pas de chiffre inventé.** Les métriques viennent du simulateur, avec la graine et la config qui les ont produites.
+5. **Pas de chiffre inventé.** Les métriques viennent de la simulation de Sami, avec la graine et la config qui les ont produites.
 6. **Le README et les rapports disent que les données sont simulées.**
 7. **Le backoffice est un produit à part entière.** L'écran cuisine reçoit le même soin de design que le front client : cibles tactiles ≥ 44 px, une action principale par carte, textes lisibles, pas de clignotement, états doublés d'un libellé (jamais la couleur seule), repli complet sans assistant. Critères détaillés dans `SPEC.md` § 6b.
 8. **Le client ne voit jamais le stock** (ni quantités, ni « plus que N »). Il voit seulement « + Ajouter » ou « Bientôt de retour ». Seul le chef voit les chiffres.
@@ -16,14 +16,13 @@ Projet portfolio : commande en ligne d'un resto healthy « paie ce que tu manges
 
 ## Stack
 
-- Backend : Java, Spring Boot, monolithe modulaire (modules : `orders`, `catalog-stock`, `engine`, `kitchen`, `recommendation`, `learning`, `access`, `settings`, `journal`, `simulator`), PostgreSQL.
+- Backend : Java, Spring Boot, monolithe modulaire (modules : `orders`, `catalogstock`, `kitchen` (commandes), `recommendation` (Sami), `learning`, `access`, `settings`, `journal`, `simulator` (simulation de Sami)), PostgreSQL.
 - Front : React + TypeScript, scène illustrée à hotspots en SVG/CSS (React Three Fiber en bonus après livraison), SSE pour le stock en direct.
 - Infra : Docker Compose en local, GitHub Actions, déploiement gratuit sans carte bancaire en dernière tranche (Cloudflare Pages + Render + Neon, ADR 0022 ; AWS écarté).
 - Pas de Kafka au départ ; événements derrière une interface pour pouvoir l'ajouter plus tard.
 
 ## Architecture (dépendances autorisées)
 
-- `engine` ne dépend d'aucun autre module métier (calcul pur, testable).
 - `recommendation` expose l'interface `Recommender` ; implémentations `RulesRecommender` (défaut) et `AgentRecommender`.
 - Version livrée : `AgentRecommender` est à règles avancées, sans LLM (ADR 0013). Si un fournisseur externe (LLM) est branché plus tard, il passe par l'interface de fournisseur (ADR 0014) et `AgentRecommender` est alors enveloppé d'un coupe-circuit (Resilience4j) et d'un plafond quotidien d'appels ; en cas d'échec ou de quota, bascule vers `RulesRecommender` et mode formulaires. Ces deux mécanismes ne sont pas implémentés sans fournisseur externe.
 - Les événements (commande, lot lancé, portion retirée) sont ajoutés à un journal en ajout seul ; stock et métriques se reconstruisent depuis ce journal.
@@ -47,7 +46,7 @@ Projet portfolio : commande en ligne d'un resto healthy « paie ce que tu manges
 Backend (dossier `backend/`, Java 25, Spring Boot 4.2, Maven) :
 - Build et tests : `cd backend && mvn -B verify` (PostgreSQL embarqué, pas besoin de Docker).
 - Lancement local : `docker compose up --build`, puis écran cuisine sur `http://localhost:8080/kitchen.html`.
-- Simulateur (baseline contre moteur, graine et runs en options) : `cd backend && mvn -q compile exec:java -Dexec.args="--seed=42 --runs=30 --out=target/simulator"` ; rapport commité dans `docs/simulation/`.
+- Simulation de Sami (graine et runs en options) : `cd backend && mvn -q compile exec:java@sami -Dexec.args="--seed=42 --runs=30 --out=target/simulator"` ; rapport commité dans `docs/simulation/`.
 
 ## Hors périmètre
 

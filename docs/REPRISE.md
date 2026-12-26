@@ -1,5 +1,7 @@
 # Point de reprise (mis à jour le 23 décembre 2026)
 
+> **26 déc. 2026 :** moteur, lots, mode manuel et simulateur de lots retirés (point de retour `1d8abcf`). Le backoffice = Commandes (4 étapes), Catalogue (variantes), Paramétrage, Journal, Comptes, Sami. Les passages ci-dessous sur la cuisine « le passe », `engine`, `RulesRecommender` et le simulateur de lots décrivent l'ancienne version.
+
 Fichier à lire en premier pour reprendre le travail. Toutes les données du projet sont **simulées**. Règles non négociables : `CLAUDE.md`. Détail fonctionnel : `SPEC.md`. Si ce fichier et le dépôt divergent, le dépôt a raison : corriger ce fichier.
 
 ## État actuel

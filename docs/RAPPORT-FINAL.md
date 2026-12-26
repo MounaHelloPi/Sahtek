@@ -2,6 +2,8 @@
 
 > **Toutes les données de ce projet sont simulées** : stock, ventes, clients, valeurs nutritionnelles, prix, délais, profils horaires. Aucune commande réelle, aucun paiement réel. Version rédigée le 23 décembre 2026, mise à jour le 25 décembre 2026 (deuxième boutique, démo en ligne), à partir de l'état de `main` ; à relire et compléter avant la livraison du 15 janvier 2027 (voir « Ce qui manque »).
 
+> **Mise à jour du 26 décembre 2026.** Le backoffice est désormais centré sur les commandes et un catalogue à variantes. La cuisine « le passe », le mode manuel, le moteur « rythme », l'assistant à règles du moteur et le simulateur de lots ont été retirés (commit de retour : `1d8abcf`). Les lignes « Moteur », « Simulateur » et « Cuisine » ci-dessous et les chiffres de portions manquées décrivent cette version précédente ; ils ne sont plus reproductibles sur `main`. La simulation de Sami reste.
+
 ## 1. Le projet en bref
 
 Sahtek est un resto healthy en ligne « paie ce que tu manges » : le client compose son repas portion par portion, voit les prix, commande pour le bureau. Côté cuisine, un moteur surveille le stock de la vitrine et dit quand lancer un lot avant la rupture pendant le rush de midi. Un assistant à règles, optionnel, peut proposer ; le moteur valide. Une deuxième boutique vend des repas préparés **prêts à cuire** (rayon frais, chariot). Projet portfolio. **Démo en ligne : <https://sahtek-byv.pages.dev>** (données simulées).

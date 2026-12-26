@@ -79,6 +79,7 @@ public class CarteService {
     private final CatalogProperties file;
     private final ReadyMealProperties readyFile;
     private final GouterProperties gouterFile;
+    private final ExampleVariants exampleVariants;
     private final EffectiveCatalog catalog;
     private final EventJournal journal;
     private final ObjectMapper mapper;
@@ -86,10 +87,11 @@ public class CarteService {
     private volatile Map<String, Carte> layouts = Map.of();
 
     public CarteService(CatalogProperties file, ReadyMealProperties readyFile, GouterProperties gouterFile,
-                        EffectiveCatalog catalog, EventJournal journal, ObjectMapper mapper) {
+                        ExampleVariants exampleVariants, EffectiveCatalog catalog, EventJournal journal, ObjectMapper mapper) {
         this.file = file;
         this.readyFile = readyFile;
         this.gouterFile = gouterFile;
+        this.exampleVariants = exampleVariants;
         this.catalog = catalog;
         this.journal = journal;
         this.mapper = mapper;
@@ -112,7 +114,7 @@ public class CarteService {
                 shown.add(k.id());
             }
         }
-        List<Item> items = c.items().stream().map(CarteService::effective).filter(i -> !i.hidden() && !i.retired() && shown.contains(i.category())).toList();
+        List<Item> items = c.items().stream().map(i -> view(shop, i)).filter(i -> !i.hidden() && !i.retired() && shown.contains(i.category())).toList();
         Set<String> used = new LinkedHashSet<>();
         items.forEach(i -> used.add(i.category()));
         return new Carte(shop, c.categories().stream().filter(k -> used.contains(k.id())).toList(), items);
@@ -123,8 +125,8 @@ public class CarteService {
      * nom), ou {@code null}. Les deux boutiques partagent le même chariot.
      */
     public ReadyMealProperties.Meal readyMeal(String id) {
-        return carte(FRIGO).items().stream().filter(i -> i.id().equals(id)).findFirst().map(CarteService::effective).map(this::toMeal)
-                .or(() -> carte(GOUTERS).items().stream().filter(i -> i.id().equals(id)).findFirst().map(CarteService::effective).map(this::toMeal))
+        return carte(FRIGO).items().stream().filter(i -> i.id().equals(id)).findFirst().map(i -> view(FRIGO, i)).map(this::toMeal)
+                .or(() -> carte(GOUTERS).items().stream().filter(i -> i.id().equals(id)).findFirst().map(i -> view(GOUTERS, i)).map(this::toMeal))
                 .orElse(null);
     }
 
@@ -140,6 +142,22 @@ public class CarteService {
     public boolean orderable(String id) {
         return publicCarte(FRIGO).items().stream().anyMatch(i -> i.id().equals(id) && i.available())
                 || publicCarte(GOUTERS).items().stream().anyMatch(i -> i.id().equals(id) && i.available());
+    }
+
+    /** Identifiant de la variante « pour demain » d'un plat prêt à cuire indisponible. */
+    public static final String ON_DEMAND_ID = "sur-commande";
+
+    /**
+     * Ce que le client voit d'un produit : un plat prêt à cuire indisponible devient « sur commande » (une variante unique,
+     * prête demain) au lieu de « Bientôt de retour » (Mouna, 26 déc.) ; puis les règles des variantes ({@link #effective}).
+     */
+    private static Item view(String shop, Item i) {
+        if (FRIGO.equals(shop) && i.variants().isEmpty() && !i.available() && !i.retired()) {
+            i = new Item(i.id(), i.category(), i.name(), i.hidden(), i.retired(), i.price(), true, i.description(), i.storage(),
+                    i.shelfLifeDays(), i.cookMinutes(), i.custom(),
+                    List.of(new Variant(ON_DEMAND_ID, "SUR-COMMANDE", "Pour demain", "", i.price(), null, "", SUR_COMMANDE)));
+        }
+        return effective(i);
     }
 
     /** Variante telle que le client la voit : sans référence, allergènes ni stock. */
@@ -169,7 +187,7 @@ public class CarteService {
      * ou masquée, ou si le produit n'a aucune variante commandable.
      */
     public Chosen choose(String shop, String itemId, String variantId) {
-        Item item = carte(shop).items().stream().filter(i -> i.id().equals(itemId)).findFirst().orElse(null);
+        Item item = carte(shop).items().stream().filter(i -> i.id().equals(itemId)).findFirst().map(i -> view(shop, i)).orElse(null);
         if (item == null) {
             return null;
         }
@@ -178,7 +196,8 @@ public class CarteService {
             return none ? new Chosen(null, null, item.price(), false) : null;
         }
         Variant v = none
-                ? item.variants().stream().filter(x -> EN_VENTE.equals(x.state())).findFirst().orElse(null)
+                ? item.variants().stream().filter(x -> EN_VENTE.equals(x.state())).findFirst()
+                        .or(() -> item.variants().stream().filter(x -> !MASQUEE.equals(x.state())).findFirst()).orElse(null)
                 : item.variants().stream().filter(x -> x.id().equals(variantId) && !MASQUEE.equals(x.state())).findFirst().orElse(null);
         return v == null ? null : new Chosen(v.id(), variantLabel(v), v.price(), SUR_COMMANDE.equals(v.state()));
     }
@@ -389,7 +408,8 @@ public class CarteService {
             if (cats.stream().noneMatch(c -> c.id().equals(p.category()))) {
                 cats.add(new Category(p.category(), BUILTIN_CATEGORIES.getOrDefault(p.category(), p.category()), false, false));
             }
-            items.add(new Item(p.id(), p.category(), p.name(), false, false, p.price(), true, null, null, 0, 0, false));
+            items.add(new Item(p.id(), p.category(), p.name(), false, false, p.price(), true, null, null, 0, 0, false,
+                    exampleVariants.of(CUITES, p.id())));
         }
         return new Carte(CUITES, cats, items);
     }
@@ -397,14 +417,16 @@ public class CarteService {
     private Carte baseFrigo() {
         List<Category> cats = readyFile.aisles().stream().map(a -> new Category(a.id(), a.name(), false, false)).toList();
         List<Item> items = readyFile.meals().stream().map(m -> new Item(m.id(), m.aisle(), m.name(), false, false,
-                m.price(), m.available(), m.description(), m.storage(), m.shelfLifeDays(), m.cookMinutes(), false)).toList();
+                m.price(), m.available(), m.description(), m.storage(), m.shelfLifeDays(), m.cookMinutes(), false,
+                exampleVariants.of(FRIGO, m.id()))).toList();
         return new Carte(FRIGO, cats, items);
     }
 
     private Carte baseGouters() {
         List<Category> cats = gouterFile.aisles().stream().map(a -> new Category(a.id(), a.name(), false, false)).toList();
         List<Item> items = gouterFile.meals().stream().map(m -> new Item(m.id(), m.aisle(), m.name(), false, false,
-                m.price(), m.available(), m.description(), "FRAIS", m.shelfLifeDays(), 0, false)).toList();
+                m.price(), m.available(), m.description(), "FRAIS", m.shelfLifeDays(), 0, false,
+                exampleVariants.of(GOUTERS, m.id()))).toList();
         return new Carte(GOUTERS, cats, items);
     }
 

@@ -97,6 +97,35 @@ sahtek:
       - { id: g-donuts, aisle: buffet, name: "Donuts (2)", description: "Deux donuts moelleux, glaçage léger au miel. Peu sucrés.", price: 3.500, shelf-life-days: 2, available: true, allergens: [gluten, œufs, lait] }
       - { id: g-muffin-banane, aisle: buffet, name: "Muffin banane-dattes (2)", description: "Deux muffins à la banane mûre et aux dattes. Peu sucrés.", price: 4.000, shelf-life-days: 3, available: true, allergens: [gluten, œufs, lait] }
       - { id: g-cookies-avoine, aisle: buffet, name: "Cookies avoine-raisins (3)", description: "Trois cookies à l'avoine et aux raisins secs. Peu sucrés.", price: 3.500, shelf-life-days: 4, available: true, allergens: [gluten, œufs] }
+  example-variants:                 # variantes d'exemple (valeurs SIMULÉES), point de départ du catalogue ; le backoffice les modifie
+    shops:
+      cuites:
+        kefta:
+          - { id: kefta-p, reference: CUI-KEF-P, label: Petite, format: 2 pièces, price: 3.500 }
+          - { id: kefta-g, reference: CUI-KEF-G, label: Grande, format: 3 pièces, price: 5.000 }
+        thon:
+          - { id: thon-p, reference: CUI-THO-P, label: Petite, format: 80 g, price: 3.500 }
+          - { id: thon-g, reference: CUI-THO-G, label: Grande, format: 120 g, price: 5.000 }
+        merguez:
+          - { id: merguez-p, reference: CUI-MER-P, label: Petite, format: 2 pièces, price: 3.000 }
+          - { id: merguez-g, reference: CUI-MER-G, label: Grande, format: 4 pièces, price: 5.000 }
+        poisson:
+          - { id: poisson-p, reference: CUI-POI-P, label: Petite, format: 100 g, price: 3.500 }
+          - { id: poisson-g, reference: CUI-POI-G, label: Grande, format: 150 g, price: 5.500 }
+        falafel:
+          - { id: falafel-p, reference: CUI-FAL-P, label: Petite, format: 3 pièces, price: 2.000 }
+          - { id: falafel-g, reference: CUI-FAL-G, label: Grande, format: 5 pièces, price: 3.000 }
+      frigo:
+        poulet-brochettes:
+          - { id: brochettes-400, reference: FRI-BRO-400, label: Sachet, format: 400 g, price: 12.000, price-per-kg: 30.000 }
+          - { id: brochettes-800, reference: FRI-BRO-800, label: Sachet, format: 800 g, price: 22.000, price-per-kg: 27.500, state: SUR_COMMANDE }
+        poulet-harissa:
+          - { id: harissa-400, reference: FRI-HAR-400, label: Sachet, format: 400 g, price: 12.500, price-per-kg: 31.250 }
+          - { id: harissa-800, reference: FRI-HAR-800, label: Sachet, format: 800 g, price: 22.000, price-per-kg: 27.500, state: SUR_COMMANDE }
+      gouters:
+        g-muffin-banane:
+          - { id: muffin-2, reference: GOU-MUF-2, label: Lot de 2, format: 2 muffins, price: 4.000 }
+          - { id: muffin-6, reference: GOU-MUF-6, label: Boîte de 6, format: 6 muffins, price: 11.000, state: SUR_COMMANDE }
   recommendation:
     # Chat de Sami (FR-35, docs/sami-regles-proposition.md) : plafonds validés par Mouna.
     sami:

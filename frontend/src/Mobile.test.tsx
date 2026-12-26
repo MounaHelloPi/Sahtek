@@ -1,4 +1,4 @@
-import { render, screen, within } from '@testing-library/react';
+import { fireEvent, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { App } from './App';
@@ -104,6 +104,21 @@ describe('mobile : zones et vitrine', () => {
         name: /Escalope grillée, 6,50 DT, ajouter/,
       }),
     ).toBeInTheDocument();
+  });
+
+  it('un glissement du doigt sur le panorama de l’entrée ne fait pas entrer dans une vitrine', async () => {
+    stubApi({ catalog });
+    portrait();
+    const { container } = render(<App />);
+    const scene = container.querySelector('.pano__drag') as HTMLElement;
+    // jsdom n'a pas PointerEvent : un MouseEvent de type « pointer… » porte les coordonnées, sans pointerType (≠ « mouse »).
+    const toucher = (type: string, clientX: number, clientY: number) => fireEvent(scene, new MouseEvent(type, { bubbles: true, clientX, clientY }));
+    toucher('pointerdown', 300, 400);
+    toucher('pointermove', 120, 405);
+    toucher('pointerup', 120, 405);
+    // Avant la correction, le glissement lançait la marche vers la vitrine des portions cuites.
+    expect(container.querySelector('.pano__stage--walking')).toBeNull();
+    expect(screen.queryByRole('button', { name: /Escalope grillée, 6,50 DT, ajouter/ })).not.toBeInTheDocument();
   });
 
   it('replie la recherche derrière « Chercher » et ne montre jamais de stock', async () => {

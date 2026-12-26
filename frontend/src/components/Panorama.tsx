@@ -110,7 +110,11 @@ export function Panorama({ walking, walkTo = 'cuites', onEnter, onEnterGouters, 
 
   const onDown = (e: PointerEvent<HTMLDivElement>) => {
     dragging.current = { lastX: e.clientX, vel: 0 };
-    e.currentTarget.setPointerCapture?.(e.pointerId);
+    try {
+      e.currentTarget.setPointerCapture(e.pointerId);
+    } catch {
+      // le pointeur a déjà disparu : le glissement continue sans capture
+    }
   };
   const onMove = (e: PointerEvent<HTMLDivElement>) => {
     const drag = dragging.current;

@@ -44,7 +44,7 @@ public final class KitchenViews {
     public record OrderView(String orderId, Instant placedAt, String mode, String modeLabel, String address,
                             int boxCount, int portionCount, List<BoxView> boxes, String action,
                             List<CartLineView> cart, int cartCount, String phoneMasked, String areaPosition,
-                            String position) {}
+                            String position, String step, String stepLabel) {}
 
     /** Ligne du chariot (repas prêt à cuire) ; {@code storage} vaut FRAIS ou SURGELE. */
     public record CartLineView(String mealId, String name, int quantity, String storage) {}

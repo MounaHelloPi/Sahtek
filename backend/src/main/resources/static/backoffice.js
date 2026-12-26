@@ -18,6 +18,7 @@ const FILE_ONLY = [
 ];
 const RIGHTS = [
   ['Voir les commandes et les faire avancer (reçue, en préparation, prête, remise)', 'Oui', 'Oui', 'Oui'],
+  ['Saisir une commande prise par téléphone (Sami lit la phrase, tu valides)', 'Oui', 'Oui', 'Oui'],
   ['Modifier le catalogue (carte, variantes, prix, états)', 'Non', 'Oui', 'Oui'],
   ['Consulter le paramétrage', 'Oui (lecture)', 'Oui', 'Oui'],
   ['Modifier la caisse (tarifs, heure limite, plafonds) et le téléphone', 'Non', 'Oui', 'Oui'],
@@ -128,7 +129,7 @@ async function logout() {
 
 /* ---------- Cadre ---------- */
 function tabs() {
-  const t = [['commandes', 'Commandes']];
+  const t = [['commandes', 'Commandes'], ['telephone', 'Commande par téléphone']];
   if (can('operateur')) t.push(['carte', 'Carte']);
   t.push(['params', 'Paramétrage']);
   if (can('operateur')) t.push(['journal', 'Journal des changements']);
@@ -139,6 +140,7 @@ function tabs() {
 // Icônes de la barre latérale (traits fins, décoratives : le libellé porte le sens).
 const NAV_ICON = {
   commandes: 'M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6',
+  telephone: 'M5 4h4l2 5-2.5 1.5a11 11 0 005 5L15 13l5 2v4a2 2 0 01-2 2A15 15 0 013 6a2 2 0 012-2z',
   carte: 'M4 5h16M4 12h16M4 19h10M18 17v4M16 19h4',
   params: 'M4 7h10M18 7h2M4 17h2M10 17h10M14 5v4M6 15v4', journal: 'M5 4h14v16H5zM9 9h6M9 13h6',
   comptes: 'M16 11a4 4 0 10-8 0 4 4 0 008 0zM4 21c0-4 4-6 8-6s8 2 8 6', sami: 'M4 5h16v11H9l-5 4zM8 9h8',
@@ -166,7 +168,7 @@ function showApp() {
   $('who').append(h('span', {}, h('strong', {}, bo.me.name), ' · ' + bo.me.roleLabel),
     h('button', { class: 'secondary', onclick: logout }, 'Se déconnecter'));
   // Pilotage d'abord (Aujourd'hui, Commandes, Paramétrage) ; l'administration dans son propre groupe.
-  const main3 = ['commandes', 'carte', 'params'];
+  const main3 = ['commandes', 'telephone', 'carte', 'params'];
   const items = [h('div', { class: 'grp' }, 'Pilotage')];
   tabs().forEach(([id, label], i, all) => {
     const adm = !main3.includes(id);
@@ -184,7 +186,7 @@ function showApp() {
     bo.timer = setInterval(() => load(false), 5000);
   } else {
     $('backoffice').hidden = false;
-    ({ carte: viewCarte, params: viewParams, journal: viewJournal, comptes: viewAccounts, sami: viewSami, entrainement: viewTraining })[bo.tab]();
+    ({ telephone: viewPhone, carte: viewCarte, params: viewParams, journal: viewJournal, comptes: viewAccounts, sami: viewSami, entrainement: viewTraining })[bo.tab]();
   }
 }
 

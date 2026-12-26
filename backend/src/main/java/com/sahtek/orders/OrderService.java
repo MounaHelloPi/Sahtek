@@ -63,8 +63,17 @@ public class OrderService {
         return CheckoutSettings.of(checkout(), ordersOpen(), settings.value(SettingKeys.RESTAURANT_PHONE));
     }
 
-    @Transactional
+    /** Origine d'une commande : le site du client, ou la saisie par téléphone en cuisine. */
+    public static final String SOURCE_SITE = "SITE";
+    public static final String SOURCE_PHONE = "PHONE";
+
     public OrderConfirmation place(OrderRequest request) {
+        return place(request, SOURCE_SITE);
+    }
+
+    /** Même chemin et mêmes contrôles pour toutes les origines ; {@code source} est seulement écrite au journal. */
+    @Transactional
+    public OrderConfirmation place(OrderRequest request, String source) {
         if (!ordersOpen()) {
             throw new OrdersClosedException(settings().orderCutoff());
         }
@@ -159,6 +168,7 @@ public class OrderService {
         // « items » (total par portion) reste la seule donnée lue pour reconstruire le stock.
         Map<String, Object> placed = new LinkedHashMap<>();
         placed.put("orderId", orderId);
+        placed.put("source", source);
         placed.put("items", wanted.entrySet().stream()
                 .map(e -> Map.<String, Object>of("portionId", e.getKey(), "quantity", e.getValue())).toList());
         placed.put("boxes", journalBoxes);

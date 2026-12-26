@@ -6,10 +6,20 @@ import java.util.List;
  * Proposition de Sami (FR-35) : des actions à appliquer après confirmation du client, et des messages.
  * Rien n'est écrit côté serveur : le plateau reste dans le navigateur (docs/sami-regles-proposition.md, point 5).
  */
-public record SamiReply(List<Action> actions, List<String> messages, List<Question> questions, Stats stats) {
+public record SamiReply(List<Action> actions, List<String> messages, List<Question> questions, Stats stats,
+                        List<String> unresolved) {
+
+    /** {@code unresolved} : mots lus que Sami n'a rattachés à aucune portion (signalés, jamais devinés). */
+    public SamiReply {
+        unresolved = unresolved == null ? List.of() : List.copyOf(unresolved);
+    }
+
+    public SamiReply(List<Action> actions, List<String> messages, List<Question> questions, Stats stats) {
+        this(actions, messages, questions, stats, List.of());
+    }
 
     public SamiReply(List<Action> actions, List<String> messages) {
-        this(actions, messages, List.of(), new Stats(0, 0, 0, false, 0));
+        this(actions, messages, List.of(), new Stats(0, 0, 0, false, 0), List.of());
     }
 
     /** Portion proposée dans une question. {@code available} est la disponibilité publique : jamais un stock (règle 8). */

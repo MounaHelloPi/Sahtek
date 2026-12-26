@@ -38,14 +38,29 @@ public final class SamiParser {
 
     private final SamiProperties limits;
     private final SamiLearningProperties learning;
+    private final boolean everyWord;
 
     public SamiParser(SamiProperties limits) {
         this(limits, SamiLearningProperties.defaults());
     }
 
     public SamiParser(SamiProperties limits, SamiLearningProperties learning) {
+        this(limits, learning, false);
+    }
+
+    private SamiParser(SamiProperties limits, SamiLearningProperties learning, boolean everyWord) {
         this.limits = limits;
         this.learning = learning;
+        this.everyWord = everyWord;
+    }
+
+    /**
+     * Lecture d'une dictée (saisie par téléphone, ADR 0026) : une voix énumère sans ponctuation, « escalope omek
+     * houria batata ». Tout mot que ni le lexique ni un mot de structure ne couvre est donc signalé, où qu'il soit
+     * dans la phrase : une dictée ne perd jamais un plat en silence.
+     */
+    public static SamiParser forDictation(SamiProperties limits, SamiLearningProperties learning) {
+        return new SamiParser(limits, learning, true);
     }
 
     /**
@@ -90,7 +105,7 @@ public final class SamiParser {
         }
         return new SamiReply(List.copyOf(run.actions), List.copyOf(new LinkedHashSet<>(run.messages)), questions,
                 new SamiReply.Stats(run.resolved, run.uncertain.size(), run.unresolved.size(), run.learnedUsed,
-                        run.llmWords));
+                        run.llmWords), List.copyOf(run.unresolved));
     }
 
     /** Une portion repérée dans la phrase : position, alias, quantité. */
@@ -328,7 +343,10 @@ public final class SamiParser {
                     return new BoxRef(true, null, ctx.boxCount());
                 }
                 if (next != null && SamiText.cardinal(next) != null) {
-                    return new BoxRef(true, null, SamiText.cardinal(next));
+                    // Dictée sans boîte encore : « boîte wahda », « boîtes deux » disent combien, pas quelle boîte.
+                    return everyWord && ctx.boxCount() == 0
+                            ? new BoxRef(true, SamiText.cardinal(next), null)
+                            : new BoxRef(true, null, SamiText.cardinal(next));
                 }
                 if (next != null) {
                     int idx = nameIndex(next);
@@ -397,7 +415,7 @@ public final class SamiParser {
          */
         private Mention classify(List<String> t, int i) {
             String w = t.get(i);
-            if (SamiVocabulary.isReserved(w) || isBoxToken(w) || !inPortionPosition(t, i)) {
+            if (SamiVocabulary.isReserved(w) || isBoxToken(w) || (everyWord ? w.length() < 2 : !inPortionPosition(t, i))) {
                 return null;
             }
             Map<String, Integer> best = new java.util.LinkedHashMap<>();

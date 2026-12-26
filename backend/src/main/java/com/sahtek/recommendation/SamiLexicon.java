@@ -75,6 +75,9 @@ final class SamiLexicon {
             for (String alias : SPECIFIC.getOrDefault(p.id(), List.of())) {
                 out.add(new Alias(SamiText.tokens(SamiText.normalize(alias)), List.of(p.id()), alias, false));
             }
+            for (String alias : p.aliases()) {
+                out.add(new Alias(SamiText.tokens(SamiText.normalize(alias)), List.of(p.id()), alias, false));
+            }
         }
         GENERIC.forEach((word, ids) -> {
             List<String> present = ids.stream().filter(known::contains).toList();

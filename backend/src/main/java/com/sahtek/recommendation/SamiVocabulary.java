@@ -22,7 +22,7 @@ public final class SamiVocabulary {
             "supprimer", "vide", "vider", "remplace", "remplacer", "ajoute", "ajouter");
 
     /** Mots qui introduisent une portion : « avec X », « et X », « par X »… */
-    static final Set<String> MARKERS = Set.of("avec", "et", "plus", "par", "ou");
+    static final Set<String> MARKERS = Set.of("avec", "et", "plus", "par", "ou", "w", "zid", "nheb", "wela");
 
     /** Mots courants de la phrase qui ne sont jamais une portion. */
     private static final Set<String> FILLER = Set.of("avec", "et", "ou", "plus", "par", "pour", "dans", "sur", "sauf",
@@ -30,7 +30,9 @@ public final class SamiVocabulary {
             "plateau", "tout", "toutes", "tous", "personnes", "personne", "fois", "svp", "stp", "merci", "bonjour",
             "salut", "salam", "ahla", "saha", "behi", "samahni", "s", "il", "vous", "te", "plait", "en", "ca",
             "ce", "cette", "ces", "est", "sont", "mets", "mettre", "met", "prends", "prendre", "donne", "donner",
-            "quelque", "chose", "autre", "autres", "aussi", "encore", "seulement", "juste");
+            "quelque", "chose", "autre", "autres", "aussi", "encore", "seulement", "juste",
+            // Dictée au téléphone (ADR 0026) : amorces du client, en français et en tunisien (lettres latines).
+            "w", "zid", "zidni", "nheb", "nhebb", "wela", "allo", "alo", "alors", "voila", "euh", "ok", "oui", "accord");
 
     private SamiVocabulary() {}
 

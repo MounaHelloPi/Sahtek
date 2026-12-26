@@ -114,7 +114,7 @@ public class KitchenService {
                 cart, cartCount, p.hasNonNull("phoneMasked") ? p.get("phoneMasked").asText() : "",
                 p.hasNonNull("areaPosition") ? p.get("areaPosition").asText() : "",
                 p.hasNonNull("position") ? p.get("position").asText() : "", step, STEP_LABEL.get(step),
-                p.path("readyTomorrow").asBoolean(false));
+                p.path("readyTomorrow").asBoolean(false), p.path("source").asText("SITE"));
     }
 
     private static List<ItemView> items(JsonNode array, Map<String, String> names) {

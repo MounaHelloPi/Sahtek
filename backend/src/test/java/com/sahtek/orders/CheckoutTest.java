@@ -189,10 +189,11 @@ class CheckoutTest extends PostgresTestBase {
     }
 
     @Test
-    void unPlatBientotDeRetourOuInconnuEstRefuseSansAfficherDeStock() throws Exception {
+    void unPlatIndisponibleSeCommandeSurCommandeEtUnPlatInconnuEstRefuse() throws Exception {
+        // Décision de Mouna (26 déc.) : un plat prêt à cuisiner indisponible est « sur commande », prêt demain.
         commander("{\"mode\":\"PICKUP\",\"cart\":[{\"mealId\":\"hlalem\",\"quantity\":1}]}")
-                .andExpect(status().isConflict())
-                .andExpect(jsonPath("$.message").value("Bientôt de retour"));
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.readyTomorrow").value(true));
         commander("{\"mode\":\"PICKUP\",\"cart\":[{\"mealId\":\"inconnu\",\"quantity\":1}]}")
                 .andExpect(status().isBadRequest());
     }

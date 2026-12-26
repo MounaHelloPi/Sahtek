@@ -7,7 +7,7 @@
 const CARTE_SHOPS = [['cuites', 'Portions cuites'], ['frigo', 'Prêt à cuisiner'], ['gouters', 'Goûters healthy']];
 const VAR_STATES = [['EN_VENTE', 'En vente'], ['SUR_COMMANDE', 'Sur commande'], ['MASQUEE', 'Masquée']];
 // Libellé client d'un plat prêt à cuire indisponible : un seul endroit à changer (sens « sur commande » à préciser avec Mouna).
-const FRIGO_UNAVAILABLE_LABEL = 'Bientôt de retour';
+const FRIGO_UNAVAILABLE_LABEL = 'Sur commande';
 const ca = { sel: new Set(), q: '', shop: 'cuites', saved: null, draft: null, cat: null, busy: false, msg: '', adding: false };
 
 const caDirty = () => !!ca.draft && JSON.stringify(ca.draft) !== JSON.stringify(ca.saved);
@@ -150,7 +150,7 @@ function caItemRow(i, cat, siblings) {
         h('button', { type: 'button', class: 'secondary', 'aria-label': 'Descendre ' + i.name, disabled: pos >= last, onclick: () => caMoveItem(i, 1) }, '↓'),
         h('button', { type: 'button', class: 'secondary', 'aria-pressed': String(i.hidden), onclick: () => { i.hidden = !i.hidden; caRender(); } }, i.hidden ? 'Afficher' : 'Masquer'),
         h('button', { type: 'button', class: 'secondary', 'aria-pressed': String(!i.available), onclick: () => { i.available = !i.available; caRender(); } },
-          i.available ? 'Passer en « ' + FRIGO_UNAVAILABLE_LABEL + ' »' : 'Remettre disponible'),
+          i.available ? 'Passer en « ' + FRIGO_UNAVAILABLE_LABEL + ' »' : 'Remettre en vente'),
         move],
       h('button', { type: 'button', class: i.retired ? 'secondary' : 'danger', onclick: () => { i.retired = !i.retired; caRender(); } }, i.retired ? 'Restaurer' : 'Retirer')));
   if (ca.shop !== 'cuites' && !i.retired) {

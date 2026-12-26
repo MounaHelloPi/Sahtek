@@ -238,4 +238,22 @@ class CarteTest extends PostgresTestBase {
                 .andExpect(jsonPath("$[1].cart[0].variant").value("Sachet 800 g"))
                 .andExpect(jsonPath("$[1].cart[0].onDemand").value(true));
     }
+
+    @Test
+    void unPlatPretACuisinerIndisponibleSeCommandeSurCommandePretDemain() throws Exception {
+        mvc.perform(get("/api/ready-meals"))
+                .andExpect(jsonPath("$.meals[?(@.id=='hlalem')].available").value(true))
+                .andExpect(jsonPath("$.meals[?(@.id=='hlalem')].variants[0].onDemand").value(true));
+        mvc.perform(post("/api/orders").contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"mode\":\"PICKUP\",\"cart\":[{\"mealId\":\"hlalem\",\"quantity\":1}]}"))
+                .andExpect(status().isCreated()).andExpect(jsonPath("$.readyTomorrow").value(true))
+                .andExpect(jsonPath("$.total").value(6.0));
+    }
+
+    @Test
+    void lesVariantesDExempleDeLaConfigurationSontProposeesAuClient() throws Exception {
+        mvc.perform(get("/api/catalog")).andExpect(jsonPath("$[?(@.id=='thon')].variants[0].label").value("Petite"))
+                .andExpect(jsonPath("$[?(@.id=='thon')].variants[1].label").value("Grande"));
+        mvc.perform(get("/api/gouters")).andExpect(jsonPath("$.meals[?(@.id=='g-muffin-banane')].variants[1].onDemand").value(true));
+    }
 }

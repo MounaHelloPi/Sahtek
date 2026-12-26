@@ -175,7 +175,7 @@ export const Chariot = forwardRef<HTMLElement, Props>(function Chariot({ lines, 
       )}
       <button type="button" className="fz-go" disabled={nothing || busy} onClick={onCheckout}>Commander ce chariot</button>
       {otherShop && <button type="button" className="fz-other" disabled={busy} onClick={otherShop.onGo}>{otherShop.label}</button>}
-      <p className="fz-fine">Conservation et durée indiquées sur chaque fiche. Le client ne voit jamais les quantités : un plat est disponible ou « Bientôt de retour ».</p>
+      <p className="fz-fine">Conservation et durée indiquées sur chaque fiche. Le client ne voit jamais les quantités : un plat est disponible ou sur commande (prêt demain).</p>
     </aside>
   );
 });

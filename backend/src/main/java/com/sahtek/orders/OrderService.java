@@ -2,6 +2,7 @@ package com.sahtek.orders;
 
 import com.sahtek.catalogstock.EffectiveCatalog;
 import com.sahtek.catalogstock.PortionClosures;
+import com.sahtek.catalogstock.CarteService;
 import com.sahtek.catalogstock.ReadyMealProperties;
 import com.sahtek.catalogstock.StockService;
 import com.sahtek.journal.EventJournal;
@@ -31,14 +32,16 @@ public class OrderService {
     private final CheckoutProperties checkoutFile;
     private final SettingsService settings;
     private final ReadyMealProperties readyMeals;
+    private final CarteService carte;
     private final Clock clock;
     private final boolean cutoffEnabled;
 
     public OrderService(EventJournal journal, StockService stock, PortionClosures closures, EffectiveCatalog catalog,
                         CheckoutProperties checkoutFile, SettingsService settings, ReadyMealProperties readyMeals,
-                        Clock clock, @Value("${sahtek.checkout.order-cutoff-enabled:false}") boolean cutoffEnabled) {
+                        CarteService carte, Clock clock, @Value("${sahtek.checkout.order-cutoff-enabled:false}") boolean cutoffEnabled) {
         this.cutoffEnabled = cutoffEnabled;
         this.readyMeals = readyMeals;
+        this.carte = carte;
         this.journal = journal;
         this.stock = stock;
         this.closures = closures;
@@ -92,11 +95,11 @@ public class OrderService {
                     + " articles. Pour plus, appelle le restaurant.");
         }
         for (String mealId : cart.keySet()) {
-            var meal = readyMeals.find(mealId);
+            var meal = carte.readyMeal(mealId);
             if (meal == null) {
                 throw new InvalidOrderException("Plat inconnu : " + mealId);
             }
-            if (!meal.available()) {
+            if (!carte.orderable(mealId)) {
                 throw new PortionUnavailableException(mealId);
             }
         }
@@ -178,7 +181,7 @@ public class OrderService {
         List<OrderConfirmation.CartLine> lines = new ArrayList<>();
         long items = 0;
         for (var entry : cart.entrySet()) {
-            var meal = readyMeals.find(entry.getKey());
+            var meal = carte.readyMeal(entry.getKey());
             long line = meal.price().movePointRight(3).setScale(0, java.math.RoundingMode.HALF_UP).longValueExact()
                     * entry.getValue();
             items += line;

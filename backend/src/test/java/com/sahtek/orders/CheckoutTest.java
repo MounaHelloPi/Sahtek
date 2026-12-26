@@ -115,7 +115,7 @@ class CheckoutTest extends PostgresTestBase {
                 .andExpect(status().isConflict())
                 .andExpect(jsonPath("$.message").value("Bientôt de retour"));
         commander(boites(4, 10)).andExpect(status().isCreated());
-        mvc.perform(get("/api/catalog")).andExpect(jsonPath("$[1].available").value(false));
+        mvc.perform(get("/api/catalog")).andExpect(jsonPath("$[?(@.id=='boulgour')].available").value(false));
     }
 
     @Test

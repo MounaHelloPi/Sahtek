@@ -1,5 +1,6 @@
 package com.sahtek.orders;
 
+import com.sahtek.catalogstock.CarteService;
 import com.sahtek.catalogstock.ReadyMealProperties;
 import java.math.BigDecimal;
 import java.util.List;
@@ -21,16 +22,20 @@ public class ReadyMealController {
     public record ReadyMeals(int maxItemsInCart, List<AisleView> aisles, List<MealView> meals) {}
 
     private final ReadyMealProperties config;
+    private final CarteService carte;
 
-    public ReadyMealController(ReadyMealProperties config) {
+    public ReadyMealController(ReadyMealProperties config, CarteService carte) {
         this.config = config;
+        this.carte = carte;
     }
 
     @GetMapping("/ready-meals")
     public ReadyMeals readyMeals() {
+        // Rayons et plats dans l'ordre de la Carte ; masqués et retirés absents (la forme de la réponse ne change pas).
+        var shown = carte.publicCarte(CarteService.FRIGO);
         return new ReadyMeals(config.maxItemsInCart(),
-                config.aisles().stream().map(a -> new AisleView(a.id(), a.name())).toList(),
-                config.meals().stream().map(m -> new MealView(m.id(), m.aisle(), m.name(), m.description(),
+                shown.categories().stream().map(a -> new AisleView(a.id(), a.name())).toList(),
+                shown.items().stream().map(m -> new MealView(m.id(), m.category(), m.name(), m.description(),
                         m.price(), m.storage(), m.shelfLifeDays(), m.cookMinutes(), m.available())).toList());
     }
 }

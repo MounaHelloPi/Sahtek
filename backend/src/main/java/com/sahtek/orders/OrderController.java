@@ -1,6 +1,7 @@
 package com.sahtek.orders;
 
 import com.sahtek.catalogstock.BestSellers;
+import com.sahtek.catalogstock.CarteService;
 import com.sahtek.catalogstock.EffectiveCatalog;
 import com.sahtek.catalogstock.PublicAvailability;
 import com.sahtek.catalogstock.PublicAvailability.PortionAvailability;
@@ -35,14 +36,16 @@ public class OrderController {
     private final PublicAvailability availability;
     private final CatalogStream stream;
     private final BestSellers bestSellers;
+    private final CarteService carte;
 
     public OrderController(OrderService orders, EffectiveCatalog catalog, PublicAvailability availability,
-                           CatalogStream stream, BestSellers bestSellers) {
+                           CatalogStream stream, BestSellers bestSellers, CarteService carte) {
         this.orders = orders;
         this.catalog = catalog;
         this.availability = availability;
         this.stream = stream;
         this.bestSellers = bestSellers;
+        this.carte = carte;
     }
 
     @GetMapping("/catalog")
@@ -50,9 +53,19 @@ public class OrderController {
         Map<String, Boolean> available = availability.current().stream()
                 .collect(Collectors.toMap(PortionAvailability::id, PortionAvailability::available));
         Map<String, Integer> ranks = bestSellers.ranks();
-        return catalog.catalog().stream()
-                .map(p -> new CatalogEntry(p.id(), p.name(), p.category(), p.price(), available.get(p.id()),
-                        ranks.get(p.id()), p.unit(), p.quantity(), p.proteinGrams(), p.glycemicIndex()))
+        // Ordre, noms et visibilité viennent de la Carte (éléments retirés ou masqués : absents). Une catégorie ajoutée
+        // dans le backoffice est identifiée par son nom, que le front affiche tel quel.
+        var shown = carte.publicCarte(CarteService.CUITES);
+        Map<String, String> catLabel = new java.util.HashMap<>();
+        shown.categories().forEach(c -> catLabel.put(c.id(), c.custom() ? c.name() : c.id()));
+        Map<String, com.sahtek.catalogstock.CatalogProperties.PortionConfig> byId = new java.util.HashMap<>();
+        catalog.catalog().forEach(p -> byId.put(p.id(), p));
+        return shown.items().stream().filter(i -> byId.containsKey(i.id()))
+                .map(i -> {
+                    var p = byId.get(i.id());
+                    return new CatalogEntry(p.id(), i.name(), catLabel.get(i.category()), p.price(), available.get(p.id()),
+                            ranks.get(p.id()), p.unit(), p.quantity(), p.proteinGrams(), p.glycemicIndex());
+                })
                 .toList();
     }
 

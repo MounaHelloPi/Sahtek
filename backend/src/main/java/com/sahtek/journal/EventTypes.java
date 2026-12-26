@@ -39,6 +39,8 @@ public final class EventTypes {
     public static final String STOCK_ADJUSTED = "STOCK_ADJUSTED";
     /** Valeurs d'une portion relues et acceptées telles quelles (même sans changement) : {@code portionId}, compte, rôle. */
     public static final String PORTION_VALIDATED = "PORTION_VALIDATED";
+    /** Carte d'une boutique enregistrée (catégories, éléments, ordre, états) : {@code shop}, listes complètes, compte, raison. Le dernier fait foi. */
+    public static final String CARTE_SAVED = "CARTE_SAVED";
     /** Compte créé, rôle changé, compte désactivé ou réactivé (ADR 0021). */
     public static final String ACCOUNT_CHANGED = "ACCOUNT_CHANGED";
     public static final String LOGIN_SUCCEEDED = "LOGIN_SUCCEEDED";

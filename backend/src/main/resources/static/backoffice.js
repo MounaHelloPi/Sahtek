@@ -130,7 +130,9 @@ async function logout() {
 
 /* ---------- Cadre ---------- */
 function tabs() {
-  const t = [['cuisine', 'Aujourd’hui'], ['commandes', 'Commandes'], ['params', 'Paramétrage']];
+  const t = [['cuisine', 'Aujourd’hui'], ['commandes', 'Commandes']];
+  if (can('operateur')) t.push(['carte', 'Carte']);
+  t.push(['params', 'Paramétrage']);
   if (can('operateur')) t.push(['journal', 'Journal des changements']);
   if (can('admin')) t.push(['comptes', 'Comptes et rôles'], ['sami', 'Sami : mots appris'], ['entrainement', 'Sami : entraînement']);
   return t;
@@ -139,6 +141,7 @@ function tabs() {
 // Icônes de la barre latérale (traits fins, décoratives : le libellé porte le sens).
 const NAV_ICON = {
   cuisine: 'M3 11l9-8 9 8M5 10v10h14V10', commandes: 'M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6',
+  carte: 'M4 5h16M4 12h16M4 19h10M18 17v4M16 19h4',
   params: 'M4 7h10M18 7h2M4 17h2M10 17h10M14 5v4M6 15v4', journal: 'M5 4h14v16H5zM9 9h6M9 13h6',
   comptes: 'M16 11a4 4 0 10-8 0 4 4 0 008 0zM4 21c0-4 4-6 8-6s8 2 8 6', sami: 'M4 5h16v11H9l-5 4zM8 9h8',
   entrainement: 'M12 3l2.5 5 5.5.8-4 3.9 1 5.5-5-2.7-5 2.7 1-5.5-4-3.9 5.5-.8z',
@@ -165,7 +168,7 @@ function showApp() {
   $('who').append(h('span', {}, h('strong', {}, bo.me.name), ' · ' + bo.me.roleLabel),
     h('button', { class: 'secondary', onclick: logout }, 'Se déconnecter'));
   // Pilotage d'abord (Aujourd'hui, Commandes, Paramétrage) ; l'administration dans son propre groupe.
-  const main3 = ['cuisine', 'commandes', 'params'];
+  const main3 = ['cuisine', 'commandes', 'carte', 'params'];
   const items = [h('div', { class: 'grp' }, 'Pilotage')];
   tabs().forEach(([id, label], i, all) => {
     const adm = !main3.includes(id);
@@ -183,11 +186,13 @@ function showApp() {
     bo.timer = setInterval(() => load(false), 5000);
   } else {
     $('backoffice').hidden = false;
-    ({ params: viewParams, journal: viewJournal, comptes: viewAccounts, sami: viewSami, entrainement: viewTraining })[bo.tab]();
+    ({ carte: viewCarte, params: viewParams, journal: viewJournal, comptes: viewAccounts, sami: viewSami, entrainement: viewTraining })[bo.tab]();
   }
 }
 
 function go(tab) {
+  if (bo.tab === 'carte' && tab !== 'carte' && typeof carteDirty === 'function' && carteDirty() &&
+      !confirm('Des modifications de la carte ne sont pas enregistrées. Quitter quand même ?')) return;
   if (bo.tab === 'params' && tab !== 'params' && (Object.keys(bo.draft).length || portionsDirty()) &&
       !confirm('Des modifications ne sont pas enregistrées. Quitter quand même ?')) return;
   if (tab !== 'params') { bo.draft = {}; pp.draft = {}; pp.sel.clear(); }
@@ -377,6 +382,9 @@ function logRow(e) {
       what = 'Stock recompté : ' + portion; from = d.from; to = d.to; why = d.reason || '—';
     } else if (e.type === 'PORTION_VALIDATED') {
       what = 'Valeurs relues : ' + portion; to = 'validées telles quelles'; why = d.reason || '—';
+    } else if (e.type === 'CARTE_SAVED') {
+      what = 'Carte enregistrée : ' + (d.shop === 'frigo' ? 'prêt à cuire' : 'portions cuites'); to = 'catégories, éléments et ordre'; why = d.reason || '—';
+      who = d.account + ' (' + (ROLE_LABEL[d.role] || d.role) + ')';
     } else if (e.type === 'DECISION_REASON_ADDED') {
       what = 'Raison ajoutée au geste n° ' + d.eventId; why = d.reason;
     }

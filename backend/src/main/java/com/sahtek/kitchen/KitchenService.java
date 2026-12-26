@@ -3,6 +3,7 @@ package com.sahtek.kitchen;
 import com.sahtek.catalogstock.EffectiveCatalog;
 import com.sahtek.catalogstock.CatalogProperties.PortionConfig;
 import com.sahtek.access.SessionUser;
+import com.sahtek.catalogstock.CarteService;
 import com.sahtek.catalogstock.ReadyMealProperties;
 import com.sahtek.catalogstock.StockService;
 import com.sahtek.catalogstock.StockSnapshot;
@@ -62,7 +63,7 @@ public class KitchenService {
     private final KitchenProperties propsFile;
     private final SettingsService settings;
     private final Clock clock;
-    private final ReadyMealProperties readyMeals;
+    private final CarteService readyMeals;
     private final KitchenControl control;
     private final UnconfirmedAlerts unconfirmed = new UnconfirmedAlerts();
 
@@ -70,7 +71,7 @@ public class KitchenService {
                           @org.springframework.beans.factory.annotation.Qualifier("assistantRecommender") Recommender assistant,
                           EventJournal journal,
                           KitchenProperties propsFile, SettingsService settings, KitchenControl control, Clock clock,
-                          ReadyMealProperties readyMeals,
+                          CarteService readyMeals,
                           @org.springframework.beans.factory.annotation.Value("${sahtek.recommendation.assistant.enabled:false}")
                           boolean assistantEnabled) {
         this.assistantEnabled = assistantEnabled;
@@ -208,7 +209,7 @@ public class KitchenService {
                 .toList();
     }
 
-    private static OrderView orderView(JournalEvent e, Map<String, String> names, ReadyMealProperties readyMeals) {
+    private static OrderView orderView(JournalEvent e, Map<String, String> names, CarteService readyMeals) {
         JsonNode p = e.payload();
         String mode = p.hasNonNull("mode") ? p.get("mode").asText() : "PICKUP";
         boolean delivery = "DELIVERY".equals(mode);
@@ -229,7 +230,7 @@ public class KitchenService {
         if (p.hasNonNull("cart")) {
             for (JsonNode c : p.get("cart")) {
                 String id = c.get("mealId").asText();
-                ReadyMealProperties.Meal meal = readyMeals.find(id);
+                ReadyMealProperties.Meal meal = readyMeals.readyMeal(id);
                 cart.add(new CartLineView(id, meal == null ? id : meal.name(), c.get("quantity").asInt(),
                         meal == null ? "FRAIS" : meal.storage()));
             }

@@ -60,7 +60,6 @@ const CATEGORY_LABELS: Record<string, string> = {
   BREAD: 'Pains',
 };
 
-const CATEGORY_ORDER = Object.keys(CATEGORY_LABELS);
 
 export const ALL = 'ALL';
 
@@ -80,7 +79,8 @@ export function bestSellers(portions: Portion[]): Portion[] {
  * et les catégories présentes, dans l'ordre de la maquette.
  */
 export function tabs(portions: Portion[]): { key: string; label: string; count: number }[] {
-  const present = [...new Set(portions.map((p) => p.category))].sort(byCategoryOrder);
+  // Ordre des catégories = ordre de la réponse du serveur (la Carte du backoffice le règle).
+  const present = [...new Set(portions.map((p) => p.category))];
   const top = bestSellers(portions).length;
   return [
     ...(top > 0 ? [{ key: BEST_SELLERS, label: 'Les plus vendus', count: top }] : []),
@@ -93,10 +93,6 @@ export function tabs(portions: Portion[]): { key: string; label: string; count: 
   ];
 }
 
-function byCategoryOrder(a: string, b: string): number {
-  const rank = (c: string) => (CATEGORY_ORDER.includes(c) ? CATEGORY_ORDER.indexOf(c) : CATEGORY_ORDER.length);
-  return rank(a) - rank(b) || a.localeCompare(b, 'fr');
-}
 
 /** Minuscules sans accents, pour chercher « mechouia » ou « féculent » indifféremment. */
 export function normalize(text: string): string {
@@ -119,7 +115,8 @@ export function visiblePortions(portions: Portion[], tab: string, query: string)
     return bestSellers(portions);
   }
   if (tab === ALL) {
-    return [...portions].sort((a, b) => byCategoryOrder(a.category, b.category));
+    const order = [...new Set(portions.map((p) => p.category))];
+    return [...portions].sort((a, b) => order.indexOf(a.category) - order.indexOf(b.category));
   }
   return portions.filter((p) => p.category === tab);
 }

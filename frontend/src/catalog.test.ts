@@ -20,11 +20,11 @@ const portions: Portion[] = [
 ];
 
 describe('tabs', () => {
-  it('commence par Tout puis suit l’ordre des catégories de la maquette', () => {
+  it('commence par Tout puis suit l’ordre des catégories envoyé par le serveur (la Carte)', () => {
     expect(tabs(portions).map((t) => `${t.label} ${t.count}`)).toEqual([
       'Tout 3',
-      'Protéines 1',
       'Salades 1',
+      'Protéines 1',
       'Féculents 1',
     ]);
   });
@@ -53,8 +53,9 @@ describe('Les plus vendus (FR-30)', () => {
 });
 
 describe('visiblePortions', () => {
-  it('trie « Tout » par catégorie', () => {
-    expect(visiblePortions(portions, ALL, '').map((p) => p.id)).toEqual(['escalope', 'mechouia', 'boulgour']);
+  it('« Tout » suit l’ordre des catégories du serveur, éléments groupés par catégorie', () => {
+    const mixed = [portions[0], portions[1], { ...portions[0], id: 'autre' }];
+    expect(visiblePortions(mixed, ALL, '').map((p) => p.id)).toEqual(['mechouia', 'autre', 'escalope']);
   });
 
   it('filtre par onglet', () => {

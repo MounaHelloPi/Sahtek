@@ -2883,6 +2883,7 @@ body:has(.ghost) {
 .pano__layer .pa-floor { fill: var(--pa-floor); }
 .pano__layer .pa-window { fill: #ffd978; opacity: var(--pa-lamp); }
 .pano__layer .pa-stars { opacity: var(--pa-stars); }
+.pano__layer .pa-gulls { opacity: calc(1 - var(--pa-stars)); }
 .pano__layer .pa-shadow {
   transform-box: fill-box;
   transform-origin: 50% 50%;
@@ -3019,6 +3020,8 @@ body:has(.ghost) {
   .pano__layer .pa-s3 { animation-delay: 2.6s; }
   .pano__layer .pa-flame { animation: paFlame 0.5s ease-in-out infinite alternate; transform-box: fill-box; transform-origin: 50% 100%; }
   .pano__layer .pa-cloud { animation: paDrift 60s linear infinite alternate; }
+  .pano__layer .pa-gull { animation: paGlide 40s ease-in-out infinite alternate; }
+  .pano__layer .pa-wings { animation: paFlap 1.6s ease-in-out infinite; transform-box: fill-box; transform-origin: 50% 100%; }
   .pano__layer .pa-blink { animation: paBlink 6s infinite; transform-box: fill-box; transform-origin: center; }
   .pano__sami .pa-blink { animation: paBlink 6s infinite; transform-box: fill-box; transform-origin: center; }
   .pano__layer .pa-sway { animation: paSway 5s ease-in-out infinite; transform-box: fill-box; transform-origin: 50% 0; }
@@ -3031,6 +3034,8 @@ body:has(.ghost) {
 }
 @keyframes paFlame { to { transform: scale(0.85, 1.18); } }
 @keyframes paDrift { to { transform: translateX(40px); } }
+@keyframes paGlide { from { transform: translateX(-60px); } to { transform: translateX(90px); } }
+@keyframes paFlap { 50% { transform: scaleY(0.55); } }
 @keyframes paBlink { 0%, 94%, 100% { transform: scaleY(1); } 96% { transform: scaleY(0.1); } }
 @keyframes paSway { 50% { transform: rotate(2.5deg); } }
 @keyframes paTwinkle { 50% { filter: brightness(1.15); } }

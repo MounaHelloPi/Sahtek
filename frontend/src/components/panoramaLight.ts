@@ -1,8 +1,8 @@
 import { STOPS } from './panoramaArt';
 
-/** L'ambiance aux trois moments : matin aux goûters, plein jour aux portions cuites, soir au prêt à cuisiner. */
+/** L'ambiance aux trois moments : matin aux goûters (ciel clair et doux, soleil pâle, moins intense qu'à midi), plein jour aux portions cuites, soir au prêt à cuisiner. */
 const KEYS = [
-  { s1: '#f4b98c', s2: '#fde6c2', sea: '#7db2d6', wall: '#fff3e2', floor: '#f1dfbd', sun: '#ffb25a', lamp: 0, stars: 0 },
+  { s1: '#cfe3f4', s2: '#fff3dc', sea: '#8dbde0', wall: '#fffaf0', floor: '#f3e7ca', sun: '#fff0c2', lamp: 0, stars: 0 },
   { s1: '#8ccbef', s2: '#e4f4fb', sea: '#3f8fc9', wall: '#ffffff', floor: '#eadcbb', sun: '#ffe08a', lamp: 0, stars: 0 },
   { s1: '#2a3566', s2: '#f08a4b', sea: '#27508a', wall: '#f3d9c6', floor: '#d9c29a', sun: '#ff6f3c', lamp: 1, stars: 0.9 },
 ];

@@ -195,5 +195,13 @@ export function layerMarkups(): string[] {
   const shadows = [1, 2, 3].map((i) => `<ellipse class="pa-shadow" cx="${STOPS[i].x}" cy="480" rx="270" ry="14" fill="#12294d" opacity=".18"/>`).join('');
   const mid = defs + ground + shadows + place(STOPS[0].x) + gouters(STOPS[1].x) + cuites(STOPS[2].x) + frais(STOPS[3].x);
   const front = Array.from({ length: 18 }, (_, i) => `<g transform="translate(${-450 + i * 270} 580)"><path d="M0 20 q-4 -30 -14 -40 M0 20 q2 -34 4 -50 M0 20 q8 -26 20 -34" stroke="#5f8a36" stroke-width="5" fill="none" stroke-linecap="round"/>${i % 3 === 0 ? '<circle cx="4" cy="-32" r="6" fill="#d4533b"/>' : ''}</g>`).join('');
-  return [stars + clouds, sea, hills, mid, front];
+  // Mouettes du port : deux ailes en « M » qui battent doucement, elles disparaissent la nuit.
+  const gull = (x: number, y: number, k: number, delay: number) =>
+    `<g transform="translate(${x} ${y}) scale(${(k * 1.35).toFixed(2)})"><g class="pa-gull" style="animation-delay:-${delay}s;animation-duration:${34 + k * 7}s"><g class="pa-wings" style="animation-delay:-${delay / 3}s"><path d="M-22 4 Q-11 -10 0 2 Q11 -10 22 4" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M-22 4 Q-11 -10 0 2 Q11 -10 22 4" fill="none" stroke="#6b7c93" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" opacity=".85"/></g></g></g>`;
+  const gulls = `<g class="pa-gulls">${[
+    [-150, 170, 1.0, 0], [-60, 110, 1.2, 9], [30, 205, 0.8, 4], [125, 140, 1.1, 15], [205, 235, 0.75, 7], [420, 120, 1.1, 20], [560, 195, 0.9, 11],
+  ]
+    .map(([x, y, k, d]) => gull(x, y, k, d))
+    .join('')}</g>`;
+  return [stars + clouds + gulls, sea, hills, mid, front];
 }

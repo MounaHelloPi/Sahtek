@@ -4,78 +4,65 @@
 
 **Ici, tu paies ce que tu manges.**
 
-Resto healthy en ligne : le client compose son repas portion par portion, prix affichés, et commande pour le bureau. Une **deuxième boutique** propose des repas préparés **prêts à cuire** (crus ou précuits, à finir chez soi).
+Commande en ligne d'un resto healthy en Tunisie : des goûters, des portions cuites à composer, et des plats prêts à cuire, avec un seul chariot et une seule caisse.
 
-**Démo en ligne : <https://sahtek-byv.pages.dev>** (données simulées, aucune commande réelle ; le serveur gratuit s'endort, la première requête peut prendre 1 à 2 minutes).
-Côté backoffice, une équipe suit les **commandes** (reçue, en préparation, prête, remise) et gère un **catalogue à variantes** comme en grande surface. Les produits et leur disponibilité se règlent à la main ; Sami, l'assistant du client, est à règles et **optionnel**.
+**Démo en ligne : <https://sahtek-byv.pages.dev>**
 
 ![Données simulées](https://img.shields.io/badge/donn%C3%A9es-simul%C3%A9es-F6F1E6?style=flat-square&labelColor=12294D)
-![Livraison](https://img.shields.io/badge/livraison-15%20janvier%202027-1F4E9C?style=flat-square)
 ![Statut](https://img.shields.io/badge/statut-d%C3%A9mo%20en%20ligne-86A05B?style=flat-square)
 ![Java](https://img.shields.io/badge/Java-Spring%20Boot-12294D?style=flat-square)
 ![React](https://img.shields.io/badge/React-TypeScript-1F4E9C?style=flat-square)
 
-<img src="design/captures/1-entree.png" alt="Maquette : l'entrée du resto, porte bleue et ardoise « Ici, tu paies ce que tu manges »" width="720">
+<img src="docs/captures/entree.png" alt="L'entrée : un chemin au bord de la mer avec un panneau vers Goûters healthy, Portions cuites et Prêt à cuisiner" width="760">
 
-<sub>Projet portfolio : stock, ventes, valeurs nutritionnelles, prix et délais sont tous simulés.</sub>
-
-[Démo](#démo-en-ligne) · [Parcours client](#le-parcours-client) · [Repas prêts à cuire](#la-deuxième-boutique--repas-prêts-à-cuire) · [Côté backoffice](#côté-backoffice) · [Simulation de Sami](#simulation-de-sami) · [Sami](#sami-lassistant-du-client-optionnel) · [Lancer](#lancer-le-projet) · [Stack](#stack) · [Maquettes](#maquettes) · [Documents](#documents)
+<sub>Projet portfolio. Stock, prix, délais, commandes et paiement sont **simulés** ; le numéro de téléphone est fictif. Le serveur gratuit s'endort : la première requête peut prendre 1 à 2 minutes.</sub>
 
 </div>
 
 ---
 
-## Démo en ligne
+## Le site
 
-- Site : <https://sahtek-byv.pages.dev> (front sur Cloudflare Pages, serveur sur Render, base sur Neon, offres gratuites ; mise en ligne automatique à chaque fusion sur `main` une fois la CI verte).
-- **Données simulées** : stock, prix, délais, commandes. Le paiement est simulé, le numéro de téléphone du resto est fictif.
-- Le serveur gratuit s'endort après un moment sans visite : ouvrir la page 2 minutes avant une démonstration.
-- Les comptes du backoffice ne sont pas publics ; l'écran cuisine se montre en local (voir « Lancer le projet »).
+L'entrée est un panorama qui va du matin au soir : le client suit le chemin et choisit où aller.
 
-## Le parcours client
+| Goûters healthy | Portions cuites | Prêt à cuisiner |
+|:-:|:-:|:-:|
+| <img src="docs/captures/gouters-healthy.png" alt="Open buffet de goûters peu sucrés" width="300"> | <img src="docs/captures/portions-cuites.png" alt="Vitrine de portions cuites" width="300"> | <img src="docs/captures/pret-a-cuisiner.png" alt="Rayon frais de plats prêts à cuire" width="300"> |
+| Petit déj, goûter en famille, garderie : un buffet où l'on touche un plat pour se servir. | Portions présentées comme en pâtisserie, que le client range dans des boîtes (une par personne). | Sachets crus ou à réchauffer, un rayon frais par écran, conservation et cuisson indiquées. |
 
-| | Étape | Ce qui se passe |
-|:-:|---|---|
-| 1 | **Entrée** | Panorama de la journée : un chemin au bord de la mer où le client choisit où aller (goûters, portions cuites, prêt à cuisiner), la lumière passant du matin au soir. |
-| 2 | **Vitrine** | Portions présentées comme en pâtisserie, recherche, quantités en grammes ou en pièces, protéines et IG indicatifs. |
-| 3 | **Tapis roulant** | Les portions vont dans des boîtes (une par personne, nommables), glisser-déposer possible. |
-| 4 | **Sami** *(optionnel)* | Commande en texte libre, en français avec un peu de darija (« zouz merguez »). Il propose, le client confirme. |
-| 5 | **Caisse** | Livraison ou à emporter, sous-total par boîte (emballage et part de livraison compris), paiement simulé. |
+- **Un seul chariot, une seule caisse** pour les trois boutiques : livraison comptée une fois, téléphone demandé en livraison, position donnée sur une carte ou à la main.
+- **Variantes et « Sur commande »** : un produit peut avoir plusieurs formats ; un plat indisponible passe en « Sur commande » (prêt demain) au lieu de disparaître.
+- **Le client ne voit jamais le stock** : seulement « + Ajouter » ou « Bientôt de retour ».
+- **Sami**, l'assistant du client, est optionnel : il lit le français et un peu de darija (« zouz merguez »), propose, et le client confirme. Rien n'est ajouté sans son accord.
+- Mobile : en-tête fixe, onglets du bas, mêmes boîtes et même chariot que sur le bureau.
 
-## La deuxième boutique : repas prêts à cuire
+<img src="docs/captures/entree-telephone-soir.png" alt="L'entrée sur téléphone, le soir, devant le rayon Prêt à cuisiner" width="220">
 
-Depuis le lieu « Prêt à cuisiner » du panorama, le client entre dans un **rayon frais ouvert**, comme au supermarché, et remplit un **chariot** (la boîte reste réservée aux portions cuites).
+## Le backoffice
 
-- **25 plats** répartis en rayons, un rayon par écran : poulet, viandes, brik danouni et farces, végétarien, soupes. Chaque plat indique sa conservation (frais ou surgelé), sa durée et sa cuisson. Merguez, kefta et farces à base de viande hachée sont **surgelées**.
-- **Caisse unique** pour les boîtes et le chariot : la livraison est comptée une seule fois, le téléphone est demandé en livraison, la position se donne sur une carte ou à la main. À la caisse, Sami peut suggérer un complément.
-- **Même règle que la vitrine** : le client ne voit jamais le stock, seulement « + Ajouter » ou « Bientôt de retour ».
-- **Côté cuisine** : les commandes avec chariot s'affichent en deux blocs (boîtes, chariot) ; une commande de chariot seul n'a pas de boîte.
-- Plats, prix, durées et conservation sont **simulés** et réglés dans la configuration (`sahtek.ready-meals`).
-- **Pas encore livré** : la mise en page mobile du rayon frais est en cours de validation par Mouna ; le « chariot unique côté cuit » est codé mais pas fusionné ; pas de rayon poissons ni de glisser-déposer dans le frigo ; pas de réglage des plats en backoffice.
+Réservé à l'équipe (comptes de démo en local, non publics) :
 
-> **Le client ne voit jamais le stock.** Seulement « + Ajouter » ou « Bientôt de retour ». Seul le chef voit les chiffres.
-
-## Côté backoffice
-
-- **Commandes** : une seule liste pour les trois boutiques (portions cuites, prêt à cuisiner, goûters healthy), avec le contenu exact (boîtes, chariot, variantes), le téléphone masqué et quatre étapes : reçue, en préparation, prête, remise. Une action principale par carte, raison jamais obligatoire.
-- **Catalogue** : rayon › famille › produit › variante (référence, format, prix, prix au kilo, allergènes, état en vente / sur commande / masquée), recherche, modification groupée, duplication. Chaque enregistrement est un événement du journal en ajout seul, visible côté client sans redéploiement ; retirer un produit ne l'efface pas.
+- **Commandes** : une liste pour les trois boutiques, avec le contenu exact (boîtes, chariot, variantes), le téléphone masqué et quatre étapes : reçue, en préparation, prête, remise.
+- **Catalogue à variantes**, comme en grande surface : rayon › famille › produit › variante (référence, format, prix, prix au kilo, état en vente / sur commande / masquée), recherche, modification groupée, duplication. Chaque enregistrement est un événement du journal en ajout seul ; retirer un produit ne l'efface pas.
 - **Rôles et paramétrage à chaud** : cuisine, opérateur, admin ; plafonds de la caisse, seuils de Sami, tout journalisé.
-- Menu latéral, style « Clair », cibles tactiles d'au moins 44 px, états toujours doublés d'un libellé, bandeau « Données simulées ».
-- La disponibilité côté client ne vient plus d'un stock de lots : elle se règle dans le catalogue. Le client ne voit jamais de stock.
+- Cibles tactiles d'au moins 44 px, états toujours doublés d'un libellé.
 
-> **Historique.** Jusqu'au 26 décembre 2026, une cuisine « le passe » (lots, mode manuel, moteur « rythme », assistant à règles) et son simulateur de lots existaient. Ils ont été retirés quand le backoffice a été recentré sur les commandes et les variantes ; le commit `1d8abcf` de `main` les contient encore. Leurs chiffres ne sont plus reproductibles sur la version actuelle et ne sont donc plus publiés.
+## En cours
 
-## Simulation de Sami
+- **Sami reçoit les commandes par téléphone**, avec la voix de Mouna (français et tunisien), puis par le site. Pas encore livré.
+- Le modèle de langue de Sami n'est branché à aucun vrai fournisseur : seul un faux fournisseur sert aux tests et à la simulation de l'apprentissage ([`docs/simulation/rapport-sami.md`](docs/simulation/rapport-sami.md)).
 
-> **Données simulées.** Clients, mots et fournisseur de langage sont fictifs.
+L'ancienne cuisine par lots, le moteur « rythme » et le simulateur de lots ont été retirés le 26 décembre 2026 (le commit `1d8abcf` les contient encore).
 
-Le simulateur de Sami (graines 42 à 71, 600 phrases par simulation, faux fournisseur dont l'exactitude est un réglage) mesure la mécanique d'apprentissage, pas un vrai modèle : voir [`docs/simulation/rapport-sami.md`](docs/simulation/rapport-sami.md).
+## Sous le capot
 
-## Sami, l'assistant du client (optionnel)
+| Couche | Choix |
+|---|---|
+| Backend | Java 25, Spring Boot 4.2, monolithe modulaire, PostgreSQL, journal d'événements en ajout seul |
+| Front | React + TypeScript, SSE pour le temps réel |
+| Infra | Docker Compose, GitHub Actions ; démo gratuite sans carte : Cloudflare Pages, Render, Neon ([procédure](docs/deploiement-gratuit.md)) |
 
-- **Sami** (chat du client) lit le français et un peu de darija avec un parseur à règles, apprend de nouveaux mots avec confirmation du client puis relecture de l'admin (ADR 0019), et dispose d'un repli LLM **branché seulement à un faux fournisseur** dans les tests et le simulateur. Aucun vrai fournisseur n'est branché ; le choix se ferait sur critères de succès, sans favori (ADR 0014).
-- Le but technique du backend est la **sobriété en tokens** (ADR 0015, 0023) : le déterministe d'abord, un LLM seulement quand les règles ne suffisent pas, mesuré au simulateur.
-- Coupe-circuit et plafond quotidien d'appels : plafond codé (`CappedProviderClient`) ; coupe-circuit Resilience4j seulement si un fournisseur externe est branché un jour.
+Principes : le cœur fonctionne **sans LLM** ; le code déterministe d'abord, un LLM seulement quand les règles ne suffisent pas ([ADR 0015](docs/adr/README.md)) ; horloge injectable ; seuils métier en configuration.
 
 ## Lancer le projet
 
@@ -86,43 +73,19 @@ cd frontend && npm test                          # tests du front
 cd backend && mvn -q compile exec:java@sami -Dexec.args="--seed=42 --runs=30 --out=target/simulator"   # simulation de Sami
 ```
 
-Backoffice : `http://localhost:8080/kitchen.html` (comptes de démo simulés). Détails dans [`docs/REPRISE.md`](docs/REPRISE.md).
-
-## Ce qui n'est pas en ligne
-
-La démo gratuite est en ligne depuis le 24 décembre 2026 (procédure : [`docs/deploiement-gratuit.md`](docs/deploiement-gratuit.md)). Elle reste **simulée** : pas de paiement réel, pas d'intégration de livraison, pas de caisse physique. Restent avant la livraison : profil `production` (pas de comptes de démo), vrai numéro de téléphone, code admin choisi par Mouna.
-
-## Stack
-
-| Couche | Choix |
-|---|---|
-| Backend | Java 25, Spring Boot 4.2 (monolithe modulaire : `journal`, `orders`, `catalogstock`, `kitchen` (commandes), `recommendation` (Sami), `learning`, `access`, `settings`, `simulator`), PostgreSQL, journal d'événements en ajout seul |
-| Front | React + TypeScript, SSE pour le temps réel |
-| Infra | Docker Compose, GitHub Actions ; démo en ligne gratuite sans carte (Cloudflare Pages, Render, Neon), voir `docs/deploiement-gratuit.md` |
-
-## Maquettes
-
-| Entrée | Vitrine | Caisse |
-|:-:|:-:|:-:|
-| <img src="design/captures/1-entree.png" alt="Entrée"> | <img src="design/captures/2-vitrine.png" alt="Vitrine"> | <img src="design/captures/3-caisse.png" alt="Caisse"> |
-
-Palette tirée des maquettes : bleu porte `#1F4E9C`, marine `#12294D`, crème `#F6F1E6`, vert olive `#86A05B`. Polices : Outfit (titres) et DM Sans (texte).
-
-Sources et détails dans [`design/`](design/README.md).
+Backoffice local : `http://localhost:8080/kitchen.html`. Pour reprendre le travail : [`docs/REPRISE.md`](docs/REPRISE.md).
 
 ## Documents
 
 | Document | Contenu |
 |---|---|
-| [`SPEC.md`](SPEC.md) | Exigences fonctionnelles et non fonctionnelles, plan par tranches |
-| [`CLAUDE.md`](CLAUDE.md) | Règles de travail et d'architecture du projet |
+| [`SPEC.md`](SPEC.md) | Exigences et plan par tranches |
+| [`CLAUDE.md`](CLAUDE.md) | Règles de travail et d'architecture |
 | [`docs/adr/`](docs/adr/README.md) | Décisions d'architecture |
+| [`docs/PRIORITES.md`](docs/PRIORITES.md) | Ce qui reste à faire, dans l'ordre |
+| [`docs/RAPPORT-FINAL.md`](docs/RAPPORT-FINAL.md) | Ce qui est fait, mesuré, limité |
+| [`docs/VIDEO.md`](docs/VIDEO.md) | Scénario de la vidéo de démonstration |
 | [`design/`](design/README.md) | Maquettes interactives et captures |
-| [`docs/RAPPORT-FINAL.md`](docs/RAPPORT-FINAL.md) | Rapport final : ce qui est fait, mesuré, limité |
-| [`docs/VIDEO.md`](docs/VIDEO.md) | Scénario court de la vidéo de démonstration |
-| [`docs/simulation/`](docs/simulation/rapport-sami.md) | Rapport de la simulation de Sami (graines et configuration) |
-| [`docs/stack-java-spring.md`](docs/stack-java-spring.md) | Fonctions Java et Spring retenues, avec leur justification |
+| [`docs/stack-java-spring.md`](docs/stack-java-spring.md) | Fonctions Java et Spring retenues |
 
-## Statut
-
-Au 25 décembre 2026 : démo en ligne sur <https://sahtek-byv.pages.dev>, avec la deuxième boutique (repas prêts à cuire, chariot, caisse unique). Backend, front client (scène, vitrine en direct, boîtes, caisse simulée, mobile), cuisine « le passe » avec mode manuel, assistant à règles, Sami et son backoffice sont codés sur `main`. Reste : mise en page mobile du rayon frais à valider, validations à l'écran par Mouna, valeurs des portions cuites, vidéo. Liste ordonnée : [`docs/PRIORITES.md`](docs/PRIORITES.md). Gel des fonctionnalités le 11 janvier, livraison visée le **15 janvier 2027**.
+Palette : bleu porte `#1F4E9C`, marine `#12294D`, crème `#F6F1E6`, vert olive `#86A05B`. Polices : Outfit et DM Sans.

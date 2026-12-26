@@ -46,8 +46,8 @@ export async function fetchCheckoutSettings(signal?: AbortSignal): Promise<Check
 }
 
 /** GET /api/ready-meals : rayons et plats prêts à cuire, avec la seule disponibilité (jamais de stock). */
-export async function fetchReadyMeals(signal?: AbortSignal): Promise<ReadyMeals> {
-  const response = await fetch(apiUrl('/api/ready-meals'), { signal, headers: { Accept: 'application/json' } });
+export async function fetchReadyMeals(signal?: AbortSignal, path = '/api/ready-meals'): Promise<ReadyMeals> {
+  const response = await fetch(apiUrl(path), { signal, headers: { Accept: 'application/json' } });
   if (!response.ok) {
     throw new Error(`Prêt à cuisiner indisponibles (HTTP ${response.status})`);
   }
@@ -69,9 +69,13 @@ export async function fetchReadyMeals(signal?: AbortSignal): Promise<ReadyMeals>
       shelfLifeDays: Number(m.shelfLifeDays),
       cookMinutes: Number(m.cookMinutes),
       available: Boolean(m.available),
+      ...(Array.isArray(m.allergens) ? { allergens: m.allergens.map(String) } : {}),
     })),
   };
 }
+
+/** GET /api/gouters : la vitrine « Goûters healthy » (même forme, avec les allergènes ; jamais de stock). */
+export const fetchGouters = (signal?: AbortSignal) => fetchReadyMeals(signal, '/api/gouters');
 
 export interface OrderPayload {
   mode: Mode;

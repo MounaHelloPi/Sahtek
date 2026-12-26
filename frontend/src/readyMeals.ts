@@ -22,6 +22,8 @@ export interface ReadyMeal {
   shelfLifeDays: number;
   cookMinutes: number;
   available: boolean;
+  /** Allergènes déclarés (vitrine goûters) ; absent pour les plats prêts à cuire. */
+  allergens?: string[];
 }
 
 /** Plafond de sachets par chariot si le serveur ne le dit pas (même valeur que la configuration d'exemple). */

@@ -11,6 +11,8 @@ export interface ApiOptions {
   ordersOpen?: boolean;
   /** Réponse à GET /api/ready-meals (rayons et plats prêts à cuire) ; vide par défaut. */
   readyMeals?: unknown;
+  /** Réponse à GET /api/gouters (la vitrine Goûters healthy) ; vide par défaut. */
+  gouters?: unknown;
   order?: (body: Record<string, unknown>) => Response | Promise<Response>;
 }
 
@@ -18,11 +20,12 @@ const json = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json' } });
 
 /** Faux serveur : répond selon l'URL, comme le vrai backend. Renvoie le `fetch` simulé pour les assertions. */
-export function stubApi({ catalog = [], catalogStatus = 200, order, ordersOpen = true, readyMeals = { aisles: [], meals: [] } }: ApiOptions = {}) {
+export function stubApi({ catalog = [], catalogStatus = 200, order, ordersOpen = true, readyMeals = { aisles: [], meals: [] }, gouters = { aisles: [], meals: [] } }: ApiOptions = {}) {
   const fetchMock = vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
     const url = String(input);
     if (url.endsWith('/api/catalog')) return json(catalogStatus === 200 ? catalog : {}, catalogStatus);
     if (url.endsWith('/api/ready-meals')) return json(readyMeals);
+    if (url.endsWith('/api/gouters')) return json(gouters);
     if (url.endsWith('/api/checkout/settings')) return json({ ...settings, ordersOpen });
     if (url.endsWith('/api/orders') && init?.method === 'POST') {
       if (!order) return json({ message: 'non prévu' }, 500);

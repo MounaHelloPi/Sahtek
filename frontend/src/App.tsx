@@ -13,7 +13,7 @@ import { BoxFlight, type Flight } from './components/BoxFlight';
 import { ShopFrais } from './components/ShopFrais';
 import { DragGhost } from './components/DragGhost';
 import { EdgeArrows } from './components/EdgeArrows';
-import { Village } from './components/Village';
+import { Panorama } from './components/Panorama';
 import { MobileDock } from './components/MobileDock';
 import { PhoneLink } from './components/PhoneLink';
 import { resolvePhone } from './config';
@@ -118,9 +118,14 @@ export function App({ start = 'entree' }: AppProps) {
   const [suggestState, setSuggestState] = useState<'idle' | 'shown' | 'done'>('idle');
   const [cart, setCart] = useState<Cart>(emptyCart);
   const { load: fraisLoad, retry: fraisRetry } = useReadyMeals();
+  // Les goûters ne se chargent qu'à l'ouverture de leur vitrine (le serveur gratuit se réveille lentement).
+  const { load: goutersLoad, retry: goutersRetry } = useReadyMeals('gouters', shop === 'gouters');
   const mealsById = useMemo(
-    () => new Map<string, ReadyMeal>(fraisLoad.state === 'ready' ? fraisLoad.data.meals.map((m) => [m.id, m]) : []),
-    [fraisLoad],
+    () =>
+      new Map<string, ReadyMeal>(
+        [...(fraisLoad.state === 'ready' ? fraisLoad.data.meals : []), ...(goutersLoad.state === 'ready' ? goutersLoad.data.meals : [])].map((m) => [m.id, m]),
+      ),
+    [fraisLoad, goutersLoad],
   );
   const articles = cartCount(cart);
   const { tray, apply, applyUndoable, undo, undoLast, dismissUndo } = useTray();
@@ -600,7 +605,7 @@ export function App({ start = 'entree' }: AppProps) {
               inert={zoneIndex !== 0}
             >
               <div className="zone-panel__scroll">
-                <Village walking={walking} walkTo={shop} onEnter={() => enter('cuites')} onEnterFrais={() => enter('frais')} compact={mobile} />
+                <Panorama walking={walking} walkTo={shop} onEnter={enter} onEnterGouters={() => enter('gouters')} compact={mobile} />
               </div>
             </section>
             <div
@@ -679,8 +684,10 @@ export function App({ start = 'entree' }: AppProps) {
               </>
               ) : (
               <ShopFrais
-                load={fraisLoad}
-                onRetry={fraisRetry}
+                key={shop}
+                variant={shop === 'gouters' ? 'gouters' : 'frais'}
+                load={shop === 'gouters' ? goutersLoad : fraisLoad}
+                onRetry={shop === 'gouters' ? goutersRetry : fraisRetry}
                 lines={chariotPrice.lines}
                 boxes={chariotBoxes}
                 total={chariotPrice.items}

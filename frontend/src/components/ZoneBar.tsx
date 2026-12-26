@@ -1,11 +1,12 @@
 export type Zone = 'entree' | 'vitrine' | 'caisse';
 /** Les deux vitrines qui coexistent : portions cuites (boîtes) et prêt à cuisiner (rayon frais). */
-export type Shop = 'cuites' | 'frais';
+export type Shop = 'cuites' | 'frais' | 'gouters';
 
 const ITEMS: { zone: Zone; shop?: Shop; name: string; where: string }[] = [
   { zone: 'entree', name: 'Entrée', where: 'L’entrée' },
   { zone: 'vitrine', shop: 'cuites', name: 'Portions cuites', where: 'La vitrine des portions cuites' },
   { zone: 'vitrine', shop: 'frais', name: 'Prêt à cuisiner', where: 'La vitrine prêt à cuisiner' },
+  { zone: 'vitrine', shop: 'gouters', name: 'Goûters healthy', where: 'La vitrine des goûters healthy' },
   { zone: 'caisse', name: 'Caisse', where: 'La caisse' },
 ];
 

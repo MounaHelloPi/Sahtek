@@ -136,8 +136,8 @@ export const Chariot = forwardRef<HTMLElement, Props>(function Chariot({ lines, 
       <div className="fz-basket"><Trolley lines={lines} max={max} boxes={inCart} arrivingId={arrivingId} openId={shown} onPick={boxActions && toggle} /></div>
       <div className={`fz-cnt${full ? ' fz-full' : ''}`}>
         {settled.length > 0
-          ? `${settled.length} boîte${settled.length > 1 ? 's' : ''} · ${count} sachet${count > 1 ? 's' : ''} sur ${max}`
-          : count ? `${count} sachet${count > 1 ? 's' : ''} sur ${max} dans ce chariot` : nothing ? `Chariot vide · jusqu’à ${max} sachets` : `Aucun sachet · jusqu’à ${max}`}
+          ? `${settled.length} boîte${settled.length > 1 ? 's' : ''} · ${count} article${count > 1 ? 's' : ''} sur ${max}`
+          : count ? `${count} article${count > 1 ? 's' : ''} sur ${max} dans ce chariot` : nothing ? `Chariot vide · jusqu’à ${max} articles` : `Aucun article · jusqu’à ${max}`}
       </div>
       <ul className="fz-lines">
         {settled.map((b) => (
@@ -149,7 +149,7 @@ export const Chariot = forwardRef<HTMLElement, Props>(function Chariot({ lines, 
           </li>
         ))}
         {nothing ? (
-          <li className="fz-empty">Touche « + » sur un plat : le sachet part dans le chariot.</li>
+          <li className="fz-empty">Choisis un plat : il arrive ici, dans le chariot.</li>
         ) : (
           lines.map(({ meal, quantity, total: lineTotal }) => (
             <li key={meal.id}>
@@ -165,13 +165,13 @@ export const Chariot = forwardRef<HTMLElement, Props>(function Chariot({ lines, 
       </ul>
       <div className="fz-tot">
         {boxes.length > 0 && <div><span>Boîtes</span><span>{formatPrice(boxesTotal)}</span></div>}
-        <div><span>Sachets</span><span>{formatPrice(total)}</span></div>
+        <div><span>Articles</span><span>{formatPrice(total)}</span></div>
         <div className="fz-mut"><span>Emballage</span><span>{boxes.length > 0 ? 'compris dans les boîtes' : 'aucun frais'}</span></div>
         <div className="fz-big"><span>Total</span><span>{formatPrice(grand)}</span></div>
       </div>
       <button type="button" className="fz-go" disabled={nothing || busy} onClick={onCheckout}>Commander ce chariot</button>
       {otherShop && <button type="button" className="fz-other" disabled={busy} onClick={otherShop.onGo}>{otherShop.label}</button>}
-      <p className="fz-fine">Sachets crus : conservation et durée indiquées sur chaque fiche. Le client ne voit jamais les quantités : un plat est disponible ou « Bientôt de retour ».</p>
+      <p className="fz-fine">Conservation, allergènes et durée indiqués sur chaque fiche. Le client ne voit jamais les quantités : un plat est disponible ou « Bientôt de retour ».</p>
     </aside>
   );
 });

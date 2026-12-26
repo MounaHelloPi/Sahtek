@@ -17,7 +17,7 @@ import tools.jackson.databind.ObjectMapper;
 
 /**
  * La Carte : catégories (rayons), éléments et leur ordre, pour chaque boutique (« cuites » = portions cuites,
- * « frigo » = prêt à cuire). Le fichier de configuration donne le départ ; chaque enregistrement est un événement
+ * « frigo » = prêt à cuire, « gouters » = goûters healthy). Le fichier de configuration donne le départ ; chaque enregistrement est un événement
  * {@code CARTE_SAVED} du journal en ajout seul, le dernier de chaque boutique fait foi. Retirer un élément ne l'efface
  * jamais : il quitte la carte du client, les anciennes commandes et le journal le gardent.
  * Le simulateur lit la configuration seule, jamais ces réglages (règle 5).
@@ -27,6 +27,7 @@ public class CarteService {
 
     public static final String CUITES = "cuites";
     public static final String FRIGO = "frigo";
+    public static final String GOUTERS = "gouters";
     static final Map<String, String> BUILTIN_CATEGORIES = new LinkedHashMap<>();
     static {
         BUILTIN_CATEGORIES.put("PROTEIN", "Protéines");
@@ -55,16 +56,18 @@ public class CarteService {
 
     private final CatalogProperties file;
     private final ReadyMealProperties readyFile;
+    private final GouterProperties gouterFile;
     private final EffectiveCatalog catalog;
     private final EventJournal journal;
     private final ObjectMapper mapper;
     private volatile String stamp;
     private volatile Map<String, Carte> layouts = Map.of();
 
-    public CarteService(CatalogProperties file, ReadyMealProperties readyFile, EffectiveCatalog catalog,
-                        EventJournal journal, ObjectMapper mapper) {
+    public CarteService(CatalogProperties file, ReadyMealProperties readyFile, GouterProperties gouterFile,
+                        EffectiveCatalog catalog, EventJournal journal, ObjectMapper mapper) {
         this.file = file;
         this.readyFile = readyFile;
+        this.gouterFile = gouterFile;
         this.catalog = catalog;
         this.journal = journal;
         this.mapper = mapper;
@@ -74,7 +77,7 @@ public class CarteService {
     public Carte carte(String shop) {
         requireShop(shop);
         Carte saved = layouts().get(shop);
-        Carte base = CUITES.equals(shop) ? baseCuites() : baseFrigo();
+        Carte base = base(shop);
         return saved == null ? base : merge(base, saved);
     }
 
@@ -93,14 +96,28 @@ public class CarteService {
         return new Carte(shop, c.categories().stream().filter(k -> used.contains(k.id())).toList(), items);
     }
 
-    /** Plat prêt à cuire par identifiant (même retiré : les anciennes commandes gardent son nom), ou {@code null}. */
+    /**
+     * Article du chariot par identifiant, prêt à cuire ou goûter (même retiré : les anciennes commandes gardent son
+     * nom), ou {@code null}. Les deux boutiques partagent le même chariot.
+     */
     public ReadyMealProperties.Meal readyMeal(String id) {
-        return carte(FRIGO).items().stream().filter(i -> i.id().equals(id)).findFirst().map(this::toMeal).orElse(null);
+        return carte(FRIGO).items().stream().filter(i -> i.id().equals(id)).findFirst().map(this::toMeal)
+                .or(() -> carte(GOUTERS).items().stream().filter(i -> i.id().equals(id)).findFirst().map(this::toMeal))
+                .orElse(null);
     }
 
-    /** Un plat est-il commandable aujourd'hui ? Faux s'il est retiré, masqué, dans une catégorie masquée ou indisponible. */
+    /** Un article est-il commandable aujourd'hui ? Faux s'il est retiré, masqué, dans une catégorie masquée ou indisponible. */
     public boolean orderable(String id) {
-        return publicCarte(FRIGO).items().stream().anyMatch(i -> i.id().equals(id) && i.available());
+        return publicCarte(FRIGO).items().stream().anyMatch(i -> i.id().equals(id) && i.available())
+                || publicCarte(GOUTERS).items().stream().anyMatch(i -> i.id().equals(id) && i.available());
+    }
+
+    private Carte base(String shop) {
+        return switch (shop) {
+            case CUITES -> baseCuites();
+            case GOUTERS -> baseGouters();
+            default -> baseFrigo();
+        };
     }
 
     public ReadyMealProperties.Meal toMeal(Item i) {
@@ -111,7 +128,7 @@ public class CarteService {
     /** Enregistre la carte d'une boutique. Renvoie la carte en vigueur après enregistrement. */
     public Carte save(SessionUser actor, Carte wanted, String reason) {
         requireShop(wanted.shop());
-        Carte base = CUITES.equals(wanted.shop()) ? baseCuites() : baseFrigo();
+        Carte base = base(wanted.shop());
         Carte clean = validate(wanted, base);
         Map<String, Object> payload = new LinkedHashMap<>();
         payload.put("shop", clean.shop());
@@ -128,6 +145,7 @@ public class CarteService {
 
     private Carte validate(Carte w, Carte base) {
         boolean cuites = CUITES.equals(w.shop());
+        boolean gouters = GOUTERS.equals(w.shop());
         Map<String, Item> baseItems = new LinkedHashMap<>();
         base.items().forEach(i -> baseItems.put(i.id(), i));
         Set<String> catIds = new LinkedHashSet<>();
@@ -160,6 +178,9 @@ public class CarteService {
             if (known == null) {
                 if (cuites) {
                     throw new InvalidCarteException("Ajouter une portion cuite demande un stock et un profil horaire : pas encore possible ici (« " + name + " »).");
+                }
+                if (gouters) {
+                    throw new InvalidCarteException("Ajouter un goûter demande ses allergènes : pas encore possible ici (« " + name + " »).");
                 }
                 if (i.price() == null || i.price().signum() <= 0 || i.price().compareTo(new BigDecimal("999")) > 0) {
                     throw new InvalidCarteException("Prix à renseigner pour « " + name + " ».");
@@ -250,6 +271,13 @@ public class CarteService {
         return new Carte(FRIGO, cats, items);
     }
 
+    private Carte baseGouters() {
+        List<Category> cats = gouterFile.aisles().stream().map(a -> new Category(a.id(), a.name(), false, false)).toList();
+        List<Item> items = gouterFile.meals().stream().map(m -> new Item(m.id(), m.aisle(), m.name(), false, false,
+                m.price(), m.available(), m.description(), "FRAIS", m.shelfLifeDays(), 0, false)).toList();
+        return new Carte(GOUTERS, cats, items);
+    }
+
     private Map<String, Carte> layouts() {
         String now = journal.stamp(EventTypes.CARTE_SAVED);
         if (!now.equals(stamp)) {
@@ -277,7 +305,7 @@ public class CarteService {
     }
 
     private static void requireShop(String shop) {
-        if (!CUITES.equals(shop) && !FRIGO.equals(shop)) {
+        if (!CUITES.equals(shop) && !FRIGO.equals(shop) && !GOUTERS.equals(shop)) {
             throw new InvalidCarteException("Boutique inconnue : " + shop);
         }
     }

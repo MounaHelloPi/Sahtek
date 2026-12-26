@@ -44,7 +44,7 @@ describe('rayon frigo et chariot', () => {
   it('le menu de l’en-tête mène aux deux vitrines, depuis l’une, depuis l’autre et depuis l’entrée', async () => {
     const user = await ouvrir();
     const menu = within(screen.getByRole('group', { name: 'Zone du resto' }));
-    expect(menu.getAllByRole('button').map((b) => b.textContent)).toEqual(['Entrée', 'Portions cuites', 'Prêt à cuisiner', 'Caisse']);
+    expect(menu.getAllByRole('button').map((b) => b.textContent)).toEqual(['Entrée', 'Portions cuites', 'Prêt à cuisiner', 'Goûters healthy', 'Caisse']);
     expect(menu.getByRole('button', { name: 'Prêt à cuisiner' })).toHaveAttribute('aria-current', 'true');
     expect(menu.getByRole('button', { name: 'Portions cuites' })).not.toHaveAttribute('aria-current');
     await user.click(menu.getByRole('button', { name: 'Portions cuites' }));
@@ -108,7 +108,7 @@ describe('rayon frigo et chariot', () => {
     await user.click(await screen.findByRole('button', { name: /Ajouter au chariot : Poulet mariné/ }));
     await user.click(screen.getByRole('button', { name: /Ajouter au chariot : Merguez/ }));
     const chariot = screen.getByRole('complementary', { name: /chariot/i });
-    expect(within(chariot).getByText('2 sachets sur 12 dans ce chariot')).toBeInTheDocument();
+    expect(within(chariot).getByText('2 articles sur 12 dans ce chariot')).toBeInTheDocument();
     expect(within(chariot).getAllByText('21,50 DT').length).toBeGreaterThan(0);
 
     await user.click(within(chariot).getByRole('button', { name: 'Commander ce chariot' }));
@@ -187,6 +187,6 @@ describe('rayon frigo et chariot', () => {
     await user.click(screen.getByRole('button', { name: 'Voir Portions cuites' }));
     await user.click(await screen.findByRole('button', { name: 'Voir Prêt à cuisiner' }));
     expect(await screen.findByRole('button', { name: 'Voir Portions cuites' })).toBeInTheDocument();
-    expect(screen.getByText('1 sachet sur 12 dans ce chariot')).toBeInTheDocument();
+    expect(screen.getByText('1 article sur 12 dans ce chariot')).toBeInTheDocument();
   });
 });

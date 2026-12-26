@@ -137,4 +137,23 @@ class CarteTest extends PostgresTestBase {
                 .andExpect(jsonPath("$[?(@.id=='" + hiddenId + "')]").isEmpty())
                 .andExpect(jsonPath("$[?(@.name=='Nom changé')]").isNotEmpty());
     }
+
+    @Test
+    void lesGoutersSeGerentCommeUneBoutiqueMaisUnNouveauGouterSansAllergenesEstRefuse() throws Exception {
+        tools.jackson.databind.node.ObjectNode c = (tools.jackson.databind.node.ObjectNode) carte("gouters");
+        var items = (tools.jackson.databind.node.ArrayNode) c.get("items");
+        String first = items.get(0).get("id").asText();
+        ((tools.jackson.databind.node.ObjectNode) items.get(0)).put("retired", true);
+        save("gouters", c, 200);
+        mvc.perform(get("/api/gouters")).andExpect(status().isOk())
+                .andExpect(jsonPath("$.meals[?(@.id=='" + first + "')]").isEmpty());
+        mvc.perform(post("/api/orders").contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"mode\":\"PICKUP\",\"cart\":[{\"mealId\":\"" + first + "\",\"quantity\":1}]}"))
+                .andExpect(status().isConflict());
+        // Un élément nouveau n'a pas d'allergènes déclarés : refusé.
+        var added = items.addObject();
+        added.put("id", "new1").put("category", "buffet").put("name", "Nouveau").put("price", 3).put("available", true)
+                .put("storage", "FRAIS").put("shelfLifeDays", 2).put("cookMinutes", 0).put("hidden", false).put("retired", false).put("custom", true).put("description", "");
+        save("gouters", c, 400);
+    }
 }

@@ -2807,195 +2807,233 @@ body:has(.ghost) {
   color: #4a5a73;
 }
 
-/* Entrée « Le petit village » (FR-38) : scène 1000 × 600, deux maisons de même poids. */
-.village {
+/* Entrée « panorama de la journée » (FR-38, maquette D validée le 26 déc.) : un chemin de 3 800 unités, cinq calques à parallaxe. */
+.pano {
   position: relative;
   width: min(100%, 1100px, max(280px, calc((100dvh - 190px) * 1000 / 600)));
   margin: 0 auto;
 }
 
-.village__stage {
-  --px: 0;
+.pano__stage {
+  --pa-s1: #f4b98c;
+  --pa-s2: #fde6c2;
+  --pa-sea: #7db2d6;
+  --pa-wall: #fff3e2;
+  --pa-floor: #f1dfbd;
+  --pa-sun: #ffb25a;
+  --pa-lamp: 0;
+  --pa-stars: 0;
+  --pa-shx: 50;
+  --pa-shs: 1.25;
   position: relative;
   aspect-ratio: 1000 / 600;
   overflow: hidden;
   border-radius: 18px;
   border: 1px solid var(--line);
-  background: #cfe6f3;
-  transform-origin: 27% 82%;
+  background: linear-gradient(var(--pa-s1), var(--pa-s2));
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+  transform-origin: 50% 82%;
 }
 
-.village__stage--walking {
+.pano__stage--walking {
   animation: walkIn 1.9s cubic-bezier(0.45, 0, 0.55, 1) forwards;
 }
 
-/* La caméra avance vers la maison choisie : bleue à gauche (27 %), verte à droite (73 %). */
-.village__stage--to-cuites { transform-origin: 25% 82%; }
-.village__stage--to-frais { transform-origin: 75% 82%; }
+.page--mobile .pano {
+  padding-top: 2dvh;
+}
+.page--mobile .pano__stage {
+  aspect-ratio: auto;
+  height: calc(100dvh - 215px);
+  min-height: 420px;
+}
 
-.village__art {
-  display: block;
-  width: 100%;
+.pano__sun {
+  position: absolute;
+  width: 76px;
+  height: 76px;
+  margin: -38px 0 0 -38px;
+  border-radius: 50%;
+  background: var(--pa-sun);
+  box-shadow:
+    0 0 0 14px color-mix(in srgb, var(--pa-sun) 30%, transparent),
+    0 0 60px 30px color-mix(in srgb, var(--pa-sun) 35%, transparent);
+  pointer-events: none;
+}
+
+.pano__layer {
+  position: absolute;
+  left: 0;
+  top: 0;
   height: 100%;
+  aspect-ratio: 5000 / 600;
+  will-change: transform;
+  pointer-events: none;
+}
+.pano__layer svg {
+  display: block;
+  height: 100%;
+  width: auto;
 }
 
-.village__art text {
-  font-family: 'DM Sans', system-ui, sans-serif;
+.pano__layer .pa-sea { fill: var(--pa-sea); }
+.pano__layer .pa-wall { fill: var(--pa-wall); }
+.pano__layer .pa-floor { fill: var(--pa-floor); }
+.pano__layer .pa-window { fill: #ffd978; opacity: var(--pa-lamp); }
+.pano__layer .pa-stars { opacity: var(--pa-stars); }
+.pano__layer .pa-shadow {
+  transform-box: fill-box;
+  transform-origin: 50% 50%;
+  transform: translateX(calc(var(--pa-shx) * 1px)) scaleX(var(--pa-shs));
+}
+.pano__layer .pa-sign { font-family: 'Outfit', 'DM Sans', system-ui, sans-serif; }
+
+/* Guirlande du soir : chaque lampe s'allume quand la lumière du soir dépasse son seuil. */
+.pano__layer .pa-bulb__on {
+  opacity: clamp(0, calc((var(--pa-lamp) - var(--t)) * 5), 1);
 }
 
-.village__hello {
+.pano__drag {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  cursor: grab;
+}
+.pano__drag:active { cursor: grabbing; }
+
+.pano__walker {
+  position: absolute;
+  left: 12%;
+  bottom: 9%;
+  z-index: 4;
+  display: flex;
+  align-items: flex-end;
+  pointer-events: none;
+}
+.pano__sami { display: block; width: 9%; min-width: 58px; height: auto; }
+.pano__cart { display: block; width: 8vw; min-width: 80px; max-width: 150px; margin-left: -6px; }
+.pano__walker--moving .pano__sami { animation: paHop 0.4s ease-in-out infinite; }
+@keyframes paHop { 50% { transform: translateY(-9px); } }
+.page--mobile .pano__walker { left: 4%; bottom: 12%; }
+.page--mobile .pano__sami { width: 52px; }
+.page--mobile .pano__cart { width: 84px; }
+
+.pano__hello {
   position: absolute;
   top: 12px;
   left: 0;
   right: 0;
   display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 2px;
+  justify-content: center;
   pointer-events: none;
+  z-index: 5;
 }
-
-.village__hello b {
+.pano__hello b {
   padding: 8px 18px;
   border: 1px solid var(--line);
   border-radius: 999px;
   background: #ffffff;
   font-size: clamp(14px, 2.2vw, 19px);
   color: var(--ink);
+  max-width: 88%;
+  text-align: center;
 }
 
-.village__hello span {
-  padding: 3px 12px;
-  border-radius: 999px;
-  background: rgba(255, 255, 255, 0.8);
-  font-size: clamp(12px, 1.5vw, 14px);
-  color: var(--ink-soft);
+.pano__arrow {
+  position: absolute;
+  top: 44%;
+  z-index: 6;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  border: 1px solid var(--line);
+  background: #ffffff;
+  color: var(--ink);
+  font-size: 24px;
+  box-shadow: 0 2px 8px rgba(18, 41, 77, 0.2);
+  cursor: pointer;
 }
+.pano__arrow--prev { left: 10px; }
+.pano__arrow--next { right: 10px; }
+.pano__arrow:disabled { opacity: 0.35; cursor: default; }
 
-.v-layer {
-  transition: transform 0.2s ease-out;
-}
-.v-sky { transform: translateX(calc(var(--px) * -3px)); }
-.v-sea { transform: translateX(calc(var(--px) * -6px)); }
-.v-hill { transform: translateX(calc(var(--px) * -10px)); }
-.v-front { transform: translateX(calc(var(--px) * -18px)); }
-
-.v-dest { cursor: pointer; outline: none; }
-.v-dest[aria-disabled='true'] { cursor: default; }
-.v-focus { fill: none; stroke: #f2b705; stroke-width: 6; stroke-dasharray: 14 8; opacity: 0; }
-.v-dest:focus-visible .v-focus { opacity: 1; }
-
-.v-leaf { transform-box: fill-box; transform-origin: 0 50%; transition: transform 0.5s ease; }
-.v-dest:hover .v-leaf, .v-dest:focus-visible .v-leaf { transform: scaleX(0.12); }
-.v-inner { fill: #12395f; transition: fill 0.5s; }
-.v-dest:hover .v-inner, .v-dest:focus-visible .v-inner { fill: #f6c85f; }
-.v-glow { opacity: 0; transition: opacity 0.5s; }
-.v-dest:hover .v-glow, .v-dest:focus-visible .v-glow { opacity: 0.55; }
-.v-awn { transform-box: fill-box; transform-origin: 50% 0; transition: transform 0.45s ease; }
-.v-dest:hover .v-awn, .v-dest:focus-visible .v-awn { transform: scaleY(0.72); }
-.v-sach { transition: transform 0.35s ease; }
-.v-dest:hover .v-sach, .v-dest:focus-visible .v-sach { transform: translateY(-16px); }
-.v-dest:hover .v-sach--b, .v-dest:focus-visible .v-sach--b { transform: translateY(-10px); }
-.v-sign { transform-box: fill-box; transform-origin: 50% 0; transition: transform 0.3s; }
-.v-dest:hover .v-sign, .v-dest:focus-visible .v-sign { transform: scale(1.06); }
-
-@media (prefers-reduced-motion: no-preference) {
-  .v-cloud { animation: vDrift 70s linear infinite alternate; }
-  .v-cloud--2 { animation-duration: 95s; }
-  .v-boat { animation: vBob 5s ease-in-out infinite; transform-box: fill-box; transform-origin: 50% 100%; }
-  .v-spark { animation: vSpark 6s ease-in-out infinite; }
-  .v-spark--2 { animation-delay: -3s; }
-  .v-steam { animation: vSteam 5s ease-out infinite; transform-box: fill-box; transform-origin: center; }
-  .v-steam--2 { animation-delay: 1.7s; }
-  .v-steam--3 { animation-delay: 3.4s; }
-  .v-couf { --amp: 3deg; animation: vSway 4.5s ease-in-out infinite; transform-box: fill-box; transform-origin: 50% 0; }
-  .v-couf--2 { animation-delay: -1.5s; }
-  .v-couf--3 { animation-delay: -3s; }
-  .v-dest:hover .v-couf, .v-dest:focus-visible .v-couf { --amp: 9deg; animation-duration: 2s; }
-  .v-bird { animation: vFly 40s linear infinite; }
-  .v-bird--2 { animation-delay: -18s; animation-duration: 55s; }
-  .v-tail { animation: vTail 3s ease-in-out infinite; transform-box: fill-box; transform-origin: 0 100%; }
-  .v-eye { animation: vBlink 7s infinite; transform-box: fill-box; transform-origin: center; }
-  .v-dest:hover .v-hop, .v-dest:focus-visible .v-hop { animation: vHop 0.7s ease-out; }
-  .v-hop--2 { animation-delay: 0.12s !important; }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .v-layer, .v-bld, .v-leaf, .v-awn, .v-sach, .v-sign { transition: none; }
-}
-
-@keyframes vDrift { to { transform: translateX(120px); } }
-@keyframes vBob { 50% { transform: translateY(5px) rotate(2deg); } }
-@keyframes vSpark { 50% { opacity: 0.25; } }
-@keyframes vSteam {
-  0% { transform: translateY(0) scale(0.6); opacity: 0; }
-  25% { opacity: 0.7; }
-  100% { transform: translateY(-46px) scale(1.5); opacity: 0; }
-}
-@keyframes vSway {
-  0%, 100% { transform: rotate(calc(var(--amp) * -1)); }
-  50% { transform: rotate(var(--amp)); }
-}
-@keyframes vFly { from { transform: translateX(-80px); } to { transform: translateX(1100px); } }
-@keyframes vTail { 50% { transform: rotate(18deg); } }
-@keyframes vBlink { 0%, 94%, 100% { transform: scaleY(1); } 97% { transform: scaleY(0.1); } }
-@keyframes vHop { 40% { transform: translateY(-12px); } }
-
-.village__choices {
+.pano__cta {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 66px;
+  z-index: 6;
   display: flex;
-  gap: 10px;
-  margin-top: 12px;
-}
-
-.village__choice {
-  flex: 1;
-  min-height: 56px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
   justify-content: center;
-  gap: 2px;
-  padding: 6px 8px;
+}
+.page--mobile .pano__cta { bottom: 120px; }
+.pano__cta .cta {
+  min-height: 48px;
+  padding: 10px 26px;
   border: 0;
-  border-radius: 12px;
-  color: #ffffff;
+  border-radius: 999px;
   font: inherit;
   font-weight: 700;
-  font-size: 15px;
+  font-size: 17px;
+  color: #ffffff;
+  box-shadow: 0 4px 12px rgba(18, 41, 77, 0.28);
+  cursor: pointer;
 }
+.pano__cta .cta--gold { background: #e3a72f; color: #12294d; }
+.pano__cta .cta--blue { background: #1f5fa8; }
+.pano__cta .cta--green { background: #2e6b3f; }
+.pano__cta .cta[aria-disabled='true'] { opacity: 0.75; cursor: default; }
 
-.village__choice small {
-  font-size: 12px;
-  font-weight: 500;
+.pano__dots {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 10px;
+  z-index: 6;
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 0 8px;
 }
-
-.village__choice--terra { background: #e3a72f; color: #12294d; }
-.village__choice--blue { background: #1f5fa8; }
-
-
-.page--mobile .village {
-  padding-top: 8dvh;
+.pano__dots button {
+  min-height: 44px;
+  padding: 6px 14px;
+  border: 0;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.92);
+  color: var(--ink);
+  font: inherit;
+  font-weight: 700;
+  font-size: 13.5px;
+  box-shadow: 0 2px 6px rgba(18, 41, 77, 0.15);
+  cursor: pointer;
 }
+.pano__dots button[aria-current='true'] { background: var(--ink); color: #ffffff; }
 
-/* Relief : les deux maisons se détachent du décor sans survol, pour montrer qu'on peut les toucher. */
-.v-raised {
-  filter: drop-shadow(0 7px 5px rgba(18, 41, 77, 0.38)) drop-shadow(5px 0 0 rgba(18, 41, 77, 0.1));
-}
-.v-pig { transform-box: fill-box; transform-origin: 50% 100%; }
-.v-flag { transform-box: fill-box; transform-origin: 0 50%; }
 @media (prefers-reduced-motion: no-preference) {
-  .v-cta { animation: vCta 2.4s ease-in-out infinite; }
-  .v-pig { animation: vPig 6s ease-in-out infinite; }
-  .v-pig--2 { animation-delay: -2.5s; }
-  .v-flag { animation: vFlag 3s ease-in-out infinite; }
+  .pano__layer .pa-steam { animation: paSteam 4s ease-out infinite; transform-box: fill-box; transform-origin: 50% 100%; }
+  .pano__layer .pa-s2 { animation-delay: 1.3s; }
+  .pano__layer .pa-s3 { animation-delay: 2.6s; }
+  .pano__layer .pa-flame { animation: paFlame 0.5s ease-in-out infinite alternate; transform-box: fill-box; transform-origin: 50% 100%; }
+  .pano__layer .pa-cloud { animation: paDrift 60s linear infinite alternate; }
+  .pano__layer .pa-blink { animation: paBlink 6s infinite; transform-box: fill-box; transform-origin: center; }
+  .pano__sami .pa-blink { animation: paBlink 6s infinite; transform-box: fill-box; transform-origin: center; }
+  .pano__layer .pa-sway { animation: paSway 5s ease-in-out infinite; transform-box: fill-box; transform-origin: 50% 0; }
+  .pano__layer .pa-bulb__on { animation-name: paTwinkle; animation-duration: 3s; animation-iteration-count: infinite; animation-timing-function: ease-in-out; }
 }
-@keyframes vPig {
-  0%, 70%, 100% { transform: rotate(0); }
-  78%, 92% { transform: rotate(14deg) translateY(1px); }
-  86% { transform: rotate(0); }
+@keyframes paSteam {
+  0% { opacity: 0; transform: translateY(8px) scaleY(0.6); }
+  30% { opacity: 0.8; }
+  100% { opacity: 0; transform: translateY(-26px) scaleY(1.2); }
 }
-@keyframes vFlag { 50% { transform: scaleX(0.82) skewY(6deg); } }
-@keyframes vCta { 50% { transform: translateY(-4px); } }
+@keyframes paFlame { to { transform: scale(0.85, 1.18); } }
+@keyframes paDrift { to { transform: translateX(40px); } }
+@keyframes paBlink { 0%, 94%, 100% { transform: scaleY(1); } 96% { transform: scaleY(0.1); } }
+@keyframes paSway { 50% { transform: rotate(2.5deg); } }
+@keyframes paTwinkle { 50% { filter: brightness(1.15); } }
 
 /* Récapitulatif dans la colonne de droite, sous le bloc « te joindre et te livrer » (maquette validée). */
 .pay__recap {

@@ -11,7 +11,7 @@ Tranches 1 et 2 (squelette, moteur « rythme », simulateur). Tranche 3 côté c
 ## Fait le 24 décembre
 
 - **Démo en ligne** : <https://sahtek-byv.pages.dev> (Cloudflare Pages, Render, Neon), mise en ligne automatique après CI verte (PR 53). Corrections du site hébergé (PR 58 à 62).
-- **Deuxième boutique, repas prêts à cuire** : entrée « Le petit village », rayon frais à 25 plats, chariot, caisse unique, commandes en deux blocs en cuisine, suggestion de Sami à la caisse (PR 51 à 57, 63 à 66).
+- **Deuxième boutique, repas prêts à cuire** : entrée « panorama de la journée », rayon frais à 25 plats, chariot, caisse unique, commandes en deux blocs en cuisine, suggestion de Sami à la caisse (PR 51 à 57, 63 à 66).
 - PR 31, 32, 33 fusionnées.
 
 ## En cours

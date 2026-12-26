@@ -86,7 +86,7 @@ describe('mobile : zones et vitrine', () => {
     ).not.toBeInTheDocument();
   });
 
-  it('ouvre sur le village en portrait, avec deux gros boutons', async () => {
+  it('ouvre sur la place du panorama en portrait, avec des boutons de lieu courts', async () => {
     stubApi({ catalog });
     portrait();
     vi.stubGlobal('matchMedia', (query: string) => ({
@@ -94,8 +94,11 @@ describe('mobile : zones et vitrine', () => {
     }));
     const user = userEvent.setup();
     render(<App />);
-    expect(screen.getByRole('button', { name: /Prêt à cuisiner\s*prêts à cuire/ })).toBeEnabled();
-    await user.click(screen.getByRole('button', { name: /compose ton plateau/ }));
+    const lieux = within(screen.getByRole('group', { name: 'Aller à' }));
+    expect(lieux.getByRole('button', { name: 'Prêt à cuisiner' })).toBeEnabled();
+    expect(lieux.getByRole('button', { name: 'Prêt à cuisiner' })).toHaveTextContent('À cuisiner');
+    await user.click(lieux.getByRole('button', { name: 'Portions cuites' }));
+    await user.click(screen.getByRole('button', { name: 'Entrer : Portions cuites ›' }));
     expect(
       await screen.findByRole('button', {
         name: /Escalope grillée, 6,50 DT, ajouter/,

@@ -578,7 +578,7 @@ export function App({ start = 'entree' }: AppProps) {
   };
 
   return (
-    <div className={mobile ? 'page page--mobile' : 'page'}>
+    <div className={mobile ? (zone === 'entree' ? 'page page--mobile page--entree' : 'page page--mobile') : 'page'}>
       {mobile ? (
         <header className="topbar topbar--mobile">
           <div className="topbar__row">
@@ -837,7 +837,7 @@ export function App({ start = 'entree' }: AppProps) {
           onCheckout={flow.goCaisse}
         />
       )}
-      {mobile && (
+      {mobile && zone !== 'entree' && (
         <ZoneTabs
           zone={zone}
           disabled={zoneLocks}

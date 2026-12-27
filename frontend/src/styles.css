@@ -3345,3 +3345,13 @@ body:has(.ghost) {
 .page--entree .pano__hello { top: 112px; }
 .page--entree .pano__sound { top: 160px; }
 .page--entree .pano__cta { bottom: calc(18px + env(safe-area-inset-bottom)); }
+
+.pano__under {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: calc(var(--pano-under, 0px) + 1px);
+  background: var(--pa-floor);
+  pointer-events: none;
+}

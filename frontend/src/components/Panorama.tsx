@@ -23,8 +23,8 @@ interface Props {
 
 const reducedMotion = () => typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 const WORLD_VIEW = 600;
-/** Sur un écran haut et étroit, la scène garde ses proportions (≈ 1,4 × la largeur de haut) et s'appuie en bas ; le ciel remplit le haut. */
-const sceneHeight = (stage: HTMLElement) => (stage.clientWidth > 0 ? Math.min(stage.clientHeight, stage.clientWidth * 1.4) : stage.clientHeight);
+/** Sur un écran haut et étroit, la scène garde ses proportions (≈ 1,1 × la largeur de haut : toute la boutique tient dans la largeur), centrée ; le ciel remplit le haut, le sol le bas. */
+const sceneHeight = (stage: HTMLElement) => (stage.clientWidth > 0 ? Math.min(stage.clientHeight, stage.clientWidth * 1.1) : stage.clientHeight);
 const ARRIVED_PX = 60;
 const SWIPE_UNITS = 80;
 const MUTED_KEY = 'sahtek-entree-son-coupe';
@@ -72,10 +72,13 @@ export function Panorama({ walking, walkTo = 'cuites', onEnter, onEnterGouters, 
     const h = stage.clientHeight;
     const w = stage.clientWidth;
     const sceneH = sceneHeight(stage);
+    const sceneTop = (h - sceneH) * 0.5;
+    const under = h - sceneTop - sceneH;
+    stage.style.setProperty('--pano-under', `${under.toFixed(1)}px`);
     const s = sceneH / WORLD_VIEW;
     layerRefs.current.forEach((layer, i) => {
       if (layer) layer.style.height = `${sceneH}px`;
-      if (layer) layer.style.top = `${h - sceneH}px`;
+      if (layer) layer.style.top = `${sceneTop}px`;
       if (layer) layer.style.transform = `translateX(${(w / 2 - (cx.current * LAYER_SPEEDS[i] - LAYER_MIN_X) * s).toFixed(1)}px)`;
     });
     ambience.current?.setProgress(progressAt(cx.current));
@@ -83,9 +86,10 @@ export function Panorama({ walking, walkTo = 'cuites', onEnter, onEnterGouters, 
     for (const [name, value] of Object.entries(light.vars)) stage.style.setProperty(name, value);
     if (sunRef.current) {
       sunRef.current.style.left = `${light.sunX}%`;
-      sunRef.current.style.top = `${light.sunY}%`;
+      sunRef.current.style.top = sceneH < h ? `${sceneTop + (light.sunY / 100) * sceneH}px` : `${light.sunY}%`;
     }
     const moving = Math.abs(target.current - cx.current) > 3 || dragging.current !== null;
+    if (walkerRef.current) walkerRef.current.style.bottom = sceneH < h ? `${(under + sceneH * 0.12).toFixed(1)}px` : '';
     walkerRef.current?.classList.toggle('pano__walker--moving', moving);
     let index = 0;
     let best = Infinity;
@@ -252,6 +256,7 @@ export function Panorama({ walking, walkTo = 'cuites', onEnter, onEnterGouters, 
             <svg viewBox={`${LAYER_MIN_X} 0 ${LAYER_W} 600`} preserveAspectRatio="xMinYMin slice" dangerouslySetInnerHTML={{ __html: markup }} />
           </div>
         ))}
+        <div className="pano__under" aria-hidden="true" />
         <div className="pano__drag" onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={onUp} />
         <div ref={walkerRef} className="pano__walker" aria-hidden="true">
           <svg className="pano__sami" viewBox="0 0 84 90" dangerouslySetInnerHTML={{ __html: samiMarkup() }} />

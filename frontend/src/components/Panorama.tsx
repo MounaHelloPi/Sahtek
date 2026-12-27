@@ -23,6 +23,8 @@ interface Props {
 
 const reducedMotion = () => typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 const WORLD_VIEW = 600;
+/** Sur un écran haut et étroit, la scène garde ses proportions (≈ 1,4 × la largeur de haut) et s'appuie en bas ; le ciel remplit le haut. */
+const sceneHeight = (stage: HTMLElement) => (stage.clientWidth > 0 ? Math.min(stage.clientHeight, stage.clientWidth * 1.4) : stage.clientHeight);
 const ARRIVED_PX = 60;
 const SWIPE_UNITS = 80;
 const MUTED_KEY = 'sahtek-entree-son-coupe';
@@ -69,8 +71,11 @@ export function Panorama({ walking, walkTo = 'cuites', onEnter, onEnterGouters, 
     if (!stage) return;
     const h = stage.clientHeight;
     const w = stage.clientWidth;
-    const s = h / WORLD_VIEW;
+    const sceneH = sceneHeight(stage);
+    const s = sceneH / WORLD_VIEW;
     layerRefs.current.forEach((layer, i) => {
+      if (layer) layer.style.height = `${sceneH}px`;
+      if (layer) layer.style.top = `${h - sceneH}px`;
       if (layer) layer.style.transform = `translateX(${(w / 2 - (cx.current * LAYER_SPEEDS[i] - LAYER_MIN_X) * s).toFixed(1)}px)`;
     });
     ambience.current?.setProgress(progressAt(cx.current));
@@ -183,7 +188,7 @@ export function Panorama({ walking, walkTo = 'cuites', onEnter, onEnterGouters, 
     const drag = dragging.current;
     const stage = stageRef.current;
     if (!drag || !stage) return;
-    const s = stage.clientHeight / WORLD_VIEW;
+    const s = sceneHeight(stage) / WORLD_VIEW;
     const dx = e.clientX - drag.lastX;
     drag.lastX = e.clientX;
     cx.current = Math.max(STOPS[0].x - 150, Math.min(STOPS[STOPS.length - 1].x + 150, cx.current - dx / s));

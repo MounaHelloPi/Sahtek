@@ -1,6 +1,6 @@
 # Garde le serveur gratuit (Render) éveillé : il s'endort après 15 min sans visite et met ~40 s à se réveiller.
 # La route « / » répond 404 sans toucher la base : Neon peut donc rester endormi quand personne ne visite.
-# Dépôt public : minutes d'Actions gratuites. Les exécutions planifiées de GitHub peuvent être retardées de
+# Filet de sécurité seulement : GitHub espace ces exécutions de plusieurs heures (voir docs/uptime.md). Dépôt public : minutes d'Actions gratuites. Les exécutions planifiées de GitHub peuvent être retardées de
 # quelques minutes ; d'où un appel toutes les 5 min pour rester sous les 15 min de veille.
 name: Garder le serveur éveillé
 

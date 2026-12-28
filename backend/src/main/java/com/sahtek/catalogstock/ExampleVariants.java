@@ -15,9 +15,9 @@ import org.springframework.boot.context.properties.ConfigurationProperties;
 @ConfigurationProperties(prefix = "sahtek.example-variants")
 public record ExampleVariants(Map<String, Map<String, List<Seed>>> shops) {
 
-    /** {@code state} vaut EN_VENTE (par défaut), SUR_COMMANDE ou MASQUEE. */
+    /** {@code state} vaut EN_VENTE (par défaut), SUR_COMMANDE ou MASQUEE ; {@code allergens} est facultatif (catalogue seulement). */
     public record Seed(String id, String reference, String label, String format, BigDecimal price,
-                       BigDecimal pricePerKg, String state) {}
+                       BigDecimal pricePerKg, String state, String allergens) {}
 
     public ExampleVariants {
         shops = shops == null ? Map.of() : Map.copyOf(shops);
@@ -27,7 +27,7 @@ public record ExampleVariants(Map<String, Map<String, List<Seed>>> shops) {
     public List<CarteService.Variant> of(String shop, String itemId) {
         return shops.getOrDefault(shop, Map.of()).getOrDefault(itemId, List.of()).stream()
                 .map(s -> new CarteService.Variant(s.id(), s.reference(), s.label(), s.format() == null ? "" : s.format(),
-                        s.price(), s.pricePerKg(), "", "".equals(s.state()) || s.state() == null ? CarteService.EN_VENTE : s.state()))
+                        s.price(), s.pricePerKg(), s.allergens() == null ? "" : s.allergens(), "".equals(s.state()) || s.state() == null ? CarteService.EN_VENTE : s.state()))
                 .toList();
     }
 }

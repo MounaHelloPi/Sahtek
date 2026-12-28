@@ -295,3 +295,19 @@ dialog.mappick::backdrop { background: rgba(18, 41, 77, .5); }
 .fz-other { width: 100%; min-height: 44px; margin-top: 8px; border: 2px solid var(--blue); border-radius: 12px; background: #fff; color: var(--blue); font: inherit; font-size: 14px; font-weight: 700; cursor: pointer; }
 .fz-other:hover { background: var(--sky); }
 .fz-other:focus-visible { outline: 3px solid var(--navy); outline-offset: 2px; }
+
+/* Téléphone, rayon « Prêt à cuisiner » : plus de place pour le frigo (demande de Mouna, 28 déc.). En-tête sur deux petites lignes
+   (le message « Démo : données simulées » reste), chariot et onglets du bas plus bas, et pas de marge de sécurité dans le
+   navigateur (la barre du navigateur la gère déjà ; elle ne sert que pour l'application installée). */
+.page--frais { --nav-h: 52px; }
+.page--frais .banner { display: none; }
+.page--frais .topbar__row { height: 46px; }
+.page--frais .simulated { margin: 0 12px 3px; padding: 1px 10px; font-size: 11px; }
+.page--frais .fz-wrap { padding-bottom: 64px; }
+.page--frais .tabs-bottom button { min-height: 44px; }
+@media (display-mode: browser) {
+  .page--frais .topbar--mobile { padding-top: 0; }
+  .page--frais .tabs-bottom { height: var(--nav-h); padding-bottom: 0; }
+}
+body:has(.page--frais) .fz-bar-m { min-height: 46px; bottom: calc(52px + 6px); }
+@media (display-mode: standalone) { body:has(.page--frais) .fz-bar-m { bottom: calc(52px + 6px + env(safe-area-inset-bottom)); } }

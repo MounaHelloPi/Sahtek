@@ -54,7 +54,8 @@ sahtek:
   # tranché ; aucune durée n'est une date limite réelle.
   ready-meals:
     max-items-in-cart: 12           # plafond d'articles par chariot (somme des quantités)
-    aisles:                         # un rayon par écran
+    aisles:                         # un rayon par écran ; la gamme Ramadan s'ouvre en premier (demande de Mouna, 28 déc.)
+      - { id: ramadan, name: Gamme Ramadan }
       - { id: poulet, name: Poulet }
       - { id: viandes, name: Viandes }
       - { id: bricks, name: Brick danouni et farces }
@@ -77,15 +78,24 @@ sahtek:
       - { id: chorba-frik, aisle: soupes, name: "Chorba frik, base cuite", description: "Base de soupe cuite et sachet de frik à ajouter.", price: 6.500, storage: FRAIS, shelf-life-days: 3, cook-minutes: 30, available: true }
       - { id: hlalem, aisle: soupes, name: "Hlalem, soupe aux pâtes", description: "Base tomate cuite et pâtes courtes à ajouter.", price: 6.000, storage: FRAIS, shelf-life-days: 3, cook-minutes: 15, available: false }
       - { id: mhamsa-mgholli, aisle: soupes, name: "Mhamsa mgholli, soupe", description: "Base de soupe cuite et sachet de mhamsa (petites pâtes) à ajouter.", price: 6.000, storage: FRAIS, shelf-life-days: 3, cook-minutes: 15, available: true }
-      - { id: soupe-agneau, aisle: soupes, name: "Soupe d'agneau, base cuite", description: "Bouillon d'agneau cuit à réchauffer.", price: 7.500, storage: FRAIS, shelf-life-days: 3, cook-minutes: 15, available: true }
-      - { id: soupe-legumes, aisle: soupes, name: "Soupe de légumes, base cuite", description: "Soupe de légumes cuite à réchauffer.", price: 5.000, storage: FRAIS, shelf-life-days: 4, cook-minutes: 10, available: true }
-      - { id: farce-brick-viande, aisle: bricks, name: "Farce brick viande", description: "Farce à la viande précuite, surgelée, pour garnir tes bricks.", price: 8.500, storage: SURGELE, shelf-life-days: 90, cook-minutes: 5, available: true }
-      - { id: farce-brick-poulet, aisle: bricks, name: "Farce brick poulet", description: "Farce au poulet précuite, surgelée, pour garnir tes bricks.", price: 8.000, storage: SURGELE, shelf-life-days: 90, cook-minutes: 5, available: true }
       - { id: farce-tajine-kebda, aisle: bricks, name: "Farce tajine kebda (foie)", description: "Farce au foie précuite, surgelée. À décongeler puis à cuire en tajine.", price: 9.000, storage: SURGELE, shelf-life-days: 90, cook-minutes: 20, available: true }
       - { id: farce-tajine-viande, aisle: bricks, name: "Farce tajine viande", description: "Farce à la viande précuite, surgelée. À décongeler puis à cuire en tajine.", price: 9.500, storage: SURGELE, shelf-life-days: 90, cook-minutes: 20, available: true }
       - { id: farce-tajine-poulet, aisle: bricks, name: "Farce tajine poulet", description: "Farce au poulet précuite, surgelée. À décongeler puis à cuire en tajine.", price: 8.500, storage: SURGELE, shelf-life-days: 90, cook-minutes: 20, available: true }
       - { id: legumes-kafteji, aisle: vegetarien, name: "Légumes kafteji", description: "Légumes crus coupés pour le kafteji, à frire chez toi.", price: 4.500, storage: FRAIS, shelf-life-days: 3, cook-minutes: 15, available: true }
       - { id: jambon-poulet, aisle: poulet, name: "Jambon de poulet fait maison", description: "Jambon de poulet déjà cuit, à manger froid en tranches.", price: 10.000, storage: FRAIS, shelf-life-days: 4, cook-minutes: 0, available: true }
+      # Gamme Ramadan (28 déc. 2026) : plats surgelés faits par Mouna, tels que listés par elle. PRIX APPROXIMATIFS (proposés par Claude à la demande de Mouna, 28 déc.) pour 2 ou 4 personnes ;
+      # poids exact et dates de congélation : À COMPLÉTER par Mouna (aucune valeur réelle). Les plats d'exemple « soupe agneau / légumes »
+      # et « farce brick viande / poulet » sont remplacés par les siens.
+      - { id: chorba-legumes, aisle: ramadan, name: "Chorba aux légumes", description: "Base de chorba aux légumes, surgelée. À décongeler puis à réchauffer.", price: 4.500, storage: SURGELE, shelf-life-days: 90, cook-minutes: 15, available: true }
+      - { id: chorba-boulettes, aisle: ramadan, name: "Chorba aux boulettes", description: "Base de chorba et boulettes, surgelées. À décongeler puis à réchauffer.", price: 7.000, storage: SURGELE, shelf-life-days: 90, cook-minutes: 20, available: true }
+      - { id: chorba-agneau, aisle: ramadan, name: "Chorba à l'agneau", description: "Base de chorba et agneau, surgelées. À décongeler puis à réchauffer.", price: 8.000, storage: SURGELE, shelf-life-days: 90, cook-minutes: 20, available: true }
+      - { id: chorba-poulpe, aisle: ramadan, name: "Chorba au poulpe", description: "Base de chorba et poulpe, surgelées. À décongeler puis à réchauffer.", price: 9.500, storage: SURGELE, shelf-life-days: 90, cook-minutes: 20, available: true }
+      - { id: farce-brik-poulet, aisle: ramadan, name: "Farce de brik au poulet", description: "Farce au poulet précuite, surgelée, pour garnir tes briks.", price: 7.000, storage: SURGELE, shelf-life-days: 90, cook-minutes: 5, available: true }
+      - { id: farce-brik-boeuf, aisle: ramadan, name: "Farce de brik au bœuf", description: "Farce au bœuf précuite, surgelée, pour garnir tes briks.", price: 8.000, storage: SURGELE, shelf-life-days: 90, cook-minutes: 5, available: true }
+      - { id: farce-brik-crevettes, aisle: ramadan, name: "Farce de brik aux crevettes", description: "Farce aux crevettes, surgelée, pour garnir tes briks.", price: 9.500, storage: SURGELE, shelf-life-days: 90, cook-minutes: 5, available: true }
+      - { id: doigts-poulpe, aisle: ramadan, name: "Doigts au poulpe", description: "Doigts farcis au poulpe, surgelés. À frire ou à passer au four.", price: 10.000, storage: SURGELE, shelf-life-days: 90, cook-minutes: 8, available: true }
+      - { id: pommes-de-terre-paprika, aisle: ramadan, name: "Pommes de terre pour potatoes au paprika", description: "Pommes de terre prêtes à cuire, pour nos potatoes au paprika fumé. Four ou friteuse à air.", price: 3.500, storage: SURGELE, shelf-life-days: 90, cook-minutes: 25, available: true }
+      - { id: kebab-poulet, aisle: ramadan, name: "Kebab de poulet", description: "Kebab de poulet mariné, surgelé. Grill, poêle ou four.", price: 9.000, storage: SURGELE, shelf-life-days: 90, cook-minutes: 15, available: true }
   gouters:                          # 3e boutique : l'open buffet (valeurs SIMULÉES, allergènes à confirmer)
     aisles:
       - { id: buffet, name: Buffet }
@@ -122,6 +132,37 @@ sahtek:
         poulet-harissa:
           - { id: harissa-400, reference: FRI-HAR-400, label: Sachet, format: 400 g, price: 12.500, price-per-kg: 31.250 }
           - { id: harissa-800, reference: FRI-HAR-800, label: Sachet, format: 800 g, price: 22.000, price-per-kg: 27.500, state: SUR_COMMANDE }
+        # Gamme Ramadan : deux formats par plat (2 ou 4 personnes, prix approximatifs) ; allergènes AU CATALOGUE seulement (jamais montrés au client)
+        chorba-legumes:
+          - { id: chorba-legumes-2, reference: FRI-CHL-2, label: "2 personnes", format: "sachet", price: 4.500, allergens: "céleri (à confirmer)" }
+          - { id: chorba-legumes-4, reference: FRI-CHL-4, label: "4 personnes", format: "sachet", price: 8.000, allergens: "céleri (à confirmer)" }
+        chorba-boulettes:
+          - { id: chorba-boulettes-2, reference: FRI-CHB-2, label: "2 personnes", format: "sachet", price: 7.000, allergens: "gluten, œufs (à confirmer)" }
+          - { id: chorba-boulettes-4, reference: FRI-CHB-4, label: "4 personnes", format: "sachet", price: 12.500, allergens: "gluten, œufs (à confirmer)" }
+        chorba-agneau:
+          - { id: chorba-agneau-2, reference: FRI-CHA-2, label: "2 personnes", format: "sachet", price: 8.000, allergens: "céleri (à confirmer)" }
+          - { id: chorba-agneau-4, reference: FRI-CHA-4, label: "4 personnes", format: "sachet", price: 14.500, allergens: "céleri (à confirmer)" }
+        chorba-poulpe:
+          - { id: chorba-poulpe-2, reference: FRI-CHP-2, label: "2 personnes", format: "sachet", price: 9.500, allergens: "mollusques (à confirmer)" }
+          - { id: chorba-poulpe-4, reference: FRI-CHP-4, label: "4 personnes", format: "sachet", price: 17.000, allergens: "mollusques (à confirmer)" }
+        farce-brik-poulet:
+          - { id: farce-brik-poulet-2, reference: FRI-FBP-2, label: "2 personnes", format: "sachet", price: 7.000, allergens: "gluten, œufs (à confirmer)" }
+          - { id: farce-brik-poulet-4, reference: FRI-FBP-4, label: "4 personnes", format: "sachet", price: 12.500, allergens: "gluten, œufs (à confirmer)" }
+        farce-brik-boeuf:
+          - { id: farce-brik-boeuf-2, reference: FRI-FBB-2, label: "2 personnes", format: "sachet", price: 8.000, allergens: "gluten, œufs (à confirmer)" }
+          - { id: farce-brik-boeuf-4, reference: FRI-FBB-4, label: "4 personnes", format: "sachet", price: 14.500, allergens: "gluten, œufs (à confirmer)" }
+        farce-brik-crevettes:
+          - { id: farce-brik-crevettes-2, reference: FRI-FBC-2, label: "2 personnes", format: "sachet", price: 9.500, allergens: "crustacés (à confirmer)" }
+          - { id: farce-brik-crevettes-4, reference: FRI-FBC-4, label: "4 personnes", format: "sachet", price: 17.000, allergens: "crustacés (à confirmer)" }
+        doigts-poulpe:
+          - { id: doigts-poulpe-2, reference: FRI-DPO-2, label: "2 personnes", format: "sachet", price: 10.000, allergens: "mollusques, gluten (à confirmer)" }
+          - { id: doigts-poulpe-4, reference: FRI-DPO-4, label: "4 personnes", format: "sachet", price: 18.000, allergens: "mollusques, gluten (à confirmer)" }
+        pommes-de-terre-paprika:
+          - { id: pommes-de-terre-paprika-2, reference: FRI-PTP-2, label: "2 personnes", format: "sachet", price: 3.500, allergens: "aucun majeur connu (à confirmer)" }
+          - { id: pommes-de-terre-paprika-4, reference: FRI-PTP-4, label: "4 personnes", format: "sachet", price: 6.000, allergens: "aucun majeur connu (à confirmer)" }
+        kebab-poulet:
+          - { id: kebab-poulet-2, reference: FRI-KEB-2, label: "2 personnes", format: "sachet", price: 9.000, allergens: "à confirmer" }
+          - { id: kebab-poulet-4, reference: FRI-KEB-4, label: "4 personnes", format: "sachet", price: 16.000, allergens: "à confirmer" }
       gouters:
         g-muffin-banane:
           - { id: muffin-2, reference: GOU-MUF-2, label: Lot de 2, format: 2 muffins, price: 4.000 }

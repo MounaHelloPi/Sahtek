@@ -33,6 +33,11 @@ const LOOKS: Record<string, SachetLook[]> = {
     { marinade: '#E3A02F', pieces: ['#E08A2B', '#7FA04A', '#F2D77A'], seed: 0 },
     { marinade: '#E88F3A', pieces: ['#E88F3A', '#F2B84A', '#C0392B'], seed: 0 },
   ],
+  ramadan: [
+    { marinade: '#C7742E', pieces: ['#7C9A4B', '#C0392B', '#D9B25A'], seed: 0 },
+    { marinade: '#B5452B', pieces: ['#8E2F1E', '#C0392B', '#D9663A'], seed: 0 },
+    { marinade: '#E3A02F', pieces: ['#E08A2B', '#7FA04A', '#F2D77A'], seed: 0 },
+  ],
 };
 const FALLBACK: SachetLook[] = [{ marinade: '#E8A93B', pieces: ['#E08A2B', '#7FA04A', '#F2D77A'], seed: 0 }];
 

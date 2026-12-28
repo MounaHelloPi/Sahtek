@@ -54,13 +54,13 @@ sahtek:
   # tranché ; aucune durée n'est une date limite réelle.
   ready-meals:
     max-items-in-cart: 12           # plafond d'articles par chariot (somme des quantités)
-    aisles:                         # un rayon par écran
+    aisles:                         # un rayon par écran ; la gamme Ramadan s'ouvre en premier (demande de Mouna, 28 déc.)
+      - { id: ramadan, name: Gamme Ramadan }
       - { id: poulet, name: Poulet }
       - { id: viandes, name: Viandes }
       - { id: bricks, name: Brick danouni et farces }
       - { id: vegetarien, name: Végétarien }
       - { id: soupes, name: Soupes }
-      - { id: ramadan, name: Gamme Ramadan }
     meals:
       - { id: poulet-harissa, aisle: poulet, name: "Poulet mariné harissa-citron", description: "Morceaux marinés à l'ail, harissa et citron. Four ou poêle, cuisson à cœur.", price: 12.500, storage: FRAIS, shelf-life-days: 2, cook-minutes: 35, available: true }
       - { id: poulet-eminces, aisle: poulet, name: "Émincés de poulet marinés", description: "Fines lamelles marinées au citron et aux herbes. Poêle vive, quelques minutes.", price: 11.000, storage: FRAIS, shelf-life-days: 2, cook-minutes: 12, available: true }

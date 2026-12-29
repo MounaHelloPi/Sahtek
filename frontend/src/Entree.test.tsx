@@ -152,6 +152,27 @@ describe('scène : caméra, flèches de bord, ambiance', () => {
     expect(screen.getByText('Tu es arrivé·e : Goûters healthy')).toBeInTheDocument();
   });
 
+  it('un simple toucher sur la boutique où l’on est arrivé l’ouvre, un glissement non', async () => {
+    stubApi({ catalog });
+    reduire();
+    const { container } = render(<App />);
+    const stage = container.querySelector('.pano__stage') as HTMLElement;
+    Object.defineProperty(stage, 'clientHeight', { value: 600 });
+    const scene = container.querySelector('.pano__drag') as HTMLElement;
+    const geste = (de: number, vers: number) => {
+      for (const [type, x] of [['pointerdown', de], ['pointermove', vers], ['pointerup', vers]] as const) {
+        act(() => {
+          scene.dispatchEvent(new MouseEvent(type, { bubbles: true, clientX: x, clientY: 300 }));
+        });
+      }
+    };
+    geste(300, 200); // aux goûters
+    geste(300, 200); // aux portions cuites
+    expect(screen.queryByRole('button', { name: /Escalope grillée/ })).not.toBeInTheDocument();
+    geste(300, 300); // un toucher, sans bouger : la vitrine des portions cuites s'ouvre
+    expect(await screen.findByRole('button', { name: /Escalope grillée/ })).toBeInTheDocument();
+  });
+
   it('n’a plus de bouton d’ambiance sonore ni de mention « nom provisoire »', () => {
     stubApi({ catalog });
     render(<App />);

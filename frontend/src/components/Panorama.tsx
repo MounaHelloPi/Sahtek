@@ -27,6 +27,8 @@ const WORLD_VIEW = 600;
 const sceneHeight = (stage: HTMLElement) => (stage.clientWidth > 0 ? Math.min(stage.clientHeight, stage.clientWidth * 1.1) : stage.clientHeight);
 const ARRIVED_PX = 60;
 const SWIPE_UNITS = 80;
+/** En dessous de ce déplacement (px), le geste est un toucher, pas un glissement. */
+const TAP_PX = 10;
 const MUTED_KEY = 'sahtek-entree-son-coupe';
 
 /**
@@ -42,7 +44,7 @@ export function Panorama({ walking, walkTo = 'cuites', onEnter, onEnterGouters, 
   const walkerRef = useRef<HTMLDivElement>(null);
   const cx = useRef(STOPS[0].x);
   const target = useRef(STOPS[0].x);
-  const dragging = useRef<{ lastX: number; startX: number } | null>(null);
+  const dragging = useRef<{ lastX: number; startX: number; downX: number; moved: boolean; shop: Shop | 'gouters' | null } | null>(null);
   const raf = useRef(0);
   const [here, setHere] = useState<{ index: number; arrived: boolean }>({ index: 0, arrived: true });
   const hereRef = useRef(here);
@@ -180,8 +182,13 @@ export function Panorama({ walking, walkTo = 'cuites', onEnter, onEnterGouters, 
     }
   };
 
+  // La boutique où l'on est arrivé au moment de poser le doigt (pendant l'appui, la scène compte comme « en mouvement »).
+  const shopAtDown = (): Shop | 'gouters' | null => {
+    const { index, arrived } = hereRef.current;
+    return arrived && index > 0 ? (STOPS[index].id as Shop | 'gouters') : null;
+  };
   const onDown = (e: PointerEvent<HTMLDivElement>) => {
-    dragging.current = { lastX: e.clientX, startX: cx.current };
+    dragging.current = { lastX: e.clientX, startX: cx.current, downX: e.clientX, moved: false, shop: shopAtDown() };
     try {
       e.currentTarget.setPointerCapture(e.pointerId);
     } catch {
@@ -193,16 +200,23 @@ export function Panorama({ walking, walkTo = 'cuites', onEnter, onEnterGouters, 
     const stage = stageRef.current;
     if (!drag || !stage) return;
     const s = sceneHeight(stage) / WORLD_VIEW;
+    if (Math.abs(e.clientX - drag.downX) > TAP_PX) drag.moved = true;
     const dx = e.clientX - drag.lastX;
     drag.lastX = e.clientX;
     cx.current = Math.max(STOPS[0].x - 150, Math.min(STOPS[STOPS.length - 1].x + 150, cx.current - dx / s));
     target.current = cx.current;
     draw();
   };
-  const onUp = () => {
+  const onUp = (e: PointerEvent<HTMLDivElement>) => {
     const drag = dragging.current;
     if (!drag) return;
     dragging.current = null;
+    // Un simple toucher sur la boutique où l'on est arrivé l'ouvre, comme le bouton « Entrer ».
+    if (!drag.moved && e.type !== 'pointercancel' && drag.shop && !walking) {
+      if (drag.shop === 'gouters') onEnterGouters?.();
+      else onEnter(drag.shop);
+      return;
+    }
     // Un vrai glissement (≥ 80 unités du monde, soit environ 70 px sur téléphone) avance d'un lieu dans son sens ;
     // un petit geste revient au lieu le plus proche.
     const nearest = (x: number) => STOPS.reduce((best, stop, i) => (Math.abs(x - stop.x) < Math.abs(x - STOPS[best].x) ? i : best), 0);

@@ -26,7 +26,7 @@ public class DemoAccountsSeeder implements ApplicationRunner {
             return;
         }
         for (var d : props.demoAccounts()) {
-            accounts.create("système", d.name(), Role.fromId(d.role()).orElseThrow(), d.pin());
+            accounts.seed(d.name(), Role.fromId(d.role()).orElseThrow(), d.pin());
         }
     }
 }

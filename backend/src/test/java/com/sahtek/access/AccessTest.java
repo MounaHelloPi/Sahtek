@@ -95,6 +95,19 @@ class AccessTest extends PostgresTestBase {
     }
 
     @Test
+    void unAdminDoitAvoirUnVraiMotDePasse() {
+        org.junit.jupiter.api.Assertions.assertThrows(InvalidAccountException.class,
+                () -> accounts.create("test", "Rim", Role.ADMIN, "12345678"));
+        org.junit.jupiter.api.Assertions.assertThrows(InvalidAccountException.class,
+                () -> accounts.create("test", "Rim", Role.ADMIN, "motdepasselong"));
+        accounts.create("test", "Rim", Role.ADMIN, "Olive-Citron-2027");
+        accounts.setPin("rim", "rim", "Figue-Menthe-2028");
+        // Un code à chiffres reste permis hors administrateur, et les mots de passe longs aussi.
+        accounts.create("test", "Samir", Role.CUISINE, "4321");
+        accounts.setPin("rim", "samir", "Grenade-Thym-2029");
+    }
+
+    @Test
     void unCodeFauxEstRefuseEtJournalise() throws Exception {
         assertThat(login("Karim", "9999").getResponse().getStatus()).isEqualTo(401);
         assertThat(login("Inconnu", "1111").getResponse().getStatus()).isEqualTo(401);
@@ -188,7 +201,7 @@ class AccessTest extends PostgresTestBase {
 
     @Test
     void ilResteToujoursUnAdministrateurActif() {
-        accounts.create("test", "Yasmine", Role.ADMIN, "6666");
+        accounts.create("test", "Yasmine", Role.ADMIN, "Cafe-Menthe-2027");
         accounts.setRole("yasmine", "mouna", Role.CUISINE); // Yasmine reste admin : accepté
         org.assertj.core.api.Assertions.assertThatThrownBy(() -> accounts.setActive("mouna", "yasmine", false))
                 .isInstanceOf(InvalidAccountException.class).hasMessageContaining("administrateur");

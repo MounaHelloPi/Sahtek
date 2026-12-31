@@ -91,8 +91,8 @@ function showLogin(message) {
   clearInterval(bo.timer);
   const status = h('p', { class: 'err', role: 'alert', id: 'loginErr' }, message || '');
   const name = h('input', { id: 'loginName', autocomplete: 'username', required: true, maxlength: '30' });
-  const pin = h('input', { id: 'loginPin', type: 'password', inputmode: 'numeric', autocomplete: 'current-password',
-    required: true, maxlength: '8', size: '8' });
+  const pin = h('input', { id: 'loginPin', type: 'password', autocomplete: 'current-password',
+    required: true, maxlength: '64', size: '24' });
   const form = h('form', {
     onsubmit: async (ev) => {
       ev.preventDefault();
@@ -109,7 +109,7 @@ function showLogin(message) {
     },
   },
   h('div', {}, h('label', { for: 'loginName' }, h('strong', {}, 'Prénom')), h('br'), name),
-  h('div', {}, h('label', { for: 'loginPin' }, h('strong', {}, 'Code personnel')), h('br'), pin),
+  h('div', {}, h('label', { for: 'loginPin' }, h('strong', {}, 'Mot de passe')), h('br'), pin),
   h('div', { class: 'row' }, h('button', { type: 'submit' }, 'Entrer')), status);
   $('login').replaceChildren(h('div', { class: 'card login' },
     h('h1', {}, 'Connexion au backoffice'),
@@ -412,7 +412,7 @@ async function viewAccounts() {
     return h('div', { class: 'row', style: 'justify-content:space-between;border-top:1px solid #c9c2b0;padding:8px 0' },
       h('div', {}, h('strong', {}, a.name), ' ', pill('neutral', a.roleLabel), ' ', a.active ? pill('ok', 'Actif') : pill('bad', 'Désactivé'), self ? pill('neutral', 'Toi') : null),
       h('div', { class: 'row' }, h('label', { class: 'muted', for: 'r-' + a.id }, 'Rôle'), select,
-        h('button', { class: 'secondary', onclick: () => newPin(a) }, 'Nouveau code…'),
+        h('button', { class: 'secondary', onclick: () => newPin(a) }, 'Nouveau mot de passe…'),
         h('button', { class: 'secondary', disabled: self, onclick: () => update(a.id, { active: !a.active }, a.active ? a.name + ' désactivé' : a.name + ' réactivé') }, a.active ? 'Désactiver' : 'Réactiver')));
   });
   $('backoffice').replaceChildren(h('h1', {}, 'Comptes et rôles'),
@@ -428,23 +428,23 @@ async function viewAccounts() {
 
 function pinDialog(title, extra, onSubmit) {
   const dlg = $('dlg');
-  const pin = h('input', { id: 'np', type: 'password', inputmode: 'numeric', maxlength: '8', size: '8', autocomplete: 'new-password' });
+  const pin = h('input', { id: 'np', type: 'password', maxlength: '64', size: '24', autocomplete: 'new-password' });
   const err = h('p', { class: 'err', role: 'alert' });
   const go = h('button', { type: 'button' }, 'Enregistrer');
   go.onclick = async () => {
     try { await onSubmit(pin.value); dlg.close(); viewAccounts(); } catch (e) { err.textContent = e.message; }
   };
   dlg.replaceChildren(h('h2', {}, title), ...extra.map((x) => x.node),
-    h('p', {}, h('label', { for: 'np' }, h('strong', {}, 'Code personnel'), ' (4 à 8 chiffres)'), h('br'), pin), err,
+    h('p', {}, h('label', { for: 'np' }, h('strong', {}, 'Mot de passe'), ' (12 caractères minimum, avec lettres et chiffres)'), h('br'), pin), err,
     h('div', { class: 'row', style: 'justify-content:flex-end' }, h('button', { class: 'secondary', type: 'button', onclick: () => dlg.close() }, 'Retour'), go));
   dlg.showModal();
   (extra[0] ? extra[0].focus : pin).focus();
 }
 
 function newPin(a) {
-  pinDialog('Nouveau code pour ' + a.name, [], async (pin) => {
+  pinDialog('Nouveau mot de passe pour ' + a.name, [], async (pin) => {
     await api('PUT', '/api/admin/accounts/' + encodeURIComponent(a.id), { pin });
-    toast('Nouveau code enregistré pour ' + a.name);
+    toast('Nouveau mot de passe enregistré pour ' + a.name);
   });
 }
 

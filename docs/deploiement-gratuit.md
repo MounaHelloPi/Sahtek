@@ -32,11 +32,13 @@ Décision : ADR 0022 (AWS écarté). Trois services : **Neon** (base), **Render*
 | `SAHTEK_DB_URL` | voir Neon, étape 3 |
 | `SAHTEK_DB_USER` | voir Neon |
 | `SAHTEK_DB_PASSWORD` | voir Neon |
-| `SAHTEK_ADMIN_PIN` | ton code admin, 4 à 8 chiffres |
+| `SAHTEK_ADMIN_PIN` | mot de passe admin de départ, **12 caractères minimum avec lettres et chiffres** (lu seulement au premier démarrage sur base vide) |
 | `SAHTEK_ALLOWED_ORIGINS` | à remplir à l'étape 4 (adresse du front) |
 
 6. Lance le déploiement (le premier build prend plusieurs minutes). Note l'adresse `https://<nom>.onrender.com`.
 7. Vérifie : `https://<nom>.onrender.com/api/catalog` renvoie du JSON, et `https://<nom>.onrender.com/kitchen.html` affiche la connexion (prénom **Mouna** + ton code).
+
+Pour changer le mot de passe ensuite : connecte-toi au backoffice, onglet Comptes, « Nouveau mot de passe… ». Changer la variable dans Render ne le change pas, car le compte est déjà enregistré en base. L'ancien code à chiffres continue de marcher jusqu'à ce que tu le remplaces.
 
 Si le démarrage échoue avec « Could not resolve placeholder SAHTEK_ADMIN_PIN » : la variable manque. Si l'erreur parle de mémoire, vois « Réglage mémoire » plus bas.
 

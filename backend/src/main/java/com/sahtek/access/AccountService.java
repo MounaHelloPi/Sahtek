@@ -34,6 +34,8 @@ public class AccountService {
 
     private static final Pattern NAME = Pattern.compile("^\\p{L}[\\p{L} '\\-]{1,29}$");
     private static final Pattern PIN = Pattern.compile("^\\d{4,8}$");
+    private static final int PASSWORD_MIN = 12;
+    private static final int PASSWORD_MAX = 64; // bcrypt ne lit que 72 octets
     private static final int MAX_TRACKED = 1000;
 
     private final JdbcTemplate jdbc;
@@ -110,11 +112,20 @@ public class AccountService {
 
     /** Crée un compte. {@code actor} est l'administrateur qui agit, ou {@code "système"} pour les comptes de démonstration. */
     public Account create(String actor, String name, Role role, String pin) {
+        return create(actor, name, role, pin, false);
+    }
+
+    /** Compte de démonstration ou de premier démarrage : l'ancien code à chiffres reste accepté, pour ne pas bloquer le serveur. */
+    Account seed(String name, Role role, String pin) {
+        return create("système", name, role, pin, true);
+    }
+
+    private Account create(String actor, String name, Role role, String pin, boolean seeding) {
         String clean = name == null ? "" : name.trim();
         if (!NAME.matcher(clean).matches()) {
             throw new InvalidAccountException("Prénom invalide : 2 à 30 lettres.");
         }
-        checkPin(pin);
+        checkSecret(pin, role, seeding);
         String id = idOf(clean);
         if (find(id).isPresent()) {
             throw new InvalidAccountException("Ce prénom existe déjà.");
@@ -153,8 +164,8 @@ public class AccountService {
 
     /** Nouveau code personnel. Le code n'est jamais écrit dans le journal. */
     public void setPin(String actorId, String id, String pin) {
-        require(id);
-        checkPin(pin);
+        Account target = require(id);
+        checkSecret(pin, target.role(), false);
         jdbc.update("UPDATE accounts SET pin_hash = ? WHERE id = ?", encoder.encode(pin), id);
         attempts.remove(id);
         logChange(actorId, id, "code", "—", "nouveau code");
@@ -183,9 +194,24 @@ public class AccountService {
         }
     }
 
-    private static void checkPin(String pin) {
-        if (pin == null || !PIN.matcher(pin).matches()) {
-            throw new InvalidAccountException("Le code personnel compte 4 à 8 chiffres.");
+    /**
+     * Un administrateur doit avoir un vrai mot de passe (12 à 64 caractères, au moins une lettre et un chiffre).
+     * Les autres rôles peuvent garder un code de 4 à 8 chiffres, ou prendre un mot de passe long.
+     */
+    private static void checkSecret(String secret, Role role, boolean seeding) {
+        if (secret == null) {
+            throw new InvalidAccountException("Mot de passe manquant.");
+        }
+        boolean legacy = PIN.matcher(secret).matches();
+        if (legacy && (seeding || role != Role.ADMIN)) {
+            return;
+        }
+        boolean strong = secret.length() >= PASSWORD_MIN && secret.length() <= PASSWORD_MAX
+                && secret.chars().anyMatch(Character::isLetter) && secret.chars().anyMatch(Character::isDigit);
+        if (!strong) {
+            throw new InvalidAccountException(role == Role.ADMIN
+                    ? "Le mot de passe d'un administrateur compte 12 à 64 caractères, avec des lettres et des chiffres."
+                    : "Le mot de passe compte 4 à 8 chiffres, ou 12 à 64 caractères avec lettres et chiffres.");
         }
     }
 

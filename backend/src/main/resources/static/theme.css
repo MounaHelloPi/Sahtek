@@ -199,3 +199,20 @@ div[style*="overflow:auto"] > table td:nth-last-child(2) { color: var(--mut); }
   .ph-line select { max-width: none; }
   .ph-sel select { min-width: 0; width: 100%; }
 }
+
+/* Téléphone (≤ 600 px) : rien ne dépasse de l'écran ; cibles tactiles ≥ 44 px ; tableaux défilent dans leur cadre. */
+@media (max-width: 600px) {
+  main, main.wide, .stack, .card, .row, .part, .carte-grid > *, .carte-item, .carte-main, .carte-acts { min-width: 0; max-width: 100%; }
+  .row { flex-wrap: wrap; }
+  input:not([type=checkbox]):not([type=radio]), select, textarea { max-width: 100%; min-width: 0 !important; }
+  .row input:not([type=checkbox]):not([type=radio]), .carte-main input, .carte-form input, .carte-form select { flex: 1 1 100%; width: 100%; size: auto; }
+  .carte-acts > button, .carte-acts > select { flex: 1 1 auto; }
+  .carte-acts > select { min-width: 0; max-width: 100%; }
+  .carte-main .pill { max-width: 100%; white-space: normal; }
+  .card table { display: block; max-width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  .savebar { position: sticky; bottom: 0; z-index: 5; flex-wrap: wrap; }
+  dialog { max-width: calc(100vw - 20px); width: calc(100vw - 20px); }
+}
+/* Catalogue : une seule colonne dès 900 px (la règle à deux colonnes plus haut l'emportait sur le repli). */
+@media (max-width: 900px) { .carte-grid { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 600px) { input[type=search] { width: 100%; } }

@@ -29,6 +29,9 @@ const ARRIVED_PX = 60;
 const SWIPE_UNITS = 80;
 /** En dessous de ce déplacement (px), le geste est un toucher, pas un glissement. */
 const TAP_PX = 10;
+/** Défilement cumulé (px) qui déclenche un changement de lieu, et pause qui suit (le pavé tactile continue d'envoyer de l'inertie). */
+const WHEEL_STEP = 40;
+const WHEEL_PAUSE_MS = 450;
 const MUTED_KEY = 'sahtek-entree-son-coupe';
 
 /**
@@ -187,6 +190,37 @@ export function Panorama({ walking, walkTo = 'cuites', onEnter, onEnterGouters, 
     const { index, arrived } = hereRef.current;
     return arrived && index > 0 ? (STOPS[index].id as Shop | 'gouters') : null;
   };
+  // Pavé tactile et molette : un défilement (à deux doigts, ou à la molette) avance d'un lieu dans son sens.
+  // Le pavé tactile envoie une rafale d'événements (avec inertie) : un seul lieu par rafale.
+  useEffect(() => {
+    const stage = stageRef.current;
+    if (!stage) return;
+    let sum = 0;
+    let lockUntil = 0;
+    let resetTimer: ReturnType<typeof setTimeout> | undefined;
+    const onWheel = (e: WheelEvent) => {
+      e.preventDefault();
+      const now = Date.now();
+      if (now < lockUntil) {
+        lockUntil = now + WHEEL_PAUSE_MS; // l'inertie prolonge la pause
+        return;
+      }
+      sum += Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY;
+      clearTimeout(resetTimer);
+      resetTimer = setTimeout(() => (sum = 0), 200);
+      if (Math.abs(sum) < WHEEL_STEP) return;
+      const from = STOPS.reduce((best, stop, i) => (Math.abs(target.current - stop.x) < Math.abs(target.current - STOPS[best].x) ? i : best), 0);
+      goTo(Math.max(0, Math.min(STOPS.length - 1, from + (sum > 0 ? 1 : -1))));
+      sum = 0;
+      lockUntil = now + WHEEL_PAUSE_MS;
+    };
+    stage.addEventListener('wheel', onWheel, { passive: false });
+    return () => {
+      stage.removeEventListener('wheel', onWheel);
+      clearTimeout(resetTimer);
+    };
+  }, [goTo]);
+
   const onDown = (e: PointerEvent<HTMLDivElement>) => {
     dragging.current = { lastX: e.clientX, startX: cx.current, downX: e.clientX, moved: false, shop: shopAtDown() };
     try {

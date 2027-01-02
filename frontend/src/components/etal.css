@@ -65,3 +65,21 @@
 @media (prefers-reduced-motion:reduce){.et-serve,.et-shake,.et-bump{animation:none}}
 
 .et-status{min-height:58px;display:flex;flex-direction:column;justify-content:center;gap:4px}.et-status p{margin:0 16px}
+
+/* ---- Ordinateur : le buffet occupe toute la fenêtre, sans cadre ni marges crème (demande de Mouna, 2 janv.) ---- */
+.page--gouters-wide .zone-panel--vitrine { padding: 0; }
+.page--gouters-wide .fz-wrap { max-width: none; padding: 0; gap: 0; grid-template-columns: minmax(0, 1fr) 340px; align-items: stretch; min-height: calc(100dvh - 61px); }
+.page--gouters-wide .fz-main { display: flex; flex-direction: column; }
+.page--gouters-wide .et { max-width: none; flex: 1; display: flex; flex-direction: column; }
+.page--gouters-wide .et-scene { flex: 1; display: flex; flex-direction: column; border-radius: 0; box-shadow: none; background: #F6E9D0; }
+.page--gouters-wide .et-garland { height: 48px; }
+.page--gouters-wide .et-garland i { border-left-width: 16px; border-right-width: 16px; border-top-width: 36px; }
+.page--gouters-wide .et-table { width: min(100% - 8%, 1300px); margin: auto auto 0; }
+.page--gouters-wide .et-take { max-width: 235px; }
+.page--gouters-wide .et-tent { max-width: 225px; }
+.page--gouters-wide .et-cloth { height: 64px; }
+.page--gouters-wide .et-sign p { margin-top: 4px; }
+.page--gouters-wide .et-floor { height: 28px; background: #D9C193; }
+.page--gouters-wide .fz-cf { position: sticky; top: 61px; align-self: start; margin: 16px; max-height: calc(100dvh - 93px); overflow: auto; }
+@media (min-width: 901px) { .page--gouters-wide dialog.fz-det { width: min(560px, 94vw); } }
+.page--gouters-wide .edge-arrow--next { right: 356px; }

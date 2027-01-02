@@ -578,7 +578,7 @@ export function App({ start = 'entree' }: AppProps) {
   };
 
   return (
-    <div className={mobile ? (zone === 'entree' ? 'page page--mobile page--entree' : shop === 'frais' && zone === 'vitrine' ? 'page page--mobile page--frais' : 'page page--mobile') : zone === 'entree' ? 'page page--entree-wide' : 'page'}>
+    <div className={mobile ? (zone === 'entree' ? 'page page--mobile page--entree' : shop === 'frais' && zone === 'vitrine' ? 'page page--mobile page--frais' : 'page page--mobile') : zone === 'entree' ? 'page page--entree-wide' : zone === 'vitrine' && shop === 'gouters' ? 'page page--gouters-wide' : 'page'}>
       {mobile ? (
         <header className="topbar topbar--mobile">
           <div className="topbar__row">

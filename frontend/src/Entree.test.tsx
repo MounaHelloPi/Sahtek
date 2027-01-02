@@ -173,6 +173,21 @@ describe('scène : caméra, flèches de bord, ambiance', () => {
     expect(await screen.findByRole('button', { name: /Escalope grillée/ })).toBeInTheDocument();
   });
 
+  it('le défilement du pavé tactile ou de la molette avance d’un lieu dans son sens', () => {
+    stubApi({ catalog });
+    reduire();
+    const { container } = render(<App />);
+    const stage = container.querySelector('.pano__stage') as HTMLElement;
+    const defiler = (deltaY: number) =>
+      act(() => {
+        stage.dispatchEvent(new WheelEvent('wheel', { bubbles: true, cancelable: true, deltaY }));
+      });
+    defiler(120); // vers le bas : aux goûters
+    expect(screen.getByText('Tu es arrivé·e : Goûters healthy')).toBeInTheDocument();
+    defiler(30); // dans la pause qui suit : inertie ignorée
+    expect(screen.getByText('Tu es arrivé·e : Goûters healthy')).toBeInTheDocument();
+  });
+
   it('n’a plus de bouton d’ambiance sonore ni de mention « nom provisoire »', () => {
     stubApi({ catalog });
     render(<App />);

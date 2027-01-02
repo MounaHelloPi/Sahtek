@@ -578,7 +578,7 @@ export function App({ start = 'entree' }: AppProps) {
   };
 
   return (
-    <div className={mobile ? (zone === 'entree' ? 'page page--mobile page--entree' : shop === 'frais' && zone === 'vitrine' ? 'page page--mobile page--frais' : 'page page--mobile') : 'page'}>
+    <div className={mobile ? (zone === 'entree' ? 'page page--mobile page--entree' : shop === 'frais' && zone === 'vitrine' ? 'page page--mobile page--frais' : 'page page--mobile') : zone === 'entree' ? 'page page--entree-wide' : 'page'}>
       {mobile ? (
         <header className="topbar topbar--mobile">
           <div className="topbar__row">
@@ -808,7 +808,7 @@ export function App({ start = 'entree' }: AppProps) {
               </div>
             </div>
           </div>
-          {!mobile && <EdgeArrows zone={zone} disabled={zoneLocks} onPick={pickZone} />}
+          {!mobile && zone !== 'entree' && <EdgeArrows zone={zone} disabled={zoneLocks} onPick={pickZone} />}
         </div>
       </main>
       {mobile && zone === 'vitrine' && shop === 'cuites' && load.state === 'ready' && (
